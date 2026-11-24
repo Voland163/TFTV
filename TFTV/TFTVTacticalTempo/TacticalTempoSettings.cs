@@ -1,0 +1,78 @@
+using Base.Core;
+using Base.Platforms;
+using Newtonsoft.Json;
+using System;
+using System.IO;
+
+namespace TFTV.TFTVTacticalTempo
+{
+    /// <summary>
+    /// Tactical Tempo's settings. They live in their own small file rather than in TFTVConfig: a new TFTVConfig
+    /// field changes the saved config's field count, and the game then ignores every player's saved TFTV settings
+    /// once. Edited from the TFTV tab of the in-game options.
+    /// </summary>
+    public class TacticalTempoSettings
+    {
+        private const string FileName = "TFTV_TacticalTempo.json";
+
+        public bool SimultaneousMoves = true;
+        public bool AISimultaneousMoves = true;
+        public bool FreezeIdleWhileAiming = true;
+        public bool LetHurtReactionsFinish = true;
+        public bool MoveCam = true;
+        public int MoveCamChancePercent = 35;
+        public float MoveCamMinDistance = 6f;
+        public bool BulletCam = true;
+        public int BulletCamChancePercent = 30;
+        public float BulletCamNearMissRadius = 1.5f;
+        public float BulletCamFlightSeconds = 1.2f;
+        public bool BulletCamEnemyShots = false;
+        public bool HideHudDuringActionCam = true;
+        public bool DebugLog = false;
+
+        private static TacticalTempoSettings _current;
+
+        internal static TacticalTempoSettings Current => _current ?? (_current = Load());
+
+        private static string FilePath()
+        {
+            string root = GameUtl.GameComponent<PlatformComponent>().Platform.GetPlatformData().GetFilePathRoot();
+            return Path.Combine(root, FileName);
+        }
+
+        private static TacticalTempoSettings Load()
+        {
+            try
+            {
+                string path = FilePath();
+                if (File.Exists(path))
+                {
+                    TacticalTempoSettings loaded = JsonConvert.DeserializeObject<TacticalTempoSettings>(File.ReadAllText(path));
+                    if (loaded != null)
+                    {
+                        return loaded;
+                    }
+                }
+            }
+            catch (Exception e)
+            {
+                TFTVLogger.Always("[TacticalTempo] could not read the settings file; using defaults");
+                TFTVLogger.Error(e);
+            }
+
+            return new TacticalTempoSettings();
+        }
+
+        internal static void Save()
+        {
+            try
+            {
+                File.WriteAllText(FilePath(), JsonConvert.SerializeObject(Current, Formatting.Indented));
+            }
+            catch (Exception e)
+            {
+                TFTVLogger.Error(e);
+            }
+        }
+    }
+}

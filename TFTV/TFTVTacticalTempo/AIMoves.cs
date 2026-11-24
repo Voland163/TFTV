@@ -1,0 +1,684 @@
+using Base.AI;
+using Base.Core;
+using HarmonyLib;
+using PhoenixPoint.Common.Core;
+using PhoenixPoint.Common.Levels.Missions;
+using PhoenixPoint.Tactical.AI;
+using PhoenixPoint.Tactical.AI.Actions;
+using PhoenixPoint.Tactical.Entities;
+using PhoenixPoint.Tactical.Entities.Abilities;
+using PhoenixPoint.Tactical.Levels;
+using PhoenixPoint.Tactical.View;
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace TFTV.TFTVTacticalTempo
+{
+    /// <summary>
+    /// Simultaneous AI moves. Replaces TacticalFaction.AIUpdateCrt with a copy of its loop that doesn't wait for a
+    /// plain move (AIActionMoveToPosition) to finish before the next unit decides.
+    ///
+    /// Vanilla, per unit until it ends its turn: wait for the whole view to settle, evaluate, Execute (which waits
+    /// for the ability), wait again. Here:
+    ///  - Units are still evaluated one at a time, with the same AIFaction.
+    ///  - A plain move is started as its own coroutine and the loop goes on to the next unit. The walker's
+    ///    destination is reserved: move and shoot-from positions near it are removed from other units' candidates.
+    ///  - When a walker arrives it is the next to be evaluated, as in vanilla where a unit acts until its turn ends.
+    ///  - Any other action (a shot, an ability, a move-and-attack) waits for every walker to arrive and is then
+    ///    evaluated again, since the world it was chosen in has changed.
+    ///  - While an overwatch shot resolves, every other walker is held in place (the game handles one overwatch
+    ///    target at a time).
+    ///  - The camera keeps chasing the first walker it picked up; later walkers don't drag it around.
+    /// </summary>
+    internal static class AIMoves
+    {
+        private const float WalkerTimeoutSeconds = 45f;
+        private const float FreezeScale = 0.0001f;
+
+        private sealed class Walker
+        {
+            internal TacticalActor Actor;
+            internal IUpdateable Execution;
+            internal Vector3 Destination;
+            internal float Radius;
+            internal float StartedAt;
+            internal bool Frozen;
+            internal bool Done;
+        }
+
+        private static readonly List<Walker> Walkers = new List<Walker>();
+        private static TacticalActor _cameraOwner;
+        private static TacticalActor _starting;
+
+        /// <summary>True while the loop asks the view whether anything other than the walkers is still busy.</summary>
+        internal static bool IgnoringWalkers;
+
+        private static readonly AccessTools.FieldRef<TacticalFaction, AIFaction> AIFactionRef =
+            SafeFieldRef<AIFaction>("_aiFaction");
+
+        private static readonly AccessTools.FieldRef<TacticalFaction, bool> EndTurnRequestedRef =
+            SafeFieldRef<bool>("_endTurnRequested");
+
+        private static readonly Func<TacticalFaction, TacticalActor, bool> KillActorIfOffNav =
+            SafeDelegate<Func<TacticalFaction, TacticalActor, bool>>("KillActorIfOffNav");
+
+        private static readonly Action<TacticalFaction, bool> SetIsAIActing =
+            SafeDelegate<Action<TacticalFaction, bool>>("set_IsAIActing");
+
+        private static readonly Func<TacticalFaction, bool> ShouldBecomeEnemyToEnvironment =
+            SafeDelegate<Func<TacticalFaction, bool>>("ShouldBecomeEnemyToEnvironment");
+
+        /// <summary>Everything the copied loop needs from TacticalFaction could be bound.</summary>
+        internal static bool Available =>
+            AIFactionRef != null && EndTurnRequestedRef != null && KillActorIfOffNav != null && SetIsAIActing != null && ShouldBecomeEnemyToEnvironment != null;
+
+        internal static bool AnyWalking => Walkers.Count > 0;
+
+        internal static bool IsWalker(TacticalActorBase actor)
+        {
+            if (actor == null)
+            {
+                return false;
+            }
+
+            for (int i = 0; i < Walkers.Count; i++)
+            {
+                if (Walkers[i].Actor == actor)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        // ------------------------------------------------------------------ the turn loop
+
+        internal static IEnumerator<NextUpdate> AIUpdate(TacticalFaction faction)
+        {
+            TacticalLevelController level = faction.TacticalLevel;
+            TacticalView view = level.View;
+            Timing timing = level.Timing;
+            Reset("AI turn start");
+            ClearTurnMemory();
+            float turnStartedAt = Time.realtimeSinceStartup;
+            _turnWalkSeconds = 0f;
+            _turnParallelMoves = 0;
+            float waitedOnWalkers = 0f;
+            float waitStart;
+
+            while (view.IsWaitingForActiveAndQueuedAbilitiesAndMapUpdate())
+            {
+                yield return NextUpdate.NextFrame;
+            }
+
+            yield return timing.Call(view.WaitUntilHintsAreConfirmed(), null);
+
+            BecomeEnemyToEnvironmentIfNeeded(faction, level);
+
+            List<TacticalActor> queue = new List<TacticalActor>(faction.GetSortedAIActors());
+            HashSet<TacticalActor> reported = new HashSet<TacticalActor>();
+            List<TacticalActor> resume = new List<TacticalActor>();
+            int nextIndex = 0;
+
+            while (!level.IsGameOver && !EndTurnRequestedRef(faction))
+            {
+                CollectArrivals(faction, resume);
+
+                // Arrived walkers act next, then the next unit in the faction's order.
+                TacticalActor actor = null;
+                if (resume.Count > 0)
+                {
+                    actor = resume[0];
+                    resume.RemoveAt(0);
+                }
+                else
+                {
+                    while (nextIndex < queue.Count && actor == null)
+                    {
+                        TacticalActor candidate = queue[nextIndex++];
+                        if (!SafeKillIfOffNav(faction, candidate))
+                        {
+                            actor = candidate;
+                        }
+                    }
+                }
+
+                if (actor == null)
+                {
+                    if (Walkers.Count == 0)
+                    {
+                        break;
+                    }
+
+                    waitStart = Time.realtimeSinceStartup;
+                    yield return NextUpdate.NextFrame;
+                    waitedOnWalkers += Time.realtimeSinceStartup - waitStart;
+                    continue;
+                }
+
+                if (!StillActing(actor))
+                {
+                    FinishActor(faction, actor);
+                    continue;
+                }
+
+                SetIsAIActing(faction, true);
+                if (reported.Add(actor))
+                {
+                    TryShowName(actor);
+                    Debug.Log("[EVALUATE AI ACTOR] " + actor.name + " (Tactical Tempo loop)", actor);
+                }
+
+                // Settle like vanilla, ignoring units that are only walking.
+                while (BusyIgnoringWalkers(view, level))
+                {
+                    yield return NextUpdate.NextFrame;
+                }
+
+                AIScoredTarget result = null;
+                for (int attempt = 0; attempt < 2; attempt++)
+                {
+                    yield return timing.Call(AIFactionRef(faction).EvaluateActionsAsync(new IAIActor[] { actor }, faction, null), null);
+                    result = level.IsGameOver ? null : AIFactionRef(faction).EvaluationResult;
+                    if (result == null || Walkers.Count == 0 || IsPlainMove(result))
+                    {
+                        break;
+                    }
+
+                    // Anything but a plain move waits for the walkers, then is decided again from where they ended.
+                    Log.Debug("AI " + Name(actor) + " wants " + ActionName(result) + "; waiting for " + Walkers.Count + " walking");
+                    waitStart = Time.realtimeSinceStartup;
+                    while (Walkers.Count > 0 && !level.IsGameOver)
+                    {
+                        CollectArrivals(faction, resume);
+                        yield return NextUpdate.NextFrame;
+                    }
+
+                    while (view.IsWaitingForActiveAndQueuedAbilitiesAndMapUpdate())
+                    {
+                        yield return NextUpdate.NextFrame;
+                    }
+
+                    waitedOnWalkers += Time.realtimeSinceStartup - waitStart;
+
+                    result = null;
+                    if (!StillActing(actor))
+                    {
+                        break;
+                    }
+                }
+
+                if (result == null || level.IsGameOver)
+                {
+                    FinishActor(faction, actor);
+                    continue;
+                }
+
+                Debug.Log("[EXECUTE AI ACTION] '" + actor.name + "': " + ActionName(result) + " (Tactical Tempo loop)");
+                RaiseActivatedOnce(actor, result);
+
+                if (IsPlainMove(result) && TacticalTempoMain.Settings.AISimultaneousMoves && level.OverwatchTarget == null)
+                {
+                    StartWalker(timing, actor, result);
+                    yield return NextUpdate.NextFrame;
+                    continue;
+                }
+
+                yield return timing.Call(result.Action.Execute(result), null);
+                yield return NextUpdate.NextFrame;
+                while (view.IsWaitingForActiveAndQueuedAbilitiesAndMapUpdate()
+                    || actor.TacticalNav.IsExecutingFacing
+                    || actor.TacticalNav.IsNavigating)
+                {
+                    yield return NextUpdate.NextFrame;
+                }
+
+                yield return timing.Call(view.WaitUntilHintsAreConfirmed(), null);
+
+                if (StillActing(actor))
+                {
+                    resume.Insert(0, actor);
+                }
+                else
+                {
+                    FinishActor(faction, actor);
+                }
+            }
+
+            // End of turn: let every walker arrive, then settle like vanilla.
+            waitStart = Time.realtimeSinceStartup;
+            while (Walkers.Count > 0 && !level.IsGameOver)
+            {
+                CollectArrivals(faction, resume);
+                yield return NextUpdate.NextFrame;
+            }
+
+            waitedOnWalkers += Time.realtimeSinceStartup - waitStart;
+            LogTimeSaved(faction, Time.realtimeSinceStartup - turnStartedAt, waitedOnWalkers);
+
+            foreach (TacticalActor actor in resume)
+            {
+                SafeKillIfOffNav(faction, actor);
+            }
+
+            Reset("AI turn end");
+            SetIsAIActing(faction, false);
+            Debug.Log("AI faction " + faction.TacticalFactionDef.name + " turn done (Tactical Tempo loop)");
+
+            while (view.IsWaitingForActiveAndQueuedAbilitiesAndMapUpdate())
+            {
+                yield return NextUpdate.NextFrame;
+            }
+        }
+
+        private static bool StillActing(TacticalActor actor)
+        {
+            if (actor == null || !actor.IsActive)
+            {
+                return false;
+            }
+
+            EndTurnAbility endTurn = actor.GetAbility<EndTurnAbility>();
+            return endTurn == null || endTurn.UsesThisTurn == 0;
+        }
+
+        private static void FinishActor(TacticalFaction faction, TacticalActor actor)
+        {
+            SafeKillIfOffNav(faction, actor);
+            if (Walkers.Count == 0)
+            {
+                SetIsAIActing(faction, false);
+            }
+        }
+
+        private static bool IsPlainMove(AIScoredTarget result)
+        {
+            // Exactly the plain move class: move-and-attack, escape, heal and the rest do something on arrival.
+            return result?.Action != null && result.Action.GetType() == typeof(AIActionMoveToPosition);
+        }
+
+        /// <summary>Vanilla's settle check, with walking units treated as idle.</summary>
+        private static bool BusyIgnoringWalkers(TacticalView view, TacticalLevelController level)
+        {
+            if (level.OverwatchTarget != null)
+            {
+                return true;
+            }
+
+            IgnoringWalkers = true;
+            try
+            {
+                return view.IsWaitingForActiveAndQueuedAbilitiesAndMapUpdate();
+            }
+            finally
+            {
+                IgnoringWalkers = false;
+            }
+        }
+
+        // ------------------------------------------------------------------ walkers
+
+        private static void StartWalker(Timing timing, TacticalActor actor, AIScoredTarget result)
+        {
+            Vector3 destination = (result.Target as TacAITarget)?.Pos ?? actor.Pos;
+            Walker walker = new Walker
+            {
+                Actor = actor,
+                Destination = destination,
+                Radius = FootprintRadius(actor),
+                StartedAt = Time.realtimeSinceStartup
+            };
+
+            Walkers.Add(walker);
+            _turnParallelMoves++;
+            _starting = actor;
+            try
+            {
+                walker.Execution = timing.Start(RunAndFlag(timing, result.Action.Execute(result), walker), null);
+            }
+            finally
+            {
+                _starting = null;
+            }
+
+            Log.Debug("AI walking: " + Name(actor) + " -> " + destination + " (" + Walkers.Count + " walking)");
+        }
+
+        private static IEnumerator<NextUpdate> RunAndFlag(Timing timing, IEnumerator<NextUpdate> execute, Walker walker)
+        {
+            yield return timing.Call(execute, null);
+            walker.Done = true;
+        }
+
+        private static void CollectArrivals(TacticalFaction faction, List<TacticalActor> resume)
+        {
+            float now = Time.realtimeSinceStartup;
+            for (int i = Walkers.Count - 1; i >= 0; i--)
+            {
+                Walker walker = Walkers[i];
+                TacticalActor actor = walker.Actor;
+                bool gone = actor == null || actor.IsDead;
+                bool executing = !walker.Done && walker.Execution != null && !walker.Execution.Stopped;
+                bool moving = !gone && (actor.TacticalNav.IsNavigating || actor.TacticalNav.IsExecutingFacing);
+                bool stuck = now - walker.StartedAt > WalkerTimeoutSeconds;
+                if (!gone && !stuck && (executing || moving))
+                {
+                    continue;
+                }
+
+                Unfreeze(walker);
+                Walkers.RemoveAt(i);
+                _turnWalkSeconds += now - walker.StartedAt;
+                if (actor == _cameraOwner)
+                {
+                    _cameraOwner = null;
+                }
+
+                if (stuck)
+                {
+                    Log.Info("AI walker " + Name(actor) + " timed out; treating it as arrived");
+                    walker.Execution?.Stop(null);
+                }
+
+                Log.Debug("AI arrived: " + Name(actor) + (gone ? " (dead)" : "") + " (" + Walkers.Count + " walking)");
+                if (!gone && StillActing(actor))
+                {
+                    resume.Add(actor);
+                }
+                else if (!gone)
+                {
+                    SafeKillIfOffNav(faction, actor);
+                }
+            }
+        }
+
+        /// <summary>Per frame (TacticalView.Update): hold every other AI walker while an overwatch shot resolves.</summary>
+        internal static void Tick(TacticalView view)
+        {
+            if (Walkers.Count == 0)
+            {
+                return;
+            }
+
+            TacticalActor overwatchTarget = view?.TacticalLevel?.OverwatchTarget;
+            foreach (Walker walker in Walkers)
+            {
+                bool hold = overwatchTarget != null && walker.Actor != overwatchTarget;
+                if (hold && !walker.Frozen)
+                {
+                    walker.Actor?.TimingScale?.AddScale(FreezeScale, walker);
+                    walker.Frozen = true;
+                }
+                else if (!hold && walker.Frozen)
+                {
+                    Unfreeze(walker);
+                }
+            }
+        }
+
+        private static void Unfreeze(Walker walker)
+        {
+            if (walker.Frozen)
+            {
+                walker.Actor?.TimingScale?.RemoveScale(walker);
+                walker.Frozen = false;
+            }
+        }
+
+        internal static void Reset(string reason)
+        {
+            if (Walkers.Count > 0)
+            {
+                Log.Debug("AI walkers cleared: " + reason);
+            }
+
+            foreach (Walker walker in Walkers)
+            {
+                Unfreeze(walker);
+            }
+
+            Walkers.Clear();
+            _cameraOwner = null;
+            _starting = null;
+            IgnoringWalkers = false;
+        }
+
+        private static float _turnWalkSeconds;
+        private static int _turnParallelMoves;
+
+        /// <summary>
+        /// Vanilla waits out every move before the next decision, so each walk costs its full length. Here the loop
+        /// only waits on walkers when it has nothing else to do, when an action other than a move must wait for
+        /// them, and at the end of the turn. Saving = total walking time - time the loop spent waiting on walkers.
+        /// It is an estimate: vanilla's settle after each move and the frame or two between steps aren't counted.
+        /// </summary>
+        private static void LogTimeSaved(TacticalFaction faction, float turnSeconds, float waitedOnWalkers)
+        {
+            if (_turnParallelMoves == 0)
+            {
+                return;
+            }
+
+            float saved = Mathf.Max(0f, _turnWalkSeconds - waitedOnWalkers);
+            float vanilla = turnSeconds + saved;
+            Log.Info("AI turn " + faction.TacticalFactionDef.name + ": " + _turnParallelMoves + " moves started without waiting, "
+                + _turnWalkSeconds.ToString("0.0") + " s of walking, " + waitedOnWalkers.ToString("0.0") + " s spent waiting on walkers. "
+                + "Turn took " + turnSeconds.ToString("0.0") + " s; estimated " + saved.ToString("0.0") + " s saved ("
+                + (vanilla > 0f ? (100f * saved / vanilla).ToString("0") : "0") + "% of an estimated " + vanilla.ToString("0.0") + " s unmodded turn)");
+        }
+
+        // ------------------------------------------------------------------ hooks used by patches
+
+        /// <summary>
+        /// The camera follows one AI walker at a time: the first chased one keeps it until it arrives, and later
+        /// walkers' chases are dropped so the view doesn't jump between them.
+        /// </summary>
+        internal static bool ShouldDropChase(TacticalActorBase chased)
+        {
+            TacticalActor actor = chased as TacticalActor;
+            bool walker = actor != null && (actor == _starting || IsWalker(actor));
+            if (!walker)
+            {
+                return false;
+            }
+
+            if (_cameraOwner == null || !IsWalker(_cameraOwner))
+            {
+                _cameraOwner = actor;
+                return false;
+            }
+
+            return _cameraOwner != actor;
+        }
+
+        /// <summary>
+        /// AIFaction.EvaluateTargets prefix: for actions that move the unit somewhere, drop candidate spots that a
+        /// walking unit is heading for.
+        /// </summary>
+        internal static void FilterReservedTargets(AIAction action, IAIActor evaluated, IList<AIScoredTarget> targets)
+        {
+            if (Walkers.Count == 0 || targets == null || targets.Count == 0 || action == null || !MovesTheUnit(action))
+            {
+                return;
+            }
+
+            TacticalActor self = evaluated as TacticalActor;
+            float selfRadius = self != null ? FootprintRadius(self) : 0.5f;
+            int removed = 0;
+            for (int i = targets.Count - 1; i >= 0; i--)
+            {
+                TacAITarget target = targets[i]?.Target as TacAITarget;
+                if (target == null || !target.IsPosValid)
+                {
+                    continue;
+                }
+
+                foreach (Walker walker in Walkers)
+                {
+                    if (walker.Actor == self)
+                    {
+                        continue;
+                    }
+
+                    Vector3 a = target.Pos;
+                    Vector3 b = walker.Destination;
+                    if (Mathf.Abs(a.y - b.y) > 1.6f)
+                    {
+                        continue;
+                    }
+
+                    a.y = 0f;
+                    b.y = 0f;
+                    if (Vector3.Distance(a, b) < selfRadius + walker.Radius)
+                    {
+                        targets.RemoveAt(i);
+                        removed++;
+                        break;
+                    }
+                }
+            }
+
+            if (removed > 0)
+            {
+                Log.Debug("AI " + Name(self) + " " + action.ActionDef?.name + ": " + removed + " spots reserved by walkers");
+            }
+        }
+
+        private static bool MovesTheUnit(AIAction action)
+        {
+            return action is AIActionMoveToPosition
+                || action is AIActionMoveAndAttack
+                || action is AIActionMoveAndExecuteAbility
+                || action is AIActionMoveAndHeal
+                || action is AIActionMoveAndMindControl
+                || action is AIActionMoveAndEscape
+                || action is AIActionOverwatch;
+        }
+
+        // ------------------------------------------------------------------ helpers
+
+        private static void BecomeEnemyToEnvironmentIfNeeded(TacticalFaction faction, TacticalLevelController level)
+        {
+            if (!ShouldBecomeEnemyToEnvironment(faction))
+            {
+                return;
+            }
+
+            // Same values as vanilla AIUpdateCrt: participant 5, relation 1.
+            TacticalFaction environment = level.GetTacticalFaction((TacMissionParticipant)5);
+            TacticalFaction.SetMutualRelation(faction, environment, (FactionRelation)1);
+            Debug.Log(faction.TacticalFactionDef.GetName() + " became enemy with " + environment?.TacticalFactionDef?.GetName());
+        }
+
+        private static void RaiseActivatedOnce(TacticalActor actor, AIScoredTarget result)
+        {
+            if (result.Action is AIActionEndCharacterTurn || ActivatedRaised.Contains(actor))
+            {
+                return;
+            }
+
+            ActivatedRaised.Add(actor);
+            try
+            {
+                actor.TacActorEventusComponent.RaiseEvent(SharedData.GetSharedDataFromGame(false).SharedSoundEvents.ActorActivated, false, null);
+            }
+            catch (Exception e)
+            {
+                Log.Error("could not raise the activation sound", e);
+            }
+        }
+
+        private static readonly HashSet<TacticalActor> ActivatedRaised = new HashSet<TacticalActor>();
+
+        internal static void ClearTurnMemory()
+        {
+            ActivatedRaised.Clear();
+        }
+
+        private static void TryShowName(TacticalActor actor)
+        {
+            try
+            {
+                actor.TacticalActorView?.ShowNameNotification();
+            }
+            catch (Exception e)
+            {
+                Log.Error("could not show the name notification", e);
+            }
+        }
+
+        private static bool SafeKillIfOffNav(TacticalFaction faction, TacticalActor actor)
+        {
+            try
+            {
+                return actor != null && KillActorIfOffNav(faction, actor);
+            }
+            catch (Exception e)
+            {
+                Log.Error("KillActorIfOffNav failed", e);
+                return false;
+            }
+        }
+
+        private static string ActionName(AIScoredTarget result)
+        {
+            return result?.Action?.ActionDef != null ? result.Action.ActionDef.name : "?";
+        }
+
+        private static string Name(TacticalActorBase actor)
+        {
+            return actor == null ? "(none)" : ConcurrentMoves.Name(actor);
+        }
+
+        private static float FootprintRadius(TacticalActorBase actor)
+        {
+            float radius = 0.5f;
+            try
+            {
+                foreach (Collider collider in actor.GetComponentsInChildren<Collider>())
+                {
+                    if (collider == null || !collider.enabled || collider.isTrigger)
+                    {
+                        continue;
+                    }
+
+                    Vector3 extents = collider.bounds.extents;
+                    radius = Mathf.Max(radius, Mathf.Max(extents.x, extents.z));
+                }
+            }
+            catch
+            {
+            }
+
+            return Mathf.Clamp(radius, 0.5f, 2.5f);
+        }
+
+        private static AccessTools.FieldRef<TacticalFaction, T> SafeFieldRef<T>(string name)
+        {
+            try
+            {
+                return AccessTools.FieldRefAccess<TacticalFaction, T>(name);
+            }
+            catch (Exception e)
+            {
+                Log.Error("TacticalFaction." + name + " not found; simultaneous AI moves are off", e);
+                return null;
+            }
+        }
+
+        private static T SafeDelegate<T>(string name) where T : Delegate
+        {
+            try
+            {
+                return AccessTools.MethodDelegate<T>(AccessTools.Method(typeof(TacticalFaction), name));
+            }
+            catch (Exception e)
+            {
+                Log.Error("TacticalFaction." + name + " not found; simultaneous AI moves are off", e);
+                return null;
+            }
+        }
+    }
+}
