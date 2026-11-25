@@ -295,6 +295,7 @@
     <Compile Include="TFTVTacticalTempo\TacticalTempoSettings.cs" />
     <Compile Include="TFTVUI\Common\TFTVOptionsTab.cs" />
     <Compile Include="TFTVUI\Common\TFTVOptionsTabRows.cs" />
+    <Compile Include="TFTVAIAttackTargetFallback.cs" />
     <Compile Include="TFTVSuppression\TFTVSuppression.cs" />
     <Compile Include="TFTVSuppression\TFTVSuppressionAI.cs" />
     <Compile Include="TFTVSuppression\TFTVLimbHitMalus.cs" />

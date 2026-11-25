@@ -34,6 +34,28 @@ namespace TFTV.TFTVTacticalTempo
     internal static class AIMoves
     {
         private const float WalkerTimeoutSeconds = 45f;
+
+        /// <summary>How long the loop waits for a started move to get going before treating it as a no-op.</summary>
+        private const float MoveStartSeconds = 1f;
+
+        /// <summary>
+        /// Evaluations in a row that leave a unit's position and AP unchanged before the loop stops asking it. Vanilla
+        /// has no such guard; it is a backstop against a decision loop that never ends the turn.
+        /// </summary>
+        private const int MaxStalls = 4;
+
+        /// <summary>Hard cap on decisions per unit per turn, for the same reason.</summary>
+        private const int MaxDecisionsPerActor = 60;
+
+        private sealed class Progress
+        {
+            internal Vector3 Pos;
+            internal float AP;
+            internal int Stalls;
+            internal int Decisions;
+        }
+
+        private static readonly Dictionary<TacticalActor, Progress> TurnProgress = new Dictionary<TacticalActor, Progress>();
         private const float FreezeScale = 0.0001f;
 
         private sealed class Walker
@@ -102,6 +124,7 @@ namespace TFTV.TFTVTacticalTempo
             Timing timing = level.Timing;
             Reset("AI turn start");
             ClearTurnMemory();
+            TurnProgress.Clear();
             float turnStartedAt = Time.realtimeSinceStartup;
             _turnWalkSeconds = 0f;
             _turnParallelMoves = 0;
@@ -164,6 +187,12 @@ namespace TFTV.TFTVTacticalTempo
                     continue;
                 }
 
+                if (GivingUp(actor))
+                {
+                    FinishActor(faction, actor);
+                    continue;
+                }
+
                 SetIsAIActing(faction, true);
                 if (reported.Add(actor))
                 {
@@ -182,7 +211,8 @@ namespace TFTV.TFTVTacticalTempo
                 {
                     yield return timing.Call(AIFactionRef(faction).EvaluateActionsAsync(new IAIActor[] { actor }, faction, null), null);
                     result = level.IsGameOver ? null : AIFactionRef(faction).EvaluationResult;
-                    if (result == null || Walkers.Count == 0 || IsPlainMove(result))
+                    // A plain move runs alongside the walkers; ending the turn doesn't depend on where they end up.
+                    if (result == null || Walkers.Count == 0 || IsPlainMove(result) || IsEndTurn(result))
                     {
                         break;
                     }
@@ -221,8 +251,42 @@ namespace TFTV.TFTVTacticalTempo
 
                 if (IsPlainMove(result) && TacticalTempoMain.Settings.AISimultaneousMoves && level.OverwatchTarget == null)
                 {
-                    StartWalker(timing, actor, result);
-                    yield return NextUpdate.NextFrame;
+                    Vector3 from = actor.Pos;
+                    Walker walker = StartWalker(timing, actor, result);
+
+                    // A move can end at once without moving: TFTV's Art of Crab keeps a unit low on AP in place when
+                    // the spot has no cover, and vanilla's Execute then marks the action invalid for the NEXT
+                    // evaluation only. Vanilla always evaluates the same unit next, so it picks something else (often
+                    // ending its turn). Here another unit would be evaluated in between and use up that mark, and the
+                    // two would pick the same no-op moves forever. So: wait for the move to get going, and if it ended
+                    // without moving, take it back and evaluate this unit again straight away.
+                    float startWait = Time.realtimeSinceStartup;
+                    while (!walker.Done && !actor.TacticalNav.IsNavigating && !level.IsGameOver
+                        && Time.realtimeSinceStartup - startWait < MoveStartSeconds)
+                    {
+                        yield return NextUpdate.NextFrame;
+                    }
+
+                    if (walker.Done && !actor.TacticalNav.IsNavigating && (actor.Pos - from).sqrMagnitude < 0.01f)
+                    {
+                        Walkers.Remove(walker);
+                        _turnParallelMoves--;
+                        if (actor == _cameraOwner)
+                        {
+                            _cameraOwner = null;
+                        }
+
+                        Log.Debug("AI " + Name(actor) + ": " + ActionName(result) + " ended without moving; deciding again");
+                        if (StillActing(actor))
+                        {
+                            resume.Insert(0, actor);
+                        }
+                        else
+                        {
+                            FinishActor(faction, actor);
+                        }
+                    }
+
                     continue;
                 }
 
@@ -273,6 +337,40 @@ namespace TFTV.TFTVTacticalTempo
             }
         }
 
+        /// <summary>
+        /// Counts decisions per unit and how many in a row left it where it was with the same AP. True when the loop
+        /// should stop asking this unit for the rest of the turn.
+        /// </summary>
+        private static bool GivingUp(TacticalActor actor)
+        {
+            float ap = actor.CharacterStats?.ActionPoints != null ? (float)actor.CharacterStats.ActionPoints : 0f;
+            if (!TurnProgress.TryGetValue(actor, out Progress progress))
+            {
+                TurnProgress[actor] = new Progress { Pos = actor.Pos, AP = ap, Decisions = 1 };
+                return false;
+            }
+
+            progress.Decisions++;
+            bool unchanged = (actor.Pos - progress.Pos).sqrMagnitude < 0.01f && Mathf.Abs(ap - progress.AP) < 0.001f;
+            progress.Stalls = unchanged ? progress.Stalls + 1 : 0;
+            progress.Pos = actor.Pos;
+            progress.AP = ap;
+
+            if (progress.Stalls >= MaxStalls || progress.Decisions > MaxDecisionsPerActor)
+            {
+                Log.Info("AI " + Name(actor) + ": stopped deciding for this turn (" + progress.Decisions + " decisions, "
+                    + progress.Stalls + " in a row changed nothing)");
+                return true;
+            }
+
+            return false;
+        }
+
+        private static bool IsEndTurn(AIScoredTarget result)
+        {
+            return result?.Action is AIActionEndCharacterTurn;
+        }
+
         private static bool StillActing(TacticalActor actor)
         {
             if (actor == null || !actor.IsActive)
@@ -320,7 +418,7 @@ namespace TFTV.TFTVTacticalTempo
 
         // ------------------------------------------------------------------ walkers
 
-        private static void StartWalker(Timing timing, TacticalActor actor, AIScoredTarget result)
+        private static Walker StartWalker(Timing timing, TacticalActor actor, AIScoredTarget result)
         {
             Vector3 destination = (result.Target as TacAITarget)?.Pos ?? actor.Pos;
             Walker walker = new Walker
@@ -344,6 +442,7 @@ namespace TFTV.TFTVTacticalTempo
             }
 
             Log.Debug("AI walking: " + Name(actor) + " -> " + destination + " (" + Walkers.Count + " walking)");
+            return walker;
         }
 
         private static IEnumerator<NextUpdate> RunAndFlag(Timing timing, IEnumerator<NextUpdate> execute, Walker walker)

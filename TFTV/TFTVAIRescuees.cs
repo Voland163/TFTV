@@ -61,7 +61,18 @@ namespace TFTV
 
             /// <summary>Like Stances' hold: above Overwatch and the watch, below any shot.</summary>
             private const float TakePositionWeight = 20f;
-            private const float TakePositionZoneRange = 0.5f;
+            /// <summary>
+            /// The whole move. Spots beyond <see cref="NearShare"/> of the AP left only count for a haven defender, and only
+            /// as a real firing post: a sniper in a basement sat blind behind high cover for four turns with an Arthron
+            /// 12 m away, because no post lay within half its move (tester 2026-11-24).
+            /// </summary>
+            private const float TakePositionZoneRange = 1f;
+
+            /// <summary>The share of the AP left within which every kind of defensive spot counts (the old zone range).</summary>
+            private const float NearShare = 0.5f;
+
+            /// <summary>A far post costs the shot this turn, so it scores a little under a near one.</summary>
+            private const float FarPostFactor = 0.9f;
 
             /// <summary>A spot to move to must be at least this good a firing post: a step-out from high cover or a lane over low cover.</summary>
             private const float MinPost = 0.85f;
@@ -361,7 +372,7 @@ namespace TFTV
                     }
                     else if (def == _defensiveSpotDef)
                     {
-                        score = DefensiveSpot(actor, target.Pos);
+                        score = DefensiveSpot(actor, target.Pos, target.PathLength);
                     }
                     else if (def == _returnSpotDef)
                     {
@@ -547,9 +558,21 @@ namespace TFTV
             /// standing in the open: a heavy whose shot cost most of its AP stood exposed and blind for a whole mission
             /// (2026-11-19). The current spot scores the better of the two, never under <see cref="StayFloor"/>.
             /// </summary>
-            private static float DefensiveSpot(TacticalActor actor, Vector3 pos)
+            private static float DefensiveSpot(TacticalActor actor, Vector3 pos, float pathLength)
             {
                 bool closingIn = IsClosingIn(actor);
+
+                if (!Stances.IsOwnTile(actor, pos) && pathLength > NearShare * (float)actor.CharacterStats.ActionPoints + 0.01f)
+                {
+                    // Beyond half the move: only a haven defender, only to a firing post, and never across an overwatch.
+                    if (closingIn || !IsHavenDefender(actor) || Stances.CrossesOverwatch(actor, pos))
+                    {
+                        return 0f;
+                    }
+
+                    float farPost = Post(actor, pos);
+                    return farPost >= MinPost ? farPost * MoveAwayFactor * FarPostFactor : 0f;
+                }
 
                 if (Stances.IsOwnTile(actor, pos))
                 {
