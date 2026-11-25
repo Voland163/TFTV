@@ -39,6 +39,9 @@ namespace TFTV.TFTVTacticalTempo
 
             float now = Time.time;
             Reactions[actor] = new Reaction { StartedAt = now, Until = now + clip.length + BlendSeconds };
+
+            // Idles held through an attack: a unit that is hit plays its reaction.
+            IdleFreeze.OnHurt(actor);
         }
 
         internal static bool IsReacting(TacticalActor actor)

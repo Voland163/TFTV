@@ -70,6 +70,9 @@ namespace TFTV.TFTVTacticalTempo
         private const float BulletImpactRampSeconds = 0.6f;
 
         private static Shot _shot;
+
+        /// <summary>A move or bullet shot is on screen.</summary>
+        internal static bool Busy => _shot != Shot.None;
         private static Camera _camera;
         private static bool _hooked;
 
@@ -90,6 +93,39 @@ namespace TFTV.TFTVTacticalTempo
         private static TacticalActor _mover;
         private static TacticalAbility _moveAbility;
         private static float _moverScale = 1f;
+        private static Vector3 _moveDestination;
+        private static Vector3 _lastMoverPos;
+        private static Vector3 _travelDir;
+        private static bool _moveYawReady;
+        private static float _moveYaw;
+        private static float _moveYawVelocity;
+        private static float _moveYawOffset;
+
+        /// <summary>
+        /// Move shot: the camera turns at most this fast. Steering by the body's facing swung it a quarter turn at every
+        /// corner of the path, and round from the tactical view to behind the soldier at the start (playtest 2026-11-25).
+        /// </summary>
+        private const float MoveCamMaxYawSpeed = 55f;
+        private const float MoveCamYawSmoothSeconds = 0.7f;
+
+        /// <summary>Seconds over which the direction of travel is averaged; a path's zig-zags don't turn the camera.</summary>
+        private const float MoveCamTravelSmoothSeconds = 0.6f;
+
+        /// <summary>
+        /// When travel runs more than this far from where the player was looking, the shot is taken from a three-quarter
+        /// side angle (<see cref="MoveCamSideAngle"/>) on the near side instead of from straight behind.
+        /// </summary>
+        private const float MoveCamBehindLimit = 100f;
+        private const float MoveCamSideAngle = 65f;
+
+        /// <summary>
+        /// Bullet shot: shorter flights aren't followed. Point-blank shots (2-5 m) were a cut in and straight back out at
+        /// the slowest time scale (playtest 2026-11-25).
+        /// </summary>
+        private const float BulletMinDistance = 8f;
+
+        /// <summary>Which side of the bullet the camera rides: the side the game camera was on, so the cut keeps screen direction.</summary>
+        private static float _bulletSide = 1f;
 
         // A followed bullet (bullet shot and the cinematic's flight)
         private static Projectile _bullet;
@@ -202,6 +238,13 @@ namespace TFTV.TFTVTacticalTempo
             _mover = actor;
             _moveAbility = ability;
             _moverScale = HeightScale(actor);
+            _moveDestination = target.PositionToApply;
+            _lastMoverPos = actor.Pos;
+            _travelDir = to - from;
+            _travelDir = _travelDir.sqrMagnitude > 1e-4f ? _travelDir.normalized : FlatForward(actor.transform);
+            _moveYawReady = false;
+            _moveYawVelocity = 0f;
+            _moveYawOffset = 0f;
             Begin(Shot.Move);
             Log.Debug("move shot: " + ConcurrentMoves.Name(actor) + ", " + distance.ToString("0.0") + " m");
             return true;
@@ -214,26 +257,59 @@ namespace TFTV.TFTVTacticalTempo
                 return false;
             }
 
-            Transform t = _mover.transform;
-            Vector3 feet = t.position;
-            Vector3 forward = t.forward;
-            forward.y = 0f;
-            if (forward.sqrMagnitude < 1e-4f)
+            Vector3 feet = _mover.transform.position;
+
+            // Direction of travel, averaged: the body's facing turns sharply at every corner and during the start and
+            // stop animations, and a camera hung off it orbited the soldier.
+            Vector3 step = feet - _lastMoverPos;
+            step.y = 0f;
+            _lastMoverPos = feet;
+            if (step.sqrMagnitude > 1e-6f && dt > 0f)
             {
-                forward = Vector3.forward;
+                _travelDir = Vector3.Lerp(_travelDir, step.normalized, 1f - Mathf.Exp(-dt / MoveCamTravelSmoothSeconds));
             }
 
-            forward.Normalize();
+            // Lean toward the destination too, so a path that weaves round obstacles doesn't weave the camera.
+            Vector3 toDestination = _moveDestination - feet;
+            toDestination.y = 0f;
+            Vector3 heading = _travelDir;
+            if (toDestination.sqrMagnitude > 2.25f)
+            {
+                heading += toDestination.normalized * 0.6f;
+            }
+
+            heading.y = 0f;
+            if (heading.sqrMagnitude < 1e-4f)
+            {
+                heading = FlatForward(_mover.transform);
+            }
+
+            heading.Normalize();
+            float travelYaw = Mathf.Atan2(heading.x, heading.z) * Mathf.Rad2Deg;
+
+            if (!_moveYawReady)
+            {
+                // Start from where the player was looking and turn from there, never more than a three-quarter turn.
+                Vector3 look = _camRot * Vector3.forward;
+                _moveYaw = Mathf.Atan2(look.x, look.z) * Mathf.Rad2Deg;
+                float off = Mathf.DeltaAngle(_moveYaw, travelYaw);
+                _moveYawOffset = Mathf.Abs(off) > MoveCamBehindLimit ? (off > 0f ? -MoveCamSideAngle : MoveCamSideAngle) : 0f;
+                _moveYawReady = true;
+            }
+
+            _moveYaw = Mathf.SmoothDampAngle(_moveYaw, travelYaw + _moveYawOffset, ref _moveYawVelocity, MoveCamYawSmoothSeconds, MoveCamMaxYawSpeed, dt);
+
+            Vector3 forward = Quaternion.Euler(0f, _moveYaw, 0f) * Vector3.forward;
             Vector3 right = Vector3.Cross(Vector3.up, forward);
             float s = _moverScale;
 
             Vector3 pivot = feet + Vector3.up * (1.5f * s);
-            Vector3 desired = feet - forward * (3.2f * s) + Vector3.up * (2.0f * s) + right * (0.75f * s);
+            Vector3 desired = feet - forward * (3.6f * s) + Vector3.up * (2.3f * s) + right * (0.8f * s);
             desired = PullInFrontOfWalls(pivot, desired);
-            Vector3 lookAt = feet + forward * (5f * s) + Vector3.up * (1.1f * s);
+            Vector3 lookAt = feet + heading * (3f * s) + Vector3.up * (1.0f * s);
 
-            _camPos = Vector3.SmoothDamp(_camPos, desired, ref _camVelocity, 0.3f, Mathf.Infinity, dt);
-            _camRot = Quaternion.Slerp(_camRot, LookFrom(_camPos, lookAt), 1f - Mathf.Exp(-6f * dt));
+            _camPos = Vector3.SmoothDamp(_camPos, desired, ref _camVelocity, 0.35f, Mathf.Infinity, dt);
+            _camRot = Quaternion.Slerp(_camRot, LookFrom(_camPos, lookAt), 1f - Mathf.Exp(-4f * dt));
             return true;
         }
 
@@ -341,6 +417,13 @@ namespace TFTV.TFTVTacticalTempo
             Vector3 focus = BodyCentre(record.Target);
             if (!WorthFollowing(trajectory, shooter, record.Target, focus, out float interestDistance, out Vector3 focusPoint))
             {
+                return;
+            }
+
+            if (interestDistance < BulletMinDistance)
+            {
+                record.Eligible = false;
+                Log.Debug("bullet shot skipped: " + interestDistance.ToString("0.0") + " m is too short to follow");
                 return;
             }
 
@@ -585,6 +668,16 @@ namespace TFTV.TFTVTacticalTempo
             }
 
             _bulletDir.Normalize();
+
+            // Ride on the side of the flight the game camera is on, so the cut in (and back out) doesn't flip the
+            // screen direction of the shot.
+            _bulletSide = 1f;
+            if (_camera != null)
+            {
+                trajectory.Sample(0f, out Vector3 muzzle, out _);
+                Vector3 side = Vector3.Cross(Vector3.up, _bulletDir);
+                _bulletSide = Vector3.Dot(side, _camera.transform.position - muzzle) >= 0f ? 1f : -1f;
+            }
         }
 
         /// <summary>
@@ -639,7 +732,7 @@ namespace TFTV.TFTVTacticalTempo
             Vector3 side = Vector3.Cross(Vector3.up, _bulletDir);
             side = side.sqrMagnitude < 1e-4f ? Vector3.right : side.normalized;
 
-            _camPos = position - _bulletDir * 1.1f + Vector3.up * 0.22f + side * 0.3f;
+            _camPos = position - _bulletDir * 1.1f + Vector3.up * 0.22f + side * (0.3f * _bulletSide);
             _camRot = LookFrom(_camPos, position + _bulletDir * 4f);
             return true;
         }
@@ -724,14 +817,15 @@ namespace TFTV.TFTVTacticalTempo
                 return show;
             }
 
-            // Landed: back off a little and look at the impact in slow motion, then let time speed back up.
+            // Landed: back off along the line of flight and look at the impact in slow motion, then let time speed back
+            // up. Staying on the flight's side and line keeps the camera from swinging round after the hit.
             Vector3 back = Vector3.Cross(Vector3.up, _bulletDir);
             if (back.sqrMagnitude < 1e-4f)
             {
                 back = Vector3.right;
             }
 
-            Vector3 desired = _focusPoint - _bulletDir * 2.8f + Vector3.up * 0.7f + back.normalized * 0.9f;
+            Vector3 desired = _focusPoint - _bulletDir * 2.8f + Vector3.up * 0.7f + back.normalized * (0.45f * _bulletSide);
             _camPos = Vector3.SmoothDamp(_camPos, desired, ref _camVelocity, 0.35f, Mathf.Infinity, dt);
             _camRot = Quaternion.Slerp(_camRot, LookFrom(_camPos, _focusPoint), 1f - Mathf.Exp(-8f * dt));
 

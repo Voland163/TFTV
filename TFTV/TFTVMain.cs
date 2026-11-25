@@ -96,7 +96,7 @@ namespace TFTV
                 /// PhoenixGame is accessible at any time.
                 PhoenixGame game = GetGame();
 
-                string version = $"TFTV 1.0, Internal Beta 20261125  v{MetaData.Version}";
+                string version = $"TFTV 1.0, Internal Beta 20261126  v{MetaData.Version}";
 
                 //AIRCRAFT REWORK
 

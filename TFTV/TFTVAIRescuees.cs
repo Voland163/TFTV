@@ -786,6 +786,14 @@ namespace TFTV
                     return false;
                 }
 
+                // It already fired this turn: what is left is getting out of sight (fall back, return), not a post for a
+                // shot it can't afford. An Anu priest stepped out of high cover to a post after its shot and the fall
+                // back walked it straight back (playtest 2026-11-25).
+                if (PeekAndFallBackAI.HasShotThisTurn(actor))
+                {
+                    return false;
+                }
+
                 // Closing in, a long shot it has from here (a shotgun at 30 m) doesn't hold it back.
                 if (IsClosingIn(actor))
                 {

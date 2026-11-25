@@ -85,6 +85,25 @@ namespace TFTV.TFTVTacticalTempo
                     Log.Error("action cam tick failed", e);
                     ActionCam.Stop("tick error");
                 }
+
+                try
+                {
+                    AIThinkBudget.Tick(__instance);
+                }
+                catch (Exception e)
+                {
+                    Log.Error("AI think budget tick failed", e);
+                }
+
+                try
+                {
+                    TFTVBashAnimProbe.Tick();
+                }
+                catch (Exception e)
+                {
+                    Log.Error("bash probe tick failed", e);
+                    TFTVBashAnimProbe.Clear();
+                }
             }
         }
 
@@ -100,7 +119,9 @@ namespace TFTV.TFTVTacticalTempo
 
             private static IEnumerable<MethodBase> TargetMethods()
             {
-                foreach (string name in new[] { "OnAbilitySelected", "ActivateAttackAbilityState", "OnEquipmentSelected", "OnContextualItemSelected" })
+                // ShowContextualMenuForMove/ForActor: the MOVE (or attack) menu a click opens over a tile or a unit.
+                foreach (string name in new[] { "OnAbilitySelected", "ActivateAttackAbilityState", "OnEquipmentSelected", "OnContextualItemSelected",
+                    "ShowContextualMenuForMove", "ShowContextualMenuForActor" })
                 {
                     MethodInfo method = AccessTools.Method(ConcurrentMoves.CharacterSelectedType, name);
                     if (method != null)
@@ -231,6 +252,28 @@ namespace TFTV.TFTVTacticalTempo
                 {
                     Log.Error("walker chase gate failed", e);
                 }
+            }
+        }
+
+        /// <summary>
+        /// While a soldier walks, the view keeps asking its move ability for targets (hover, the squad's AP refresh).
+        /// The game logs "GetTargetsData() shouldn't be called while X is executing abilities. This will invalidate the
+        /// situation cache at wrong time" and caches the move area mid-walk: after arriving, the soldier's remaining AP
+        /// only reached tiles around where it started, so it could step back but not on (playtest 2026-11-25). A walker
+        /// has no move targets until it arrives; the area is worked out afresh from where it stands.
+        /// </summary>
+        [HarmonyPatch(typeof(MoveAbility), nameof(MoveAbility.GetTargetsData))]
+        internal static class WalkerMoveTargetsGate
+        {
+            private static bool Prefix(MoveAbility __instance, ref IEnumerable<MoveAbilityTargetData> __result)
+            {
+                if (!ConcurrentMoves.AnyWalking || !ConcurrentMoves.IsWalking(__instance?.TacticalActor))
+                {
+                    return true;
+                }
+
+                __result = new List<MoveAbilityTargetData>();
+                return false;
             }
         }
 

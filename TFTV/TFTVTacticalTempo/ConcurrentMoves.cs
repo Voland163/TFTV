@@ -60,6 +60,8 @@ namespace TFTV.TFTVTacticalTempo
             AccessTools.Field(typeof(SceneViewElement), "Ability");
         private static readonly MethodInfo ContextGetter =
             AccessTools.PropertyGetter(typeof(TacticalViewState), "Context");
+        private static readonly MethodInfo WaitingForAbilitiesMethod =
+            AccessTools.Method(typeof(TacticalView), "IsWaitingForActiveAndQueuedAbilitiesAndMapUpdate");
 
         /// <summary>UIStateCharacterSelected is internal to the game assembly, so it is only known by name.</summary>
         internal static readonly Type CharacterSelectedType =
@@ -67,6 +69,9 @@ namespace TFTV.TFTVTacticalTempo
 
         internal static bool IsCharacterSelected(TacticalViewState state) =>
             state != null && CharacterSelectedType != null && CharacterSelectedType.IsInstanceOfType(state);
+
+        private static readonly MethodInfo CloseContextualMenuMethod =
+            CharacterSelectedType != null ? AccessTools.Method(CharacterSelectedType, "CloseContextualMenu") : null;
 
         internal static TacticalView ViewOf(TacticalViewState state)
         {
@@ -174,7 +179,7 @@ namespace TFTV.TFTVTacticalTempo
 
             if (plainPlayerMove && TacticalTempoMain.Settings.SimultaneousMoves && !LevelBusy(view))
             {
-                StartWalker(view, actor, ability, target);
+                StartWalker(state, view, actor, ability, target);
                 return false;
             }
 
@@ -228,8 +233,12 @@ namespace TFTV.TFTVTacticalTempo
                 || (view.Map != null && view.Map.IsMapUpdateInProgress);
         }
 
-        private static void StartWalker(TacticalView view, TacticalActor actor, TacticalAbility ability, TacticalAbilityTarget target)
+        private static void StartWalker(TacticalViewState state, TacticalView view, TacticalActor actor, TacticalAbility ability, TacticalAbilityTarget target)
         {
+            // A move is ordered in two clicks: the first opens the MOVE menu over the tile, the second (or a click
+            // on the menu) confirms. Vanilla closes the menu by leaving the state; a simultaneous move stays in it.
+            CloseMoveMenu(state);
+
             // The camera director may pick its move-chase camera inside Activate, before the walker is listed.
             _startingWalker = actor;
             try
@@ -292,6 +301,48 @@ namespace TFTV.TFTVTacticalTempo
             catch (Exception e)
             {
                 Log.Error("could not clear the move hints", e);
+            }
+        }
+
+        private static void CloseMoveMenu(TacticalViewState state)
+        {
+            try
+            {
+                if (IsCharacterSelected(state) && CloseContextualMenuMethod != null)
+                {
+                    CloseContextualMenuMethod.Invoke(state, new object[] { false });
+                }
+            }
+            catch (Exception e)
+            {
+                Log.Error("could not close the move menu", e);
+            }
+        }
+
+        /// <summary>
+        /// Nothing left for vanilla's waiting state to wait for: no ability running or queued, no map update, the
+        /// camera director idle. Then the selection can be rebuilt in place, without the HUD going away for a frame.
+        /// </summary>
+        private static bool CanRefreshInPlace(TacticalView view)
+        {
+            try
+            {
+                if (LevelBusy(view) || WaitingForAbilitiesMethod == null)
+                {
+                    return false;
+                }
+
+                if (view.CameraDirector != null && view.CameraDirector.Busy)
+                {
+                    return false;
+                }
+
+                return !(bool)WaitingForAbilitiesMethod.Invoke(view, null);
+            }
+            catch (Exception e)
+            {
+                Log.Error("could not check whether the view is busy", e);
+                return false;
             }
         }
 
@@ -531,14 +582,17 @@ namespace TFTV.TFTVTacticalTempo
                     return;
                 }
 
-                if (Walkers.Count == 0)
+                if (Walkers.Count == 0 && !CanRefreshInPlace(view))
                 {
-                    // Same path as a vanilla move ending: wait for leftovers, then UIStateInitial re-selects.
+                    // Something is still running (a reaction shot, a map update): the vanilla way, wait for it, then
+                    // UIStateInitial re-selects. Waiting hides the HUD, so it is only used when needed.
+                    Log.Debug("view waits after " + Name(walker.Actor) + "'s move: something is still running");
                     SwitchToStateMethod.Invoke(current, new object[] { new UIStateWaiting(null), StateStackAction.ClearStackAndPush });
                 }
                 else
                 {
-                    // Others are still walking, so don't lock the view. Rebuild the selection (no camera chase).
+                    // Nothing to wait for, or others are still walking: rebuild the selection in place (no camera
+                    // chase, the HUD stays up).
                     view.ResetCharacterSelectedState();
                 }
             }

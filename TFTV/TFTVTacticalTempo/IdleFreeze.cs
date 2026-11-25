@@ -18,8 +18,11 @@ namespace TFTV.TFTVTacticalTempo
     /// colliders. While an attack targeting state is on top of the view (UIStateShoot and its free-aim subclasses,
     /// or UIStateAbilitySelected with a shot, melee bash, damage effect or psychic scream), every unit except the
     /// one aiming has each Animator layer snapped to the start of its current state and its Animator stopped
-    /// (speed 0). Leaving the state restores the saved speed (updated if the game re-synced it meanwhile), so the idles carry on
-    /// from that same first frame: the pose when the shot lands no longer depends on when the player clicked.
+    /// (speed 0). Confirming the attack keeps them frozen while it plays out (the view waits in UIStateWaiting and the
+    /// attacker runs a non-idle ability); a unit that is hit, dies or starts an action of its own (return fire) is let
+    /// go at once. When the attack is over, or the targeting is cancelled, the saved speed is restored (updated if the
+    /// game re-synced it meanwhile), so the idles carry on from that same first frame: the pose when the shot lands no
+    /// longer depends on when the player clicked, and nobody starts moving as the shooting begins.
     ///
     /// Units that are moving (simultaneous walkers included) are left alone.
     /// </summary>
@@ -41,15 +44,39 @@ namespace TFTV.TFTVTacticalTempo
 
         internal static bool Active => FrozenActors.Count > 0;
 
+        /// <summary>After the attack is confirmed: how long the view may take to start it, and the longest hold.</summary>
+        private const float AttackStartGraceSeconds = 0.5f;
+        private const float MaxAttackHoldSeconds = 20f;
+
+        private static readonly Type WaitingStateType = AccessTools.TypeByName("PhoenixPoint.Tactical.View.ViewStates.UIStateWaiting");
+
         private static bool _freezing;
+
+        /// <summary>The unit that was aiming; while its attack plays out the others stay frozen.</summary>
+        private static TacticalActor _attacker;
+        private static bool _holdingAttack;
+        private static bool _attackSeen;
+        private static float _attackConfirmedAt;
 
         /// <summary>Per frame (TacticalView.Update).</summary>
         internal static void Tick(TacticalView view)
         {
-            bool want = TacticalTempoMain.Settings.FreezeIdleWhileAiming && view != null && IsAttackTargeting(CurrentState(view));
-            if (!want)
+            TacticalViewState state = view != null ? CurrentState(view) : null;
+            bool targeting = TacticalTempoMain.Settings.FreezeIdleWhileAiming && view != null && IsAttackTargeting(state);
+
+            if (targeting)
             {
-                if (_freezing || FrozenActors.Count > 0)
+                _attacker = view.SelectedActor;
+                _holdingAttack = false;
+            }
+            else if (FrozenActors.Count > 0 && !HoldThroughAttack(state))
+            {
+                Release(_holdingAttack ? "attack over" : "left attack targeting");
+                return;
+            }
+            else if (FrozenActors.Count == 0)
+            {
+                if (_freezing)
                 {
                     Release("left attack targeting");
                 }
@@ -58,11 +85,12 @@ namespace TFTV.TFTVTacticalTempo
             }
 
             // Hold the frozen ones: something may have re-synced an animator's speed (a timing scale change), and a
-            // unit that started moving or died must be let go.
+            // unit that started moving, died, was hit or started an action (return fire) must be let go.
             List<TacticalActor> release = null;
             foreach (Frozen frozen in FrozenActors.Values)
             {
-                if (frozen.Actor == null || frozen.Animator == null || frozen.Actor.IsDead || IsMoving(frozen.Actor))
+                if (frozen.Actor == null || frozen.Animator == null || frozen.Actor.IsDead || IsMoving(frozen.Actor)
+                    || (_holdingAttack && (HurtReactions.IsReacting(frozen.Actor) || IsActing(frozen.Actor))))
                 {
                     (release ?? (release = new List<TacticalActor>())).Add(frozen.Actor);
                     continue;
@@ -79,13 +107,13 @@ namespace TFTV.TFTVTacticalTempo
             {
                 foreach (TacticalActor actor in release)
                 {
-                    if (actor != null && FrozenActors.TryGetValue(actor, out Frozen frozen))
-                    {
-                        Unfreeze(frozen);
-                    }
-
-                    FrozenActors.Remove(actor);
+                    LetGo(actor);
                 }
+            }
+
+            if (!targeting)
+            {
+                return;
             }
 
             // Freeze whoever is idling and not yet frozen. Units still playing a hit reaction (the follow-up shot
@@ -97,6 +125,81 @@ namespace TFTV.TFTVTacticalTempo
             }
 
             _freezing = true;
+        }
+
+        /// <summary>
+        /// The idles stay frozen while the confirmed attack plays out, so nobody starts moving the moment the shooting
+        /// begins (playtest 2026-11-25: Tritons coming to life as the Armadillo opened fire). The view goes to
+        /// UIStateWaiting while the attack runs; cancelling the targeting goes anywhere else and lets go at once.
+        /// </summary>
+        private static bool HoldThroughAttack(TacticalViewState state)
+        {
+            if (_attacker == null || WaitingStateType == null || state == null || !WaitingStateType.IsInstanceOfType(state))
+            {
+                return false;
+            }
+
+            float now = Time.realtimeSinceStartup;
+            if (!_holdingAttack)
+            {
+                _holdingAttack = true;
+                _attackSeen = false;
+                _attackConfirmedAt = now;
+                Log.Debug("idles held through " + ConcurrentMoves.Name(_attacker) + "'s attack: " + FrozenActors.Count + " units");
+            }
+
+            if (now - _attackConfirmedAt > MaxAttackHoldSeconds)
+            {
+                return false;
+            }
+
+            if (IsActing(_attacker))
+            {
+                _attackSeen = true;
+                return true;
+            }
+
+            // Not started yet (the first frame or two), or over.
+            return !_attackSeen && now - _attackConfirmedAt < AttackStartGraceSeconds;
+        }
+
+        /// <summary>Running an ability other than its idle: an attack, return fire, a reaction.</summary>
+        private static bool IsActing(TacticalActor actor)
+        {
+            List<TacticalAbility> executing = actor?.ExecutingAbilities;
+            if (executing == null)
+            {
+                return false;
+            }
+
+            foreach (TacticalAbility ability in executing)
+            {
+                if (ability != null && !(ability is IdleAbility))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        /// <summary>A hit lands on a frozen unit: let it go now so its hurt reaction plays.</summary>
+        internal static void OnHurt(TacticalActor actor)
+        {
+            if (actor != null && FrozenActors.ContainsKey(actor))
+            {
+                LetGo(actor);
+            }
+        }
+
+        private static void LetGo(TacticalActor actor)
+        {
+            if (actor != null && FrozenActors.TryGetValue(actor, out Frozen frozen))
+            {
+                Unfreeze(frozen);
+            }
+
+            FrozenActors.Remove(actor);
         }
 
         /// <summary>TacticalView.CurrentState throws while the level is still loading (no state stack yet).</summary>
@@ -247,6 +350,8 @@ namespace TFTV.TFTVTacticalTempo
         internal static void Release(string reason)
         {
             _freezing = false;
+            _holdingAttack = false;
+            _attacker = null;
             if (FrozenActors.Count == 0)
             {
                 return;

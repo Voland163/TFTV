@@ -99,6 +99,8 @@ namespace TFTV
                         }
 
                     }
+
+                    KeepEnemiesOffTheVIP(controller);
                 }
             }
 
@@ -106,6 +108,79 @@ namespace TFTV
             {
                 TFTVLogger.Error(e);
                 throw;
+            }
+        }
+
+        /// <summary>
+        /// The VIP waits on the neutral faction (the mission's Environment participant) until convinced. At start and
+        /// on load every non-player side that is hostile to it is made neutral again: wild beasts are hostile to all
+        /// by default, and a save made after the enemy turned on the environment (see the patch below) would keep it.
+        /// Once convinced he joins Phoenix and is a target like any soldier.
+        /// </summary>
+        private static void KeepEnemiesOffTheVIP(TacticalLevelController controller)
+        {
+            try
+            {
+                if (!controller.Factions.Any(f => f.Faction?.FactionDef != null && f.Faction.FactionDef.MatchesShortName("neut")))
+                {
+                    return;
+                }
+
+                TacticalFaction neutral = controller.GetFactionByCommandName("neut");
+
+                foreach (TacticalFaction faction in controller.Factions)
+                {
+                    if (faction == neutral || faction.IsControlledByPlayer || faction.GetRelationTo(neutral) != FactionRelation.Enemy)
+                    {
+                        continue;
+                    }
+
+                    TacticalFaction.SetMutualRelation(faction, neutral, FactionRelation.Neutral);
+                    TFTVLogger.Always($"[RescueVIP] {faction.Faction?.FactionDef?.name} set neutral to the VIP's faction so it doesn't target him");
+                }
+            }
+            catch (Exception e)
+            {
+                TFTVLogger.Error(e);
+            }
+        }
+
+        /// <summary>
+        /// Vanilla AI turn rule (TacticalFaction.ShouldBecomeEnemyToEnvironment, run by AIUpdateCrt and by Tactical
+        /// Tempo's copy of it): a faction that is losing, hostile to the player, while the player is not hostile to the
+        /// Environment participant, turns hostile to that participant's faction. In these missions that faction holds
+        /// the VIP, so in Bcr5 the Anu turned on Mr. Spark once losing ("Anu became enemy with Neutral", then Velmira
+        /// shot him; playtest 2026-11-25). Refused while the VIP is still waiting on that faction.
+        /// </summary>
+        [HarmonyLib.HarmonyPatch(typeof(TacticalFaction), "ShouldBecomeEnemyToEnvironment")]
+        internal static class TacticalFaction_ShouldBecomeEnemyToEnvironment_VIP_Patch
+        {
+            private static void Postfix(TacticalFaction __instance, ref bool __result)
+            {
+                if (!__result)
+                {
+                    return;
+                }
+
+                try
+                {
+                    TacticalLevelController controller = __instance.TacticalLevel;
+                    if (controller?.TacMission?.MissionData == null || !_VIPRescueMissions.Contains(controller.TacMission.MissionData.MissionType))
+                    {
+                        return;
+                    }
+
+                    TacticalFaction environment = controller.GetTacticalFaction(TacMissionParticipant.Environment);
+                    if (environment != null && environment.TacticalActors.Any(a => a != null && a.IsAlive && a.HasGameTag(Shared.SharedGameTags.CivilianTag)))
+                    {
+                        __result = false;
+                        TFTVLogger.Always($"[RescueVIP] {__instance.Faction?.FactionDef?.name} is losing but stays off {environment.Faction?.FactionDef?.name}: the VIP is on it");
+                    }
+                }
+                catch (Exception e)
+                {
+                    TFTVLogger.Error(e);
+                }
             }
         }
 

@@ -97,6 +97,11 @@ namespace TFTV.TFTVTacticalTempo
 
         internal static bool AnyWalking => Walkers.Count > 0;
 
+        internal static AIFaction AIFactionOf(TacticalFaction faction)
+        {
+            return AIFactionRef != null && faction != null ? AIFactionRef(faction) : null;
+        }
+
         internal static bool IsWalker(TacticalActorBase actor)
         {
             if (actor == null)
@@ -566,6 +571,7 @@ namespace TFTV.TFTVTacticalTempo
                 + _turnWalkSeconds.ToString("0.0") + " s of walking, " + waitedOnWalkers.ToString("0.0") + " s spent waiting on walkers. "
                 + "Turn took " + turnSeconds.ToString("0.0") + " s; estimated " + saved.ToString("0.0") + " s saved ("
                 + (vanilla > 0f ? (100f * saved / vanilla).ToString("0") : "0") + "% of an estimated " + vanilla.ToString("0.0") + " s unmodded turn)");
+            TFTVAIProfiler.LogTurn(faction.TacticalFactionDef.name, turnSeconds);
         }
 
         // ------------------------------------------------------------------ hooks used by patches

@@ -30,6 +30,15 @@ namespace TFTV.TFTVTacticalTempo
         public bool HideHudDuringActionCam = true;
         public bool DebugLog = false;
 
+        /// <summary>
+        /// AI thinking time per frame while nothing is moving on screen (stock AISettingsDef value: 10 ms). While AI
+        /// walkers walk or the action cam runs, the stock budget is kept so the motion stays smooth. 0 = stock always.
+        /// </summary>
+        public int AIThinkBudgetMs = 25;
+
+        /// <summary>Logs, per AI decision, where its thinking time went ([AI profile] lines). Diagnostic.</summary>
+        public bool AIProfiler = true;
+
         private static TacticalTempoSettings _current;
 
         internal static TacticalTempoSettings Current => _current ?? (_current = Load());

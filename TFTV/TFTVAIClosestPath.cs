@@ -209,9 +209,11 @@ namespace TFTV
                 && actor is TacticalActor gunner && target is TacAITarget gunnerTarget
                 && gunner.TacticalFaction?.AIBlackboard != null && gunner.AIActor != null && !IsMeleeOnly(gunner))
             {
-                result = ScoreByLine(lineDef, gunner, gunnerTarget);
+                result = Revisits(gunner, gunnerTarget.Pos) ? 0f : ScoreByLine(lineDef, gunner, gunnerTarget);
                 return true;
             }
+
+            bool plainAdvance = def != null && LineFor.ContainsKey(def);
 
             if (def == null || def.DistanceType != DistanceType.PathLength || def.ConsiderEnemyWeight || def.SetEnemyAsTarget
                 || def.MaxDistance <= def.MinDistance || !(actor is TacticalActor tacticalActor) || !(target is TacAITarget tacAITarget)
@@ -221,6 +223,115 @@ namespace TFTV
             }
 
             Vector3 from = tacAITarget.Pos;
+
+            if (plainAdvance && Revisits(tacticalActor, from))
+            {
+                result = 0f;
+                return true;
+            }
+
+            float bestLength = BestWalk(def, tacticalActor, from, out float best, out bool found);
+
+            _tiles++;
+
+            if (!found)
+            {
+                result = def.NoEnemiesValue;
+                return true;
+            }
+
+            // Once it has moved this turn, another plain advance has to bring it closer on foot. The walks are partly
+            // estimated, and an Arthron spent a whole turn stepping between the same few tiles 6 m from a priest it
+            // couldn't reach, each spot looking a little closer from the last (playtest 2026-11-25).
+            if (plainAdvance && MovedThisTurn(tacticalActor) && bestLength > HereWalk(def, tacticalActor) - MinAdvanceGain)
+            {
+                result = 0f;
+                return true;
+            }
+
+            best = Mathf.Clamp(best, 0f, 1f);
+            result = Utl.Equals(best, 0f, 0.01f) ? 0.1f : best;
+            return true;
+        }
+
+        /// <summary>A second plain advance in a turn must shorten the walk to the nearest enemy by at least this much.</summary>
+        private const float MinAdvanceGain = 1f;
+
+        /// <summary>Within this of a spot the unit already stood on this turn counts as going back there.</summary>
+        private const float RevisitRadius = 0.6f;
+
+        /// <summary>Spots each unit has decided from this turn, the first being where its turn began.</summary>
+        private static readonly Dictionary<TacticalActor, List<Vector3>> TurnSpots = new Dictionary<TacticalActor, List<Vector3>>();
+
+        private static List<Vector3> SpotsOf(TacticalActor actor)
+        {
+            if (!TurnSpots.TryGetValue(actor, out List<Vector3> spots))
+            {
+                spots = new List<Vector3>();
+                TurnSpots[actor] = spots;
+            }
+
+            Vector3 here = actor.Pos;
+            if (!spots.Any(s => (s - here).sqrMagnitude < 0.09f))
+            {
+                spots.Add(here);
+            }
+
+            return spots;
+        }
+
+        private static bool MovedThisTurn(TacticalActor actor)
+        {
+            List<Vector3> spots = SpotsOf(actor);
+            return spots.Count > 1 || (spots[0] - actor.Pos).sqrMagnitude > 0.09f;
+        }
+
+        /// <summary>A plain advance back onto a spot the unit already left this turn: never worth the AP.</summary>
+        private static bool Revisits(TacticalActor actor, Vector3 pos)
+        {
+            if (Flat(pos, actor.Pos) <= RevisitRadius)
+            {
+                return false;
+            }
+
+            foreach (Vector3 spot in SpotsOf(actor))
+            {
+                if (Flat(pos, spot) <= RevisitRadius && Mathf.Abs(pos.y - spot.y) < 1f)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private static float Flat(Vector3 a, Vector3 b)
+        {
+            a.y = 0f;
+            b.y = 0f;
+            return Vector3.Distance(a, b);
+        }
+
+        /// <summary>The walk to the nearest enemy from where the unit stands, worked out once per decision.</summary>
+        private static float HereWalk(AIClosestEnemyConsiderationDef def, TacticalActor actor)
+        {
+            WalkBudget budget = BudgetFor(actor);
+
+            if (!budget.HereLengths.TryGetValue(def, out float length))
+            {
+                length = BestWalk(def, actor, actor.Pos, out _, out bool found);
+                length = found ? length : float.MaxValue;
+                budget.HereLengths[def] = length;
+            }
+
+            return length;
+        }
+
+        /// <summary>
+        /// The shortest walk to a known enemy from <paramref name="from"/> (float.MaxValue with none found) and its score.
+        /// </summary>
+        private static float BestWalk(AIClosestEnemyConsiderationDef def, TacticalActor tacticalActor, Vector3 from, out float best, out bool found)
+        {
             float ownRadius = TacticalNavigationComponent.ExtendRangeWithNavAgentRadius(0f, tacticalActor);
 
             Enemies.Clear();
@@ -233,9 +344,9 @@ namespace TFTV
 
             Enemies.Sort(ByBound);
 
-            float best = 0f;
+            best = 0f;
             float bestLength = float.MaxValue;
-            bool found = false;
+            found = false;
 
             foreach (KeyValuePair<float, TacticalActorBase> entry in Enemies)
             {
@@ -283,19 +394,9 @@ namespace TFTV
                 }
             }
 
-            _tiles++;
             _vanillaPaths += Enemies.Count;
             Enemies.Clear();
-
-            if (!found)
-            {
-                result = def.NoEnemiesValue;
-                return true;
-            }
-
-            best = Mathf.Clamp(best, 0f, 1f);
-            result = Utl.Equals(best, 0f, 0.01f) ? 0.1f : best;
-            return true;
+            return bestLength;
         }
 
         /// <summary>
@@ -315,6 +416,8 @@ namespace TFTV
             internal int Walks;
             internal int Estimates;
             internal readonly Dictionary<TacticalActorBase, KeyValuePair<float, int>> Detours = new Dictionary<TacticalActorBase, KeyValuePair<float, int>>();
+            internal readonly Dictionary<AIClosestEnemyConsiderationDef, float> HereLengths = new Dictionary<AIClosestEnemyConsiderationDef, float>();
+            internal readonly Dictionary<TacticalActorBase, int> NoPaths = new Dictionary<TacticalActorBase, int>();
         }
 
         private static readonly Dictionary<TacticalActor, WalkBudget> Budgets = new Dictionary<TacticalActor, WalkBudget>();
@@ -350,8 +453,21 @@ namespace TFTV
                 return false;
             }
 
-            float detour = budget.Detours.TryGetValue(enemy, out KeyValuePair<float, int> d) && d.Value > 0 ? d.Key / d.Value : DefaultDetour;
-            length = Mathf.Max(0f, straight * detour - radius);
+            bool measured = budget.Detours.TryGetValue(enemy, out KeyValuePair<float, int> d) && d.Value > 0;
+            budget.NoPaths.TryGetValue(enemy, out int noPaths);
+
+            // Mostly no way through to this enemy: estimating from the straight line would make every spot nearer it in
+            // a straight line look reachable (the Arthron that stepped between the same tiles all turn).
+            if (noPaths > (measured ? d.Value : 0))
+            {
+                length = NoPathLength;
+            }
+            else
+            {
+                float detour = measured ? d.Key / d.Value : DefaultDetour;
+                length = Mathf.Max(0f, straight * detour - radius);
+            }
+
             budget.Estimates++;
             _estimates++;
             return true;
@@ -362,7 +478,14 @@ namespace TFTV
             WalkBudget budget = BudgetFor(actor);
             budget.Walks++;
 
-            if (length == NoPathLength || straight <= 1f)
+            if (length == NoPathLength)
+            {
+                budget.NoPaths.TryGetValue(enemy, out int noPaths);
+                budget.NoPaths[enemy] = noPaths + 1;
+                return;
+            }
+
+            if (straight <= 1f)
             {
                 return;
             }
@@ -391,6 +514,7 @@ namespace TFTV
             }
 
             Budgets.Clear();
+            TurnSpots.Clear();
             _tiles = 0;
             _paths = 0;
             _vanillaPaths = 0;
