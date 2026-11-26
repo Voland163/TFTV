@@ -564,8 +564,9 @@ namespace TFTV
 
                 if (!Stances.IsOwnTile(actor, pos) && pathLength > NearShare * (float)actor.CharacterStats.ActionPoints + 0.01f)
                 {
-                    // Beyond half the move: only a haven defender, only to a firing post, and never across an overwatch.
-                    if (closingIn || !IsHavenDefender(actor) || Stances.CrossesOverwatch(actor, pos))
+                    // Beyond half the move: only a haven defender, only to a firing post toward a known enemy, and never
+                    // across an overwatch.
+                    if (closingIn || !IsHavenDefender(actor) || !Stances.KnownEnemies(actor).Any() || Stances.CrossesOverwatch(actor, pos))
                     {
                         return 0f;
                     }
@@ -667,8 +668,20 @@ namespace TFTV
                 return there >= DefenderCover(actor, actor.Pos) + ReturnCoverGain ? 0.8f * there : 0f;
             }
 
+            /// <summary>
+            /// How good a firing post the spot is toward the nearest known enemy. With none known yet,
+            /// FiringPostTowardNearest scores every spot 1 (it leaves the choice to other scores), and the defenders took
+            /// that as a perfect post: on turn 1 of an NJ haven defence the Assault and the Heavy moved to spots with no
+            /// cover at all and were swarmed there (tester 2026-11-26). Until an enemy is known, a spot is as good as its
+            /// cover toward where the attackers will come from.
+            /// </summary>
             private static float Post(TacticalActor actor, Vector3 pos)
             {
+                if (!Stances.KnownEnemies(actor).Any())
+                {
+                    return DefenderCover(actor, pos);
+                }
+
                 return Stances.FiringPostTowardNearest(actor, pos, out _);
             }
 
@@ -849,7 +862,7 @@ namespace TFTV
 
                 TookPositionThisTurn.Add(actor);
                 TFTVLogger.Always($"TFTV AI defender: {actor.DisplayName} takes position, moving {Vector3.Distance(actor.Pos, target.Pos):0.0}m to {target.Pos}, " +
-                    $"post {Stances.FiringPostTowardNearest(actor, target.Pos, out string kind):0.00} ({kind}), cover {DefenderCover(actor, target.Pos):0.00}");
+                    $"post {Post(actor, target.Pos):0.00} ({(Stances.KnownEnemies(actor).Any() ? "toward the nearest enemy" : "no known enemy: cover toward their deploy zones")}), cover {DefenderCover(actor, target.Pos):0.00}");
 
                 return true;
             }
