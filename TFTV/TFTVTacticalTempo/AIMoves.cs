@@ -70,6 +70,9 @@ namespace TFTV.TFTVTacticalTempo
         }
 
         private static readonly List<Walker> Walkers = new List<Walker>();
+
+        /// <summary>Units the watchdog stopped this turn: they aren't asked again until the next turn.</summary>
+        private static readonly HashSet<TacticalActor> Benched = new HashSet<TacticalActor>();
         private static TacticalActor _cameraOwner;
         private static TacticalActor _starting;
 
@@ -130,6 +133,7 @@ namespace TFTV.TFTVTacticalTempo
             Reset("AI turn start");
             ClearTurnMemory();
             TurnProgress.Clear();
+            Benched.Clear();
             float turnStartedAt = Time.realtimeSinceStartup;
             _turnWalkSeconds = 0f;
             _turnParallelMoves = 0;
@@ -212,10 +216,18 @@ namespace TFTV.TFTVTacticalTempo
                 }
 
                 AIScoredTarget result = null;
+                AIRedecideProbe probe = null;
+                float redecideStartedAt = 0f;
                 for (int attempt = 0; attempt < 2; attempt++)
                 {
                     yield return timing.Call(AIFactionRef(faction).EvaluateActionsAsync(new IAIActor[] { actor }, faction, null), null);
                     result = level.IsGameOver ? null : AIFactionRef(faction).EvaluationResult;
+                    if (probe != null)
+                    {
+                        probe.Compare(result, redecideStartedAt);
+                        probe = null;
+                    }
+
                     // A plain move runs alongside the walkers; ending the turn doesn't depend on where they end up.
                     if (result == null || Walkers.Count == 0 || IsPlainMove(result) || IsEndTurn(result))
                     {
@@ -224,6 +236,7 @@ namespace TFTV.TFTVTacticalTempo
 
                     // Anything but a plain move waits for the walkers, then is decided again from where they ended.
                     Log.Debug("AI " + Name(actor) + " wants " + ActionName(result) + "; waiting for " + Walkers.Count + " walking");
+                    probe = AIRedecideProbe.Take(actor, result, Walkers.Count);
                     waitStart = Time.realtimeSinceStartup;
                     while (Walkers.Count > 0 && !level.IsGameOver)
                     {
@@ -241,8 +254,11 @@ namespace TFTV.TFTVTacticalTempo
                     result = null;
                     if (!StillActing(actor))
                     {
+                        probe = null;
                         break;
                     }
+
+                    redecideStartedAt = probe?.WaitEnded() ?? Time.realtimeSinceStartup;
                 }
 
                 if (result == null || level.IsGameOver)
@@ -295,13 +311,45 @@ namespace TFTV.TFTVTacticalTempo
                     continue;
                 }
 
-                yield return timing.Call(result.Action.Execute(result), null);
+                // Run under watch (AIWatchdog): an action whose ability coroutine broke would otherwise hold the turn
+                // forever. Started rather than called, so an exception inside it can't break this loop either.
+                // A finished coroutine isn't reliably marked Stopped (walkers use the same Done flag), so the wrapper
+                // flags the end itself.
+                Walker executed = new Walker { Actor = actor };
+                IUpdateable execution = timing.Start(RunAndFlag(timing, result.Action.Execute(result), executed), null);
+                AIWatchdog.Progress progress = new AIWatchdog.Progress(level);
+                bool aborted = false;
+                while (!executed.Done && execution != null && !execution.Stopped && !level.IsGameOver)
+                {
+                    yield return NextUpdate.NextFrame;
+                    if (progress.Stalled())
+                    {
+                        AIWatchdog.AbortAction(actor, execution, ActionName(result));
+                        Benched.Add(actor);
+                        aborted = true;
+                        break;
+                    }
+                }
+
                 yield return NextUpdate.NextFrame;
+                AIWatchdog.Progress settle = new AIWatchdog.Progress(level);
                 while (view.IsWaitingForActiveAndQueuedAbilitiesAndMapUpdate()
                     || actor.TacticalNav.IsExecutingFacing
                     || actor.TacticalNav.IsNavigating)
                 {
                     yield return NextUpdate.NextFrame;
+                    if (settle.Stalled())
+                    {
+                        AIWatchdog.AbortSettle(level, Name(actor) + "'s " + ActionName(result));
+                        Benched.Add(actor);
+                        break;
+                    }
+                }
+
+                if (aborted)
+                {
+                    FinishActor(faction, actor);
+                    continue;
                 }
 
                 yield return timing.Call(view.WaitUntilHintsAreConfirmed(), null);
@@ -378,7 +426,7 @@ namespace TFTV.TFTVTacticalTempo
 
         private static bool StillActing(TacticalActor actor)
         {
-            if (actor == null || !actor.IsActive)
+            if (actor == null || !actor.IsActive || Benched.Contains(actor))
             {
                 return false;
             }
@@ -590,17 +638,19 @@ namespace TFTV.TFTVTacticalTempo
         /// </summary>
         private static void LogTimeSaved(TacticalFaction faction, float turnSeconds, float waitedOnWalkers)
         {
-            if (_turnParallelMoves == 0)
+            if (_turnParallelMoves > 0)
             {
-                return;
+                float saved = Mathf.Max(0f, _turnWalkSeconds - waitedOnWalkers);
+                float vanilla = turnSeconds + saved;
+                Log.Info("AI turn " + faction.TacticalFactionDef.name + ": " + _turnParallelMoves + " moves started without waiting, "
+                    + _turnWalkSeconds.ToString("0.0") + " s of walking, " + waitedOnWalkers.ToString("0.0") + " s spent waiting on walkers. "
+                    + "Turn took " + turnSeconds.ToString("0.0") + " s; estimated " + saved.ToString("0.0") + " s saved ("
+                    + (vanilla > 0f ? (100f * saved / vanilla).ToString("0") : "0") + "% of an estimated " + vanilla.ToString("0.0") + " s unmodded turn)");
             }
 
-            float saved = Mathf.Max(0f, _turnWalkSeconds - waitedOnWalkers);
-            float vanilla = turnSeconds + saved;
-            Log.Info("AI turn " + faction.TacticalFactionDef.name + ": " + _turnParallelMoves + " moves started without waiting, "
-                + _turnWalkSeconds.ToString("0.0") + " s of walking, " + waitedOnWalkers.ToString("0.0") + " s spent waiting on walkers. "
-                + "Turn took " + turnSeconds.ToString("0.0") + " s; estimated " + saved.ToString("0.0") + " s saved ("
-                + (vanilla > 0f ? (100f * saved / vanilla).ToString("0") : "0") + "% of an estimated " + vanilla.ToString("0.0") + " s unmodded turn)");
+            // Profiler and redecide summaries come even for a turn with no simultaneous moves (one where every unit
+            // panicked first used to leave no turn summary at all).
+            AIRedecideProbe.LogTurn(faction.TacticalFactionDef.name);
             TFTVAIProfiler.LogTurn(faction.TacticalFactionDef.name, turnSeconds);
         }
 

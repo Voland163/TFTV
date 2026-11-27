@@ -46,10 +46,29 @@ namespace TFTV
                 return weapon?.WeaponDef != null && weapon.IsUsable && _meleeTag != null && weapon.WeaponDef.Tags.Contains(_meleeTag);
             }
 
+            /// <summary>
+            /// Striking distance from the target's centre: the strike reach plus the target's own size. Measured to the
+            /// centre alone, a vehicle (the Armadillo's centre is inside its nav obstacle) never had a path, so melee
+            /// stalkers thought they could strike no one and kept sneaking around it (playtest 2026-11-28, Bcr5).
+            /// </summary>
+            private static float ReachOf(TacticalActorBase target)
+            {
+                try
+                {
+                    return StrikeReach + TacticalNavigationComponent.ExtendRangeWithNavAgentRadius(0f, target);
+                }
+                catch
+                {
+                    return StrikeReach;
+                }
+            }
+
             /// <summary>AP the walk to striking distance of the target costs, by path; infinity if there's no way.</summary>
             internal static float PathCost(TacticalActor actor, TacticalActorBase target)
             {
-                if (Vector3.Distance(actor.Pos, target.Pos) <= StrikeReach)
+                float reach = ReachOf(target);
+
+                if (Vector3.Distance(actor.Pos, target.Pos) <= reach)
                 {
                     return 0f;
                 }
@@ -66,14 +85,14 @@ namespace TFTV
 
                 try
                 {
-                    cost = AIUtil.GetPathLength(actor, actor.Pos, target.Pos, true, StrikeReach);
+                    cost = AIUtil.GetPathLength(actor, actor.Pos, target.Pos, true, reach);
                 }
                 catch
                 {
                     cost = float.PositiveInfinity;
                 }
 
-                if (cost <= 0f && Vector3.Distance(actor.Pos, target.Pos) > StrikeReach + 0.5f)
+                if (cost <= 0f && Vector3.Distance(actor.Pos, target.Pos) > reach + 0.5f)
                 {
                     // No path found reads as 0 in some cases: treat as out of reach.
                     cost = float.PositiveInfinity;
@@ -94,7 +113,7 @@ namespace TFTV
                 }
 
                 // Cheap bound first: a straight line can't be longer than the path.
-                if (Vector3.Distance(actor.Pos, target.Pos) > actor.MaxMoveRange + StrikeReach + 0.5f)
+                if (Vector3.Distance(actor.Pos, target.Pos) > actor.MaxMoveRange + ReachOf(target) + 0.5f)
                 {
                     return 0;
                 }

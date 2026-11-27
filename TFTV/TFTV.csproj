@@ -337,6 +337,9 @@
     <Compile Include="TFTVVanillaFixes\Tactical\AudioTacticalVanillaFixes.cs" />
     <Compile Include="TFTVVanillaFixes\Tactical\BashReactionTacticalVanillaFixes.cs" />
     <Compile Include="TFTVVanillaFixes\Tactical\VehicleDoorTacticalVanillaFixes.cs" />
+    <Compile Include="TFTVTacticalTempo\AIEvaluationGuard.cs" />
+    <Compile Include="TFTVTacticalTempo\AIRedecideProbe.cs" />
+    <Compile Include="TFTVTacticalTempo\AIWatchdog.cs" />
     <Compile Include="TFTVVanillaFixes\Tactical\DamageTacticalVanillaFixes.cs" />
     <Compile Include="TFTVVanillaFixes\Tactical\DecimalWPTacticalVanillaFixes.cs" />
     <Compile Include="TFTVVanillaFixes\Tactical\HealthbarSelectedTacticalVanillaFixes.cs" />

@@ -49,6 +49,7 @@ namespace TFTV.TFTVTacticalTempo
                 TFTVBashAnimProbe.Clear();
                 AIThinkBudget.Reset();
                 TFTVAIProfiler.Clear();
+                AIRedecideProbe.Clear();
             }
             catch (Exception e)
             {

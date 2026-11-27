@@ -46,6 +46,7 @@ namespace TFTV
         private static int _paths;
         private static int _vanillaPaths;
         private static int _underBound;
+        private static int _mapBusy;
 
         /// <summary>
         /// Plain advances that measure the distance to the nearest enemy in a straight line. Within 7 m every spot
@@ -368,9 +369,23 @@ namespace TFTV
                 }
                 else
                 {
-                    length = AIUtil.GetPathLength(tacticalActor, from, enemy.Pos, true, radius);
-                    _paths++;
-                    RecordWalk(tacticalActor, enemy, entry.Key + radius, radius, length);
+                    try
+                    {
+                        length = AIUtil.GetPathLength(tacticalActor, from, enemy.Pos, true, radius);
+                        _paths++;
+                        RecordWalk(tacticalActor, enemy, entry.Key + radius, radius, length);
+                    }
+                    catch (InvalidOperationException e)
+                    {
+                        // "Map is updating, cannot calculate path!": with Tactical Tempo the AI decides while other units
+                        // walk, and a walker breaking a window starts a navmesh update mid-decision (playtest
+                        // 2026-11-28, Bcr5: the exception ended the whole Anu turn). Straight-line distance this time.
+                        length = entry.Key + radius;
+                        if (_mapBusy++ == 0)
+                        {
+                            TFTVLogger.Always($"TFTV AI closest path: no path for {tacticalActor.DisplayName} to {enemy.DisplayName} ({e.Message.Split('!')[0]}); using straight distances while it lasts (counted in the turn summary)");
+                        }
+                    }
                 }
 
                 if (length < bound && length != NoPathLength)
@@ -502,7 +517,8 @@ namespace TFTV
             {
                 TFTVLogger.Always($"TFTV AI closest path: {_tiles} positions scored with {_paths} pathfinds instead of {_vanillaPaths}" +
                     $"{(_estimates > 0 ? $", {_estimates} walks estimated over the cap" : "")}" +
-                    $"{(_underBound > 0 ? $"; {_underBound} walks came out shorter than their straight-line bound" : "")}");
+                    $"{(_underBound > 0 ? $"; {_underBound} walks came out shorter than their straight-line bound" : "")}" +
+                    $"{(_mapBusy > 0 ? $"; {_mapBusy} walks taken as straight lines while the map was updating" : "")}");
             }
 
             foreach (KeyValuePair<TacticalActor, WalkBudget> entry in Budgets)
@@ -519,6 +535,7 @@ namespace TFTV
             _paths = 0;
             _vanillaPaths = 0;
             _underBound = 0;
+            _mapBusy = 0;
             _estimates = 0;
             MeleeOnlyByFrame.Clear();
         }

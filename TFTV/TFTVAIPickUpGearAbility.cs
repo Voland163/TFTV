@@ -65,13 +65,24 @@ namespace TFTV
                 overridden = true;
             }
 
+            // DoActionAnimation(false): the clip is already swapped in above. With true the game also looks up the
+            // ability's own TacActorSimpleAbilityAnimActionDef, and no actor's animation set lists this TFTV ability:
+            // OverrideDefaultActionAnimationClip threw, the ability's coroutine chain broke and the AI turn waited for it
+            // forever (playtest 2026-11-28, Bcr5, Elveth with Soldier_Utka_AnimActionsDef: the first animated pick-up
+            // in any log). Without the swapped clip the unit takes the drop without an animation.
             try
             {
-                yield return Timing.Call(DoActionAnimation(true), null);
+                if (overridden)
+                {
+                    yield return Timing.Call(DoActionAnimation(false), null);
+                }
 
                 TFTVAICombatAbilities.Scavenging.TakeDrop(actor, drop, false);
 
-                yield return Timing.Call(WaitForActionAnimationEnd(), null);
+                if (overridden)
+                {
+                    yield return Timing.Call(WaitForActionAnimationEnd(), null);
+                }
             }
             finally
             {
