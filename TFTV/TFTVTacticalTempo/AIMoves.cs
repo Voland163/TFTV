@@ -498,6 +498,36 @@ namespace TFTV.TFTVTacticalTempo
             }
         }
 
+        /// <summary>
+        /// A walker that is really still on its way this frame. Arrivals are only collected between decisions, so
+        /// <see cref="AnyWalking"/> stays true through a long evaluation after the walker has stopped: in a playtest
+        /// (2026-11-27, StoryNJ2) a Triton arrived after 4.5 s, the next Triton's decision kept the stock 10 ms budget
+        /// for the 26 s after that and hit the game's 30 s evaluation cap.
+        /// </summary>
+        internal static bool AnyStillWalking
+        {
+            get
+            {
+                foreach (Walker walker in Walkers)
+                {
+                    TacticalActor actor = walker.Actor;
+                    if (actor == null || actor.IsDead)
+                    {
+                        continue;
+                    }
+
+                    bool executing = !walker.Done && walker.Execution != null && !walker.Execution.Stopped;
+                    bool moving = actor.TacticalNav != null && (actor.TacticalNav.IsNavigating || actor.TacticalNav.IsExecutingFacing);
+                    if (executing || moving)
+                    {
+                        return true;
+                    }
+                }
+
+                return false;
+            }
+        }
+
         /// <summary>Per frame (TacticalView.Update): hold every other AI walker while an overwatch shot resolves.</summary>
         internal static void Tick(TacticalView view)
         {

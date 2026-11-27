@@ -42,7 +42,7 @@ namespace TFTV.TFTVTacticalTempo
 
             float stock = StockSeconds(ai);
             int ms = TacticalTempoMain.Settings.AIThinkBudgetMs;
-            bool calm = !AIMoves.AnyWalking && !ConcurrentMoves.AnyWalking && !ActionCam.Busy;
+            bool calm = !AIMoves.AnyStillWalking && !ConcurrentMoves.AnyWalking && !ActionCam.Busy;
             bool raise = ms > 0 && calm && ms * 0.001f > stock;
             float want = raise ? ms * 0.001f : stock;
 

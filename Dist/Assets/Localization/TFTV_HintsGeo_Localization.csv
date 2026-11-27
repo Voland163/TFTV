@@ -783,15 +783,13 @@ Si los Pandoras han penetrado la primera línea de defensa (menos de 12 horas en
 
 Si la base tiene operativo el Ascensor de Acceso, puedes desplegar a tus operativos en él.",
 KEY_GEO_HINT_MORE_AIRCRAFT_TITLE_AIRCRAFT_REWORK,Text,,AIRCRAFT AND MODULES,,,,,,,,
-KEY_GEO_HINT_MORE_AIRCRAFT_DESC_AIRCRAFT_REWORK,Text,,"In TFTV, aircraft no longer fight each other. There is no air combat and aircraft carry no weapons: each one is a platform for MODULES, and the modules decide what it can do.
+KEY_GEO_HINT_MORE_AIRCRAFT_DESC_AIRCRAFT_REWORK,Text,,"In TFTV, aircraft carry no weapons and there is no air combat: each aircraft is a platform for MODULES, which decide what it can do.
 
-Basic modules fit any aircraft and are bought at the Marketplace or unlocked by research: extra speed, extra range, an area scanner, two extra seats, in-flight Stamina recovery, salvage drones and a harness that makes ground vehicles take less space. Each faction aircraft also takes its own faction modules; the Phoenix Manticore takes every module in the game.
+Basic modules fit any aircraft and come from the Marketplace or research: speed, range, scanner, extra seats, Stamina recovery, salvage drones, vehicle harness. Faction aircraft also take their own faction's modules; the Manticore takes them all. A module's TIER, shown in its tooltip, rises with the right research.
 
-Module tooltips show a TIER. Completing the right technologies raises a module’s tier and improves what it does, so look at your aircraft again after finishing a research project.
+Flying burns OPS HOURS, restored at a base with a functioning Vehicle Bay (quickly once you have that aircraft's faction technology). At half OPS HOURS its speed halves; at zero it breaks down and flies itself to the nearest functioning Phoenix base.
 
-Aircraft also need maintenance. Flying burns OPS HOURS, which are restored at a base with a functioning Vehicle Bay — quickly once you have researched that aircraft’s faction technology, at a crawl before that. At half OPS HOURS an aircraft’s speed is halved, and at zero it breaks down and flies itself to the nearest functioning Phoenix base.
-
-All aircraft except the Anu Tiamat fly 20% slower inside the Mist. The Tiamat flies faster there instead.",,,,,,,,
+Aircraft fly 20% slower in the Mist, except the Anu Tiamat, which flies faster there.",,,,,,,,
 KEY_TUTORIAL_RESOURCES_DESCRIPTION_AIRCRAFT_REWORK,Text,,"On completing a mission, all gathered items and resources are added to your overall SUPPLIES. These can be accessed instantly anywhere on the GEOSCAPE, regardless of location.
 
 Soldiers get fatigued during battle, LOSING 1 STAMINA POINT PER TURN (max 10 per battle). They also lose ALL STAMINA if one of their body parts is disabled during the mission.

@@ -23,6 +23,34 @@ namespace TFTV
     internal partial class TFTVAICombatAbilities
     {
         /// <summary>
+        /// Haven defenders never turn on their own haven. Vanilla's AI turn rule (TacticalFaction.
+        /// ShouldBecomeEnemyToEnvironment, run by AIUpdateCrt and by Tactical Tempo's copy) makes a faction that is losing
+        /// and hostile to the player turn hostile to the mission's Environment participant, unless the player already is.
+        /// In a haven defence that participant holds the haven's civilians and buildings, so hostile NJ defenders that
+        /// were losing shot their own civilians and structures ("NewJericho became enemy with Environment" in Player.log;
+        /// tester mar.sch, 2026-11-20 and 2026-11-25). Refused for the haven's residents. The attackers keep the rule.
+        /// </summary>
+        [HarmonyPatch(typeof(TacticalFaction), "ShouldBecomeEnemyToEnvironment")]
+        internal static class TacticalFaction_ShouldBecomeEnemyToEnvironment_HavenDefenders_Patch
+        {
+            private static void Postfix(TacticalFaction __instance, ref bool __result)
+            {
+                try
+                {
+                    if (__result && AlertState.IsHavenDefenders(__instance))
+                    {
+                        __result = false;
+                        TFTVLogger.Always($"TFTV AI defender: {__instance.Faction?.FactionDef?.name} is losing but stays off its haven's civilians and buildings");
+                    }
+                }
+                catch (Exception e)
+                {
+                    TFTVLogger.Error(e);
+                }
+            }
+        }
+
+        /// <summary>
         /// Rescuees defend. On a Rescue Soldiers mission the soldiers to rescue are AI units of their own faction until a
         /// Phoenix unit reaches them. Fighting like any squad, they advanced 10-15 m into the open towards the raiders and
         /// were cut down (tester report 2026-11-18); held in place, they stood idle on a roof with no shot (2026-11-19).

@@ -42,6 +42,19 @@ namespace TFTV
             {
                 if (CheckIfMissionIsVIPRescue(controller))
                 {
+                    // A loaded save already holds the talking point, the swapped objectives and the VIP on whichever side
+                    // he was. Redoing the start-of-mission setup on load handed an already convinced VIP back to the
+                    // neutral side, spawned one more talking point each time (it died at once, "destroyed with no
+                    // support") and swapped the real WipeEnemy objective for a new "convince" one, which ended the
+                    // mission on the spot (Steam report 2026-11-27, Dr. Helena, v1.1.4.7).
+                    int saved = SavedTalkingPoints();
+                    if (saved > 0)
+                    {
+                        TFTVLogger.Always($"[RescueVIP] loaded mission: {saved} talking point(s) already in the save; the VIP, console and objectives are kept as saved");
+                        KeepEnemiesOffTheVIP(controller);
+                        return;
+                    }
+
                     TFTVLogger.Always($"Instantiating rescue VIP objectives on Mission Start, Load or Restart");
                     ChangeRescueeAllegiance(controller);
                     CreateStructuralTargetForObjective(controller);
@@ -54,6 +67,15 @@ namespace TFTV
             }
         }
 
+
+        /// <summary>Talking points restored from a save (CreateStructuralTargetForObjective names them "TalkingPoint").</summary>
+        private static int SavedTalkingPoints()
+        {
+            StructuralTargetTypeTagDef tag = DefCache.GetDef<StructuralTargetTypeTagDef>("TalkingPointConsoleTag");
+
+            return UnityEngine.Object.FindObjectsOfType<StructuralTarget>()
+                .Count(t => t != null && (t.name == "TalkingPoint" || (tag != null && t.GameTags != null && t.GameTags.Contains(tag))));
+        }
 
         private static bool CheckIfMissionIsVIPRescue(TacticalLevelController controller)
         {
