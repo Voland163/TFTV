@@ -6,10 +6,10 @@ This internal test build fixes melee and explosions that failed against targets 
 
 ## Installing over v1.1.4.24
 
-Replace `TFTV.dll`, `meta.json` and these two files in `Assets/Localization`:
+Replace `TFTV.dll`, `meta.json` and these two files:
 
-- `TFTV_LoreAndTips_Localization.csv`
-- `TFTV_Options_Localization.csv`
+- `Assets/Localization/TFTV_LoreAndTips_Localization.csv`
+- `Assets/Localization/TFTV_Options_Localization.csv`
 
 TFTV settings are not reset by this version. Tactical Tempo adds two settings to its own settings file, with default values.
 
