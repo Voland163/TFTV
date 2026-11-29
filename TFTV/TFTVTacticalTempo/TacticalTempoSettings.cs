@@ -20,13 +20,24 @@ namespace TFTV.TFTVTacticalTempo
         public bool FreezeIdleWhileAiming = true;
         public bool LetHurtReactionsFinish = true;
         public bool MoveCam = true;
-        public int MoveCamChancePercent = 35;
+        public int MoveCamChancePercent = 10;
         public float MoveCamMinDistance = 6f;
         public bool BulletCam = true;
-        public int BulletCamChancePercent = 30;
+        public int BulletCamChancePercent = 10;
         public float BulletCamNearMissRadius = 1.5f;
         public float BulletCamFlightSeconds = 1.2f;
         public bool BulletCamEnemyShots = false;
+
+        /// <summary>
+        /// Most action cam shots (moves and bullets together) in one side's turn; 0 = no limit. Key moments (a shot that
+        /// hits a badly hurt target, the last enemy, a big target or from 20 m or more; a dash or a move of 12 m or
+        /// more) get the camera when the limit allows; other moments only by the chance settings.
+        /// </summary>
+        public int ActionCamPerTurn = 1;
+
+        /// <summary>Real seconds after one action cam shot ends before another may start.</summary>
+        public float ActionCamCooldownSeconds = 20f;
+
         public bool HideHudDuringActionCam = true;
         public bool DebugLog = false;
 

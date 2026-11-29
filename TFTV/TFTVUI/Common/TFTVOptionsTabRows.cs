@@ -213,16 +213,20 @@ namespace TFTV.TFTVUI.Common
                 "When you pick an attack, every other unit snaps to the start of its idle animation and holds still until you fire or cancel, so you can't wait for an enemy to sway into a better pose for the shot.");
             Tempo(tempo, "LetHurtReactionsFinish", "LET HURT REACTIONS FINISH",
                 "With idles frozen while aiming: a unit that was just hit plays its hurt animation out before it freezes, and you can't fire the next attack until every hurt animation has finished.");
+            TempoChoice(tempo, "ActionCamPerTurn", "ACTION CAM: SHOTS PER TURN",
+                "Most action cam shots (moves and bullets together) in one side's turn. Key moments get them first: a dash or a move of 12 m or more; a bullet that hits a badly hurt target, the last enemy, a big target, or from 20 m or more. 0 = no limit.", "", 0, 1, 2, 3, 5);
+            TempoChoice(tempo, "ActionCamCooldownSeconds", "ACTION CAM: PAUSE BETWEEN SHOTS",
+                "Seconds after one action cam shot before another may play.", " s", 0, 10, 20, 30, 60);
             Tempo(tempo, "MoveCam", "ACTION CAM: FOLLOW MOVES",
-                "Sometimes shows a moving soldier from behind, like a third-person game. While it plays, the screen waits for the move as in the unmodded game.");
-            TempoChoice(tempo, "MoveCamChancePercent", "ACTION CAM: MOVE CHANCE",
-                "Chance that a qualifying move is shown with the follow camera.", "%", 0, 10, 20, 35, 50, 75, 100);
+                "Shows the start of a soldier's move from a three-quarter view behind them, for a few seconds. While it plays, the screen waits for the move as in the unmodded game.");
+            TempoChoice(tempo, "MoveCamChancePercent", "ACTION CAM: ORDINARY MOVE CHANCE",
+                "Chance that a move that isn't a key moment (a dash or a move of 12 m or more) is shown with the follow camera.", "%", 0, 5, 10, 20, 35, 50, 100);
             TempoChoice(tempo, "MoveCamMinDistance", "ACTION CAM: SHORTEST MOVE",
                 "Moves shorter than this, in a straight line, never get the follow camera.", " m", 3, 4, 6, 8, 10, 15);
             Tempo(tempo, "BulletCam", "ACTION CAM: FOLLOW BULLETS",
-                "Sometimes follows one bullet of your soldier's shot to the target, in slow motion, when it will hit or land close.");
-            TempoChoice(tempo, "BulletCamChancePercent", "ACTION CAM: BULLET CHANCE",
-                "Chance that a shot is considered for the bullet camera. Only a bullet that hits or lands close is followed.", "%", 0, 10, 20, 30, 50, 75, 100);
+                "Follows one bullet of your soldier's shot from over their shoulder to the target, slowing down as it arrives, when it will hit or land close.");
+            TempoChoice(tempo, "BulletCamChancePercent", "ACTION CAM: ORDINARY SHOT CHANCE",
+                "Chance that a shot that isn't a key moment is followed. Key shots hit a badly hurt target, the last enemy, a big target, or fly 20 m or more.", "%", 0, 5, 10, 20, 30, 50, 100);
             TempoChoice(tempo, "BulletCamNearMissRadius", "ACTION CAM: NEAR MISS RADIUS",
                 "How close a bullet must pass the target, or the cover hit next to it, to be worth following.", " m", 0.5f, 1, 1.5f, 2, 3);
             TempoChoice(tempo, "BulletCamFlightSeconds", "ACTION CAM: BULLET FLIGHT TIME",

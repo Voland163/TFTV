@@ -45,11 +45,15 @@ namespace TFTV
         private const int LandingFloorCasts = 3;
         private const float SameTile = 0.3f;
 
+        // Path searches also run on worker threads (the move-range precalculation), so the state of a search in
+        // progress is per thread. Only the last ignored set and the graph versions are shared, under a lock.
+
         /// <summary>Obstacles the current path search ignores; null outside a search for a player's unit.</summary>
-        private static HashSet<NodeObstacle> _ignored;
-        private static readonly HashSet<NodeObstacle> _current = new HashSet<NodeObstacle>();
+        [ThreadStatic] private static HashSet<NodeObstacle> _ignored;
+        [ThreadStatic] private static HashSet<NodeObstacle> _current;
+        [ThreadStatic] private static int _depth;
         private static readonly HashSet<NodeObstacle> _lastIgnored = new HashSet<NodeObstacle>();
-        private static int _depth;
+        private static readonly object SharedLock = new object();
 
         /// <summary>Units that blocked a move or jump, located when the ability ends.</summary>
         private static readonly Dictionary<TacticalAbility, List<TacticalActor>> PendingLocate = new Dictionary<TacticalAbility, List<TacticalActor>>();
@@ -65,8 +69,11 @@ namespace TFTV
         {
             _ignored = null;
             _depth = 0;
-            _current.Clear();
-            _lastIgnored.Clear();
+            _current?.Clear();
+            lock (SharedLock)
+            {
+                _lastIgnored.Clear();
+            }
             PendingLocate.Clear();
         }
 
@@ -162,7 +169,8 @@ namespace TFTV
                         return;
                     }
 
-                    _current.Clear();
+                    HashSet<NodeObstacle> current = _current ?? (_current = new HashSet<NodeObstacle>());
+                    current.Clear();
                     TacticalFaction faction = mover.TacticalFaction;
 
                     foreach (TacticalActor other in OtherUnits(mover))
@@ -171,20 +179,23 @@ namespace TFTV
                             && other.NavigationComponent.NavObstacle is TiledNavObstacle obstacle
                             && obstacle.NodeObstacle != null)
                         {
-                            _current.Add(obstacle.NodeObstacle);
+                            current.Add(obstacle.NodeObstacle);
                         }
                     }
 
-                    if (!_current.SetEquals(_lastIgnored))
+                    lock (SharedLock)
                     {
-                        BumpGraphVersions(mover);
-                        _lastIgnored.Clear();
-                        _lastIgnored.UnionWith(_current);
+                        if (!current.SetEquals(_lastIgnored))
+                        {
+                            BumpGraphVersions(mover);
+                            _lastIgnored.Clear();
+                            _lastIgnored.UnionWith(current);
+                        }
                     }
 
-                    if (_current.Count > 0)
+                    if (current.Count > 0)
                     {
-                        _ignored = _current;
+                        _ignored = current;
                     }
                 }
                 catch (Exception e)

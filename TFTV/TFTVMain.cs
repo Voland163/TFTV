@@ -96,7 +96,7 @@ namespace TFTV
                 /// PhoenixGame is accessible at any time.
                 PhoenixGame game = GetGame();
 
-                string version = $"TFTV 1.0, Internal Beta 20261128  v{MetaData.Version}";
+                string version = $"TFTV 1.0, Internal Beta 20261129  v{MetaData.Version}";
 
                 //AIRCRAFT REWORK
 
@@ -170,6 +170,7 @@ namespace TFTV
                 // After PatchAll, and after every def change above: this reads and rewrites the
                 // achievement checklists through its own patches, so they have to be live first.
                 TFTVAchievements.ReconcileWithModdedDefs();
+                TFTVVanillaFixes.Tactical.AbilityIconGuard.Record();
                // TFTVAudio.ExternalAudioInjector.EnsureHooksOnExistingManagers();
                 TFTVVanillaFixes.Tactical.UICharacterSelectedVanillaFixes.PatchInternalClassUIStateCharacterSelecter(harmony);
 

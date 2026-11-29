@@ -65,9 +65,36 @@ namespace TFTV.TFTVTacticalTempo
         // Bullet shot: the camera cuts in once the bullet is clear of the shooter, and the impact plays at a
         // readable slow motion before time speeds back up.
         private const float BulletCutInDistance = 1.6f;
-        private const float BulletImpactTimeScale = 0.25f;
-        private const float BulletImpactHoldSeconds = 0.5f;
+        private const float BulletImpactTimeScale = 0.15f;
+        private const float BulletImpactHoldSeconds = 0.35f;
         private const float BulletImpactRampSeconds = 0.6f;
+
+        // Bullet shot, reworked 2026-11-28 after research on kill cams and cinematic cameras (Sniper Elite's build-up
+        // to the impact, film framing rules, slow-motion and impact-punch practice):
+        //  - lead-in: a moment over the shooter's shoulder as the shot leaves, instead of a hard cut to the bullet's tail;
+        //  - launch: the camera glides from the shoulder to behind the bullet;
+        //  - chase: further back and above, aimed between the bullet and the target so both are on screen, the target
+        //    gaining weight as the bullet closes in;
+        //  - speed: quicker through the middle of the flight, slowing over the last part to a near-freeze at contact;
+        //  - impact: a short hold, then time eases back; a small camera punch on a hit, a stronger one on a kill.
+        private const float BulletLeadInSeconds = 0.45f;
+        private const float BulletLeadInMaxTimeScale = 0.12f;
+
+        /// <summary>The bullet should travel at most this far while the camera is still on the shooter.</summary>
+        private const float BulletLeadInTravel = 1.5f;
+        private const float BulletLaunchSeconds = 0.3f;
+
+        /// <summary>Cruise is this much faster than a constant speed spreading the flight over BulletCamFlightSeconds.</summary>
+        private const float BulletCruiseFactor = 1.6f;
+
+        /// <summary>Fraction of the followed flight where the slow-down to the impact begins.</summary>
+        private const float BulletApproachStart = 0.6f;
+        private const float BulletContactTimeScale = 0.06f;
+        private const float BulletChaseBack = 2.4f;
+        private const float BulletChaseUp = 0.55f;
+        private const float BulletChaseSide = 0.55f;
+        private const float PunchDegrees = 1.6f;
+        private const float PunchDecaySeconds = 0.35f;
 
         private static Shot _shot;
 
@@ -140,6 +167,34 @@ namespace TFTV.TFTVTacticalTempo
         private static float _landedAt;
         private static float _slowScale = 1f;
 
+        // Bullet shot (reworked)
+        private static TacticalActor _bulletShooter;
+        private static TacticalActorBase _bulletTarget;
+        private static bool _bulletHitsTarget;
+        private static float _cruiseScale = 1f;
+        private static float _leadInScale = BulletLeadInMaxTimeScale;
+        private static bool _leadInReady;
+        private static Vector3 _leadInPos;
+        private static Quaternion _leadInRot = Quaternion.identity;
+        private static float _launchedAt = -1f;
+        private static float _trauma;
+        private static bool _killPunched;
+        private static Quaternion _shake = Quaternion.identity;
+
+        // Clear views (step 3 of the 2026-11-28 rework): each camera spot is tested against level geometry before use;
+        // blocked spots give way to alternatives, and a shot with no clear spot at its start isn't played.
+        /// <summary>A spot the camera has to be pulled in to less than this share of its wanted distance counts as blocked.</summary>
+        private const float MinClearShare = 0.7f;
+        private const float CameraRadius = 0.2f;
+        /// <summary>A move shot hands back once its view has been blocked this long.</summary>
+        private const float MoveBlockedSeconds = 0.4f;
+        /// <summary>Chase side: 1 = the planned side, 0 = straight behind the bullet, -1 = the other side.</summary>
+        private static float _chaseSideFactor = 1f;
+        private static Vector3 _impactOffset;
+        private static bool _impactOffsetReady;
+        private static int _moveLevel;
+        private static float _moveBlockedSince = -1f;
+
         // Cinematic
         private static Phase _phase;
         private static float _phaseStartedAt;
@@ -169,8 +224,25 @@ namespace TFTV.TFTVTacticalTempo
         {
             internal TacticalActorBase Target;
             internal bool Eligible;
+            internal float Roll;
             internal float Expires;
         }
+
+        // When shots play (step 2 of the 2026-11-28 rework): key moments first, ordinary ones by chance, and never more
+        // than ActionCamPerTurn per side's turn or sooner than ActionCamCooldownSeconds after the last one. Players of
+        // XCOM 2 and Fallout found frequent, random action cams repetitive; a cinematic is worth more when it's rare
+        // and lands on something that matters.
+        private const float KeyShotRange = 20f;
+        private const float KeyShotHealthFraction = 0.35f;
+        private const float KeyMoveDistance = 12f;
+
+        /// <summary>The move shot shows the start of the move, then hands back to the tactical view.</summary>
+        private const float MoveShotMaxSeconds = 2.5f;
+        private const float MoveCamThreeQuarterAngle = 35f;
+
+        private static string _budgetKey = "";
+        private static int _shotsThisTurn;
+        private static float _lastEndedAt = -999f;
 
         private static readonly Dictionary<TacticalAbility, ShotRecord> Shots = new Dictionary<TacticalAbility, ShotRecord>();
 
@@ -225,8 +297,24 @@ namespace TFTV.TFTVTacticalTempo
                 return false;
             }
 
-            if (Roll() >= settings.MoveCamChancePercent)
+            // Key moves (a dash, or a long move) qualify; others only on the chance roll.
+            string abilityName = ability?.TacticalAbilityDef?.name ?? "";
+            string keyReason = abilityName.IndexOf("Dash", StringComparison.OrdinalIgnoreCase) >= 0 ? "dash"
+                : distance >= KeyMoveDistance ? "long move (" + distance.ToString("0") + " m)" : null;
+            if (keyReason == null && Roll() >= settings.MoveCamChancePercent)
             {
+                return false;
+            }
+
+            if (!BudgetAllows(view != null ? view.TacticalLevel : null, out string budget))
+            {
+                Log.Debug("move shot skipped: " + budget);
+                return false;
+            }
+
+            if (!MoveStartClear(actor, to - from))
+            {
+                Log.Debug("move shot skipped: no clear camera spot behind " + ConcurrentMoves.Name(actor));
                 return false;
             }
 
@@ -234,6 +322,8 @@ namespace TFTV.TFTVTacticalTempo
             {
                 return false;
             }
+
+            Log.Debug("move shot chosen: " + (keyReason ?? "ordinary move, chance roll"));
 
             _mover = actor;
             _moveAbility = ability;
@@ -245,6 +335,8 @@ namespace TFTV.TFTVTacticalTempo
             _moveYawReady = false;
             _moveYawVelocity = 0f;
             _moveYawOffset = 0f;
+            _moveLevel = 0;
+            _moveBlockedSince = -1f;
             Begin(Shot.Move);
             Log.Debug("move shot: " + ConcurrentMoves.Name(actor) + ", " + distance.ToString("0.0") + " m");
             return true;
@@ -293,7 +385,11 @@ namespace TFTV.TFTVTacticalTempo
                 Vector3 look = _camRot * Vector3.forward;
                 _moveYaw = Mathf.Atan2(look.x, look.z) * Mathf.Rad2Deg;
                 float off = Mathf.DeltaAngle(_moveYaw, travelYaw);
-                _moveYawOffset = Mathf.Abs(off) > MoveCamBehindLimit ? (off > 0f ? -MoveCamSideAngle : MoveCamSideAngle) : 0f;
+                // A three-quarter view on the player's side of the path, as close to their view as it allows; a side
+                // view when the move heads back toward the camera.
+                _moveYawOffset = Mathf.Abs(off) > MoveCamBehindLimit
+                    ? (off > 0f ? -MoveCamSideAngle : MoveCamSideAngle)
+                    : Mathf.Clamp(-off, -MoveCamThreeQuarterAngle, MoveCamThreeQuarterAngle);
                 _moveYawReady = true;
             }
 
@@ -304,8 +400,45 @@ namespace TFTV.TFTVTacticalTempo
             float s = _moverScale;
 
             Vector3 pivot = feet + Vector3.up * (1.5f * s);
-            Vector3 desired = feet - forward * (3.6f * s) + Vector3.up * (2.3f * s) + right * (0.8f * s);
-            desired = PullInFrontOfWalls(pivot, desired);
+            Vector3 desired = Vector3.zero;
+            bool clear = false;
+
+            // Behind and above the soldier; when walls or a ceiling crowd that spot, climb to a higher, closer one. The
+            // level only goes up during a shot, so the camera doesn't bob between them.
+            for (int level = _moveLevel; level < MoveSpotLevels; level++)
+            {
+                if (ClearSpot(pivot, MoveSpot(feet, forward, right, s, level), out Vector3 spot))
+                {
+                    if (level != _moveLevel)
+                    {
+                        Log.Debug("move shot: view blocked, camera raised to level " + level);
+                        _moveLevel = level;
+                    }
+
+                    desired = spot;
+                    clear = true;
+                    break;
+                }
+            }
+
+            float realNow = Time.realtimeSinceStartup;
+            if (clear)
+            {
+                _moveBlockedSince = -1f;
+            }
+            else
+            {
+                desired = PullInFrontOfWalls(pivot, MoveSpot(feet, forward, right, s, _moveLevel));
+                if (_moveBlockedSince < 0f)
+                {
+                    _moveBlockedSince = realNow;
+                }
+                else if (realNow - _moveBlockedSince > MoveBlockedSeconds && _endAt < 0f)
+                {
+                    Log.Debug("move shot: no clear camera spot, handing back");
+                    _endAt = realNow + MoveShotTailSeconds;
+                }
+            }
             Vector3 lookAt = feet + heading * (3f * s) + Vector3.up * (1.0f * s);
 
             _camPos = Vector3.SmoothDamp(_camPos, desired, ref _camVelocity, 0.35f, Mathf.Infinity, dt);
@@ -366,7 +499,8 @@ namespace TFTV.TFTVTacticalTempo
             Shots[ability] = new ShotRecord
             {
                 Target = target.Actor,
-                Eligible = Roll() < settings.BulletCamChancePercent,
+                Eligible = true,
+                Roll = Roll(),
                 Expires = Time.realtimeSinceStartup + ShotRecordLifetimeSeconds
             };
         }
@@ -415,7 +549,7 @@ namespace TFTV.TFTVTacticalTempo
             }
 
             Vector3 focus = BodyCentre(record.Target);
-            if (!WorthFollowing(trajectory, shooter, record.Target, focus, out float interestDistance, out Vector3 focusPoint))
+            if (!WorthFollowing(trajectory, shooter, record.Target, focus, out float interestDistance, out Vector3 focusPoint, out bool hitsTarget))
             {
                 return;
             }
@@ -427,7 +561,23 @@ namespace TFTV.TFTVTacticalTempo
                 return;
             }
 
-            TacticalView view = shooter != null && shooter.TacticalLevel != null ? shooter.TacticalLevel.View : null;
+            // A key shot always qualifies; an ordinary one only on the shot's roll. Later bullets of a burst are still
+            // considered, since one may hit where the first missed.
+            string keyReason = KeyShotReason(record.Target, interestDistance, hitsTarget);
+            if (keyReason == null && record.Roll >= TacticalTempoMain.Settings.BulletCamChancePercent)
+            {
+                return;
+            }
+
+            TacticalLevelController shotLevel = shooter != null ? shooter.TacticalLevel : null;
+            if (!BudgetAllows(shotLevel, out string budget))
+            {
+                record.Eligible = false;
+                Log.Debug("bullet shot skipped: " + budget);
+                return;
+            }
+
+            TacticalView view = shotLevel != null ? shotLevel.View : null;
             if (!AcquireCamera(view))
             {
                 return;
@@ -436,11 +586,34 @@ namespace TFTV.TFTVTacticalTempo
             record.Eligible = false;
             FollowBullet(projectile, trajectory, logic, interestDistance, focusPoint);
             _slowScale = SlowScaleFor(interestDistance, logic.Speed, TacticalTempoMain.Settings.BulletCamFlightSeconds);
+            _cruiseScale = Mathf.Clamp(_slowScale * BulletCruiseFactor, MinTimeScale, 1f);
+            _leadInScale = Mathf.Clamp(BulletLeadInTravel / Mathf.Max(1f, logic.Speed * BulletLeadInSeconds), MinTimeScale,
+                Mathf.Min(BulletLeadInMaxTimeScale, _cruiseScale));
+            _bulletShooter = shooter;
+            _bulletTarget = record.Target;
+            _bulletHitsTarget = hitsTarget;
+            _leadInReady = false;
+            _launchedAt = -1f;
+            _trauma = 0f;
+            _killPunched = false;
 
+            if (!PlanBulletCamera(out string blocked))
+            {
+                Log.Debug("bullet shot skipped: " + blocked);
+                _bullet = null;
+                _trajectory = null;
+                _bulletShooter = null;
+                _bulletTarget = null;
+                return;
+            }
+
+            Log.Debug("bullet shot chosen: " + (keyReason ?? "ordinary shot, chance roll"));
             Begin(Shot.Bullet);
-            SetSlowMotion(_slowScale);
+            SetSlowMotion(_leadInScale);
             Log.Debug("bullet shot: " + ConcurrentMoves.Name(shooter) + " -> " + ConcurrentMoves.Name(record.Target)
-                + ", " + interestDistance.ToString("0.0") + " m at " + logic.Speed.ToString("0") + " m/s, time scale " + _slowScale.ToString("0.000"));
+                + ", " + interestDistance.ToString("0.0") + " m at " + logic.Speed.ToString("0") + " m/s, " + (hitsTarget ? "hits" : "misses")
+                + "; time scale lead-in " + _leadInScale.ToString("0.000") + ", cruise " + _cruiseScale.ToString("0.000")
+                + ", contact " + BulletContactTimeScale.ToString("0.00"));
         }
 
         /// <summary>Projectile.Done prefix: the followed bullet hit something or reached the end of its flight.</summary>
@@ -455,6 +628,86 @@ namespace TFTV.TFTVTacticalTempo
             {
                 Land(projectile.transform.position);
             }
+        }
+
+        /// <summary>Why this bullet is a key shot, or null for an ordinary one. Only bullets that hit the target count.</summary>
+        private static string KeyShotReason(TacticalActorBase target, float distance, bool hitsTarget)
+        {
+            if (!hitsTarget || target == null)
+            {
+                return null;
+            }
+
+            try
+            {
+                if (target is TacticalActor unit && unit.CharacterStats?.Health != null)
+                {
+                    float max = unit.CharacterStats.Health.Max;
+                    float hp = unit.CharacterStats.Health.Value;
+                    if (max > 0f && hp / max <= KeyShotHealthFraction)
+                    {
+                        return "target badly hurt (" + hp.ToString("0") + "/" + max.ToString("0") + ")";
+                    }
+                }
+
+                TacticalFaction side = target.TacticalFaction;
+                if (side != null)
+                {
+                    int alive = 0;
+                    foreach (TacticalActor actor in side.TacticalActors)
+                    {
+                        if (actor != null && actor.IsAlive)
+                        {
+                            alive++;
+                        }
+                    }
+
+                    if (alive == 1)
+                    {
+                        return "last of its side";
+                    }
+                }
+
+                if (HeightScale(target) >= 1.5f)
+                {
+                    return "big target";
+                }
+            }
+            catch (Exception e)
+            {
+                Log.Error("key shot check failed", e);
+            }
+
+            return distance >= KeyShotRange ? "long shot (" + distance.ToString("0") + " m)" : null;
+        }
+
+        /// <summary>Per-turn limit and cooldown, shared by move and bullet shots.</summary>
+        private static bool BudgetAllows(TacticalLevelController level, out string why)
+        {
+            why = null;
+            TacticalTempoSettings settings = TacticalTempoMain.Settings;
+            TacticalFaction current = level != null ? level.CurrentFaction : null;
+            string key = (current?.Faction?.FactionDef?.name ?? "?") + ":" + (current != null ? current.TurnNumber : -1);
+            if (key != _budgetKey)
+            {
+                _budgetKey = key;
+                _shotsThisTurn = 0;
+            }
+
+            if (settings.ActionCamPerTurn > 0 && _shotsThisTurn >= settings.ActionCamPerTurn)
+            {
+                why = _shotsThisTurn + " action cam shot(s) already this turn";
+                return false;
+            }
+
+            float since = Time.realtimeSinceStartup - _lastEndedAt;
+            if (since < settings.ActionCamCooldownSeconds)
+            {
+                why = "cooldown (" + since.ToString("0") + " of " + settings.ActionCamCooldownSeconds.ToString("0") + " s)";
+                return false;
+            }
+
+            return true;
         }
 
         private static bool Followable(ProjectileLogic logic)
@@ -802,19 +1055,22 @@ namespace TFTV.TFTVTacticalTempo
             }
 
             _endAt = _landedAt + BulletImpactHoldSeconds + BulletImpactRampSeconds;
-            SetSlowMotion(Mathf.Max(_slowScale, BulletImpactTimeScale));
+            SetSlowMotion(BulletImpactTimeScale);
+            _trauma = _bulletHitsTarget ? 0.55f : 0f;
             if (Vector3.Distance(impact, _focusPoint) > 3f)
             {
                 // Stopped somewhere unexpected (a moved obstacle, a destroyed wall): look where it ended instead.
                 _focusPoint = impact;
             }
+
+            PlanImpactView();
         }
 
         private static bool BulletPose(float dt, float now)
         {
-            if (FlightPose(out bool show))
+            if (BulletFlightPose(now))
             {
-                return show;
+                return true;
             }
 
             // Landed: back off along the line of flight and look at the impact in slow motion, then let time speed back
@@ -825,21 +1081,424 @@ namespace TFTV.TFTVTacticalTempo
                 back = Vector3.right;
             }
 
-            Vector3 desired = _focusPoint - _bulletDir * 2.8f + Vector3.up * 0.7f + back.normalized * (0.45f * _bulletSide);
+            Vector3 desired = _impactOffsetReady
+                ? _focusPoint + _impactOffset
+                : _focusPoint - _bulletDir * 2.8f + Vector3.up * 0.7f + back.normalized * (0.45f * _bulletSide);
             _camPos = Vector3.SmoothDamp(_camPos, desired, ref _camVelocity, 0.35f, Mathf.Infinity, dt);
             _camRot = Quaternion.Slerp(_camRot, LookFrom(_camPos, _focusPoint), 1f - Mathf.Exp(-8f * dt));
 
             float sinceImpact = now - _landedAt;
-            float impactScale = Mathf.Max(_slowScale, BulletImpactTimeScale);
             float t = Mathf.Clamp01((sinceImpact - BulletImpactHoldSeconds) / BulletImpactRampSeconds);
-            SetSlowMotion(Mathf.Lerp(impactScale, 1f, t * t));
+            SetSlowMotion(Mathf.Lerp(BulletImpactTimeScale, 1f, t * t));
+
+            // Impact punch: a hit shakes the view a little, a kill (seen within half a second of the impact) harder.
+            if (!_killPunched && _bulletTarget != null && _bulletTarget.IsDead && sinceImpact < 0.5f)
+            {
+                _trauma = 1f;
+                _killPunched = true;
+            }
+
+            UpdateShake(dt, now);
             return true;
+        }
+
+        /// <summary>
+        /// The bullet shot while the bullet flies: over the shooter's shoulder for a moment, then a glide to behind the
+        /// bullet, which is followed on its trajectory (between fixed steps, like FlightPose). False once it has landed
+        /// or flown past the point of interest.
+        /// </summary>
+        private static bool BulletFlightPose(float now)
+        {
+            if (_landed)
+            {
+                return false;
+            }
+
+            bool alive = _bullet != null && _bullet.isActiveAndEnabled && _bullet.IsActive;
+            if (!alive)
+            {
+                Land(SampleAt(_renderDistance));
+                return false;
+            }
+
+            float step = StepDistance();
+            _trackedDistance = DistanceAlong(_bullet.transform.position, _trackedDistance, step);
+            float fraction = Time.fixedDeltaTime > 0f ? Mathf.Clamp01((Time.time - Time.fixedTime) / Time.fixedDeltaTime) : 0f;
+            float wanted = Mathf.Min(_trackedDistance + step * fraction, _trajectory.Length);
+            _renderDistance = Mathf.Max(_renderDistance, wanted);
+
+            if (_renderDistance >= _interestDistance + 0.5f)
+            {
+                Land(SampleAt(_renderDistance));
+                return false;
+            }
+
+            _trajectory.Sample(_renderDistance, out Vector3 position, out Vector3 direction);
+            if (direction.sqrMagnitude > 1e-6f)
+            {
+                _bulletDir = direction.normalized;
+            }
+
+            float progress = _interestDistance > 0.01f ? Mathf.Clamp01(_renderDistance / _interestDistance) : 1f;
+
+            Vector3 side = Vector3.Cross(Vector3.up, _bulletDir);
+            side = side.sqrMagnitude < 1e-4f ? Vector3.right : side.normalized;
+            Vector3 chasePos = position - _bulletDir * BulletChaseBack + Vector3.up * BulletChaseUp + side * (BulletChaseSide * _bulletSide * _chaseSideFactor);
+            chasePos = PullInFrontOfWalls(position, chasePos);
+
+            // Aim between the bullet and the target: the bullet sits off centre, the target is on screen from the start
+            // and takes more of the frame as the bullet closes in.
+            Vector3 look = Vector3.Lerp(position + _bulletDir * 3f, _focusPoint, Mathf.Lerp(0.3f, 0.75f, progress));
+            Quaternion chaseRot = LookFrom(chasePos, look);
+
+            if (now - _startedAt < BulletLeadInSeconds && _bulletShooter != null)
+            {
+                EnsureLeadIn();
+                _camPos = _leadInPos;
+                _camRot = _leadInRot;
+                SetSlowMotion(_leadInScale);
+                return true;
+            }
+
+            if (_launchedAt < 0f)
+            {
+                _launchedAt = now;
+            }
+
+            float launch = Smooth01((now - _launchedAt) / BulletLaunchSeconds);
+            if (_leadInReady && launch < 1f)
+            {
+                _camPos = Vector3.Lerp(_leadInPos, chasePos, launch);
+                _camRot = Quaternion.Slerp(_leadInRot, chaseRot, launch);
+            }
+            else
+            {
+                _camPos = chasePos;
+                _camRot = chaseRot;
+            }
+
+            // Speed: up from the lead-in to cruise during the launch, then down to a near-freeze at contact.
+            float scale = Mathf.Lerp(_leadInScale, _cruiseScale, launch);
+            float approach = Smooth01((progress - BulletApproachStart) / (1f - BulletApproachStart));
+            scale = Mathf.Lerp(scale, Mathf.Min(BulletContactTimeScale, scale), approach);
+            SetSlowMotion(scale);
+            _shake = Quaternion.identity;
+            return true;
+        }
+
+        /// <summary>Over the shooter's shoulder, on the side the game camera was on, looking toward the target.</summary>
+        private static void EnsureLeadIn()
+        {
+            if (_leadInReady)
+            {
+                return;
+            }
+
+            float s = HeightScale(_bulletShooter);
+            Vector3 chest = BodyCentre(_bulletShooter) + Vector3.up * (0.25f * s);
+            Vector3 aim = _focusPoint - chest;
+            aim.y = 0f;
+            aim = aim.sqrMagnitude > 1e-4f ? aim.normalized : _bulletDir;
+            Vector3 side = Vector3.Cross(Vector3.up, aim).normalized * _bulletSide;
+
+            Vector3 wanted = chest - aim * (1.7f * s) + Vector3.up * (0.35f * s) + side * (0.6f * s);
+            _leadInPos = PullInFrontOfWalls(chest, wanted);
+            _leadInRot = LookFrom(_leadInPos, Vector3.Lerp(chest + aim * 2f, _focusPoint, 0.5f));
+            _leadInReady = true;
+        }
+
+        // ------------------------------------------------------------------ clear views
+
+        /// <summary>Spots for the move shot, from the usual one (level 0) to higher and closer ones for cramped places.</summary>
+        private const int MoveSpotLevels = 3;
+
+        private static Vector3 MoveSpot(Vector3 feet, Vector3 forward, Vector3 right, float s, int level)
+        {
+            switch (level)
+            {
+                case 0:
+                    return feet - forward * (3.6f * s) + Vector3.up * (2.3f * s) + right * (0.8f * s);
+                case 1:
+                    return feet - forward * (2.6f * s) + Vector3.up * (3.6f * s) + right * (0.5f * s);
+                default:
+                    return feet - forward * (1.4f * s) + Vector3.up * (5.2f * s) + right * (0.3f * s);
+            }
+        }
+
+        /// <summary>Is there a usable move-shot spot behind the soldier as the move starts (any level, behind or three-quarter).</summary>
+        private static bool MoveStartClear(TacticalActor actor, Vector3 travel)
+        {
+            travel.y = 0f;
+            Vector3 heading = travel.sqrMagnitude > 1e-4f ? travel.normalized : FlatForward(actor.transform);
+            float s = HeightScale(actor);
+            Vector3 feet = actor.transform.position;
+            Vector3 pivot = feet + Vector3.up * (1.5f * s);
+
+            foreach (float yaw in new[] { 0f, MoveCamThreeQuarterAngle, -MoveCamThreeQuarterAngle })
+            {
+                Vector3 forward = Quaternion.Euler(0f, yaw, 0f) * heading;
+                Vector3 right = Vector3.Cross(Vector3.up, forward);
+                for (int level = 0; level < MoveSpotLevels; level++)
+                {
+                    if (ClearSpot(pivot, MoveSpot(feet, forward, right, s, level), out _))
+                    {
+                        return true;
+                    }
+                }
+            }
+
+            return false;
+        }
+
+        /// <summary>
+        /// Before a bullet shot starts: a clear spot over the shooter's shoulder (the preferred side, the other side,
+        /// higher, or high behind), and the chase side that stays clear along the flight. False when the shooter has
+        /// no clear spot at all, so the shot is skipped instead of starting inside a wall.
+        /// </summary>
+        private static bool PlanBulletCamera(out string why)
+        {
+            why = null;
+            _chaseSideFactor = 1f;
+            _impactOffsetReady = false;
+            _leadInReady = false;
+
+            if (_bulletShooter != null && !PlanLeadIn())
+            {
+                why = "no clear camera spot behind " + ConcurrentMoves.Name(_bulletShooter);
+                return false;
+            }
+
+            PlanChase();
+            return true;
+        }
+
+        private static bool PlanLeadIn()
+        {
+            float s = HeightScale(_bulletShooter);
+            Vector3 chest = BodyCentre(_bulletShooter) + Vector3.up * (0.25f * s);
+            Vector3 aim = _focusPoint - chest;
+            aim.y = 0f;
+            aim = aim.sqrMagnitude > 1e-4f ? aim.normalized : _bulletDir;
+            Vector3 right = Vector3.Cross(Vector3.up, aim).normalized;
+            Vector3 downRange = chest + aim * 3f;
+            Vector3 look = Vector3.Lerp(chest + aim * 2f, _focusPoint, 0.5f);
+
+            // back, up, side (signed: + is the preferred side)
+            float[][] options =
+            {
+                new[] { 1.7f, 0.35f, 0.6f },
+                new[] { 1.7f, 0.35f, -0.6f },
+                new[] { 1.2f, 1.1f, 0.35f },
+                new[] { 1.2f, 1.1f, -0.35f },
+                new[] { 2.6f, 1.9f, 0f },
+            };
+
+            // First pass: the target is in view too. Second pass: down range is enough (a target behind low cover).
+            for (int pass = 0; pass < 2; pass++)
+            {
+                for (int i = 0; i < options.Length; i++)
+                {
+                    float[] o = options[i];
+                    Vector3 wanted = chest - aim * (o[0] * s) + Vector3.up * (o[1] * s) + right * (o[2] * _bulletSide * s);
+                    if (!ClearSpot(chest, wanted, out Vector3 spot) || !Sees(spot, downRange)
+                        || (pass == 0 && !Sees(spot, _focusPoint)))
+                    {
+                        continue;
+                    }
+
+                    if (o[2] < 0f)
+                    {
+                        // Over the other shoulder: the whole shot moves to that side, so the chase doesn't cross the line.
+                        _bulletSide = -_bulletSide;
+                    }
+
+                    if (i > 0 || pass > 0)
+                    {
+                        Log.Debug("bullet shot: shoulder view blocked, using option " + i + (pass > 0 ? " (target not in view)" : ""));
+                    }
+
+                    _leadInPos = spot;
+                    _leadInRot = LookFrom(spot, look);
+                    _leadInReady = true;
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        /// <summary>The chase side with the most clear spots along the flight: the lead-in's side, straight behind, or the other side.</summary>
+        private static void PlanChase()
+        {
+            if (_trajectory == null || _interestDistance < BulletChaseBack + 1f)
+            {
+                return;
+            }
+
+            float[] factors = { 1f, 0f, -1f };
+            float[] fractions = { 0.3f, 0.55f, 0.8f, 0.97f };
+            int best = -1;
+            float bestFactor = 1f;
+
+            foreach (float factor in factors)
+            {
+                int clear = 0;
+                foreach (float fraction in fractions)
+                {
+                    float distance = _interestDistance * fraction;
+                    if (distance < BulletChaseBack + 0.5f)
+                    {
+                        clear++;
+                        continue;
+                    }
+
+                    _trajectory.Sample(distance, out Vector3 position, out Vector3 direction);
+                    direction = direction.sqrMagnitude > 1e-6f ? direction.normalized : _bulletDir;
+                    Vector3 side = Vector3.Cross(Vector3.up, direction);
+                    side = side.sqrMagnitude < 1e-4f ? Vector3.right : side.normalized;
+                    Vector3 wanted = position - direction * BulletChaseBack + Vector3.up * BulletChaseUp + side * (BulletChaseSide * _bulletSide * factor);
+                    if (ClearSpot(position, wanted, out _))
+                    {
+                        clear++;
+                    }
+                }
+
+                if (clear > best)
+                {
+                    best = clear;
+                    bestFactor = factor;
+                }
+
+                if (clear == fractions.Length)
+                {
+                    break;
+                }
+            }
+
+            _chaseSideFactor = bestFactor;
+            if (bestFactor != 1f)
+            {
+                Log.Debug("bullet shot: chase " + (bestFactor == 0f ? "straight behind" : "on the other side") + ", " + best + "/" + fractions.Length + " spots clear");
+            }
+        }
+
+        /// <summary>After the hit: back along the flight, on the shot's side; higher or centred when that's blocked.</summary>
+        private static void PlanImpactView()
+        {
+            _impactOffsetReady = false;
+            if (_shot != Shot.Bullet)
+            {
+                return;
+            }
+
+            Vector3 side = Vector3.Cross(Vector3.up, _bulletDir);
+            side = side.sqrMagnitude < 1e-4f ? Vector3.right : side.normalized;
+
+            // back, up, side (signed: + is the shot's side)
+            float[][] options =
+            {
+                new[] { 2.8f, 0.7f, 0.45f },
+                new[] { 2.4f, 1.6f, 0.3f },
+                new[] { 2.8f, 0.7f, 0f },
+                new[] { 2.0f, 2.4f, 0f },
+            };
+
+            foreach (float[] o in options)
+            {
+                Vector3 wanted = _focusPoint - _bulletDir * o[0] + Vector3.up * o[1] + side * (o[2] * _bulletSide);
+                if (ClearSpot(_focusPoint, wanted, out Vector3 spot))
+                {
+                    _impactOffset = spot - _focusPoint;
+                    _impactOffsetReady = true;
+                    return;
+                }
+            }
+        }
+
+        /// <summary>
+        /// The wanted spot, pulled in front of walls as seen from the pivot. False when it had to come in by more than
+        /// MinClearShare of the way, or when the camera there would sit inside level geometry.
+        /// </summary>
+        private static bool ClearSpot(Vector3 pivot, Vector3 wanted, out Vector3 spot)
+        {
+            spot = PullInFrontOfWalls(pivot, wanted);
+            float want = Vector3.Distance(pivot, wanted);
+            if (want > 0.01f && Vector3.Distance(pivot, spot) < want * MinClearShare)
+            {
+                return false;
+            }
+
+            return !InsideGeometry(spot);
+        }
+
+        private static bool InsideGeometry(Vector3 point)
+        {
+            foreach (Collider collider in Physics.OverlapSphere(point, CameraRadius, WallMask(), QueryTriggerInteraction.Ignore))
+            {
+                if (collider != null && collider.GetComponentInParent<TacticalActorBase>() == null)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        /// <summary>No level geometry between the two points (units don't count; the last 0.4 m is ignored).</summary>
+        private static bool Sees(Vector3 from, Vector3 to)
+        {
+            Vector3 delta = to - from;
+            float length = delta.magnitude;
+            if (length < 0.5f)
+            {
+                return true;
+            }
+
+            foreach (RaycastHit hit in Physics.RaycastAll(from, delta / length, length - 0.4f, WallMask(), QueryTriggerInteraction.Ignore))
+            {
+                if (hit.collider != null && hit.collider.GetComponentInParent<TacticalActorBase>() == null)
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        /// <summary>Decaying shake from <see cref="_trauma"/>; squared, so a hit barely nudges and a kill kicks.</summary>
+        private static void UpdateShake(float dt, float now)
+        {
+            if (_trauma <= 0f)
+            {
+                _shake = Quaternion.identity;
+                return;
+            }
+
+            float strength = _trauma * _trauma * PunchDegrees;
+            float t = now * 28f;
+            _shake = Quaternion.Euler(
+                (Mathf.PerlinNoise(t, 0.31f) - 0.5f) * 2f * strength,
+                (Mathf.PerlinNoise(0.73f, t) - 0.5f) * 2f * strength,
+                0f);
+            _trauma = Mathf.Max(0f, _trauma - dt / PunchDecaySeconds);
+        }
+
+        private static float Smooth01(float x)
+        {
+            x = Mathf.Clamp01(x);
+            return x * x * (3f - 2f * x);
         }
 
         private static bool WorthFollowing(Trajectory trajectory, TacticalActor shooter, TacticalActorBase target, Vector3 focus, out float interestDistance, out Vector3 focusPoint)
         {
+            return WorthFollowing(trajectory, shooter, target, focus, out interestDistance, out focusPoint, out _);
+        }
+
+        private static bool WorthFollowing(Trajectory trajectory, TacticalActor shooter, TacticalActorBase target, Vector3 focus, out float interestDistance, out Vector3 focusPoint, out bool hitsTarget)
+        {
             interestDistance = 0f;
             focusPoint = focus;
+            hitsTarget = false;
             float radius = Mathf.Max(0.3f, TacticalTempoMain.Settings.BulletCamNearMissRadius);
 
             float length = trajectory.Length;
@@ -856,6 +1515,7 @@ namespace TFTV.TFTVTacticalTempo
                 {
                     interestDistance = hitDistance;
                     focusPoint = onTarget ? focus : hitPoint;
+                    hitsTarget = onTarget;
                     return true;
                 }
 
@@ -962,6 +1622,7 @@ namespace TFTV.TFTVTacticalTempo
         private static void Begin(Shot shot)
         {
             _shot = shot;
+            _shotsThisTurn++;
             _poseReady = false;
             _camVelocity = Vector3.zero;
             _startedAt = Time.realtimeSinceStartup;
@@ -1014,6 +1675,12 @@ namespace TFTV.TFTVTacticalTempo
                         _endAt = now + MoveShotTailSeconds;
                     }
 
+                    // Show the start of the move only: a shot shouldn't run past the point it stops being interesting.
+                    if (_endAt < 0f && now - _startedAt > MoveShotMaxSeconds)
+                    {
+                        _endAt = now + MoveShotTailSeconds;
+                    }
+
                     break;
 
                 case Shot.Bullet:
@@ -1058,6 +1725,7 @@ namespace TFTV.TFTVTacticalTempo
             if (_shot != Shot.None)
             {
                 Log.Debug("action cam ended: " + reason);
+                _lastEndedAt = Time.realtimeSinceStartup;
             }
 
             _shot = Shot.None;
@@ -1072,6 +1740,10 @@ namespace TFTV.TFTVTacticalTempo
             _shooter = null;
             _target = null;
             _cineAbility = null;
+            _bulletShooter = null;
+            _bulletTarget = null;
+            _shake = Quaternion.identity;
+            _trauma = 0f;
         }
 
         private static void OnPreCull(Camera camera)
@@ -1124,7 +1796,7 @@ namespace TFTV.TFTVTacticalTempo
                 _gameFov = camera.fieldOfView;
                 _overrideApplied = true;
 
-                t.SetPositionAndRotation(_camPos, _camRot);
+                t.SetPositionAndRotation(_camPos, _shot == Shot.Bullet ? _camRot * _shake : _camRot);
                 camera.fieldOfView = fov;
             }
             catch (Exception e)

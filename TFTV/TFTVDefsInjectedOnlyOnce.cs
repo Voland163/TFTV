@@ -1815,6 +1815,12 @@ namespace TFTV
 
                 inventoryTargeting.Origin.LineOfSight = LineOfSightType.Ignore;
 
+                // The inventory finds ground items within 1.42 m (3D), barely a diagonal tile on level ground, while a
+                // crate opens from 1.85 m. A soldier diagonal to a crate and 0.2 m higher (1.43 m) opened it and then
+                // saw no loot (playtest report 2026-11-28). Whatever can be opened can now be looted.
+                TacticalTargetingDataDef openCrateTargeting = DefCache.GetDef<TacticalTargetingDataDef>("E_TargetingData [OpenCrate_AbilityDef]");
+                inventoryTargeting.Origin.Range = Mathf.Max(inventoryTargeting.Origin.Range, openCrateTargeting?.Origin.Range ?? 1.85f);
+
             }
             catch (Exception e)
             {
@@ -5923,6 +5929,11 @@ namespace TFTV
                 // rather than in AircraftReworkDefs.AddLoadingTips.
                 loadingTipsRepositoryDef.GeoscapeLoadingTips.Add(new LocalizedTextBind() { LocalizationKey = "TFTV_TIP_GEOSCAPE_48" });
                 loadingTipsRepositoryDef.TacticalLoadingTips.Add(new LocalizedTextBind() { LocalizationKey = "TFTV_TIP_TACTICAL_29" });
+
+                // Harsh Attrition (new game option) and Tactical Tempo.
+                loadingTipsRepositoryDef.GeoscapeLoadingTips.Add(new LocalizedTextBind() { LocalizationKey = "TFTV_TIP_GEOSCAPE_58" });
+                loadingTipsRepositoryDef.TacticalLoadingTips.Add(new LocalizedTextBind() { LocalizationKey = "TFTV_TIP_TACTICAL_33" });
+                loadingTipsRepositoryDef.TacticalLoadingTips.Add(new LocalizedTextBind() { LocalizationKey = "TFTV_TIP_TACTICAL_34" });
 
                 // Passenger modules and module-derived capture capacity only exist on the
                 // main branch; the rework replaces both and supplies its own tips.

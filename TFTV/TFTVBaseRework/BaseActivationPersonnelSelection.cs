@@ -177,7 +177,9 @@ namespace TFTV.TFTVBaseRework
                     Selected = preselectedIds.Contains(person.Id)
                 };
 
-                CreateRow(listContent, row, () => RefreshFooter(rows, requiredPersonnel, counter, confirmImage, confirmButton));
+                CreateRow(listContent, row,
+                    () => rows.Where(r => r.Selected).Sum(r => r.Weight) < requiredPersonnel,
+                    () => RefreshFooter(rows, requiredPersonnel, counter, confirmImage, confirmButton));
                 rows.Add(row);
             }
 
@@ -420,7 +422,12 @@ namespace TFTV.TFTVBaseRework
             return content.transform;
         }
 
-        private static void CreateRow(Transform parent, Row row, Action onToggled)
+        /// <param name="canAddMore">
+        /// Whether another person may still be picked: only while fewer than the required are chosen. Personnel posted
+        /// to a site are gone for good, so the list never lets more go than the site needs (playtest report 2026-11-28:
+        /// six picked for a one-person outpost, all six lost). Unpicking is always allowed.
+        /// </param>
+        private static void CreateRow(Transform parent, Row row, Func<bool> canAddMore, Action onToggled)
         {
             GameObject go = new GameObject($"Personnel_{row.Person.Id}", typeof(RectTransform), typeof(Image), typeof(Button));
             go.transform.SetParent(parent, false);
@@ -433,6 +440,11 @@ namespace TFTV.TFTVBaseRework
             {
                 try
                 {
+                    if (!row.Selected && canAddMore != null && !canAddMore())
+                    {
+                        return;
+                    }
+
                     row.Selected = !row.Selected;
                     row.Background.color = row.Selected ? RowSelectedColor : RowNormalColor;
                     onToggled?.Invoke();

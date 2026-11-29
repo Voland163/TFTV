@@ -196,7 +196,7 @@ namespace TFTV.TFTVIncidents
                     {
                         return false;
                     }
-                    double totalHours = geoSite.ExplorationTime.TimeSpan.TotalHours;
+                    double totalHours = TFTVVanillaFixes.Geoscape.ExplorationTimeCalls.Of(geoSite).TimeSpan.TotalHours;
                     if (totalHours <= 0.0)
                     {
                         return false;
@@ -257,39 +257,19 @@ namespace TFTV.TFTVIncidents
                 }
             }
 
-            [HarmonyPatch(typeof(GeoSite), "get_ExplorationTime")]
-            private static class GeoSite_get_ExplorationTime_AffinityExplorationBonus_Patch
+            /// <summary>
+            /// Exploration hours with the Exploration affinity reduction applied, while a vehicle is starting to explore.
+            /// Called through TFTVVanillaFixes.Geoscape.ExplorationTimeCalls: a postfix on GeoSite.get_ExplorationTime
+            /// never ran, because the game's callers inline that getter.
+            /// </summary>
+            internal static double ApplyExplorationAffinity(GeoSite site, double hours)
             {
-                static bool Prepare() => TFTVAircraftReworkMain.AircraftReworkOn;
-                public static void Postfix(GeoSite __instance, ref TimeUnit __result)
+                if (!TFTVAircraftReworkMain.AircraftReworkOn || !ShouldApplyExplorationAdjustment(site))
                 {
-                    try
-                    {
-                        double baseHours = __result.TimeSpan.TotalHours;
-
-                        bool shouldApply = ShouldApplyExplorationAdjustment(__instance);
-
-
-                        if (!shouldApply)
-                        {
-                            return;
-                        }
-
-                        double reducedHours = Math.Max(1d, baseHours - _pendingExplorationRank);
-                        if (reducedHours >= baseHours)
-                        {
-
-                            return;
-                        }
-
-                        __result = TimeUnit.FromHours((float)reducedHours);
-
-                    }
-                    catch (Exception e)
-                    {
-                        TFTVLogger.Error(e);
-                    }
+                    return hours;
                 }
+
+                return Math.Min(hours, Math.Max(1d, hours - _pendingExplorationRank));
             }
 
             private static void BeginExplorationAdjustment(GeoVehicle vehicle)

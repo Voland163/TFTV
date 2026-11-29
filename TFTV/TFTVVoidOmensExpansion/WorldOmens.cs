@@ -13,6 +13,7 @@ using PhoenixPoint.Geoscape.Entities.Sites;
 using PhoenixPoint.Geoscape.Events;
 using PhoenixPoint.Geoscape.Levels;
 using PhoenixPoint.Geoscape.Levels.Factions;
+using PhoenixPoint.Geoscape.View;
 using PhoenixPoint.Geoscape.View.ViewModules;
 using PhoenixPoint.Tactical.Entities;
 using PhoenixPoint.Tactical.Entities.StructuralTargets;
@@ -106,9 +107,17 @@ namespace TFTV.TFTVVoidOmensExpansion
             }
         }
 
-        /// <summary>Daily, not at the destruction: the defence mission that destroyed the haven is still ending then.</summary>
+        /// <summary>
+        /// Daily, not at the destruction: the defence mission that destroyed the haven is still ending then. Only while the
+        /// omen is in play: ruins left pending when it ends wait, and open if it comes back.
+        /// </summary>
         private static void OpenFallenHavenMissions(GeoLevelController controller)
         {
+            if (!TFTVVoidOmens.VoidOmensCheck[25])
+            {
+                return;
+            }
+
             foreach (GeoSite site in controller.Map.AllSites.Where(s => s.Type == GeoSiteType.Haven && s.State == GeoSiteState.Destroyed).ToList())
             {
                 string variable = VO25SiteVariable + site.SiteId;
@@ -130,6 +139,140 @@ namespace TFTV.TFTVVoidOmensExpansion
                 site.RefreshVisuals();
                 AddLogEntry(controller, TFTVCommonMethods.FormatKey("KEY_VOID_OMEN_25_SITE", site.LocalizedSiteName));
                 TFTVLogger.Always($"VO25: scavenging mission at the ruins of {site.LocalizedSiteName}");
+            }
+        }
+
+        private static readonly MethodInfo ReplaceSiteVisualsMethod = AccessTools.Method(typeof(GeoSiteVisualsController), "ReplaceSiteVisuals");
+
+        /// <summary>
+        /// A fallen haven's site belongs to the inactive faction, so the geoscape draws it with the plain inactive icon,
+        /// and mission markers are only drawn for haven defences. While it hosts a scavenging mission it gets the
+        /// scavenging-site icon instead, so the ruins can be found and clicked like any other scavenging site.
+        /// </summary>
+        [HarmonyPatch(typeof(GeoSiteVisualsController), "RefreshSiteVisuals")]
+        internal static class GeoSiteVisualsController_RefreshSiteVisuals_VO25_Patch
+        {
+            private static void Postfix(GeoSiteVisualsController __instance, GeoSite site)
+            {
+                try
+                {
+                    if (site == null || site.Type != GeoSiteType.Haven || site.State != GeoSiteState.Destroyed
+                        || !(site.ActiveMission is GeoScavengingMission) || !__instance.IsVisivble())
+                    {
+                        return;
+                    }
+
+                    Material scavenging = GeoSiteVisualsDefs.Instance?.ScavengingSite;
+
+                    if (scavenging != null)
+                    {
+                        ReplaceSiteVisualsMethod?.Invoke(__instance, new object[] { RuinsMaterial(scavenging) });
+                    }
+                }
+                catch (Exception e)
+                {
+                    TFTVLogger.Error(e);
+                }
+            }
+        }
+
+        /// <summary>The ruins icon: the scavenging-site icon recoloured, so it reads as scavenging but stands apart.</summary>
+        private static readonly Color RuinsTint = new Color(0.78f, 0.42f, 1f, 1f);
+
+        private static Material _ruinsMaterial;
+        private static Material _ruinsSource;
+
+        /// <summary>
+        /// Built once from the game's scavenging-site material (again if Unity has unloaded it). The texture is copied
+        /// through a render texture, so it doesn't need to be readable, and every pixel takes the tint at its own
+        /// brightness: the glyph keeps its shape and shading in a single new colour. Falls back to the material's colour
+        /// property, then to the plain scavenging icon.
+        /// </summary>
+        private static Material RuinsMaterial(Material scavenging)
+        {
+            if (_ruinsMaterial != null && _ruinsSource == scavenging)
+            {
+                return _ruinsMaterial;
+            }
+
+            _ruinsMaterial = null;
+            _ruinsSource = scavenging;
+
+            try
+            {
+                Material copy = new Material(scavenging) { name = "TFTV_VO25_FallenHavenSite", hideFlags = HideFlags.DontUnloadUnusedAsset };
+                Texture source = scavenging.HasProperty("_MainTex") ? scavenging.mainTexture : null;
+                string how;
+
+                if (source != null)
+                {
+                    copy.mainTexture = Recolour(source, RuinsTint);
+                    how = $"texture {source.name} ({source.width}x{source.height}) recoloured";
+                }
+                else if (copy.HasProperty("_Color"))
+                {
+                    copy.color = RuinsTint;
+                    how = "_Color tinted";
+                }
+                else if (copy.HasProperty("_TintColor"))
+                {
+                    copy.SetColor("_TintColor", RuinsTint);
+                    how = "_TintColor tinted";
+                }
+                else
+                {
+                    TFTVLogger.Always($"[VO25] ruins icon: shader {scavenging.shader?.name} has no texture or colour to change; using the scavenging icon");
+                    return scavenging;
+                }
+
+                TFTVLogger.Always($"[VO25] ruins icon made from {scavenging.name} (shader {scavenging.shader?.name}): {how}");
+                _ruinsMaterial = copy;
+                return copy;
+            }
+            catch (Exception e)
+            {
+                TFTVLogger.Error(e);
+                return scavenging;
+            }
+        }
+
+        private static Texture2D Recolour(Texture source, Color tint)
+        {
+            int width = source.width;
+            int height = source.height;
+            RenderTexture target = RenderTexture.GetTemporary(width, height, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.Default);
+            RenderTexture previous = RenderTexture.active;
+
+            try
+            {
+                Graphics.Blit(source, target);
+                RenderTexture.active = target;
+
+                Texture2D copy = new Texture2D(width, height, TextureFormat.RGBA32, true)
+                {
+                    name = "TFTV_VO25_FallenHavenSite",
+                    hideFlags = HideFlags.DontUnloadUnusedAsset,
+                    wrapMode = source.wrapMode,
+                    filterMode = source.filterMode
+                };
+                copy.ReadPixels(new Rect(0, 0, width, height), 0, 0);
+
+                Color[] pixels = copy.GetPixels();
+                for (int i = 0; i < pixels.Length; i++)
+                {
+                    Color p = pixels[i];
+                    float brightness = Mathf.Max(p.r, Mathf.Max(p.g, p.b));
+                    pixels[i] = new Color(tint.r * brightness, tint.g * brightness, tint.b * brightness, p.a);
+                }
+
+                copy.SetPixels(pixels);
+                copy.Apply(true);
+                return copy;
+            }
+            finally
+            {
+                RenderTexture.active = previous;
+                RenderTexture.ReleaseTemporary(target);
             }
         }
 
@@ -380,23 +523,18 @@ namespace TFTV.TFTVVoidOmensExpansion
 
         // ---- VO31 ----
 
-        [HarmonyPatch(typeof(GeoSite), "get_ExplorationTime")]
-        internal static class GeoSite_get_ExplorationTime_VO31_Patch
+        /// <summary>
+        /// Exploration hours with VO31 applied. Called through TFTVVanillaFixes.Geoscape.ExplorationTimeCalls: a
+        /// postfix on GeoSite.get_ExplorationTime never ran, because the game's callers inline that getter.
+        /// </summary>
+        internal static double ApplyVO31ExplorationTime(GeoSite site, double hours)
         {
-            private static void Postfix(GeoSite __instance, ref TimeUnit __result)
+            if (TFTVVoidOmens.VoidOmensCheck[31] && site.Type == GeoSiteType.Exploration && site.IsInMist)
             {
-                try
-                {
-                    if (TFTVVoidOmens.VoidOmensCheck[31] && __instance.Type == GeoSiteType.Exploration && __instance.IsInMist)
-                    {
-                        __result = TimeUnit.FromHours((float)__result.TimeSpan.TotalHours * VO31ExplorationTimeMultiplier);
-                    }
-                }
-                catch (Exception e)
-                {
-                    TFTVLogger.Error(e);
-                }
+                return hours * VO31ExplorationTimeMultiplier;
             }
+
+            return hours;
         }
 
         internal static void RaiseMistExplorationRewards(GeoscapeEventContext context, GeoFactionReward reward)
