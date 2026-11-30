@@ -342,6 +342,7 @@
     <Compile Include="TFTVVanillaFixes\Tactical\VehicleDoorTacticalVanillaFixes.cs" />
     <Compile Include="TFTVVanillaFixes\Tactical\ReachAndBlastTacticalVanillaFixes.cs" />
     <Compile Include="TFTVVanillaFixes\Tactical\DeadTargetColliderTacticalVanillaFixes.cs" />
+    <Compile Include="TFTVVanillaFixes\Tactical\DeadPoseOnLoadTacticalVanillaFixes.cs" />
     <Compile Include="TFTVVanillaFixes\Tactical\AbilityIconGuard.cs" />
     <Compile Include="TFTVTacticalTempo\AIEvaluationGuard.cs" />
     <Compile Include="TFTVTacticalTempo\AIRedecideProbe.cs" />

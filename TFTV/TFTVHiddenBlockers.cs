@@ -204,7 +204,7 @@ namespace TFTV
                 }
             }
 
-            private static Exception Finalizer(Exception __exception)
+            private static Exception Finalizer(TacticalPathRequest __instance, Exception __exception)
             {
                 _depth = Mathf.Max(0, _depth - 1);
 
@@ -213,7 +213,63 @@ namespace TFTV
                     _ignored = null;
                 }
 
-                return __exception;
+                return MapUpdatingIsNoPath(__instance, __exception);
+            }
+        }
+
+        private static int _mapUpdatingLogged;
+
+        /// <summary>
+        /// Vanilla throws when a path is asked for while the navmesh is being rebuilt (a fence or window broke). Vanilla's
+        /// own AI only decides once map updates are done, but with simultaneous AI moves enemies decide while others walk
+        /// and things break, and the throw from a nested AI step (a waypoint target generator) broke the whole enemy turn
+        /// for good (tester log 2026-11-29: a fence exploded, the Pandoran turn froze). Such a request now just has no
+        /// path (Status Invalid): every caller handles that, and the unit decides as if the spot were out of reach.
+        /// </summary>
+        private static Exception MapUpdatingIsNoPath(TacticalPathRequest request, Exception exception)
+        {
+            if (exception is InvalidOperationException && request != null && exception.Message != null
+                && exception.Message.StartsWith("Map is updating"))
+            {
+                request.Status = PathStatus.Invalid;
+                _noPathForMapUpdate = true;
+
+                if (_mapUpdatingLogged < 5)
+                {
+                    _mapUpdatingLogged++;
+                    TFTVLogger.Always($"[PathDuringMapUpdate] path for {request.Actor?.name ?? "no actor"} asked while the map was updating: treated as no path");
+                }
+
+                return null;
+            }
+
+            return exception;
+        }
+
+        [ThreadStatic] private static bool _noPathForMapUpdate;
+
+        private static readonly AccessTools.FieldRef<MoveAbilityTargets, bool> MoveTargetsFilled =
+            AccessTools.FieldRefAccess<MoveAbilityTargets, bool>("_initialCache");
+
+        /// <summary>
+        /// A move range worked out while the map was updating comes back empty. It is not kept as the unit's move range:
+        /// the next request works it out again.
+        /// </summary>
+        [HarmonyPatch(typeof(MoveAbilityTargets), nameof(MoveAbilityTargets.CacheTargets))]
+        internal static class MoveAbilityTargets_CacheTargets_MapUpdate_Patch
+        {
+            private static void Prefix()
+            {
+                _noPathForMapUpdate = false;
+            }
+
+            private static void Postfix(MoveAbilityTargets __instance)
+            {
+                if (_noPathForMapUpdate)
+                {
+                    _noPathForMapUpdate = false;
+                    MoveTargetsFilled(__instance) = false;
+                }
             }
         }
 
