@@ -315,6 +315,13 @@ namespace TFTV.TFTVUI.Common
                 ApplyDefChanges();
             }
 
+            if (field.Name == nameof(TFTVConfig.Flinching))
+            {
+                // Otherwise only applied at tactical start.
+                TFTVDrills.DrillsHarmony.BulletHell.FlinchingSuppression.ApplyConfig(
+                    GameUtl.CurrentLevel()?.GetComponent<PhoenixPoint.Tactical.Levels.TacticalLevelController>());
+            }
+
             if (value && CheatFields.Contains(field.Name))
             {
                 GameUtl.GetMessageBox().ShowSimplePrompt(TFTVCommonMethods.ConvertKeyToString("TFTV_CHEAT_OPTIONS_WARNING"),

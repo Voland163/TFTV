@@ -530,8 +530,18 @@ namespace TFTV.TFTVTacticalTempo
 
                 if (stuck)
                 {
+                    // Like the watchdog in the main loop: stopping the wrapper alone could leave the move ability
+                    // marked as executing, and the next settle check would wait on this unit forever.
                     Log.Info("AI walker " + Name(actor) + " timed out; treating it as arrived");
-                    walker.Execution?.Stop(null);
+                    if (!gone)
+                    {
+                        AIWatchdog.AbortAction(actor, walker.Execution, "move");
+                        Benched.Add(actor);
+                    }
+                    else
+                    {
+                        walker.Execution?.Stop(null);
+                    }
                 }
 
                 Log.Debug("AI arrived: " + Name(actor) + (gone ? " (dead)" : "") + " (" + Walkers.Count + " walking)");
