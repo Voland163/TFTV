@@ -763,13 +763,21 @@ namespace TFTV
                             }
                         }
 
+                        // Instil Frenzy pays most before the allies it reaches have moved, so the caster goes first
+                        // whenever the AI would cast it (same rule as the action's gate).
                         if (tacticalActor.GetAbility<InstilFrenzyAbility>() != null)
                         {
-                            if (CheckForFrenzyTargets(tacticalActor, tacticalActors))
+                            float frenzyValue = TFTVAICombatAbilities.ClassSkillsAI.FrenzyValue(tacticalActor, true);
+
+                            if (TFTVAICombatAbilities.ClassSkillsAI.FrenzyWorthCasting(tacticalActor, true))
                             {
-                                TFTVLogger.Always(tacticalActor.DisplayName + " can cast frenzy and has at least 3 friendlies nearby who are not frenzied yet");
+                                TFTVLogger.Always($"[Frenzy] {tacticalActor.DisplayName} acts first: Instil Frenzy reaches {frenzyValue:0} allies not frenzied yet");
                                 tacticalActor.AIActor.SetTurnOrderPriorityOverride(-1000);
-                                //  TFTVLogger.Always(tacticalActor.DisplayName + " has highest priority");
+                            }
+                            else
+                            {
+                                TFTVLogger.Always($"[Frenzy] {tacticalActor.DisplayName} keeps its place: Instil Frenzy reaches {frenzyValue:0} allies not frenzied yet" +
+                                    $" (needs {TFTVAICombatAbilities.ClassSkillsAI.FrenzyMinAllies:0} and a known enemy)");
                             }
                         }
 
@@ -1019,43 +1027,6 @@ namespace TFTV
 
 
 
-            public static bool CheckForFrenzyTargets(TacticalActor actor, List<TacticalActor> tacticalActors)
-            {
-                try
-                {
-                    FrenzyStatusDef frenzyStatusDef = DefCache.GetDef<FrenzyStatusDef>("Frenzy_StatusDef");
-                    GameTagDef chironTag = DefCache.GetDef<GameTagDef>("Chiron_ClassTagDef");
-
-                    float range = actor.GetAbility<InstilFrenzyAbility>().InstilFrenzyAbilityDef.TargetingDataDef.Origin.Range;
-                    TFTVLogger.Always("The actor " + actor.DisplayName + " has a frenzy ability and has maximum range of " + range);
-                    int counter = 0;
-
-                    foreach (TacticalActor targetActor in tacticalActors)
-                    {
-                        if (!targetActor.HasStatus(frenzyStatusDef) && targetActor != actor && CheckDistance(actor, targetActor, range) && !targetActor.HasGameTag(chironTag))
-                        {
-                            counter++;
-                        }
-                    }
-
-                    if (counter >= 3)
-                    {
-                        return true;
-                    }
-                    else
-                    {
-                        return false;
-                    }
-
-                }
-
-                catch (Exception e)
-                {
-                    TFTVLogger.Error(e);
-                    throw;
-                }
-
-            }
 
 
 
