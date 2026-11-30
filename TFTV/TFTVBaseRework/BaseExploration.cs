@@ -482,11 +482,21 @@ namespace TFTV.TFTVBaseRework
             {
                 if (!BaseReworkCheck.BaseReworkEnabled) return true;
 
-                    site.ActiveMission = null;
+                site.ActiveMission = null;
+
+                // A Phoenix base lost in a base defense and won back: it was already ours, so it
+                // comes back active. Only abandoned bases cleared on exploration wait for activation.
+                if (TFTVBaseDefenseGeoscape.Reclaim.IsLostPhoenixBase(site))
+                {
+                    TFTVBaseDefenseGeoscape.Reclaim.Reactivate(site, "reclaim mission won");
                     site.RefreshVisuals();
-                    TFTVLogger.Always($"[GeoPhoenixFaction_ActivateBaseFromExploration_Patch] Skipping activation for  " +
-                        $"'{site.LocalizedSiteName}' because after infestation.");
                     return false;
+                }
+
+                site.RefreshVisuals();
+                TFTVLogger.Always($"[GeoPhoenixFaction_ActivateBaseFromExploration_Patch] Skipping activation for  " +
+                    $"'{site.LocalizedSiteName}' because after infestation.");
+                return false;
 
             }
             catch (Exception ex)
