@@ -167,6 +167,7 @@ namespace TFTV
                 TFTVPassengerModules.ImplementFarMConfig(Controller);
                 TFTVCustomPortraits.CharacterPortrait.PopulatePortraitFileList();
                 TFTVCustomPortraits.CharacterPortrait.PopulateCharacterPics(Controller);
+                TFTVBaseDefenseGeoscape.Reclaim.RepairOnLoad(Controller);
                 TFTVUI.Geoscape.Facilities.CheckUnpoweredBasesOnGeoscapeStart();
                 AircraftReworkSpeedAndRange.Init(Controller);
                 if (BaseReworkCheck.BaseReworkEnabled)
