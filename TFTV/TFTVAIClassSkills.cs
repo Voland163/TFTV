@@ -114,46 +114,107 @@ namespace TFTV
                 }
             }
 
-            /// <summary>Allies (besides the caster) Instil Frenzy has to reach before the AI casts it.</summary>
-            private const int FrenzyMinAllies = 2;
+            /// <summary>
+            /// How much of a full ally turn Instil Frenzy has to speed up before the AI casts it (and before Art of
+            /// Crab moves the caster to the front of the turn).
+            /// </summary>
+            internal const float FrenzyMinAllies = 2f;
+
+            private static FrenzyStatusDef _frenzyStatus;
+            private static GameTagDef _chironTag;
 
             /// <summary>
-            /// The stock Instil Frenzy action scores its full weight (5) with a single ally in range. With nothing worth
-            /// shooting (its only target an Armadillo), an Anu priest spent 4.5 AP and 5 WP to frenzy one panicked,
-            /// mind-controlled Myrmidon (playtest 2026-11-25). Now it needs two allies in range that aren't frenzied yet.
-            /// Electric Reinforcement's clone of this action is made earlier and doesn't get the gate.
+            /// Instil Frenzy: +33% Speed and panic immunity for two turns on allies within range. A unit keeps the same
+            /// fraction of its AP when its Speed changes (TacticalActor.OnSpeedChanged), so an ally that hasn't acted
+            /// gets the whole bonus this turn, one halfway through its turn half of it, one that has finished nothing
+            /// until next turn.
+            ///
+            /// The stock action scores its full weight with a single ally in range. An Anu priest spent 4.5 AP and 5 WP
+            /// to frenzy one panicked, mind-controlled Myrmidon (playtest 2026-11-25), and a Siren Harbinger cast it at
+            /// the end of the Pandoran turn, after its allies had moved, with every enemy 47 m away (2026-11-30). Now it
+            /// is cast only when the faction knows of an enemy and the allies it reaches still have at least two full
+            /// turns' worth of AP to use this turn. Electric Reinforcement's clone of this action is made earlier and
+            /// doesn't get the gate.
             /// </summary>
             private static void GateInstilFrenzy()
             {
                 AIActionExecuteAbilityDef frenzy = DefCache.GetDef<AIActionExecuteAbilityDef>("InstilFrenzy_AIActionDef");
-                FrenzyStatusDef frenzyStatus = DefCache.GetDef<FrenzyStatusDef>("Frenzy_StatusDef");
+                _frenzyStatus = DefCache.GetDef<FrenzyStatusDef>("Frenzy_StatusDef");
+                _chironTag = DefCache.GetDef<GameTagDef>("Chiron_ClassTagDef");
 
-                if (frenzy == null || frenzyStatus == null)
+                if (frenzy == null || _frenzyStatus == null)
                 {
                     TFTVLogger.Always("[ClassSkills AI] WARNING: Instil Frenzy AI action or status not found; no ally gate");
                     return;
                 }
 
                 AIHasEquipmentConsiderationDef gate = Gate("TFTV_InstilFrenzyAllies_AIConsiderationDef", "5c9e2b71-0f4d-4a8e-b6d3-91a7e4c20f58",
-                    actor => FrenzyAllies(actor, frenzyStatus) >= FrenzyMinAllies ? 1f : 0f);
+                    actor => FrenzyWorthCasting(actor, false) ? 1f : 0f);
 
                 frenzy.EarlyExitConsiderations = (frenzy.EarlyExitConsiderations ?? new AIAdjustedConsideration[0])
                     .Append(Linear(gate)).ToArray();
             }
 
-            private static int FrenzyAllies(TacticalActor actor, FrenzyStatusDef frenzyStatus)
+            /// <summary>
+            /// Whether Instil Frenzy from <paramref name="caster"/> pays now. <paramref name="turnStart"/>: everyone is
+            /// about to act (Art of Crab's turn order), so allies count in full whatever their AP shows.
+            /// </summary>
+            internal static bool FrenzyWorthCasting(TacticalActor caster, bool turnStart)
             {
-                InstilFrenzyAbility ability = actor.GetAbility<InstilFrenzyAbility>();
+                return EnemyKnown(caster) && FrenzyValue(caster, turnStart) >= FrenzyMinAllies;
+            }
 
-                if (ability == null || actor.TacticalFaction == null)
+            /// <summary>
+            /// The allies in range that aren't frenzied yet, each counted by the share of its AP it still has to use
+            /// this turn (0 once it has ended its turn). Chirons don't count: they move little.
+            /// </summary>
+            internal static float FrenzyValue(TacticalActor caster, bool turnStart)
+            {
+                InstilFrenzyAbility ability = caster?.GetAbility<InstilFrenzyAbility>();
+
+                if (ability == null || caster.TacticalFaction == null)
                 {
-                    return 0;
+                    return 0f;
                 }
 
                 float range = ability.InstilFrenzyAbilityDef.TargetingDataDef.Origin.Range;
+                float value = 0f;
 
-                return actor.TacticalFaction.TacticalActors.Count(a => a != null && a != actor && a.IsAlive && !a.IsEvacuated
-                    && !a.HasStatus(frenzyStatus) && (a.Pos - actor.Pos).magnitude <= range);
+                foreach (TacticalActor ally in caster.TacticalFaction.TacticalActors)
+                {
+                    if (ally == null || ally == caster || !ally.IsAlive || ally.IsEvacuated
+                        || (_frenzyStatus != null && ally.HasStatus(_frenzyStatus))
+                        || (_chironTag != null && ally.HasGameTag(_chironTag))
+                        || (ally.Pos - caster.Pos).magnitude > range)
+                    {
+                        continue;
+                    }
+
+                    if (turnStart)
+                    {
+                        value += 1f;
+                        continue;
+                    }
+
+                    EndTurnAbility endTurn = ally.GetAbility<EndTurnAbility>();
+
+                    if (endTurn != null && endTurn.UsesThisTurn > 0)
+                    {
+                        continue;
+                    }
+
+                    value += Mathf.Clamp01(ally.CharacterStats.ActionPoints.Ratio);
+                }
+
+                return value;
+            }
+
+            private static bool EnemyKnown(TacticalActor caster)
+            {
+                PhoenixPoint.Tactical.Levels.TacticalFactionVision vision = caster?.TacticalFaction?.Vision;
+
+                return vision != null && vision.GetKnownActors(PhoenixPoint.Tactical.Levels.KnownState.Revealed, FactionRelation.Enemy)
+                    .Any(a => a is TacticalActor enemy && enemy.IsAlive);
             }
 
             private static AIAdjustedConsideration Linear(AIConsiderationDef def)
