@@ -699,8 +699,64 @@ namespace TFTV.TFTVDrills
             {
                 private const float NoFlinchingFireTargetTimeScale = 0.1f;
 
+                private const float FlinchingFireTargetTimeScale = 1f;
+
                 private static TacticalLevelController _suppressedLevel;
                 private static float _timeScaleBeforeSuppression;
+                private static TacticalLevelController _pendingConfigLevel;
+
+                /// <summary>
+                /// The Flinching option was changed during a mission (TFTV tab of the game Options). The field is
+                /// otherwise only set at tactical start (TFTVTactical.ImplementConfigOptions). Under Bullet Hell
+                /// suppression only the value to restore changes; while a shot is in flight the change waits for
+                /// the next shot.
+                /// </summary>
+                internal static void ApplyConfig(TacticalLevelController controller)
+                {
+                    if (controller == null)
+                    {
+                        return;
+                    }
+
+                    ForgetStaleLevel(controller);
+
+                    if (_suppressedLevel == controller)
+                    {
+                        _timeScaleBeforeSuppression = ConfigTimeScale;
+                        return;
+                    }
+
+                    if (controller.FiringSlowdownActive)
+                    {
+                        _pendingConfigLevel = controller;
+                        return;
+                    }
+
+                    _pendingConfigLevel = null;
+                    controller.FireTargetTimeScale = ConfigTimeScale;
+                    TFTVLogger.Always($"Flinching option changed in mission: FireTargetTimeScale -> {controller.FireTargetTimeScale}.");
+                }
+
+                private static float ConfigTimeScale => TFTVMain.Main.Config.Flinching ? FlinchingFireTargetTimeScale : NoFlinchingFireTargetTimeScale;
+
+                /// <summary>A change that waited for the shot in flight is applied as the next shot begins.</summary>
+                internal static void ApplyPendingConfig(TacticalActor shooter)
+                {
+                    TacticalLevelController controller = shooter?.TacticalLevel;
+
+                    if (_pendingConfigLevel == null || controller == null || controller.FiringSlowdownActive)
+                    {
+                        return;
+                    }
+
+                    bool sameLevel = _pendingConfigLevel == controller;
+                    _pendingConfigLevel = null;
+
+                    if (sameLevel)
+                    {
+                        ApplyConfig(controller);
+                    }
+                }
 
                 /// <summary>
                 /// Called as a shot begins, with whether its shooter is running Bullet Hell.
@@ -800,13 +856,12 @@ namespace TFTV.TFTVDrills
                 {
                     try
                     {
-                        if (!TFTVNewGameOptions.IsReworkEnabled() || _bulletHellSlowStatus == null)
-                        {
-                            return;
-                        }
-
                         TacticalActor shooter = __instance?.TacticalActor;
-                        if (shooter == null)
+
+                        // Not tied to the rework: a Flinching change made in the options mid-shot lands here.
+                        FlinchingSuppression.ApplyPendingConfig(shooter);
+
+                        if (!TFTVNewGameOptions.IsReworkEnabled() || _bulletHellSlowStatus == null || shooter == null)
                         {
                             return;
                         }

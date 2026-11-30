@@ -45,11 +45,15 @@ namespace TFTV
         private const int LandingFloorCasts = 3;
         private const float SameTile = 0.3f;
 
+        // Path searches also run on worker threads (the move-range precalculation), so the state of a search in
+        // progress is per thread. Only the last ignored set and the graph versions are shared, under a lock.
+
         /// <summary>Obstacles the current path search ignores; null outside a search for a player's unit.</summary>
-        private static HashSet<NodeObstacle> _ignored;
-        private static readonly HashSet<NodeObstacle> _current = new HashSet<NodeObstacle>();
+        [ThreadStatic] private static HashSet<NodeObstacle> _ignored;
+        [ThreadStatic] private static HashSet<NodeObstacle> _current;
+        [ThreadStatic] private static int _depth;
         private static readonly HashSet<NodeObstacle> _lastIgnored = new HashSet<NodeObstacle>();
-        private static int _depth;
+        private static readonly object SharedLock = new object();
 
         /// <summary>Units that blocked a move or jump, located when the ability ends.</summary>
         private static readonly Dictionary<TacticalAbility, List<TacticalActor>> PendingLocate = new Dictionary<TacticalAbility, List<TacticalActor>>();
@@ -65,8 +69,11 @@ namespace TFTV
         {
             _ignored = null;
             _depth = 0;
-            _current.Clear();
-            _lastIgnored.Clear();
+            _current?.Clear();
+            lock (SharedLock)
+            {
+                _lastIgnored.Clear();
+            }
             PendingLocate.Clear();
         }
 
@@ -162,7 +169,8 @@ namespace TFTV
                         return;
                     }
 
-                    _current.Clear();
+                    HashSet<NodeObstacle> current = _current ?? (_current = new HashSet<NodeObstacle>());
+                    current.Clear();
                     TacticalFaction faction = mover.TacticalFaction;
 
                     foreach (TacticalActor other in OtherUnits(mover))
@@ -171,20 +179,23 @@ namespace TFTV
                             && other.NavigationComponent.NavObstacle is TiledNavObstacle obstacle
                             && obstacle.NodeObstacle != null)
                         {
-                            _current.Add(obstacle.NodeObstacle);
+                            current.Add(obstacle.NodeObstacle);
                         }
                     }
 
-                    if (!_current.SetEquals(_lastIgnored))
+                    lock (SharedLock)
                     {
-                        BumpGraphVersions(mover);
-                        _lastIgnored.Clear();
-                        _lastIgnored.UnionWith(_current);
+                        if (!current.SetEquals(_lastIgnored))
+                        {
+                            BumpGraphVersions(mover);
+                            _lastIgnored.Clear();
+                            _lastIgnored.UnionWith(current);
+                        }
                     }
 
-                    if (_current.Count > 0)
+                    if (current.Count > 0)
                     {
-                        _ignored = _current;
+                        _ignored = current;
                     }
                 }
                 catch (Exception e)
@@ -193,7 +204,7 @@ namespace TFTV
                 }
             }
 
-            private static Exception Finalizer(Exception __exception)
+            private static Exception Finalizer(TacticalPathRequest __instance, Exception __exception)
             {
                 _depth = Mathf.Max(0, _depth - 1);
 
@@ -202,7 +213,63 @@ namespace TFTV
                     _ignored = null;
                 }
 
-                return __exception;
+                return MapUpdatingIsNoPath(__instance, __exception);
+            }
+        }
+
+        private static int _mapUpdatingLogged;
+
+        /// <summary>
+        /// Vanilla throws when a path is asked for while the navmesh is being rebuilt (a fence or window broke). Vanilla's
+        /// own AI only decides once map updates are done, but with simultaneous AI moves enemies decide while others walk
+        /// and things break, and the throw from a nested AI step (a waypoint target generator) broke the whole enemy turn
+        /// for good (tester log 2026-11-29: a fence exploded, the Pandoran turn froze). Such a request now just has no
+        /// path (Status Invalid): every caller handles that, and the unit decides as if the spot were out of reach.
+        /// </summary>
+        private static Exception MapUpdatingIsNoPath(TacticalPathRequest request, Exception exception)
+        {
+            if (exception is InvalidOperationException && request != null && exception.Message != null
+                && exception.Message.StartsWith("Map is updating"))
+            {
+                request.Status = PathStatus.Invalid;
+                _noPathForMapUpdate = true;
+
+                if (_mapUpdatingLogged < 5)
+                {
+                    _mapUpdatingLogged++;
+                    TFTVLogger.Always($"[PathDuringMapUpdate] path for {request.Actor?.name ?? "no actor"} asked while the map was updating: treated as no path");
+                }
+
+                return null;
+            }
+
+            return exception;
+        }
+
+        [ThreadStatic] private static bool _noPathForMapUpdate;
+
+        private static readonly AccessTools.FieldRef<MoveAbilityTargets, bool> MoveTargetsFilled =
+            AccessTools.FieldRefAccess<MoveAbilityTargets, bool>("_initialCache");
+
+        /// <summary>
+        /// A move range worked out while the map was updating comes back empty. It is not kept as the unit's move range:
+        /// the next request works it out again.
+        /// </summary>
+        [HarmonyPatch(typeof(MoveAbilityTargets), nameof(MoveAbilityTargets.CacheTargets))]
+        internal static class MoveAbilityTargets_CacheTargets_MapUpdate_Patch
+        {
+            private static void Prefix()
+            {
+                _noPathForMapUpdate = false;
+            }
+
+            private static void Postfix(MoveAbilityTargets __instance)
+            {
+                if (_noPathForMapUpdate)
+                {
+                    _noPathForMapUpdate = false;
+                    MoveTargetsFilled(__instance) = false;
+                }
             }
         }
 

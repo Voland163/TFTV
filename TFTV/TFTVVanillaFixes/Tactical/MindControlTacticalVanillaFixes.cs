@@ -135,7 +135,35 @@ namespace TFTV.TFTVVanillaFixes.Tactical
                     return false;
                 }
 
+                LogWhoEndsControl(__instance, target, level);
                 return true;
+            }
+
+            /// <summary>
+            /// Diagnostic (playtest 2026-11-27, Rescue Soldiers): a Mindfragger riding a rescuee that Phoenix had not yet
+            /// recruited lost its control at the very start of Phoenix's next turn, with no damage dealt, and died (a
+            /// Mindfragger dies when it detaches). Mindfraggers on Phoenix soldiers keep control through that turn start.
+            /// Logs who ends a mind control, with the calling methods, so the next occurrence shows the cause.
+            /// </summary>
+            private static void LogWhoEndsControl(MindControlStatus status, TacticalActor target, TacticalLevelController level)
+            {
+                try
+                {
+                    TacticalActor controller = Safe(() => status.ControllerActor);
+                    string frames = string.Join(" < ", new System.Diagnostics.StackTrace(2, false).GetFrames()
+                        .Select(f => f.GetMethod())
+                        .Where(m => m != null && m.DeclaringType != null && !m.DeclaringType.FullName.StartsWith("System."))
+                        .Take(10)
+                        .Select(m => m.DeclaringType.Name + "." + m.Name));
+
+                    TFTVLogger.Always($"[MCDBG] mind control on {target.DisplayName} ({target.name}, now {target.TacticalFaction?.Faction?.FactionDef?.name}, " +
+                        $"originally {status.OriginalFaction?.name}) by {controller?.DisplayName ?? "nobody"} ends during " +
+                        $"{level.CurrentFaction?.Faction?.FactionDef?.name}'s turn; controller alive {controller != null && controller.IsAlive}; via {frames}");
+                }
+                catch (Exception e)
+                {
+                    TFTVLogger.Error(e);
+                }
             }
 
 

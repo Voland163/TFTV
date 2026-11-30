@@ -494,6 +494,9 @@ namespace TFTV.TFTVVanillaFixes.Tactical
                 data.Entries.Add(stealth);
                 data.Entries.Add(accuracy);
 
+                // Pandorans: whether their type has been autopsied and vivisected.
+                TFTVHarshAttrition.PandoranVariance.AddResearchRows(actor, data.Entries);
+
                 TacticalActor selectedActor = actor.TacticalLevel.View.SelectedActor;
 
                 var view = actor.TacticalLevel?.View;

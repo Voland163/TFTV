@@ -961,7 +961,7 @@ namespace TFTV
                                     {
                                         if (console != null && (IsConsoleActivatedMethod == null || !(bool)IsConsoleActivatedMethod.Invoke(consoles, new object[] { console })))
                                         {
-                                            _points.Add(new KeyValuePair<Vector3, string>(console.Pos, "console"));
+                                            _points.Add(new KeyValuePair<Vector3, string>(ConsolePosition(console), "console"));
                                         }
                                     }
                                 }
@@ -1010,6 +1010,28 @@ namespace TFTV
                     (_points.Count == 0 ? "none" : string.Join("; ", _points.Select(p => $"{p.Value} {p.Key}"))));
 
                 return _points;
+            }
+
+            /// <summary>
+            /// Where a console is used: its interaction colliders. TFTV's own consoles (the Rescue VIP talking point, base
+            /// defence and quest consoles) leave the actor itself at the map origin and only place those colliders, so
+            /// console.Pos was (0, 0, 0) and ambushers guarded the middle of the map (playtest 2026-11-26).
+            /// </summary>
+            private static Vector3 ConsolePosition(StructuralTarget console)
+            {
+                Vector3 sum = Vector3.zero;
+                int count = 0;
+
+                foreach (Transform child in console.GetComponentsInChildren<Transform>(true))
+                {
+                    if (child != console.transform && child.CompareTag(InteractWithObjectAbilityDef.ColliderTag))
+                    {
+                        sum += child.position;
+                        count++;
+                    }
+                }
+
+                return count > 0 ? sum / count : console.Pos;
             }
 
             #endregion

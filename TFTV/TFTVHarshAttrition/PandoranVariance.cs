@@ -2101,6 +2101,105 @@ namespace TFTV
                 }
             }
 
+            #region species research shown
+
+            /// <summary>
+            /// Whether the player has autopsied and vivisected this Pandoran's type. False for anything that is not a
+            /// researchable Pandoran (humans, vehicles, Umbras). <paramref name="canVivisect"/> is false for types with no
+            /// vivisection (eggs, sentinels, the spawnery, nodes). Shown with or without Harsh Attrition.
+            /// </summary>
+            internal static bool TryGetSpeciesResearch(TacticalActorBase actor, out bool autopsied, out bool vivisected, out bool canVivisect)
+            {
+                autopsied = false;
+                vivisected = false;
+                canVivisect = false;
+
+                string speciesTag = GetSpecies(actor);
+                Species species = speciesTag == null ? null : AllSpecies.FirstOrDefault(s => s.ClassTag == speciesTag);
+
+                if (species == null)
+                {
+                    return false;
+                }
+
+                autopsied = AutopsiedClassTags != null && AutopsiedClassTags.Contains(speciesTag);
+                canVivisect = species.Vivisection != null;
+                vivisected = canVivisect && VivisectedClassTags != null && VivisectedClassTags.Contains(speciesTag);
+                return true;
+            }
+
+            private static string ResearchText(string key) => TFTVCommonMethods.ConvertKeyToString(key);
+
+            private static string ResearchState(bool done) => ResearchText(done ? "TFTV_PANDORAN_RESEARCH_DONE" : "TFTV_PANDORAN_RESEARCH_NOT_DONE");
+
+            /// <summary>Hover tooltip: an Autopsy row, and a Vivisection row for types that can be vivisected.</summary>
+            internal static void AddResearchRows(TacticalActor actor, List<ShortActorInfoTooltipDataEntry> entries)
+            {
+                try
+                {
+                    if (entries == null || !TryGetSpeciesResearch(actor, out bool autopsied, out bool vivisected, out bool canVivisect))
+                    {
+                        return;
+                    }
+
+                    entries.Add(new ShortActorInfoTooltipDataEntry
+                    {
+                        TextContent = ResearchText("TFTV_PANDORAN_AUTOPSY"),
+                        ValueContent = ResearchState(autopsied)
+                    });
+
+                    if (canVivisect)
+                    {
+                        entries.Add(new ShortActorInfoTooltipDataEntry
+                        {
+                            TextContent = ResearchText("TFTV_PANDORAN_VIVISECTION"),
+                            ValueContent = ResearchState(vivisected)
+                        });
+                    }
+                }
+                catch (Exception e)
+                {
+                    TFTVLogger.Error(e);
+                }
+            }
+
+            private static Sprite _researchIcon;
+
+            /// <summary>Info screen: a "Pandoran research" entry at the top of the abilities list.</summary>
+            private static void AddResearchAbility(UIModuleCharacterStatus.CharacterData data)
+            {
+                TacticalActor actor = TFTVUI.Tactical.AcidReadout.UIStateCharacterStatus_SetData_TrackActor_Patch.Current;
+
+                if (data == null || actor == null || !TryGetSpeciesResearch(actor, out bool autopsied, out bool vivisected, out bool canVivisect))
+                {
+                    return;
+                }
+
+                if (_researchIcon == null)
+                {
+                    _researchIcon = Helper.CreateSpriteFromImageFile("vivisection_icon.png");
+                }
+
+                string description = $"{ResearchText("TFTV_PANDORAN_AUTOPSY")}: {ResearchState(autopsied)}\n"
+                    + (canVivisect
+                        ? $"{ResearchText("TFTV_PANDORAN_VIVISECTION")}: {ResearchState(vivisected)}"
+                        : ResearchText("TFTV_PANDORAN_NO_VIVISECTION"));
+
+                if (data.Abilities == null)
+                {
+                    data.Abilities = new List<UIModuleCharacterStatus.CharacterData.AbilityData>();
+                }
+
+                data.Abilities.Insert(0, new UIModuleCharacterStatus.CharacterData.AbilityData
+                {
+                    Name = new Base.UI.LocalizedTextBind(ResearchText("TFTV_PANDORAN_RESEARCH_TITLE"), true),
+                    LocalizedDescription = description,
+                    Icon = _researchIcon
+                });
+            }
+
+            #endregion
+
             /// <summary>"12/18" or "18" less the roll, as "15?"; anything else is left as it is.</summary>
             private static string Approximate(string value, float roll)
             {
@@ -2625,6 +2724,7 @@ namespace TFTV
                     try
                     {
                         GateStatusScreenData(data);
+                        AddResearchAbility(data);
                     }
                     catch (Exception e)
                     {

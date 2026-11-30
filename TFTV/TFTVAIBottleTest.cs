@@ -26,12 +26,12 @@ namespace TFTV
     {
         /// <summary>
         /// The bottle test. At the start of its turn, a Pandoran or human(oid) faction fighting the player, on a
-        /// mission where it has no unlimited reinforcements, checks its nerve: with its strength (the hit points of
-        /// its units) under 15% of its starting strength and under half of its enemies' current strength, it
+        /// mission where it has no unlimited reinforcements, checks its nerve: with its strength (the worth of its
+        /// units, see <see cref="Worth"/>) under 15% of its starting strength and under half of its enemies' current strength, it
         /// breaks, and from then on every unit that can move runs for an exit zone and leaves the map. A broken
         /// faction stays broken for the rest of the mission.
         ///
-        /// Starting strength is the full hit points of every unit the faction has fielded, so reinforcements raise
+        /// Starting strength is the full worth of every unit the faction has fielded, so reinforcements raise
         /// it as they arrive. Enemy strength counts the units of every faction at war with it that count toward the
         /// end of the mission. Units mind-controlled from another faction neither count nor run.
         ///
@@ -192,9 +192,21 @@ namespace TFTV
                 if (state.Eligible && Pending.TryGetValue(faction.TacticalFactionDef.name, out KeyValuePair<float, bool> saved))
                 {
                     // Loaded mid-mission: the saved start stands, and whoever is on the map now is already in it.
-                    state.StartStrength = saved.Key;
                     state.Routing = saved.Value;
                     state.Counted.UnionWith(faction.TacticalActors);
+
+                    if (float.IsNaN(saved.Key))
+                    {
+                        // Saved when strength was counted in raw hit points: start again from who is on the map now.
+                        state.StartStrength = faction.TacticalActors
+                            .Where(a => a != null && a.IsAlive && !a.IsEvacuated && !IsBorrowed(a))
+                            .Sum(FullWorth);
+                        TFTVLogger.Always($"[Bottle] {faction.TacticalFactionDef.name}: save from before unit worth; starting strength taken from the units on the map now ({state.StartStrength:0})");
+                    }
+                    else
+                    {
+                        state.StartStrength = saved.Key;
+                    }
                     Pending.Remove(faction.TacticalFactionDef.name);
                 }
 
@@ -240,15 +252,34 @@ namespace TFTV
                         continue;
                     }
 
-                    state.StartStrength += actor.CharacterStats.Health.Max;
+                    state.StartStrength += FullWorth(actor);
                 }
+            }
+
+            /// <summary>
+            /// What a unit adds to its side's strength: the square root of its full hit points, times the share of them it
+            /// has left. Raw hit points let one big body dominate: an Acheron (620 HP) was a quarter of a ten-unit
+            /// Pandoran force, as much as three Tritons, so the rest could be all but wiped out without the faction
+            /// breaking while it stood, and its death alone took the faction most of the way (playtest 2026-11-25).
+            /// Now an Acheron counts about 1.7 Tritons, a Scylla about three, an Armadillo about two soldiers.
+            /// </summary>
+            private static float Worth(TacticalActor actor)
+            {
+                float max = actor.CharacterStats.Health.Max;
+                return max > 0f ? Mathf.Sqrt(max) * Mathf.Clamp01((float)actor.CharacterStats.Health / max) : 0f;
+            }
+
+            private static float FullWorth(TacticalActor actor)
+            {
+                float max = actor.CharacterStats.Health.Max;
+                return max > 0f ? Mathf.Sqrt(max) : 0f;
             }
 
             private static float Strength(TacticalFaction faction)
             {
                 return faction.TacticalActors
                     .Where(a => a != null && a.IsAlive && !a.IsEvacuated && !IsBorrowed(a))
-                    .Sum(a => (float)a.CharacterStats.Health);
+                    .Sum(Worth);
             }
 
             private static float EnemyStrength(TacticalFaction faction)
@@ -257,7 +288,8 @@ namespace TFTV
                     .Where(f => f != faction && f.Faction?.FactionDef != null && !f.Faction.FactionDef.MatchesShortName("env") && faction.GetRelationTo(f) == FactionRelation.Enemy)
                     .SelectMany(f => f.TacticalActors)
                     .Where(a => a != null && a.IsAlive && !a.IsEvacuated && a.ConsiderForGameEnd)
-                    .Sum(a => (float)a.CharacterStats.Health);
+                    .OfType<TacticalActor>()
+                    .Sum(Worth);
             }
 
             /// <summary>
@@ -436,11 +468,14 @@ namespace TFTV
 
             #region save and reset
 
+            /// <summary>Marks a saved starting strength counted in unit worth rather than raw hit points.</summary>
+            private const string WorthVersion = "w";
+
             internal static List<string> Export()
             {
                 return States
                     .Where(s => s.Key != null && s.Value.Eligible)
-                    .Select(s => string.Join("|", s.Key.TacticalFactionDef.name, s.Value.StartStrength.ToString(CultureInfo.InvariantCulture), s.Value.Routing ? "1" : "0"))
+                    .Select(s => string.Join("|", s.Key.TacticalFactionDef.name, s.Value.StartStrength.ToString(CultureInfo.InvariantCulture), s.Value.Routing ? "1" : "0", WorthVersion))
                     .ToList();
             }
 
@@ -453,9 +488,11 @@ namespace TFTV
                 {
                     string[] parts = line.Split('|');
 
-                    if (parts.Length == 3 && float.TryParse(parts[1], NumberStyles.Float, CultureInfo.InvariantCulture, out float start))
+                    if (parts.Length >= 3 && float.TryParse(parts[1], NumberStyles.Float, CultureInfo.InvariantCulture, out float start))
                     {
-                        Pending[parts[0]] = new KeyValuePair<float, bool>(start, parts[2] == "1");
+                        // Without the marker the start was counted in raw hit points (before 2026-11-25).
+                        bool worth = parts.Length >= 4 && parts[3] == WorthVersion;
+                        Pending[parts[0]] = new KeyValuePair<float, bool>(worth ? start : float.NaN, parts[2] == "1");
                     }
                 }
             }

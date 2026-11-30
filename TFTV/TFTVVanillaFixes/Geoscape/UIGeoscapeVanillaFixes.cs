@@ -263,6 +263,72 @@ namespace TFTV.TFTVVanillaFixes.Geoscape
             }
         }
 
+
+        /// <summary>
+        /// Augmenting or mutating a soldier saved a loadout for it even when the player never saved one: vanilla
+        /// UIStateBionics.OnBionicApplied and UIStateMutate.OnMutationApplied always end with
+        /// CurrentCharacter.SaveLoadout(). From then on the roster and deployment screens showed the loadout icon
+        /// whenever the soldier's gear changed by as much as a grenade (tester mar.sch, 2026-11-25). A soldier that
+        /// had no saved loadout before keeps having none; one that had a loadout is re-saved as before.
+        /// </summary>
+        [HarmonyPatch]
+        internal static class AugmentOrMutate_KeepNoLoadout_Patch
+        {
+            private static readonly AccessTools.FieldRef<GeoCharacter, List<GeoItem>> ArmourLoadout =
+                AccessTools.FieldRefAccess<GeoCharacter, List<GeoItem>>("_armourLoadoutItems");
+            private static readonly AccessTools.FieldRef<GeoCharacter, List<GeoItem>> EquipmentLoadout =
+                AccessTools.FieldRefAccess<GeoCharacter, List<GeoItem>>("_equipmentLoadoutItems");
+            private static readonly AccessTools.FieldRef<GeoCharacter, List<GeoItem>> InventoryLoadout =
+                AccessTools.FieldRefAccess<GeoCharacter, List<GeoItem>>("_inventoryLoadoutItems");
+
+            private static IEnumerable<MethodBase> TargetMethods()
+            {
+                yield return AccessTools.Method(typeof(UIStateBionics), "OnBionicApplied");
+                yield return AccessTools.Method(typeof(UIStateMutate), "OnMutationApplied");
+            }
+
+            private static GeoCharacter CurrentCharacter(object state)
+            {
+                MethodInfo getter = AccessTools.PropertyGetter(state.GetType(), "_actorCycleModule");
+                return (getter?.Invoke(state, null) as PhoenixPoint.Common.View.ViewModules.UIModuleActorCycle)?.CurrentCharacter;
+            }
+
+            private static void Prefix(object __instance, out GeoCharacter __state)
+            {
+                __state = null;
+                try
+                {
+                    GeoCharacter character = CurrentCharacter(__instance);
+                    if (character != null && !character.HasSavedLoadout())
+                    {
+                        __state = character;
+                    }
+                }
+                catch (Exception e)
+                {
+                    TFTVLogger.Error(e);
+                }
+            }
+
+            private static void Postfix(GeoCharacter __state)
+            {
+                if (__state == null)
+                {
+                    return;
+                }
+
+                try
+                {
+                    ArmourLoadout(__state)?.Clear();
+                    EquipmentLoadout(__state)?.Clear();
+                    InventoryLoadout(__state)?.Clear();
+                }
+                catch (Exception e)
+                {
+                    TFTVLogger.Error(e);
+                }
+            }
+        }
     }
 
 }

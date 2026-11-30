@@ -23,6 +23,34 @@ namespace TFTV
     internal partial class TFTVAICombatAbilities
     {
         /// <summary>
+        /// Haven defenders never turn on their own haven. Vanilla's AI turn rule (TacticalFaction.
+        /// ShouldBecomeEnemyToEnvironment, run by AIUpdateCrt and by Tactical Tempo's copy) makes a faction that is losing
+        /// and hostile to the player turn hostile to the mission's Environment participant, unless the player already is.
+        /// In a haven defence that participant holds the haven's civilians and buildings, so hostile NJ defenders that
+        /// were losing shot their own civilians and structures ("NewJericho became enemy with Environment" in Player.log;
+        /// tester mar.sch, 2026-11-20 and 2026-11-25). Refused for the haven's residents. The attackers keep the rule.
+        /// </summary>
+        [HarmonyPatch(typeof(TacticalFaction), "ShouldBecomeEnemyToEnvironment")]
+        internal static class TacticalFaction_ShouldBecomeEnemyToEnvironment_HavenDefenders_Patch
+        {
+            private static void Postfix(TacticalFaction __instance, ref bool __result)
+            {
+                try
+                {
+                    if (__result && AlertState.IsHavenDefenders(__instance))
+                    {
+                        __result = false;
+                        TFTVLogger.Always($"TFTV AI defender: {__instance.Faction?.FactionDef?.name} is losing but stays off its haven's civilians and buildings");
+                    }
+                }
+                catch (Exception e)
+                {
+                    TFTVLogger.Error(e);
+                }
+            }
+        }
+
+        /// <summary>
         /// Rescuees defend. On a Rescue Soldiers mission the soldiers to rescue are AI units of their own faction until a
         /// Phoenix unit reaches them. Fighting like any squad, they advanced 10-15 m into the open towards the raiders and
         /// were cut down (tester report 2026-11-18); held in place, they stood idle on a roof with no shot (2026-11-19).
@@ -61,7 +89,18 @@ namespace TFTV
 
             /// <summary>Like Stances' hold: above Overwatch and the watch, below any shot.</summary>
             private const float TakePositionWeight = 20f;
-            private const float TakePositionZoneRange = 0.5f;
+            /// <summary>
+            /// The whole move. Spots beyond <see cref="NearShare"/> of the AP left only count for a haven defender, and only
+            /// as a real firing post: a sniper in a basement sat blind behind high cover for four turns with an Arthron
+            /// 12 m away, because no post lay within half its move (tester 2026-11-24).
+            /// </summary>
+            private const float TakePositionZoneRange = 1f;
+
+            /// <summary>The share of the AP left within which every kind of defensive spot counts (the old zone range).</summary>
+            private const float NearShare = 0.5f;
+
+            /// <summary>A far post costs the shot this turn, so it scores a little under a near one.</summary>
+            private const float FarPostFactor = 0.9f;
 
             /// <summary>A spot to move to must be at least this good a firing post: a step-out from high cover or a lane over low cover.</summary>
             private const float MinPost = 0.85f;
@@ -361,7 +400,7 @@ namespace TFTV
                     }
                     else if (def == _defensiveSpotDef)
                     {
-                        score = DefensiveSpot(actor, target.Pos);
+                        score = DefensiveSpot(actor, target.Pos, target.PathLength);
                     }
                     else if (def == _returnSpotDef)
                     {
@@ -547,9 +586,22 @@ namespace TFTV
             /// standing in the open: a heavy whose shot cost most of its AP stood exposed and blind for a whole mission
             /// (2026-11-19). The current spot scores the better of the two, never under <see cref="StayFloor"/>.
             /// </summary>
-            private static float DefensiveSpot(TacticalActor actor, Vector3 pos)
+            private static float DefensiveSpot(TacticalActor actor, Vector3 pos, float pathLength)
             {
                 bool closingIn = IsClosingIn(actor);
+
+                if (!Stances.IsOwnTile(actor, pos) && pathLength > NearShare * (float)actor.CharacterStats.ActionPoints + 0.01f)
+                {
+                    // Beyond half the move: only a haven defender, only to a firing post toward a known enemy, and never
+                    // across an overwatch.
+                    if (closingIn || !IsHavenDefender(actor) || !Stances.KnownEnemies(actor).Any() || Stances.CrossesOverwatch(actor, pos))
+                    {
+                        return 0f;
+                    }
+
+                    float farPost = Post(actor, pos);
+                    return farPost >= MinPost ? farPost * MoveAwayFactor * FarPostFactor : 0f;
+                }
 
                 if (Stances.IsOwnTile(actor, pos))
                 {
@@ -644,8 +696,20 @@ namespace TFTV
                 return there >= DefenderCover(actor, actor.Pos) + ReturnCoverGain ? 0.8f * there : 0f;
             }
 
+            /// <summary>
+            /// How good a firing post the spot is toward the nearest known enemy. With none known yet,
+            /// FiringPostTowardNearest scores every spot 1 (it leaves the choice to other scores), and the defenders took
+            /// that as a perfect post: on turn 1 of an NJ haven defence the Assault and the Heavy moved to spots with no
+            /// cover at all and were swarmed there (tester 2026-11-26). Until an enemy is known, a spot is as good as its
+            /// cover toward where the attackers will come from.
+            /// </summary>
             private static float Post(TacticalActor actor, Vector3 pos)
             {
+                if (!Stances.KnownEnemies(actor).Any())
+                {
+                    return DefenderCover(actor, pos);
+                }
+
                 return Stances.FiringPostTowardNearest(actor, pos, out _);
             }
 
@@ -763,6 +827,14 @@ namespace TFTV
                     return false;
                 }
 
+                // It already fired this turn: what is left is getting out of sight (fall back, return), not a post for a
+                // shot it can't afford. An Anu priest stepped out of high cover to a post after its shot and the fall
+                // back walked it straight back (playtest 2026-11-25).
+                if (PeekAndFallBackAI.HasShotThisTurn(actor))
+                {
+                    return false;
+                }
+
                 // Closing in, a long shot it has from here (a shotgun at 30 m) doesn't hold it back.
                 if (IsClosingIn(actor))
                 {
@@ -818,7 +890,7 @@ namespace TFTV
 
                 TookPositionThisTurn.Add(actor);
                 TFTVLogger.Always($"TFTV AI defender: {actor.DisplayName} takes position, moving {Vector3.Distance(actor.Pos, target.Pos):0.0}m to {target.Pos}, " +
-                    $"post {Stances.FiringPostTowardNearest(actor, target.Pos, out string kind):0.00} ({kind}), cover {DefenderCover(actor, target.Pos):0.00}");
+                    $"post {Post(actor, target.Pos):0.00} ({(Stances.KnownEnemies(actor).Any() ? "toward the nearest enemy" : "no known enemy: cover toward their deploy zones")}), cover {DefenderCover(actor, target.Pos):0.00}");
 
                 return true;
             }

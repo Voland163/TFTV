@@ -106,11 +106,54 @@ namespace TFTV
                     ReworkElectricReinforcement();
                     ReworkNeuralDisruption();
                     ReworkDemolitionMan();
+                    GateInstilFrenzy();
                 }
                 catch (Exception e)
                 {
                     TFTVLogger.Error(e);
                 }
+            }
+
+            /// <summary>Allies (besides the caster) Instil Frenzy has to reach before the AI casts it.</summary>
+            private const int FrenzyMinAllies = 2;
+
+            /// <summary>
+            /// The stock Instil Frenzy action scores its full weight (5) with a single ally in range. With nothing worth
+            /// shooting (its only target an Armadillo), an Anu priest spent 4.5 AP and 5 WP to frenzy one panicked,
+            /// mind-controlled Myrmidon (playtest 2026-11-25). Now it needs two allies in range that aren't frenzied yet.
+            /// Electric Reinforcement's clone of this action is made earlier and doesn't get the gate.
+            /// </summary>
+            private static void GateInstilFrenzy()
+            {
+                AIActionExecuteAbilityDef frenzy = DefCache.GetDef<AIActionExecuteAbilityDef>("InstilFrenzy_AIActionDef");
+                FrenzyStatusDef frenzyStatus = DefCache.GetDef<FrenzyStatusDef>("Frenzy_StatusDef");
+
+                if (frenzy == null || frenzyStatus == null)
+                {
+                    TFTVLogger.Always("[ClassSkills AI] WARNING: Instil Frenzy AI action or status not found; no ally gate");
+                    return;
+                }
+
+                AIHasEquipmentConsiderationDef gate = Gate("TFTV_InstilFrenzyAllies_AIConsiderationDef", "5c9e2b71-0f4d-4a8e-b6d3-91a7e4c20f58",
+                    actor => FrenzyAllies(actor, frenzyStatus) >= FrenzyMinAllies ? 1f : 0f);
+
+                frenzy.EarlyExitConsiderations = (frenzy.EarlyExitConsiderations ?? new AIAdjustedConsideration[0])
+                    .Append(Linear(gate)).ToArray();
+            }
+
+            private static int FrenzyAllies(TacticalActor actor, FrenzyStatusDef frenzyStatus)
+            {
+                InstilFrenzyAbility ability = actor.GetAbility<InstilFrenzyAbility>();
+
+                if (ability == null || actor.TacticalFaction == null)
+                {
+                    return 0;
+                }
+
+                float range = ability.InstilFrenzyAbilityDef.TargetingDataDef.Origin.Range;
+
+                return actor.TacticalFaction.TacticalActors.Count(a => a != null && a != actor && a.IsAlive && !a.IsEvacuated
+                    && !a.HasStatus(frenzyStatus) && (a.Pos - actor.Pos).magnitude <= range);
             }
 
             private static AIAdjustedConsideration Linear(AIConsiderationDef def)

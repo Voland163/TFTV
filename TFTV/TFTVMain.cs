@@ -96,7 +96,7 @@ namespace TFTV
                 /// PhoenixGame is accessible at any time.
                 PhoenixGame game = GetGame();
 
-                string version = $"TFTV 1.0, Internal Beta 20261122  v{MetaData.Version}";
+                string version = $"TFTV 1.0, Internal Beta 20261130  v{MetaData.Version}";
 
                 //AIRCRAFT REWORK
 
@@ -165,10 +165,12 @@ namespace TFTV
                // HarmonyPatchValidator.ValidatePatchTargets();
              //   Harmony.DEBUG = true;
                 PatchAllIsolated(harmony);
+                TFTVTacticalTempo.TacticalTempoMain.OnModEnabled();
 
                 // After PatchAll, and after every def change above: this reads and rewrites the
                 // achievement checklists through its own patches, so they have to be live first.
                 TFTVAchievements.ReconcileWithModdedDefs();
+                TFTVVanillaFixes.Tactical.AbilityIconGuard.Record();
                // TFTVAudio.ExternalAudioInjector.EnsureHooksOnExistingManagers();
                 TFTVVanillaFixes.Tactical.UICharacterSelectedVanillaFixes.PatchInternalClassUIStateCharacterSelecter(harmony);
 
@@ -365,6 +367,7 @@ namespace TFTV
         /// <param name="level">Level that starts.</param>
         public override void OnLevelStart(Level level)
         {
+            TFTVTacticalTempo.TacticalTempoMain.OnLevelStart(level);
             // TFTVLogger.Always($"level is {level.name}");
 
             // A second chance at recovering capture progress from the campaign's statistics, for
@@ -383,6 +386,7 @@ namespace TFTV
         /// <param name="level">Level that ends.</param>
         public override void OnLevelEnd(Level level)
         {
+            TFTVTacticalTempo.TacticalTempoMain.OnLevelEnd(level);
             if (level.name.Contains("HomeScreen"))
             {
                 Logger.LogInfo($"{MethodBase.GetCurrentMethod().Name} called for level '{level}'; harmony re-patching everything in case config changed");
