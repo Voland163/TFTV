@@ -483,8 +483,13 @@ namespace TFTV.TFTVIncidents
         {
             try
             {
+                // Named by id, never by the operative's name: the card plays button sounds, and Wwise
+                // registers the GameObject that plays a sound under its name, converting it to UTF-8
+                // in native code. A non-ASCII name crashed the game there (a hover on the card of
+                // "Ana Paula Sánchez", v1.1.4.7: the access violation is inside RegisterGameObj, with
+                // that name on its stack).
                 GameObject card = new GameObject(
-                    CardNamePrefix + character.GetName(),
+                    CardNamePrefix + character.Id,
                     typeof(RectTransform),
                     typeof(LayoutElement),
                     typeof(Image),

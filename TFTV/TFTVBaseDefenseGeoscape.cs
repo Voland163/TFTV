@@ -3137,6 +3137,73 @@ namespace TFTV
 
         }
 
+        /// <summary>
+        /// Giving a Phoenix base back after its reclaim mission is won. A base lost in a base defense
+        /// is handed to the aliens (see Debriefing), while a base infested on exploration stays with
+        /// the Environment faction, so the owner tells the two apart.
+        /// Winning the reclaim makes vanilla call ActivateBaseFromExploration, which Base Rework
+        /// blocks for explorations; a reclaim is activated here instead.
+        /// </summary>
+        internal static class Reclaim
+        {
+            internal static bool IsLostPhoenixBase(GeoSite site)
+            {
+                return site != null
+                    && site.Type == GeoSiteType.PhoenixBase
+                    && (site.Owner == site.GeoLevel.AlienFaction
+                        || (PhoenixBasesInfested != null && PhoenixBasesInfested.Contains(site.SiteId)));
+            }
+
+            internal static void Reactivate(GeoSite site, string reason)
+            {
+                GeoPhoenixFaction phoenix = site.GeoLevel.PhoenixFaction;
+
+                if (site.Owner == phoenix)
+                {
+                    return;
+                }
+
+                TFTVLogger.Always($"[Reclaim] Reactivating '{site.LocalizedSiteName}' (site {site.SiteId}, owner {site.Owner?.Name?.Localize()}): {reason}");
+
+                // false: no "base activated" modal on top of the base defense debriefing.
+                phoenix.ActivatePhoenixBase(site, false);
+            }
+
+            /// <summary>
+            /// Saves from before the fix: a base reclaimed with Base Rework on came back to the
+            /// Phoenix base list but stayed alien-owned. Such a base is in the list, alien-owned,
+            /// has no mission on it and is no longer listed as infested.
+            /// </summary>
+            internal static void RepairOnLoad(GeoLevelController controller)
+            {
+                try
+                {
+                    GeoPhoenixFaction phoenix = controller.PhoenixFaction;
+
+                    foreach (GeoPhoenixBase phoenixBase in phoenix.Bases.ToList())
+                    {
+                        GeoSite site = phoenixBase?.Site;
+
+                        if (site == null
+                            || site.Owner != controller.AlienFaction
+                            || site.ActiveMission != null
+                            || (PhoenixBasesInfested != null && PhoenixBasesInfested.Contains(site.SiteId)))
+                        {
+                            continue;
+                        }
+
+                        Reactivate(site, "reclaimed in an earlier version but left inactive");
+                        site.RefreshVisuals();
+                        TFTVVanillaFixes.Geoscape.GeoscapeVanillaFixes.CheckFacilitesNotWorking(phoenixBase);
+                    }
+                }
+                catch (Exception e)
+                {
+                    TFTVLogger.Error(e);
+                }
+            }
+        }
+
         internal class Debriefing
         {
 
@@ -3203,13 +3270,20 @@ namespace TFTV
 
                                         PhoenixBasesInfested.Remove(geoMission.Site.SiteId);
                                         GeoObjective.RemoveBaseDefenseObjective(geoMission.Site.LocalizedSiteName);
-                                        //  geoMission.Level.PhoenixFaction.ActivatePhoenixBase(geoMission.Site, true);
 
-
+                                        // Normally done already by the mission reward (ActivateBaseFromExploration);
+                                        // this only catches a reward that didn't.
+                                        Reclaim.Reactivate(geoMission.Site, "reclaim mission won");
 
                                         FieldInfo basesField = AccessTools.Field(typeof(GeoPhoenixFaction), "_bases");
                                         List<GeoPhoenixBase> bases = (List<GeoPhoenixBase>)basesField.GetValue(geoMission.Level.PhoenixFaction);
-                                        bases.Add(geoMission.Site.GetComponent<GeoPhoenixBase>());
+                                        GeoPhoenixBase reclaimedBase = geoMission.Site.GetComponent<GeoPhoenixBase>();
+
+                                        if (!bases.Contains(reclaimedBase))
+                                        {
+                                            bases.Add(reclaimedBase);
+                                        }
+
                                         geoMission.Site.RefreshVisuals();
 
 

@@ -27,6 +27,7 @@ namespace TFTV.TFTVIncidents
         private static readonly GeoFactionDef AnuFactionDef = DefCache.GetDef<GeoFactionDef>("Anu_GeoFactionDef");
         private static readonly GeoFactionDef NewJerichoFactionDef = DefCache.GetDef<GeoFactionDef>("NewJericho_GeoFactionDef");
         private static readonly GeoFactionDef SynedrionFactionDef = DefCache.GetDef<GeoFactionDef>("Synedrion_GeoFactionDef");
+        private static readonly GeoFactionDef IndependentFactionDef = DefCache.GetDef<GeoFactionDef>("Neutral_GeoFactionDef");
 
         private static readonly string[] IncidentLocalizationFiles =
         {
@@ -1084,6 +1085,18 @@ namespace TFTV.TFTVIncidents
                     break;
                 case 39:
                     RequireZone(incident, "MistRepeller_GeoHavenZoneDef");
+                    break;
+                case 40:
+                    // Kara Volonte comes from a nearby Independent haven, named in the texts by [RequirementHavenName].
+                    RequireNearbyHaven(incident, new List<Objects.GeoIncidentEligibilityCondition>
+                    {
+                        new Objects.GeoIncidentEligibilityCondition
+                        {
+                            RequiredFaction = IndependentFactionDef,
+                            RequireNotDestroyed = true,
+                            RequireNotInfested = true
+                        }
+                    });
                     break;
                 case 41:
                     RequireVariableComparisonToVariable(incident, "Polyphonic", "Terraformers",
