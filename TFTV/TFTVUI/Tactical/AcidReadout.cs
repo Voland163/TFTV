@@ -356,7 +356,14 @@ namespace TFTV.TFTVUI.Tactical
         [HarmonyPatch(typeof(UIModuleShortActorInfoTooltip), nameof(UIModuleShortActorInfoTooltip.SetData))]
         internal static class UIModuleShortActorInfoTooltip_SetData_LimbBracket_Patch
         {
-            private static Color? _defaultValueColor;
+            /// <summary>
+            /// Each pooled row's own value colour, taken the first time the row is seen (before anything here changed
+            /// it); only its hue is used. Until 2026-12-01 one whole colour, alpha included, was taken from the first row
+            /// and put on every row each time the tooltip was filled, over the reveal tween that fades the text in:
+            /// values were left transparent or nearly so (blank tooltips, playtests 2026-12-01, value alpha 0 two frames
+            /// after filling and 0.19 a second later).
+            /// </summary>
+            private static readonly Dictionary<Text, Color> _ownValueColors = new Dictionary<Text, Color>();
 
             private static void Postfix(UIModuleShortActorInfoTooltip __instance, ShortActorInfoTooltipData actorData)
             {
@@ -381,10 +388,6 @@ namespace TFTV.TFTVUI.Tactical
                         return;
                     }
 
-                    if (_defaultValueColor == null && rows[0].Value != null)
-                    {
-                        _defaultValueColor = rows[0].Value.color;
-                    }
 
                     bool ours = actorData.Entries != null
                         && ReferenceEquals(actorData.Entries, _breakdownEntries)
@@ -482,9 +485,20 @@ namespace TFTV.TFTVUI.Tactical
                         bool isLimb = ours && i > _breakdownSumIndex && i <= _breakdownSumIndex + _breakdownCount;
                         bool isSum = ours && i == _breakdownSumIndex;
 
-                        if (rows[i].Value != null && _defaultValueColor.HasValue)
+                        Text value = rows[i].Value;
+
+                        if (value != null)
                         {
-                            rows[i].Value.color = isSum ? MutedValueColor : _defaultValueColor.Value;
+                            if (!_ownValueColors.TryGetValue(value, out Color own))
+                            {
+                                own = value.color;
+                                _ownValueColors[value] = own;
+                            }
+
+                            // Hue only: the tooltip's reveal tween fades its text in through the colours' alpha,
+                            // and writing alpha here froze values at whatever the fade had reached.
+                            Color hue = isSum ? MutedValueColor : own;
+                            value.color = new Color(hue.r, hue.g, hue.b, value.color.a);
                         }
 
                         SetBracket(

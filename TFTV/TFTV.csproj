@@ -347,6 +347,7 @@
     <Compile Include="TFTVVanillaFixes\Tactical\DeadPoseOnLoadTacticalVanillaFixes.cs" />
     <Compile Include="TFTVVanillaFixes\Tactical\FleeTacticalVanillaFixes.cs" />
     <Compile Include="TFTVVanillaFixes\Tactical\StairRampShotFix.cs" />
+    <Compile Include="TFTVVanillaFixes\Tactical\FreeAimStepoutTacticalVanillaFixes.cs" />
     <Compile Include="TFTVVanillaFixes\Tactical\AbilityIconGuard.cs" />
     <Compile Include="TFTVTacticalTempo\AIEvaluationGuard.cs" />
     <Compile Include="TFTVTacticalTempo\AIRedecideProbe.cs" />
