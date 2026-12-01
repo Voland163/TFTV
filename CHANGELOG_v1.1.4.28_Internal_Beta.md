@@ -2,7 +2,7 @@
 
 Changes since the last internal beta, **v1.1.4.27** (Internal Beta 20261130).
 
-This internal test build fixes shots through Synedrion stairs, two ways the game could freeze around Tritons that picked up Arthron arms, fleeing units ending their turn after a few steps, and two overwatch shots playing at once with simultaneous moves. It also brings fixes for salvage drones, aircraft modules, reclaimed bases and an incident crew card crash, adds Harsh Attrition naming changes, renames bases from the bases list, and reworks the Kara Volonte incident. Only the stairs fix has been playtested so far.
+This internal test build fixes shots through Synedrion stairs, two ways the game could freeze around Tritons that picked up Arthron arms, fleeing units ending their turn after a few steps, and two overwatch shots playing at once with simultaneous moves. It also brings fixes for salvage drones, aircraft modules, reclaimed bases and an incident crew card crash, adds Harsh Attrition naming changes, renames bases from the bases list, and reworks the Kara Volonte incident. Only the stairs fix and the Scylla freezing while you aim have been playtested so far.
 
 ## Installing over v1.1.4.27
 
@@ -55,8 +55,9 @@ TFTV settings are not reset by this version.
 
 ## Enemies frozen while you aim (Tactical Tempo)
 
-- Hovering Myrmidons were never frozen while you aim, because their idle runs without the idle ability. A unit running no ability now counts as idling, as long as its animation loops.
-- A Scylla kept moving while a sniper aimed at it; not found yet. TFTV.log: `[TacticalTempo] idle freeze skipped <unit>: <why>`, once per unit per aiming.
+- Hovering Myrmidons and the Scylla were never frozen while you aim, because their idle runs without the idle ability. A unit running no ability now counts as idling, as long as its animation loops.
+- Playtested with the Scylla: it now freezes with everything else.
+- A unit that still isn't frozen is named in TFTV.log: `[TacticalTempo] idle freeze skipped <unit>: <why>`, once per unit per aiming.
 
 ## Scylla and Instil Frenzy
 
@@ -95,7 +96,7 @@ TFTV settings are not reset by this version.
 
 ## Known and untested
 
-- Playtested: the stairs fix only. Everything else above is untested by testers, as is everything listed as untested in v1.1.4.21 to v1.1.4.27.
+- Playtested: the stairs fix and the Scylla freezing while you aim. Everything else above is untested by testers, as is everything listed as untested in v1.1.4.21 to v1.1.4.27.
 - Reports of Pandoran Citadel growth blocking shots: an offline check of the Citadel maps' collision found nothing like the stair slab. A save at a spot where it happens is needed.
 - A Synedrion assault shot through a window on turn 1 without breaking it: no save yet, not investigated.
 - The Mindfragger-on-rescuee case is still only logged (`[MCDBG]`), not fixed.
