@@ -184,9 +184,19 @@ namespace TFTV
                 return guns.Count > 0 && !guns.Any(w => CanAttackWith(actor, w));
             }
 
-            /// <summary>A loaded weapon its hands can hold, or a magazine for a gun it holds and can use.</summary>
+            /// <summary>
+            /// A loaded weapon its hands can hold, or a magazine for a gun it holds and can use. Never a body part: an
+            /// Arthron's arm gun or grenade launcher left on the ground can't be attached to a Triton or a human. A Triton
+            /// with a dry laser rifle picked up both and dropped its rifle for the arm gun; its shots then had no muzzle,
+            /// and working out return fire against it threw and froze the game after a soldier's shot (playtest 2026-11-30).
+            /// </summary>
             private static bool IsUseful(TacticalActor actor, TacticalItem item)
             {
+                if (item.IsBodyPart || item.TacticalItemDef?.BodyPartAspectDef != null)
+                {
+                    return false;
+                }
+
                 if (item is Weapon weapon)
                 {
                     return item.TacticalItemDef != null && item.TacticalItemDef.HandsToUse <= actor.GetUsableHands() && HasLoadedCharges(weapon);

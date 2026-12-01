@@ -226,7 +226,7 @@ namespace TFTV.TFTVTacticalTempo
                 return true;
             }
 
-            return level.OverwatchTarget != null
+            return OverwatchHold.Holding(level, out _)
                 || level.AnyGlobalEffectExecuting
                 || level.IsGameOver
                 || !level.TurnIsPlaying
@@ -483,7 +483,7 @@ namespace TFTV.TFTVTacticalTempo
             }
 
             TacticalLevelController level = view.TacticalLevel;
-            TacticalActor overwatchTarget = level != null ? level.OverwatchTarget : null;
+            bool holding = OverwatchHold.Holding(level, out TacticalActor overwatchTarget);
             float now = Time.realtimeSinceStartup;
 
             if (IsWalking(view.SelectedActor))
@@ -521,8 +521,8 @@ namespace TFTV.TFTVTacticalTempo
                     continue;
                 }
 
-                // Overwatch resolves one target at a time; everyone else holds still until it is done.
-                SetFrozen(walker, overwatchTarget != null && overwatchTarget != walker.Actor);
+                // Overwatch resolves one target at a time; everyone else holds still until its shots have played.
+                SetFrozen(walker, holding && overwatchTarget != walker.Actor);
             }
         }
 

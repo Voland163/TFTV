@@ -153,6 +153,15 @@ namespace TFTV
 
                 frenzy.EarlyExitConsiderations = (frenzy.EarlyExitConsiderations ?? new AIAdjustedConsideration[0])
                     .Append(Linear(gate)).ToArray();
+
+                // The Scylla has its own copy of the action (seen casting it 2026-12-01); same rule.
+                Base.AI.Defs.AIActionDef queenFrenzy = DefCache.GetDef<Base.AI.Defs.AIActionDef>("Queen_InstilFrenzy_AIActionDef");
+
+                if (queenFrenzy != null)
+                {
+                    queenFrenzy.EarlyExitConsiderations = (queenFrenzy.EarlyExitConsiderations ?? new AIAdjustedConsideration[0])
+                        .Append(Linear(gate)).ToArray();
+                }
             }
 
             /// <summary>

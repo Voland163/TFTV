@@ -2127,6 +2127,9 @@ namespace TFTV.TFTVUI.Tactical
         {
             try
             {
+                // "Kill the Scylla" or, for an unidentified Scylla (Harsh Attrition), "Kill the Pandoran monstrosity".
+                TFTVHarshAttrition.PandoranVariance.RefreshKillScyllaObjectiveText();
+
                 if (_secondaryObjectives == null)
                 {
                     CreateSecondaryObjectivesWidget(__instance);

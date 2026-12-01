@@ -259,6 +259,7 @@
     <Compile Include="TFTVUI\Geoscape\Facilities.cs" />
     <Compile Include="TFTVUI\Geoscape\MissionDeployment.cs" />
     <Compile Include="TFTVUI\Geoscape\SiteManagementNav.cs" />
+    <Compile Include="TFTVUI\Geoscape\RenameSiteFromList.cs" />
     <Compile Include="TFTVUI\Home\NewGameOptionsNav.cs" />
     <Compile Include="TFTVUI\Geoscape\TFTVHavenRecruitsUI\HavenRecruitAbilityIconView.cs" />
     <Compile Include="TFTVUI\Geoscape\TFTVHavenRecruitsUI\HavenRecruitPortrait.cs" />
@@ -288,6 +289,7 @@
     <Compile Include="TFTVTacticalTempo\ActionCam.cs" />
     <Compile Include="TFTVTacticalTempo\ActionCamPatches.cs" />
     <Compile Include="TFTVTacticalTempo\ConcurrentMoves.cs" />
+    <Compile Include="TFTVTacticalTempo\OverwatchHold.cs" />
     <Compile Include="TFTVTacticalTempo\ConcurrentMovesPatches.cs" />
     <Compile Include="TFTVTacticalTempo\HurtReactions.cs" />
     <Compile Include="TFTVBashAnimProbe.cs" />
@@ -343,6 +345,8 @@
     <Compile Include="TFTVVanillaFixes\Tactical\ReachAndBlastTacticalVanillaFixes.cs" />
     <Compile Include="TFTVVanillaFixes\Tactical\DeadTargetColliderTacticalVanillaFixes.cs" />
     <Compile Include="TFTVVanillaFixes\Tactical\DeadPoseOnLoadTacticalVanillaFixes.cs" />
+    <Compile Include="TFTVVanillaFixes\Tactical\FleeTacticalVanillaFixes.cs" />
+    <Compile Include="TFTVVanillaFixes\Tactical\StairRampShotFix.cs" />
     <Compile Include="TFTVVanillaFixes\Tactical\AbilityIconGuard.cs" />
     <Compile Include="TFTVTacticalTempo\AIEvaluationGuard.cs" />
     <Compile Include="TFTVTacticalTempo\AIRedecideProbe.cs" />

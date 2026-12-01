@@ -270,7 +270,7 @@ namespace TFTV.TFTVTacticalTempo
                 Debug.Log("[EXECUTE AI ACTION] '" + actor.name + "': " + ActionName(result) + " (Tactical Tempo loop)");
                 RaiseActivatedOnce(actor, result);
 
-                if (IsPlainMove(result) && TacticalTempoMain.Settings.AISimultaneousMoves && level.OverwatchTarget == null)
+                if (IsPlainMove(result) && TacticalTempoMain.Settings.AISimultaneousMoves && !OverwatchHold.Holding(level, out _))
                 {
                     Vector3 from = actor.Pos;
                     Walker walker = StartWalker(timing, actor, result);
@@ -453,7 +453,7 @@ namespace TFTV.TFTVTacticalTempo
         /// <summary>Vanilla's settle check, with walking units treated as idle.</summary>
         private static bool BusyIgnoringWalkers(TacticalView view, TacticalLevelController level)
         {
-            if (level.OverwatchTarget != null)
+            if (OverwatchHold.Holding(level, out _))
             {
                 return true;
             }
@@ -586,7 +586,10 @@ namespace TFTV.TFTVTacticalTempo
             }
         }
 
-        /// <summary>Per frame (TacticalView.Update): hold every other AI walker while an overwatch shot resolves.</summary>
+        /// <summary>
+        /// Per frame (TacticalView.Update): hold every other AI walker while overwatch resolves and until its shots have
+        /// played (see <see cref="OverwatchHold"/>).
+        /// </summary>
         internal static void Tick(TacticalView view)
         {
             if (Walkers.Count == 0)
@@ -594,10 +597,10 @@ namespace TFTV.TFTVTacticalTempo
                 return;
             }
 
-            TacticalActor overwatchTarget = view?.TacticalLevel?.OverwatchTarget;
+            bool holding = OverwatchHold.Holding(view?.TacticalLevel, out TacticalActor overwatchTarget);
             foreach (Walker walker in Walkers)
             {
-                bool hold = overwatchTarget != null && walker.Actor != overwatchTarget;
+                bool hold = holding && walker.Actor != overwatchTarget;
                 if (hold && !walker.Frozen)
                 {
                     walker.Actor?.TimingScale?.AddScale(FreezeScale, walker);

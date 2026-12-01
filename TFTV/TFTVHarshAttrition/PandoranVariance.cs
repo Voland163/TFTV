@@ -1183,15 +1183,18 @@ namespace TFTV
             /// <summary>Health bars removed for an unknown specimen, to switch back on when the element shows someone else.</summary>
             private static readonly HashSet<ValueBarElement> HiddenHealthBars = new HashSet<ValueBarElement>();
 
+            /// <summary>Armour pips hidden with them, the same way.</summary>
+            private static readonly HashSet<MaskValueBarElement> HiddenArmourBars = new HashSet<MaskValueBarElement>();
+
             /// <summary>Alpha a bar's own CanvasGroup had before it was hidden (none: one was added here, back to 1).</summary>
-            private static readonly Dictionary<ValueBarElement, float> HiddenBarAlpha = new Dictionary<ValueBarElement, float>();
+            private static readonly Dictionary<Component, float> HiddenBarAlpha = new Dictionary<Component, float>();
 
             /// <summary>
             /// Hides or shows a health bar without switching it off. Switched off, it dropped out of the healthbar's layout and
             /// the rest collapsed into its place: status icons blown up to the bar's size and the body-part doll floating
             /// beside an empty spot. A transparent bar keeps its place.
             /// </summary>
-            private static void SetBarShown(ValueBarElement healthBar, bool shown)
+            private static void SetBarShown(Component healthBar, bool shown)
             {
                 CanvasGroup group = healthBar.GetComponent<CanvasGroup>();
 
@@ -1216,6 +1219,36 @@ namespace TFTV
                 }
 
                 group.alpha = 0f;
+            }
+
+            /// <summary>
+            /// The armour pips go transparent like the health bar. Playtest 2026-11-30: a plain alpha 0 left them showing
+            /// (autopsied and vivisected species, type not met yet), likely because the healthbar's Animator writes the
+            /// alpha back; <see cref="KeepTransparent"/> sets it again after animation every frame.
+            /// </summary>
+            private static void HideArmourPips(MaskValueBarElement armourPips, TacticalActorBase actor)
+            {
+                SetBarShown(armourPips, false);
+
+                KeepTransparent keeper = armourPips.GetComponent<KeepTransparent>() ?? armourPips.gameObject.AddComponent<KeepTransparent>();
+                keeper.Group = armourPips.GetComponent<CanvasGroup>();
+                keeper.enabled = true;
+            }
+
+            /// <summary>Keeps a hidden bar's CanvasGroup at alpha 0 after animation, every frame it is enabled.</summary>
+            internal sealed class KeepTransparent : MonoBehaviour
+            {
+                internal CanvasGroup Group;
+
+                private void LateUpdate()
+                {
+                    if (Group == null || Group.alpha == 0f)
+                    {
+                        return;
+                    }
+
+                    Group.alpha = 0f;
+                }
             }
 
             private static readonly AccessTools.FieldRef<HealthbarUIActorElement, StatusStat> HealthStatField =
@@ -1401,6 +1434,32 @@ namespace TFTV
                     return;
                 }
 
+                // The armour pips sit at the end of the health bar. With the health bar made transparent for an unknown
+                // specimen, they floated past an empty gap (playtest 2026-11-30), so they go with it; the armour text stays.
+                foreach (MaskValueBarElement armourPips in new[] { bar.ArmorBar, alternate })
+                {
+                    if (armourPips == null)
+                    {
+                        continue;
+                    }
+
+                    if (!known && HiddenArmourBars.Add(armourPips))
+                    {
+                        HideArmourPips(armourPips, actor);
+                    }
+                    else if (known && HiddenArmourBars.Remove(armourPips))
+                    {
+                        KeepTransparent keeper = armourPips.GetComponent<KeepTransparent>();
+
+                        if (keeper != null)
+                        {
+                            keeper.enabled = false;
+                        }
+
+                        SetBarShown(armourPips, true);
+                    }
+                }
+
                 // Even a bar with nothing to hide: vanilla prints the current value alone, and a hit has to redraw it.
                 if (actor.Status?.GetStatus<PandoranVarianceStatus>() != null)
                 {
@@ -1469,6 +1528,42 @@ namespace TFTV
 
             private static string UnknownName => TFTVCommonMethods.ConvertKeyToString(UnknownNameKey);
 
+            /// <summary>
+            /// The name shown for a creature, or null for its own. Not identified: UNKNOWN SPECIMEN. Its species autopsied
+            /// or vivisected but this type never killed or captured: its class and "unknown type" (TRITON - UNKNOWN TYPE),
+            /// since the type's name would tell what it carries (playtest 2026-12-01).
+            /// </summary>
+            internal static string GatedName(TacticalActorBase actorBase)
+            {
+                Insight insight = GetInsight(actorBase);
+
+                if (!insight.Gated)
+                {
+                    return null;
+                }
+
+                if (!insight.Identified)
+                {
+                    return UnknownName;
+                }
+
+                if (!(actorBase is TacticalActor actor) || IsUmbra(actor))
+                {
+                    return null;
+                }
+
+                if (EncounteredTemplates.Contains(GetTemplate(actor, actor.Status?.GetStatus<PandoranVarianceStatus>())))
+                {
+                    return null;
+                }
+
+                string className = actor.ClassViewElementDefs?.FirstOrDefault()?.DisplayName1?.Localize(null);
+
+                return string.IsNullOrEmpty(className)
+                    ? null
+                    : $"{className} - {TFTVCommonMethods.ConvertKeyToString("TFTV_UNKNOWN_TYPE")}".ToUpper();
+            }
+
             private static string DamageTakenLabel => TFTVCommonMethods.ConvertKeyToString("TFTV_DAMAGE_TAKEN");
 
             private static UIModuleCharacterStatus.CharacterData.ValueBarData Scale(UIModuleCharacterStatus.CharacterData.ValueBarData bar, float share)
@@ -1507,6 +1602,10 @@ namespace TFTV
                     data.Name = UnknownName;
                     data.Armour?.Clear();
                     data.Equipment?.Clear();
+                }
+                else if (GatedName(actor) is string typeUnknown)
+                {
+                    data.Name = typeUnknown;
                 }
 
                 if (!insight.Stats)
@@ -1936,12 +2035,16 @@ namespace TFTV
             {
                 TacticalActorBase actor = receiver?.GetActor();
 
-                if (GetInsight(actor).Identified)
+                if (ReferenceEquals(receiver, actor))
                 {
+                    name = GatedName(actor) ?? name;
                     return;
                 }
 
-                name = ReferenceEquals(receiver, actor) ? UnknownName : "?";
+                if (!GetInsight(actor).Identified)
+                {
+                    name = "?";
+                }
             }
 
             /// <summary>
@@ -2023,14 +2126,16 @@ namespace TFTV
             /// <summary>The target's name over its healthbar when aiming.</summary>
             private static void GateShootTargetName(PhoenixPoint.Tactical.View.ViewStates.UIStateShoot state, PhoenixPoint.Tactical.Entities.Abilities.TacticalAbilityTarget target)
             {
-                if (GetInsight(target?.GetTargetActor()).Identified)
+                string gated = GatedName(target?.GetTargetActor());
+
+                if (gated == null)
                 {
                     return;
                 }
 
                 if (ShootTargetHealthBarModuleGetter?.Invoke(state, null) is UIModuleShootTargetHealthbar module && module.TargetNameText != null)
                 {
-                    module.TargetNameText.text = UnknownName.ToUpper();
+                    module.TargetNameText.text = gated.ToUpper();
                 }
             }
 
@@ -2050,6 +2155,7 @@ namespace TFTV
                         return;
                     }
 
+
                     for (int i = 7; i < entries.Count; i++)
                     {
                         string masked = MaskUnknownLimit(entries[i].ValueContent);
@@ -2059,10 +2165,10 @@ namespace TFTV
                         }
                     }
 
-                    if (!insight.Identified)
+                    if (GatedName(actor) is string gatedName)
                     {
                         ShortActorInfoTooltipDataEntry name = entries[0];
-                        name.TextContent = UnknownName;
+                        name.TextContent = gatedName;
                         entries[0] = name;
                     }
 
@@ -2093,6 +2199,63 @@ namespace TFTV
                         SetValue(entries, 2, Approximate(entries[2].ValueContent, FlatRoll(actor, WillpowerStatName)));
                         SetValue(entries, 3, Approximate(entries[3].ValueContent, FlatRoll(actor, SpeedStatName)));
                         SetValue(entries, 4, Approximate(entries[4].ValueContent, FlatRoll(actor, PerceptionStatName)));
+                    }
+                }
+                catch (Exception e)
+                {
+                    TFTVLogger.Error(e);
+                }
+            }
+
+            private const string KillScyllaObjectiveKey = "TFTV_KEY_KILL_SCYLLA_OBJECTIVE";
+            private static readonly Dictionary<int, string> KillScyllaObjectiveTexts = new Dictionary<int, string>();
+
+            /// <summary>
+            /// At the start of each mission: "Kill the Scylla" names a creature the player may not have identified yet, so
+            /// with Harsh Attrition on and Scylla neither autopsied nor vivisected the objective (and its line in the
+            /// summary) reads "Kill the Pandoran monstrosity" instead (playtest 2026-12-01). The objective's key is shared
+            /// with its def and the checks that find it, so only the key's text in the current language changes.
+            /// </summary>
+            internal static void RefreshKillScyllaObjectiveText()
+            {
+                try
+                {
+                    I2.Loc.TermData term = I2.Loc.LocalizationManager.GetTermData(KillScyllaObjectiveKey);
+
+                    if (term?.Languages == null)
+                    {
+                        return;
+                    }
+
+                    int language = -1;
+
+                    foreach (I2.Loc.LanguageSourceData source in I2.Loc.LocalizationManager.Sources)
+                    {
+                        language = source.GetLanguageIndex(I2.Loc.LocalizationManager.CurrentLanguage);
+
+                        if (language >= 0)
+                        {
+                            break;
+                        }
+                    }
+
+                    if (language < 0 || language >= term.Languages.Length)
+                    {
+                        return;
+                    }
+
+                    if (!KillScyllaObjectiveTexts.ContainsKey(language))
+                    {
+                        KillScyllaObjectiveTexts[language] = term.Languages[language];
+                    }
+
+                    const string scylla = "Queen_ClassTagDef";
+                    bool unknown = IsEnabled && !(AutopsiedClassTags?.Contains(scylla) == true || VivisectedClassTags?.Contains(scylla) == true);
+                    string text = unknown ? TFTVCommonMethods.ConvertKeyToString("TFTV_KEY_KILL_MONSTROSITY_OBJECTIVE") : KillScyllaObjectiveTexts[language];
+
+                    if (!string.IsNullOrEmpty(text) && term.Languages[language] != text)
+                    {
+                        term.SetTranslation(language, text);
                     }
                 }
                 catch (Exception e)
@@ -2361,13 +2524,15 @@ namespace TFTV
                 {
                     try
                     {
-                        if (NamePopupNameField == null || GetInsight(__instance.ActorBase).Identified)
+                        string gated = GatedName(__instance.ActorBase);
+
+                        if (NamePopupNameField == null || gated == null)
                         {
                             return true;
                         }
 
                         object popup = Activator.CreateInstance(NamePopupType);
-                        NamePopupNameField.SetValue(popup, UnknownName);
+                        NamePopupNameField.SetValue(popup, gated);
                         __instance.ShowNotification("SelectedActor", new object[] { popup, __instance.ActorBase });
                         return false;
                     }
@@ -2665,15 +2830,31 @@ namespace TFTV
                 }
             }
 
+            /// <summary>
+            /// Whether free aim may describe the part under the crosshair. When it may not, the description left from the
+            /// last part aimed at is cleared: skipping the update left it on screen, so an unknown Scylla's part read
+            /// "Launches projectiles causing acid damage" from an earlier target (playtest 2026-12-01).
+            /// </summary>
+            private static bool ShowPartInfo(UIModuleFreeFirstPersonShooting module, Insight insight)
+            {
+                if (insight.Stats)
+                {
+                    return true;
+                }
+
+                module?.FirstPersonItemInfoManager?.SetItemDescription(string.Empty);
+                return false;
+            }
+
             /// <summary>No part description or disabling effects before the vivisection (the panel is hidden as well).</summary>
             [HarmonyPatch(typeof(UIModuleFreeFirstPersonShooting), "UpdateSlotInfoPanel")]
             internal static class UIModuleFreeFirstPersonShooting_UpdateSlotInfoPanel_PandoranVariance_Patch
             {
-                private static bool Prefix(ItemSlot __0)
+                private static bool Prefix(UIModuleFreeFirstPersonShooting __instance, ItemSlot __0)
                 {
                     try
                     {
-                        return GetInsight(__0?.GetActor()).Stats;
+                        return ShowPartInfo(__instance, GetInsight(__0?.GetActor()));
                     }
                     catch (Exception e)
                     {
@@ -2686,11 +2867,11 @@ namespace TFTV
             [HarmonyPatch(typeof(UIModuleFreeFirstPersonShooting), "UpdateItemInfoPanel")]
             internal static class UIModuleFreeFirstPersonShooting_UpdateItemInfoPanel_PandoranVariance_Patch
             {
-                private static bool Prefix(TacticalItem __0)
+                private static bool Prefix(UIModuleFreeFirstPersonShooting __instance, TacticalItem __0)
                 {
                     try
                     {
-                        return GetInsight(__0?.TacticalActor).Stats;
+                        return ShowPartInfo(__instance, GetInsight(__0?.TacticalActor));
                     }
                     catch (Exception e)
                     {
