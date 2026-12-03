@@ -64,7 +64,7 @@ the page's "Last update" (1.0, 2024-04-26), plus the page's "Wiki Pending" topic
 - [x] Tooltip stat rounding → skip: tftv-bugfix
 - [x] Acheron legs providing arms for shooting → skip: tftv-bugfix
 - [x] Hardcoded infested haven sometimes not appearing → skip: tftv-bugfix
-- [ ] Investigate infested haven objective and aids to find it → Infestation
+- [x] Investigate infested haven objective and aids to find it → Infestation [src: TFTV/TFTVInfestation.cs:279-292] [src: TFTV/TFTVInfestation.cs:259-265] [loc: TFTV_GeoUIElements_Localization.csv:KEY_INFESTED_HAVEN_OBJECTIVE]
 
 ## 2024-05-28 Patch 5 (v1.1.0.5)
 - [x] Load loadout button unfiltered items → skip: tftv-bugfix
@@ -92,7 +92,7 @@ the page's "Last update" (1.0, 2024-04-26), plus the page's "Wiki Pending" topic
 - [x] Aspida demolition box → skip: tftv-bugfix
 - [x] Missing localization keys, typos → skip: not-on-wiki
 - [ ] Palace: fewer than 3 humans on South Side leave play when gates close → ***spoilers re Revenant rewards***
-- [ ] Additional Living Weapons copies after clearing 3 infested havens → Infestation
+- [x] Additional Living Weapons copies after clearing 3 infested havens → Infestation [src: TFTV/TFTVInfestation.cs:939-959]
 - [ ] Revenant Special Resistance: icon, reapplies on player turn → Revenants
 - [x] Unable to hit some enemies in melee (Hotfix 1) → skip: tftv-bugfix
 
@@ -137,14 +137,14 @@ the page's "Last update" (1.0, 2024-04-26), plus the page's "Wiki Pending" topic
 ## 2024-08-25 Patch 10 (v1.1.1.3)
 - [x] Portrait error; Paralyze targeting paralyzed; final mission MC → skip: tftv-bugfix
 - [ ] Lairs and Citadels mission outcome shows gathered resources → question
-- [ ] Parabolic weapons show scatter range when aiming → Other changes
+- [x] Parabolic weapons show scatter range when aiming → question [searched: "scatter", "ScatterRange", "Parabolic" in TFTV/*.cs — only base defense objectives and the hand grenade scatter option]
 - [x] Option: scatter for hand thrown grenades (off by default) → superseded: Patch 25
 
 ## 2024-09-26 Patch 11 (v1.1.1.4), Hotfix 1 (v1.1.1.5)
 - [x] Facilities offline after base defense; portraits; passenger module scrap; revenant halved damage; grenade spread; diplo autosave error → skip: tftv-bugfix
 - [x] Starvation warning and STARVING perk description → skip: not-on-wiki
 - [x] Russian localization by Arctur → skip: credits, already on the page (names are not in the release files) [page: "Russian: Arctur"]
-- [ ] Saved loadouts: missing items popup, instant manufacture; EQUIP ALL button → Other changes
+- [x] Saved loadouts: missing items popup, instant manufacture; EQUIP ALL button → question [searched: loadout patches in TFTV/TFTVExperimental.cs are inside a commented-out block; KEY_UI_LOADUP_TEXT and KEY_UI_MISSING_LOADOUT_ITEMS_TFTV exist in TFTV_GeoUIElements_Localization.csv but no TFTV code uses them]
 - [x] Equip before an Ambush (option, on by default) → Campaign settings [src: TFTV/TFTVConfig.cs:54] [loc: TFTV_Options_Localization.csv:KEY_EquipBeforeAmbush_DESCRIPTION]
 - [x] Hotfix 1 localization and security station fixes → skip: tftv-bugfix
 
@@ -229,8 +229,8 @@ the page's "Last update" (1.0, 2024-04-26), plus the page's "Wiki Pending" topic
 - [x] Virophage damage not affecting Anu mutated body parts (Vanilla) → vanilla-fix
 - [x] Level 1 faction recruits continue to spawn late (Vanilla) → vanilla-fix
 - [ ] Pure AI won't cast Electric Reinforcement or Disrupt below 50% WP → question
-- [ ] Ignore Pain no longer prevents Stamina loss from broken limb → Classes > Beserker > Ignore Pain
-- [ ] Veteran Mercs: Level 5, more expensive, from around end of January → Other changes > Marketplace
+- [x] Ignore Pain no longer prevents Stamina loss from broken limb → question [searched: IgnorePain in TFTV/*.cs — TFTVStamina.cs:112 still skips the Venom arm break while Ignore Pain is active; BerserkerSkills.cs only removes Ignore Pain from Mind Control conditions]
+- [x] Veteran Mercs: Level 5, more expensive, from around end of January → question [searched: mercenary level and price changes in TFTV/*.cs and TFTVMarketplace — none found]
 
 ## 2025-08-11 Patch 19 (v1.1.3.3)
 - [x] Air weapon info; Mutogs neutral in final mission; MC Fire Discipline; portraits → skip: tftv-bugfix
@@ -257,8 +257,8 @@ the page's "Last update" (1.0, 2024-04-26), plus the page's "Wiki Pending" topic
 - [x] Nanokit can be used on Vehicles → Other changes > Acid [src: TFTV/TFTVDefsInjectedOnlyOnce.cs:4627-4633] [src: TFTV/TFTVHealing.cs:76-96]
 - [x] Turret ammo: basic 40 (80), piercing 48 (96), laser 56 (160) → Appendix > Weapons > Turrets [src: TFTV/VariousAdjustments/VariousAdjustments.cs:349-374] [src: TFTV/VariousAdjustments/VariousAdjustments.cs:58]
 - [x] Operative death: SP for common pool = missions × half SP per mission → Other changes > Other tactical rules [src: TFTV/TFTVExperienceDistribution.cs:73-87] [src: TFTV/TFTVExperienceDistribution.cs:58-63]
-- [ ] Manual Control once per Vehicle/Drone/Turret → Classes > Technician > Remote Control
-- [ ] Disabled body parts with HP above 0 no longer reduce stats → Other changes
+- [x] Manual Control once per Vehicle/Drone/Turret → question [searched: ManualControl uses/charges limits in TFTV/*.cs — none found]
+- [x] Disabled body parts with HP above 0 no longer reduce stats → question [searched: disabled body part stat patches in TFTV/*.cs and TFTVStamina.cs — only Stamina tracking found]
 - [x] AR Targeting replaced by Command Overlay (+20% Accuracy within 10 tiles, share highest Perception), first row 7th; Amplify Pain to 7th personal perk row → Classes > Technician > Command Overlay [src: TFTV/SkillModifications/TechnicianSkills.cs:269-283] [src: TFTV/SkillModifications/TechnicianSkills.cs:308-335] [src: TFTV/BCSettings.cs:80-89] [src: TFTV/BCSettings.cs:262-268] [loc: TFTV_AbilitiesEffectsStatusesTactical_Localization.csv:TFTV_TECH7_COMMANDOVERLAY_DESC] [loc: PR_BC_Localization.csv:PR_BC_AMPLIFY_PAIN_DESC]
 - [x] Optimized loading and agenda → skip: not-on-wiki
 - [x] Haven Recruits panel after Haven Recruitment research → Diplomacy > Haven recruitment [src: TFTV/TFTVUI/Geoscape/TFTVHavenRecruitsUI/HavenRecruitsButton.cs:524-527]
@@ -288,7 +288,7 @@ Vanilla 1.3 (Firebird) changes that TFTV keeps; most other vanilla balance chang
 - [x] Abbadons and Beriths fewer weapons (vanilla 1.3, kept) → skip: not-on-wiki
 - [x] Scylla scream 2 AP and 10 WP (vanilla 1.3, kept) → skip: not-on-wiki
 - [x] Final faction buildings built faster (vanilla 1.3, kept) → skip: not-on-wiki
-- [ ] Ambushes give 4 x SP per mission by difficulty (Vanilla 1.3: flat 120) → Exploration
+- [x] Ambushes give 4 x SP per mission by difficulty (Vanilla 1.3: flat 120) → Exploration [src: TFTV/TFTVAmbushes.cs:651] [src: TFTV/TFTVAmbushes.cs:674-675]
 - [ ] Ambush reinforcements per turn slightly decreased; VO ambushes initial deployment increased → question
 - [x] Faction aircraft info UI kept for main branch only → skip: not-on-wiki
 - [x] Scorpion damage prediction; Haven Recruits scrolling; base defense evac broken state → skip: tftv-bugfix
@@ -308,10 +308,10 @@ Vanilla 1.3 (Firebird) changes that TFTV keeps; most other vanilla balance chang
 - [x] Rescue missions no XP if last to evac and player turrets left (Vanilla) → vanilla-fix [src: TFTV/TFTVVanillaFixes/Tactical/XPTacticalVanillaFixes.cs:52-60]
 - [x] Crate icon taking over spotted targets bar (Vanilla) → vanilla-fix [src: TFTV/TFTVVanillaFixes/Tactical/UITacticalVanillaFixes.cs:128-140]
 - [x] Pandorans stop researching; intel shows only eggs and worms (Vanilla) → vanilla-fix [src: TFTV/TFTVVanillaFixes/Geoscape/ResearchGeoscapeVanillaFixes.cs:20-30]
-- [ ] Synedrion about double training facilities (new games) → Diplomacy
-- [ ] Recruits generated while training facilities upgrade → Diplomacy
+- [x] Synedrion about double training facilities (new games) → question [searched: Synedrion haven training facility zones in TFTV/TFTVDefsInjectedOnlyOnce.cs and TFTVDefsWithConfigDependency.cs — none found]
+- [x] Recruits generated while training facilities upgrade → question [searched: haven recruit generation tied to training facility upgrades in TFTV/*.cs — none found]
 - [x] Recruits roll every 4 days (from 7) → Diplomacy > Haven recruitment [src: TFTV/TFTVDefsInjectedOnlyOnce.cs:328-334]
-- [ ] Starvation renamed attrition; population loss from lack of food reduced → Diplomacy
+- [x] Starvation renamed attrition; population loss from lack of food reduced → Diplomacy (rename only; the size of the reduction was not checked, see CHANGES.md) [loc: TFTV_GeoUIElements_Localization.csv:KEY_HAVEN_INFO_STARVATION_PER_DAY] [src: TFTV/TFTVDefsInjectedOnlyOnce.cs:342-345]
 - [ ] Synedrion intro mission one thief fewer (2/4/5/6 enemies) → question
 - [x] Madmen in NJ intro mission no Return Fire → skip: not-on-wiki
 - [ ] Veteran and lower: grenade/heavy/sniper scavengers limited 1 per mission; all difficulties max 2 on map; heavy scavengers delayed → Human enemies
@@ -319,10 +319,10 @@ Vanilla 1.3 (Firebird) changes that TFTV keeps; most other vanilla balance chang
 - [x] Base defense before 6 hours left: only 1 of 3 guards mindfragged → Phoenix base defense > Security guards [src: TFTV/TFTVBaseDefenseGeoscape.cs:2290-2306]
 - [ ] Myrmidon deployment costs halved → Pandoran Evolution
 - [x] Vests reworked: Hazmat and Ablative, unlocked by Pandoran Evolution, tiers with vivisections → Appendix > Armor > Reworked Vests for body armor [src: TFTV/TFTVVests.cs:962-1022] [src: TFTV/TFTVVests.cs:483-512] [src: TFTV/TFTVVests.cs:943-951] [loc: TFTV_CharactersItemsFacilities_Localization.csv:TFTV_HAZMATVEST_RES_DESC] [loc: TFTV_CharactersItemsFacilities_Localization.csv:TFTV_ABLATIVEVEST_RES_DESC]
-- [ ] No perception check for looking inside crates → Exploration
+- [x] No perception check for looking inside crates → Exploration [src: TFTV/TFTVDefsInjectedOnlyOnce.cs:1620-1622]
 - [ ] Achlys/Achlys Champion arms: goo 4 and 7 (from 10); Achlys -10 Poison and Acid → question
 - [x] Scaled up UI widgets → skip: not-on-wiki
-- [ ] Kaos Gun ammo bought from personnel screen + ammo button → Other changes > Marketplace
+- [x] Kaos Gun ammo bought from personnel screen + ammo button → question [searched: Kaos ammo button in TFTV/*.cs and TFTV/TFTVMarketplace — none found]
 - [x] Updated Phoenixpaedia; tactical saves warnings removed → skip: not-on-wiki
 - [x] ETERMES renamed ELDRITCH → Campaign settings [src: TFTV/TFTVDefsInjectedOnlyOnce.cs:2081] [loc: TFTV_Options_Localization.csv:TFTV_DIFFICULTY_ETERMES_TITLE] [src: TFTV/TFTVNewGameMenu.cs:95-97]
 ### Aircraft Rework Beta
@@ -406,7 +406,7 @@ Vanilla 1.3 (Firebird) changes that TFTV keeps; most other vanilla balance chang
 - [ ] Base defense infestation phase: no eggs on higher difficulties without a strat; Phase I strats not guaranteed → Phoenix base defense
 - [x] Marketplace button next to Bases → skip: not-on-wiki
 - [x] Mission deployment backgrounds → skip: not-on-wiki
-- [ ] Damage-over-time forecasts on status hover; warning icons → Other changes
+- [x] Damage-over-time forecasts on status hover; warning icons → question [searched: DoT/DamageOverTime forecast, tooltip and hover patches in TFTV/*.cs — none found]
 - [x] Haven Recruits portrait; Food tooltip; controller widgets; localisation keys; RU; performance; exotic materials counters; base defense countdown; patch loading resilience; icons; research backgrounds → skip: not-on-wiki
 - [x] AI doesn't attack a soldier its mind controller is about to take over → skip: not-on-wiki
 - [x] Fire pathing cost capped (no huge detours around one burning tile) → skip: not-on-wiki

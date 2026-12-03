@@ -397,6 +397,10 @@ In all these cases the Void Omen that was rolled the earliest will be removed.
 
 Beyond the havens, it's a dangerous world, but you need to go out there to gather supplies. Any exploration can result in an ambush, but you will always find some resources in those missions: going after them is what got your team ambushed in the first place! 
 
+
+The objective of an ambush (evacuating your squad) gives 4 times the skill points that a mission gives on your difficulty.
+
+You can look inside a crate without line of sight to it, so a failed perception check no longer hides its contents.
 ==Passenger modules==
 
 All aircraft, except Anu Blimp, seat 4 less passengers than in Vanilla. To increase the space for units by 4, you need to equip your craft with one of the passenger modules. The starting Manticore comes with the FAR passenger module, which also (very slowly) recuperates the Stamina of all those on board. To manufacture additional FAR modules, you need to research the corresponding technology, which is unlocked after you research Phoenix Archives. There are two additional passenger modules that you may unlock in the course of the game. 
@@ -427,6 +431,8 @@ It is still possible to get allied with all the factions, but it will take consi
 
 Pay attention to the choices in exploration and haven events, and consider them in light of your overall strategy.
 
+
+The haven information panel shows the population a haven loses to lack of food as <b>POPULATION ATTRITION</b>.
 ==Haven recruitment==
 
 Factions roll for new recruits in their havens every 4 days. After you research Haven Recruitment, a <b>Haven Recruits</b> button appears next to BASES on the Geoscape: it opens a panel listing the recruits available in all the havens you know, with their stats, abilities and cost.
@@ -441,7 +447,9 @@ This is another way of obtaining faction research, in addition to stealing it, g
 
 Havens destroyed in the mist have a chance of becoming infested instead. 
 
-Infested havens give Evolution Points to the Pandorans (20 per day). Completing an Infestation mission will grant you some resources (similar to what you would get for a high-level haven defense mission), a lot of mutagens and an item from the Living Weapons pack. The haven will be destroyed, but some survivors maybe able to flee to friendly nearby havens.
+Infested havens give Evolution Points to the Pandorans (20 per day). Completing an Infestation mission will grant you some resources (similar to what you would get for a high-level haven defense mission), a lot of mutagens and an item from the Living Weapons pack. Once you have all three Living Weapons, each further Infestation mission you win usually gives another copy of one of them, chosen at random.
+
+When a haven becomes infested, you get the objective "Deploy a search and rescue team to the infested haven". Clicking the objective takes you to the infested haven. The haven will be destroyed, but some survivors maybe able to flee to friendly nearby havens.
 
 The Behemoth and its flyers no longer infest havens. Also, Corruption of the Mind event/mission has been removed.
 
