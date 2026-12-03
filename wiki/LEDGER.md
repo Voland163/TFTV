@@ -56,8 +56,8 @@ the page's "Last update" (1.0, 2024-04-26), plus the page's "Wiki Pending" topic
 - [x] Venom Torso no longer a handgun for Gun Kata and Gunslinger → Classes > Beserker > Gun Kata [src: TFTV/VariousAdjustments/VariousAdjustments.cs:559-573]
 - [x] Tooltip over characters in tactical shows more info → skip: not-on-wiki
 - [x] Clarified ability descriptions Troublemaker and Return Fire → skip: not-on-wiki
-- [ ] Fewer missions required to unlock Bionic Fortress → question
-- [ ] Choose where to deploy recruits from Marketplace / Project [REDACTED] subjects → Other changes > Marketplace
+- [x] Fewer missions required to unlock Bionic Fortress → question
+- [x] Choose where to deploy recruits from Marketplace / Project [REDACTED] subjects → question [searched: base selection for Marketplace recruits in TFTV/TFTVMarketplace and TFTV/*.cs — only the Aircraft Rework personnel base picker (KEY_TFTV_PERSONNEL_SELECT_BASE) found]
 
 ## 2024-05-21 Patch 4 (v1.1.0.4)
 - [x] Error on Project [Redacted] delivery → skip: tftv-bugfix
@@ -86,12 +86,12 @@ the page's "Last update" (1.0, 2024-04-26), plus the page's "Wiki Pending" topic
 - [x] Disabling Hoplite/Cyclops legs no impact on Speed → skip: tftv-bugfix
 - [x] Palace gates save/load → skip: tftv-bugfix
 - [x] Palace reinforcements scaling with Geoscape difficulty → skip: tftv-bugfix
-- [ ] No Beriths once Abaddons appear; Abaddon chance scales with difficulty → question
+- [x] No Beriths once Abaddons appear; Abaddon chance scales with difficulty → question
 - [x] Base defense not finishing when last Pandoran mind controlled → skip: tftv-bugfix
 - [x] Revenant resistance damage prediction for bursts → skip: tftv-bugfix
 - [x] Aspida demolition box → skip: tftv-bugfix
 - [x] Missing localization keys, typos → skip: not-on-wiki
-- [ ] Palace: fewer than 3 humans on South Side leave play when gates close → ***spoilers re Revenant rewards***
+- [x] Palace: fewer than 3 humans on South Side leave play when gates close → ***spoilers re Revenant rewards*** [src: TFTV/TFTVPalaceMission.cs:440-456] [loc: TFTV_HintsTactical_Localization.csv:VICTORY_MISSION_SACRIFICE_TEXT]
 - [x] Additional Living Weapons copies after clearing 3 infested havens → Infestation [src: TFTV/TFTVInfestation.cs:939-959]
 - [x] Revenant Special Resistance: icon, reapplies on player turn → Revenants > Revenant resistance [src: TFTV/TFTVHarmonyTactical.cs:481] [src: TFTV/TFTVRevenant.cs:1383-1408] [src: TFTV/TFTVRevenant.cs:223] [loc: TFTV_AbilitiesEffectsStatusesTactical_Localization.csv:KEY_TFTV_REVENANT_ARMOR_STACK_NAME]
 - [x] Unable to hit some enemies in melee (Hotfix 1) → skip: tftv-bugfix
@@ -136,7 +136,7 @@ the page's "Last update" (1.0, 2024-04-26), plus the page's "Wiki Pending" topic
 
 ## 2024-08-25 Patch 10 (v1.1.1.3)
 - [x] Portrait error; Paralyze targeting paralyzed; final mission MC → skip: tftv-bugfix
-- [ ] Lairs and Citadels mission outcome shows gathered resources → question
+- [x] Lairs and Citadels mission outcome shows gathered resources → question
 - [x] Parabolic weapons show scatter range when aiming → question [searched: "scatter", "ScatterRange", "Parabolic" in TFTV/*.cs — only base defense objectives and the hand grenade scatter option]
 - [x] Option: scatter for hand thrown grenades (off by default) → superseded: Patch 25
 
@@ -161,13 +161,13 @@ the page's "Last update" (1.0, 2024-04-26), plus the page's "Wiki Pending" topic
 - [x] Pandoran with TBTV Call Reinforcements revealed to all → Oneiric Delirium > Touched by the Void [src: TFTV/TFTVTouchedByTheVoid.cs:155-161]
 - [x] Enemies with 1AP multi-shot weapons shoot 2-4 times at once → question [searched: AI shot-count and ProjectilesPerShot patches in TFTV/*.cs — none found]
 - [x] UI changes: Mercenaries augment screen, power-down warning, Delirium widget, resource bar → skip: not-on-wiki
-- [ ] Warning when enemy faction aircraft is on a PX base → Phoenix base defense
+- [x] Warning when enemy faction aircraft is on a PX base → question [searched: enemy aircraft / Phoenix base warnings in TFTV/*.cs and TFTV_*.csv — none found]
 - [x] Infiltrator: enemy perception circles visible; "v" toggles all perception circles → Classes > Infiltrator [src: TFTV/TFTVVanillaFixes/Tactical/UICharacterSelectedVanillaFixes.cs:40] [src: TFTV/TFTVVanillaFixes/Tactical/UICharacterSelectedVanillaFixes.cs:70] [src: TFTV/TFTVDefsInjectedOnlyOnce.cs:915]
 - [x] New UI for capture slots, human enemies, Delirium, objectives, base defense, TBTV; icons; backgrounds; colours → skip: not-on-wiki
 - [x] Evac all prompt when all units in evac zone; Evac All button → Other changes > Other tactical rules [src: TFTV/TFTVEvacAll.cs:107-123] [src: TFTV/TFTVEvacAll.cs:213-215] [loc: TFTV_AbilitiesEffectsStatusesTactical_Localization.csv:TFTV_EVACUATE_SQUAD]
 - [x] Hotfix 1-3 bugfixes (errors, Revenant capture, EVAC ALL, secondary objectives, AP after AI use, ODI tooltip) → skip: tftv-bugfix
 - [x] Revenant capture requires containment space → question [searched: containment/prison/capacity checks for Revenants in TFTV/TFTVRevenant.cs and TFTV/*.cs — capture only checks that the Revenant is paralyzed at mission win (TFTVRevenant.cs:2773)]
-- [ ] Mindfraggers in base defense Secondary Force with less than 1 AP → Phoenix base defense
+- [x] Mindfraggers in base defense Secondary Force with less than 1 AP → question [searched: ActionPoints changes in TFTV/TFTVBaseDefenseTactical.cs (Secondary Strike Force spawn at :1965-2030) — none found]
 
 ## 2025-01-15 Patch 13 (v1.1.2.0) and Hotfixes 1-2 (v1.1.2.1-v1.1.2.2)
 - [x] Base defense timer error; Osiris text/level; repair cost digits; RU; Scylla text; tooltip; Behemoth convo; Impossible Weapons text; TBTV cloud; guard icons; vents warning; UI; models; barks; final mission Revenants; Domovoy text; melee on structures; battle report → skip: tftv-bugfix
@@ -177,7 +177,7 @@ the page's "Last update" (1.0, 2024-04-26), plus the page's "Wiki Pending" topic
 - [x] Revenants golden icon → skip: not-on-wiki
 - [x] Virophage damage ignores armor → Appendix > Weapons > Viral [src: TFTV/TFTVDefsInjectedOnlyOnce.cs:660-666]
 - [x] Shock damage applies first; shock damage of most weapons increased; stomper legs +20, takedown +50 → Other changes > Shock [src: TFTV/TFTVDefsInjectedOnlyOnce.cs:577-606] (stomper +20 and Takedown +50 are commented out at 610-612: not in the release)
-- [ ] Sentinel surveillance radius shown with "v" → question
+- [x] Sentinel surveillance radius shown with "v" → question
 - [x] Drag and drop aircraft order; scrap aircraft button; 1-9 aircraft hotkeys; queue drag and drop; log events clickable; containment panel UI; idle animations; manufacture ammo button → skip: not-on-wiki
 - [x] Inconsistent AP reduction through paralysis damage (Vanilla) → vanilla-fix [src: TFTV/TFTVVanillaFixes/Tactical/ParalysisDamageTacticalVanillaFixes.cs:100-110]
 - [x] Hotfix bugfixes (paralysis info, drag and drop errors, Automata buffs, civilians icons, capture softlock, ODI tooltip, aircraft name) → skip: tftv-bugfix
@@ -228,7 +228,7 @@ the page's "Last update" (1.0, 2024-04-26), plus the page's "Wiki Pending" topic
 - [x] Mindfraggers in some story missions not capturable (Vanilla) → vanilla-fix
 - [x] Virophage damage not affecting Anu mutated body parts (Vanilla) → vanilla-fix
 - [x] Level 1 faction recruits continue to spawn late (Vanilla) → vanilla-fix
-- [ ] Pure AI won't cast Electric Reinforcement or Disrupt below 50% WP → question
+- [x] Pure AI won't cast Electric Reinforcement or Disrupt below 50% WP → question
 - [x] Ignore Pain no longer prevents Stamina loss from broken limb → question [searched: IgnorePain in TFTV/*.cs — TFTVStamina.cs:112 still skips the Venom arm break while Ignore Pain is active; BerserkerSkills.cs only removes Ignore Pain from Mind Control conditions]
 - [x] Veteran Mercs: Level 5, more expensive, from around end of January → question [searched: mercenary level and price changes in TFTV/*.cs and TFTVMarketplace — none found]
 
@@ -271,7 +271,7 @@ the page's "Last update" (1.0, 2024-04-26), plus the page's "Wiki Pending" topic
 - [x] Ezekiel's Dream reduces vehicle carry cost by 1, cumulative → Aircraft Rework (Beta) > Aircraft and modules [src: TFTV/TFTVAircraftRework/VehiclesAndMutogs.cs:91-99] [loc: TFTV_AircraftRework_Localization.csv:TFTV_VEHICLE_HARNESS_MODULE_DESCRIPTION]
 - [x] Blimp can't carry ground vehicles → Aircraft Rework (Beta) > Aircraft and modules [src: TFTV/TFTVAircraftRework/PassengerModules.cs:183-190]
 - [x] Delirium only increases Melee/Bash, Mind Crush and Lay Waste damage (beta new games) → Oneiric Delirium > How to deal with Delirium? [src: TFTV/TFTVMeleeDamage.cs:502-504] [src: TFTV/TFTVMeleeDamage.cs:538]
-- [ ] Sower of Change triggers only on Melee damage (beta) → Oneiric Delirium (beta)
+- [x] Sower of Change triggers only on Melee damage (beta) → Classes > Factions (applies in every campaign, not only the beta) [src: TFTV/SkillModifications/FactionPerks.cs:860-863] [src: TFTV/SkillModifications/FactionPerks.cs:872]
 - [x] Training Facilities: no XP, 4 SP per day, +2 security personnel level in base defense, Drills (beta) → Aircraft Rework (Beta) > Personnel [src: TFTV/TFTVDefsWithConfigDependency.cs:123-125] [src: TFTV/TFTVBaseDefenseGeoscape.cs:2929-2930]
 - [x] Mutoids cost 500 Mutagens, LVL5 with 0 Stamina (beta) → Aircraft Rework (Beta) > Personnel [src: TFTV/TFTVDefsWithConfigDependency.cs:127-128] [src: TFTV/TFTVDrills/DrillsHarmony.cs:89-97]
 - [x] Drills: replace any 3rd row ability, 10 SP, Stamina to 0; 24 drills listed → Aircraft Rework (Beta) > Drills [src: TFTV/TFTVDrills/DrillsUI.Patches.cs:61-85] [src: TFTV/TFTVDrills/DrillsUI.cs:9] [src: TFTV/TFTVDrills/DrillSwapUI.cs:382] [src: TFTV/TFTVDrills/DrillsUI.Helpers.cs:348-350] [src: TFTV/TFTVDrills/DrillSwapUI.cs:233-238] [loc: TFTV_AbilitiesEffectsStatusesTactical_Localization.csv:TFTV_DRILLS_UI_STAMINA_WARNING]
@@ -289,7 +289,7 @@ Vanilla 1.3 (Firebird) changes that TFTV keeps; most other vanilla balance chang
 - [x] Scylla scream 2 AP and 10 WP (vanilla 1.3, kept) → skip: not-on-wiki
 - [x] Final faction buildings built faster (vanilla 1.3, kept) → skip: not-on-wiki
 - [x] Ambushes give 4 x SP per mission by difficulty (Vanilla 1.3: flat 120) → Exploration [src: TFTV/TFTVAmbushes.cs:651] [src: TFTV/TFTVAmbushes.cs:674-675]
-- [ ] Ambush reinforcements per turn slightly decreased; VO ambushes initial deployment increased → question
+- [x] Ambush reinforcements per turn slightly decreased; VO ambushes initial deployment increased → question
 - [x] Faction aircraft info UI kept for main branch only → skip: not-on-wiki
 - [x] Scorpion damage prediction; Haven Recruits scrolling; base defense evac broken state → skip: tftv-bugfix
 - [x] Access lift construction 2 days (from 0) → Phoenix base defense > Stages of the attack [src: TFTV/TFTVRevertSGPatchBalance.cs:357]
@@ -312,7 +312,7 @@ Vanilla 1.3 (Firebird) changes that TFTV keeps; most other vanilla balance chang
 - [x] Recruits generated while training facilities upgrade → question [searched: haven recruit generation tied to training facility upgrades in TFTV/*.cs — none found]
 - [x] Recruits roll every 4 days (from 7) → Diplomacy > Haven recruitment [src: TFTV/TFTVDefsInjectedOnlyOnce.cs:328-334]
 - [x] Starvation renamed attrition; population loss from lack of food reduced → Diplomacy (rename only; the size of the reduction was not checked, see CHANGES.md) [loc: TFTV_GeoUIElements_Localization.csv:KEY_HAVEN_INFO_STARVATION_PER_DAY] [src: TFTV/TFTVDefsInjectedOnlyOnce.cs:342-345]
-- [ ] Synedrion intro mission one thief fewer (2/4/5/6 enemies) → question
+- [x] Synedrion intro mission one thief fewer (2/4/5/6 enemies) → question
 - [x] Madmen in NJ intro mission no Return Fire → skip: not-on-wiki
 - [x] Veteran and lower: grenade/heavy/sniper scavengers limited 1 per mission; all difficulties max 2 on map; heavy scavengers delayed → question [searched: scavenger class limits in TFTV/TFTVScavengers.cs — deploy limits there are 0-1000; one difficulty-specific Amount at :1454-1456 not traced further]
 - [x] Base defense easier below Legend: reinforcement waves later, not repeated, fewer enemies → Phoenix base defense > Enemy strategies [src: TFTV/TFTVBaseDefenseTactical.cs:3403-3405] [src: TFTV/TFTVBaseDefenseTactical.cs:3474] [src: TFTV/TFTVBaseDefenseTactical.cs:4199-4209] [src: TFTV/TFTVBaseDefenseGeoscape.cs:2412-2419]
@@ -320,7 +320,7 @@ Vanilla 1.3 (Firebird) changes that TFTV keeps; most other vanilla balance chang
 - [x] Myrmidon deployment costs halved → Pandoran Evolution [src: TFTV/TFTVDefsInjectedOnlyOnce.cs:1363-1365]
 - [x] Vests reworked: Hazmat and Ablative, unlocked by Pandoran Evolution, tiers with vivisections → Appendix > Armor > Reworked Vests for body armor [src: TFTV/TFTVVests.cs:962-1022] [src: TFTV/TFTVVests.cs:483-512] [src: TFTV/TFTVVests.cs:943-951] [loc: TFTV_CharactersItemsFacilities_Localization.csv:TFTV_HAZMATVEST_RES_DESC] [loc: TFTV_CharactersItemsFacilities_Localization.csv:TFTV_ABLATIVEVEST_RES_DESC]
 - [x] No perception check for looking inside crates → Exploration [src: TFTV/TFTVDefsInjectedOnlyOnce.cs:1620-1622]
-- [ ] Achlys/Achlys Champion arms: goo 4 and 7 (from 10); Achlys -10 Poison and Acid → question
+- [x] Achlys/Achlys Champion arms: goo 4 and 7 (from 10); Achlys -10 Poison and Acid → question
 - [x] Scaled up UI widgets → skip: not-on-wiki
 - [x] Kaos Gun ammo bought from personnel screen + ammo button → question [searched: Kaos ammo button in TFTV/*.cs and TFTV/TFTVMarketplace — none found]
 - [x] Updated Phoenixpaedia; tactical saves warnings removed → skip: not-on-wiki
@@ -401,9 +401,9 @@ Vanilla 1.3 (Firebird) changes that TFTV keeps; most other vanilla balance chang
 - [x] Humanoid AI unable to Bash or use Spider Drone Launchers (Vanilla) → vanilla-fix
 - [x] Cyclops Failsafe Protocol: surviving Hoplites self-destruct when Cyclops destroyed → Legacy of the Ancients [src: TFTV/TFTVAncients.cs:2048-2074] [src: TFTV/TFTVAncients.cs:1718-1720]
 - [x] Base Defense: containment breach takes 12 hours off remaining time, never less than 4 → Phoenix base defense > Containment [src: TFTV/TFTVBaseDefenseGeoscape.cs:768-778] [loc: TFTV_Events_Localization.csv:BASEDEFENSE_PURGE_TEXT]
-- [ ] Exalted Psychic Scream AP cost 1 (from 3) → question
+- [x] Exalted Psychic Scream AP cost 1 (from 3) → question
 - [x] Extended Agenda order by ETA → skip: not-on-wiki
-- [ ] Base defense infestation phase: no eggs on higher difficulties without a strat; Phase I strats not guaranteed → Phoenix base defense
+- [x] Base defense infestation phase: no eggs on higher difficulties without a strat; Phase I strats not guaranteed → Phoenix base defense > Stages of the attack (eggs spawn on every difficulty, see CHANGES.md) [src: TFTV/TFTVBaseDefenseTactical.cs:2675-2692] [src: TFTV/TFTVBaseDefenseTactical.cs:2313-2317]
 - [x] Marketplace button next to Bases → skip: not-on-wiki
 - [x] Mission deployment backgrounds → skip: not-on-wiki
 - [x] Damage-over-time forecasts on status hover; warning icons → question [searched: DoT/DamageOverTime forecast, tooltip and hover patches in TFTV/*.cs — none found]

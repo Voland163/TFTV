@@ -920,7 +920,7 @@ In TFTV, an attack on a Phoenix base by Pandorans plays out over time. When the 
 |-
 | 6 to 12 hours || <b>Infestation in progress...</b> || The Pandorans have breached the defenses and spread through the base. One objective is to destroy the Sentinel.
 |-
-| Less than 6 hours || <b>Infested.</b> || The Pandorans have almost taken over the base. One objective is to destroy the Spawnery.
+| Less than 6 hours || <b>Infested.</b> || The Pandorans have almost taken over the base. One objective is to destroy the Spawnery. Pandoran eggs may be waiting at each enemy deployment zone and in the middle of the vehicle bay (each spot has a 45% chance on Rookie and Story Mode, 50% on Veteran, 54% on Hero, 57% on Legend and 60% on Etermes).
 |}
 
 With 12 hours or more left, you can deploy at the Hangar or at a choke point in the Entrance to the base. With less than 12 hours left, you have to deploy at the Entrance. If the base has an operational Access Lift, you can also deploy your operatives there. An Access Lift takes 2 days to build.
@@ -1119,6 +1119,8 @@ After this you need to kill or capture a number of Revenants (exact number will 
 
 Once you kill enough Revenants, a new research will become available, Project Osiris.  Once you complete it and as long as you have a bionic lab or a mutation lab, there is a chance that one of your soldiers who dies during a mission can be resurrected and given a new artificial body. The chance is highest for soldiers who have more kills and number of missions. New soldiers have 0% chance.
 
+
+In the final mission, at the Palace, when the gates close with some of your units on the north side and fewer than 3 humans left on the south side, the units still on the south side are lost (<i>"They died as they lived, with the dignity of a higher purpose."</i>).
 =Classes=
 
 Terror from the Void includes complete overhaul of each of the vanilla 7 classes (Some of you may be familiar with it from our previous mod Better Classes). The changes to soldier classes and mechanics will be covered below.
@@ -1247,6 +1249,7 @@ DoA are reckless, fearless and fanatical. Therefore their abilities often revolv
 This can be more effective than Recover in dense mist areas and is most effective later in the game, when there is a lot of mist. Priests can use this to maintain Mind Control (Recover is not available when mind controlling), Berserkers can Breath Mist for 1AP when under effects of Adrenaline.
 ; Level 7<nowiki>:</nowiki> Sower of Change (Passive)
 : ''Return 25% damage you receive as Virus to the attacker.''
+Only melee attacks trigger it.
 Most enemies will go out of combat for 2 turns after attacking Anu soldiers with this ability. This makes some otherwise risky strategies worth attempting, as you can disable one of the attackers by spending some of your HP. Additionally, this can be used strategically in combination with Priests’ Psychic Scream and Lay Waste abilities or weapons with Viral or Psychic damage. Keep in mind that disabling an enemy’s head can lower its willpower allowing for Viral damage to trigger panic faster. Especially effective with Berserkers who can use Regeneration Torso to restore HP and Ignore Pain ability to further help with damage control.
 ===NEW JERICO===
 The theme for New Jerico is “police brutality”, their skills are aimed at terrorising and suppressing the enemy. 

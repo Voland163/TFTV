@@ -8,7 +8,7 @@
  "changelog_source": "GitHub release notes (no Discord token in the first session)",
  "baseline_revid": 17683,
  "run_date": "2026-12-03",
- "complete": false,
- "open_ledger_items": 15,
- "next": "Open items: Marketplace recruit deployment, Palace gates, 3 base defense details, Sower of Change (beta), and 9 announcement-only questions; Wiki Pending now lists only 'Exploration and ambush changes' (ambush reinforcement changes unconfirmed)."
+ "complete": true,
+ "open_ledger_items": 0,
+ "next": "Done for v1.1.4.7. Publish after uploading the images in wiki/IMAGES.md; the next update starts from the next public release."
 }

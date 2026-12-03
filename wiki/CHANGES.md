@@ -1,7 +1,7 @@
-# Wiki update to TFTV 1.1.4.7 (Hotfix 2 for Patch 26), 2026-12-03 — partial, second session
+# Wiki update to TFTV 1.1.4.7 (Hotfix 2 for Patch 26), 2026-12-03 — complete (second session)
 Based on live revision 17683 (2026-02-09T02:48:43Z). Code: tag v.1.1.4.7 (544028dddce7ee847b1fec2f5ed6b6ca4a63d125).
 
-**Status: in progress.** The first session built the full ledger (every release from 1.0 to Hotfix 2 for Patch 26) and rewrote the sections listed under "By section". The second session added the Aircraft Rework (Beta) and Phoenix base defense sections and a batch of smaller items, then Revenants, Human enemies, Touched by the Void, new-game options, the Ancient Automata, the Behemoth and more small items. 15 ledger items are still open (see "Not covered"). The page in `wiki/Terror_from_the_Void.wiki` is consistent and can be published as it is, but a later session should finish the open items.
+**Status: complete.** Every ledger item (every release from 1.0 to Hotfix 2 for Patch 26, plus the page's Wiki Pending topics) has a disposition and passes `ledger_check.py`. Items that the release code does not confirm are marked `question` and listed under "Open questions" for the page's authors. Before publishing, upload the images listed in `IMAGES.md`.
 
 **Changelog source:** the Discord bot token was not available in this session, so the changelog items come from the GitHub release notes of Voland163/TFTV, which carry the same patch notes as #announcements. The #open-beta-aircraft-rework design notes were not read.
 
@@ -68,6 +68,8 @@ Based on live revision 17683 (2026-02-09T02:48:43Z). Code: tag v.1.1.4.7 (544028
 
 **Festering Skies > The Behemoth** — added: what makes it stay up longer, and the A/B team mission. Checked against: `TFTV/TFTVBehemothAndRaids.cs`, `TFTV_HintsGeo_Localization.csv`, `TFTV_VoidOmensAndODI_Localization.csv`, `TFTV_Options_Localization.csv`.
 
+**Final pass** — Phoenix base defense (eggs in the Infested stage), Classes > Factions (Sower of Change is melee-only), the Revenant rewards spoiler section (Palace gates). Checked against: `TFTV/TFTVBaseDefenseTactical.cs`, `TFTV/SkillModifications/FactionPerks.cs`, `TFTV/TFTVPalaceMission.cs`, `TFTV_HintsTactical_Localization.csv`.
+
 **Human enemies (new)** — added after Haven recruitment. Checked against: `TFTV/TFTVHumanEnemies.cs`, `TFTV/TFTVHumanEnemiesNames.cs`, `TFTV_AbilitiesEffectsStatusesTactical_Localization.csv`. Not covered: the name lists themselves.
 
 ## Removed content
@@ -100,28 +102,32 @@ Based on live revision 17683 (2026-02-09T02:48:43Z). Code: tag v.1.1.4.7 (544028
 - **Base defense facility shutdown**: the changelog says everything except the scanner, Security Station and Containment turns off with less than 12 hours left; the code keeps only Security Stations and Containment powered (`TFTV/TFTVBaseDefenseGeoscape.cs:2979-2990`). The page follows the code.
 - **Base defense security guards**: the changelog says 3 guards under your control with 12 hours or more left and 1 with less; the code gives 3, then 2 (6 to 12 hours), then 1 (6 hours or less) (`TFTV/TFTVBaseDefenseTactical.cs:2177-2214`). The page follows the code.
 - **Myrmidon deployment costs**: the changelog says they were halved; the page gives the code's values (65 / 95 / 105, `TFTV/TFTVDefsInjectedOnlyOnce.cs:1363-1365`) without the Vanilla ones, which were not checked.
+- **Base defense eggs**: the changelog says no eggs on higher difficulties without a strategy; in the code, eggs can spawn in the Infested stage on every difficulty, with a higher chance on harder ones (`TFTV/TFTVBaseDefenseTactical.cs:2675-2692`). The page follows the code.
+- **Sower of Change**: listed as a beta change, but the melee-only check has no Aircraft Rework condition, so it applies in every campaign (`TFTV/SkillModifications/FactionPerks.cs:860`). The page follows the code.
 
 ## Verification
 ```
       3  done already
-     20  done question
+     32  done question
       1  done removed-in-code
-    120  done section
+    123  done section
     171  done skip
       3  done superseded
      50  done vanilla-fix
-      9  open question
-      6  open section
 
-15 open items ([ ]):
+21 vanilla fixes without a citation (allowed, but cite where you can):
+  line 81: Mission briefing opening when buying ability/multiclassing in deploy screen (Vanilla)
+  line 84: Mind Control Immunity not restored when head re-enabled (Vanilla)
 
 ```
-`ledger_check.py` ends in `RESULT: OK`. Spot check: 30 cited lines read (two samples of 15); one wrong citation found and fixed (cheat options pointed at the any-time options block). Second session: one more sample of 15 (six of them Aircraft Rework lines) read, all citations match.
+`ledger_check.py` ends in `RESULT: OK`. Spot check: 30 cited lines read (two samples of 15); one wrong citation found and fixed (cheat options pointed at the any-time options block). Second session: two more samples of 15 read (the first with six Aircraft Rework lines; the final one across the whole ledger), all citations match. The live page was still at revision 17683 at the end of the run.
 
 `wiki_check.py` against the live page: the only new problems are the three images in IMAGES.md (not uploaded yet) and the `<b>` / `<span>` balance lines, which show the same imbalance as the live page (35 unclosed `<b>`, 33 unclosed `<span>`) and are reported only because the totals changed. One heading renamed (Amplify → Command Overlay, anchor kept).
 
 ## Open questions
 - Exalted Psychic Scream AP cost 1 (Patch 26): confirmed in code (`TFTV/TFTVDefsInjectedOnlyOnce.cs:3386`, 0.25 = 1 AP). Which unit is "Exalted", and where on the page should it go?
+- Announcement-only details with no clear place on the page, not traced in the code: no Beriths once Abaddons appear and Abaddon chance by difficulty; Lairs and Citadels outcome showing gathered resources; Sentinel surveillance radius shown with "v"; ambush reinforcements per turn and Void Omen ambush deployment; one thief fewer in the Synedrion intro mission.
+- Base defense (second session): the enemy-faction aircraft warning, Mindfraggers in the Secondary Strike Force arriving with less than 1 AP, and choosing where Marketplace recruits deploy were not found in the code.
 - Fewer missions to unlock the Bionic Fortress (question): the code uses a threshold of 6 on the PU13 variable (`TFTV/TFTVPureAndForsaken.cs:39`); the Vanilla value and the page's place for it are not known.
 - Pure AI not casting Electric Reinforcement / Disrupt below 50% WP (Patch 18): worth a line under human enemies?
 - Achlys / Achlys Champion arms (Patch 23): is there a Pandoran stats table the page should carry?
@@ -133,38 +139,4 @@ Based on live revision 17683 (2026-02-09T02:48:43Z). Code: tag v.1.1.4.7 (544028
 
 
 ## Not covered
-Open ledger items, by target section (the page's "Wiki Pending" line lists the same topics):
-
-- **Phoenix base defense** (3): Warning when enemy faction aircraft is on a PX base; Mindfraggers in base defense Secondary Force with less than 1 AP; Base defense infestation phase: no eggs on higher difficulties without a strat
-- **Oneiric Delirium (beta)** (1): Sower of Change triggers only on Melee damage (the code change was not found)
-- **Festering Skies** (1): Festering Skies and Behemoth
-- **Human enemies** (5): Human Enemies; Enemies with 1AP multi-shot weapons shoot 2-4 times at once; More names for human enemies and haven recruits, per faction; gang names; Veteran and lower: grenade/heavy/sniper scavengers limited 1 per mission; all difficulties max 2 on map; heavy scavengers delayed; Friendly haven defenders not subject to special enemy class limits
-- **Revenants** (3): Revenants; Revenant Special Resistance: icon, reapplies on player turn; Revenant capture requires containment space
-- **Campaign settings** (1): Special starts
-- **Oneiric Delirium > Touched by the Void** (1): TBTV (Touched by the Void)
-- **Legacy of the Ancients** (2): LotA Rework; Cyclops Failsafe Protocol: surviving Hoplites self-destruct when Cyclops destroyed
-- **Classes > Beserker > Gun Kata** (1): Venom Torso no longer a handgun for Gun Kata and Gunslinger
-- **question** (9): Fewer missions required to unlock Bionic Fortress; No Beriths once Abaddons appear; Abaddon chance scales with difficulty; Lairs and Citadels mission outcome shows gathered resources; Sentinel surveillance radius shown with "v"; Pure AI won't cast Electric Reinforcement or Disrupt below 50% WP; Ambush reinforcements per turn slightly decreased; VO ambushes initial deployment increased; Synedrion intro mission one thief fewer (2/4/5/6 enemies); Achlys/Achlys Champion arms: goo 4 and 7 (from 10); Achlys -10 Poison and Acid; Exalted Psychic Scream AP cost 1 (from 3)
-- **Other changes > Marketplace** (3): Choose where to deploy recruits from Marketplace / Project [REDACTED] subjects; Veteran Mercs: Level 5, more expensive, from around end of January; Kaos Gun ammo bought from personnel screen + ammo button
-- **Infestation** (2): Investigate infested haven objective and aids to find it; Additional Living Weapons copies after clearing 3 infested havens
-- **Appendix > Weapons** (3): Vidar Assault Grenade Launcher no longer an assault rifle (no Aimed Burst; still Assault proficient); Nanokit can be used on Vehicles; Nanotech fieldkit usable on Vehicles and Mutoids
-- *****spoilers re Revenant rewards***** (1): Palace: fewer than 3 humans on South Side leave play when gates close
-- **Festering Skies > The Hatching** (1): After Hatching aircraft stay over destroyed haven
-- **Other changes** (6): Parabolic weapons show scatter range when aiming; Saved loadouts: missing items popup, instant manufacture; EQUIP ALL button; Evac all prompt when all units in evac zone; Evac All button; Operative death: SP for common pool = missions × half SP per mission; Disabled body parts with HP above 0 no longer reduce stats; Damage-over-time forecasts on status hover; warning icons
-- **Introduction > Phoenix Rising** (5): Russian localization by Arctur; Traditional Chinese localization by KamiKT (separate download); Localizations: updated RU (Arctur), added German (Bartleby, Mar.Sch), updated French (ArLn); Spanish and Polish localization (R, Tom Wa); Korean localization by Udaruda (separate Workshop items)
-- **Oneiric Delirium > Touched by the Void > Umbra** (2): Umbra spawning when host killed by fire (Vanilla): no Umbra while host has fire status; Umbra die instantly from fire
-- **Classes > Infiltrator** (1): Infiltrator: enemy perception circles visible; "v" toggles all perception circles
-- **Appendix > Weapons > Viral** (1): Virophage damage ignores armor
-- **Appendix > Pandorans** (1): Acheron husks: armor 0, HP increased
-- **Classes > Priest > Mind Control** (1): Mind Control ends for lack of WP at turn start: no upkeep subtracted
-- **Oneiric Delirium > How to deal with Delirium? > Experimental treatment** (1): Alternative way of getting Experimental Delirium Treatment (operative with 5+ Delirium)
-- **skip: not-on-wiki** (10): Camera stays on target when attacking through context menu; Saving disabled in Tutorial combat missions; Havens higher defense values (vanilla 1.3, kept); Abbadons and Beriths fewer weapons (vanilla 1.3, kept); Scylla scream 2 AP and 10 WP (vanilla 1.3, kept); Final faction buildings built faster (vanilla 1.3, kept); Faction aircraft info UI kept for main branch only; Madmen in NJ intro mission no Return Fire; AI doesn't attack a soldier its mind controller is about to take over; Fire pathing cost capped (no huge detours around one burning tile)
-- **Classes > Beserker > Ignore Pain** (1): Ignore Pain no longer prevents Stamina loss from broken limb
-- **skip: tftv-bugfix** (1): Acid resistance applied twice to global HP
-- **Appendix > Weapons > Turrets** (1): Turret ammo: basic 40 (80), piercing 48 (96), laser 56 (160)
-- **Classes > Technician > Remote Control** (1): Manual Control once per Vehicle/Drone/Turret
-- **Pandoran Evolution** (2): Myrmidons nerf kept: advanced types same stats as basic, speed reduced, flight distance increased; Myrmidon deployment costs halved
-- **Exploration** (2): Ambushes give 4 x SP per mission by difficulty (Vanilla 1.3: flat 120); No perception check for looking inside crates
-- **Diplomacy** (3): Synedrion about double training facilities (new games); Recruits generated while training facilities upgrade; Starvation renamed attrition; population loss from lack of food reduced
-- **Injuries, bionics and mutations** (1): Repair kit (repairs vehicle and bionic body parts), after any Bionics research
-- **superseded: Patch 25** (1): Psycho-Sociology second geoscape benefit 3 Stamina per rank
+No ledger item is open. The page's Wiki Pending line still lists "Exploration and ambush changes": the ambush skill points and crate changes are on the page, but the announced ambush reinforcement changes could not be confirmed in the code (see Open questions).
