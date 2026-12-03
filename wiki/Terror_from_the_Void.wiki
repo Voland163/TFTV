@@ -23,9 +23,9 @@ August 10, 2022
 
 [[File:Hint_Revenant.jpg||thumb]]
 
-Last update: April 26th, 2024
+Last update: December 3rd, 2026
 
-1.0 Released!
+v1.1.4.7 (Hotfix 2 for Patch 26)
 
 Steam https://steamcommunity.com/sharedfiles/filedetails/?id=2872311902
 
@@ -34,7 +34,7 @@ non-Steam version: https://github.com/Voland163/TFTV
 
 Wiki Pending:
 
-Festering Skies and Behemoth, Human Enemies, Revenants, Special starts, TBTV, Lota Rework
+Festering Skies and Behemoth, Human Enemies, Revenants, Special starts, TBTV, Lota Rework, Aircraft Rework (Beta), Phoenix base defense, new-game options, Exploration and ambush changes
 
 =Introduction=
 
@@ -80,6 +80,10 @@ Localizations: <br>
 - German: Bartleby, with testing by mar.sch <br>
 - French: first Brainkiller in 2022, massively updated by ArLn in 2026 <br> 
 - Russian: Arctur <br> 
+- Spanish: R <br>
+- Polish: Tom Wa <br>
+- Traditional Chinese: KamiKT (separate download, see #useful-links on our Discord) <br>
+- Korean: Udaruda (separate Steam Workshop items) <br>
 
 Our gargantuan appreciation to all the folks at Snapshot Games for making Phoenix Point and the fun times in the Community Council and beyond. 
 
@@ -419,6 +423,10 @@ It is still possible to get allied with all the factions, but it will take consi
 
 Pay attention to the choices in exploration and haven events, and consider them in light of your overall strategy.
 
+==Haven recruitment==
+
+Factions roll for new recruits in their havens every 4 days. After you research Haven Recruitment, a <b>Haven Recruits</b> button appears next to BASES on the Geoscape: it opens a panel listing the recruits available in all the havens you know, with their stats, abilities and cost.
+
 =Research=
 
 There are many changes to research. A lot of text was adjusted due to story changes, and some technologies have been switched or moved around their research trees. The biggest change concerns Reverse Engineering: now reverse engineering an item grants access to the underlying research. For example, reverse engineering a Deimos Assault Rifle allows researching Laser Weapons. The cost in RP of Reverse Engineering has been adjusted so that getting access to the underlying technology has the same RP cost, regardless of the item that you have reversed engineered. 
@@ -436,6 +444,8 @@ The Behemoth and its flyers no longer infest havens. Also, Corruption of the Min
 =Pandoran Evolution=
 
 Pandorans get a certain number of Evolution Points per day depending on the difficulty chosen by the player and additional Evolution Points depending on the number and type of surviving Pandoran Colonies (10 for nest, 20 for lair, 30 for Citadel) and infested havens (20). Pandorans do not get any EP for losing missions or colonies.
+
+Pandoran Colonies are only placed where they have something to attack: a new colony only spawns on a site with at least one haven or active Phoenix base within the maximum range of its type, and a colony that has had nothing in range for 4 days is abandoned (so it no longer counts against the colony limits, and a new one can spawn). The Pandoran Palace is exempt from both rules. In Vanilla, colonies can spawn anywhere in the Mist and stay even with nothing in range.
 
 =Blood and Titanium=
 
@@ -1095,11 +1105,11 @@ Requires VVA-2 Exo Arms and costs one charge (ammo) and benefits from Fast Use a
 
 One of three ways for the player to restore disabled non-augmented limbs in combat (the others are Aspida and Stimpack)
 
-===<span id="Amplify"></span>[[file:amplify.png|40px|link=|Amplify]] Amplify===
-<code>Until End of Turn gain +100% to healing and +50% special damage (Acid, Paralysis, Viral, Poison)</code><br>
-<code>AP: 0, WP: 4</code>
+===<span id="Command Overlay"></span><span id="Amplify"></span>[[file:CommandOverlay.png|40px|link=|Command Overlay]] Command Overlay===
+<code>Allies within 10 tiles gain +20% Accuracy and share the highest Perception among them.</code><br>
+<code>Passive Skill</code>
 
-Can be used with certain weapons or mutations to achive extremely high damage values. Jormungandr Acid Cannon, Tentacle or Venom Torso (but you would have to give up Mechanical Arms). This stacks with Priest Biochemist Skill.
+Command Overlay replaces Amplify Pain as the Technician's last skill (the change only applies to characters generated after it, so older Technicians in a campaign in progress keep Amplify Pain). Amplify Pain (<i>Until End of Turn gain +100% to healing and +50% to special damage (Acid, Paralysis, Viral, Poison)</i>, WP: 4) is now a faction perk of New Jericho Technicians, replacing AR Targeting.
 
 '''TECHNICIAN Class also gains the following Class Perks in the 3rd row:'''
 ===<span id="Remote Control"></span>[[file:remote_control.png|40px|link=|Remote Control]] Remote Control===
@@ -3473,7 +3483,7 @@ There are only two kinds of vests, the <b>Hazmat Vest</b> and the <b>Ablative Ve
 ! Picture !! Name !! Description !! Research needed !! Ability !! [[File:tech.png|link=|Manufacturing cost in Tech]] !! [[File:materials.png|link=|Manufacturing cost in Materials ]]
 |- <span id="Hazmat Vest">
 | style="text-align:center;" |[[File:Vest_hazmat_0.png|70px]]
-| <b>Hazmat Vest</b>
+| <b>Hazmat Vest</b></span>
 | A sealed protective vest designed to isolate the wearer from toxic, corrosive, and anomalous hazards while reinforcing overall protection.
 | style="text-align:center;" |[[File:1pp.png|30px|link=Phoenix Project]]
 Pandoran Evolution
@@ -3498,7 +3508,7 @@ Pandoran Evolution
 | style="text-align:center;" |-
 |- <span id="Ablative Vest">
 | style="text-align:center;" |[[File:Vest_ablative_0.png|70px]]
-| <b>Ablative Vest</b>
+| <b>Ablative Vest</b></span>
 | A torso module designed with layered, sacrificial materials that absorb explosive force and electrical shock, reducing injury to limbs.
 | style="text-align:center;" |[[File:1pp.png|30px|link=Phoenix Project]]
 Pandoran Evolution

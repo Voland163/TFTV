@@ -210,7 +210,7 @@ the page's "Last update" (1.0, 2024-04-26), plus the page's "Wiki Pending" topic
 - [ ] Camera stays on target when attacking through context menu → skip: not-on-wiki
 
 ## 2025-04-26 Patch 16 (v1.1.2.7) and Hotfixes 1-2 (v1.1.2.8-v1.1.2.9)
-- [x] Cheat options: max 3 augmentations, augment Mercenaries, unlimited deployment, vehicles/Mutogs 1 space, multiple vehicles per aircraft, drop all equipment on death, Delirium capped at 4, easy air combat, Behemoth submerges → Campaign settings > Cheat options [src: TFTV/TFTVConfig.cs:62-70] [src: TFTV/TFTVNewGameMenu.cs:1265-1280] [loc: TFTV_Options_Localization.csv:KEY_DeliriumCappedAt4_DESCRIPTION]
+- [x] Cheat options: max 3 augmentations, augment Mercenaries, unlimited deployment, vehicles/Mutogs 1 space, multiple vehicles per aircraft, drop all equipment on death, Delirium capped at 4, easy air combat, Behemoth submerges → Campaign settings > Cheat options [src: TFTV/TFTVConfig.cs:62-70] [src: TFTV/TFTVNewGameMenu.cs:1280-1293] [loc: TFTV_Options_Localization.csv:KEY_DeliriumCappedAt4_DESCRIPTION]
 - [x] Camera/options UI in base defense; infinite Mind Crush with Killer Instinct; LOS indicator; Cyclops WP; faction names; music volume; AI targeting unrevealed; Final Mission error; Vehicle Bay cost; Science of Madness; Acidworm → skip: tftv-bugfix
 - [x] Mutoid daze immunity not working (Vanilla) → vanilla-fix
 - [x] Mercenaries special names → skip: not-on-wiki
@@ -259,9 +259,9 @@ the page's "Last update" (1.0, 2024-04-26), plus the page's "Wiki Pending" topic
 - [ ] Operative death: SP for common pool = missions × half SP per mission → Other changes
 - [ ] Manual Control once per Vehicle/Drone/Turret → Classes > Technician > Remote Control
 - [ ] Disabled body parts with HP above 0 no longer reduce stats → Other changes
-- [ ] AR Targeting replaced by Command Overlay (+20% Accuracy within 10 tiles, share highest Perception), first row 7th; Amplify Pain to 7th personal perk row → Classes > Technician
+- [x] AR Targeting replaced by Command Overlay (+20% Accuracy within 10 tiles, share highest Perception), first row 7th; Amplify Pain to 7th personal perk row → Classes > Technician > Command Overlay [src: TFTV/SkillModifications/TechnicianSkills.cs:269-283] [src: TFTV/SkillModifications/TechnicianSkills.cs:308-335] [src: TFTV/BCSettings.cs:80-89] [src: TFTV/BCSettings.cs:262-268] [loc: TFTV_AbilitiesEffectsStatusesTactical_Localization.csv:TFTV_TECH7_COMMANDOVERLAY_DESC] [loc: PR_BC_Localization.csv:PR_BC_AMPLIFY_PAIN_DESC]
 - [x] Optimized loading and agenda → skip: not-on-wiki
-- [ ] Haven Recruits panel after Haven Recruitment research → Diplomacy
+- [x] Haven Recruits panel after Haven Recruitment research → Diplomacy > Haven recruitment [src: TFTV/TFTVUI/Geoscape/TFTVHavenRecruitsUI/HavenRecruitsButton.cs:524-527]
 - [x] Suppression mechanic (option): 6/10/16 projectiles = -0.5/-1/-1.5 AP → Campaign settings [src: TFTV/TFTVConfig.cs:55] [loc: TFTV_Options_Localization.csv:KEY_TFTVSuppression_DESCRIPTION]
 ### Aircraft Rework Beta
 - [x] Salvage drones crates; Conservatory frenzy; Hephaestus acid error → skip: tftv-bugfix
@@ -310,7 +310,7 @@ Vanilla 1.3 (Firebird) changes that TFTV keeps; most other vanilla balance chang
 - [x] Pandorans stop researching; intel shows only eggs and worms (Vanilla) → vanilla-fix [src: TFTV/TFTVVanillaFixes/Geoscape/ResearchGeoscapeVanillaFixes.cs:20-30]
 - [ ] Synedrion about double training facilities (new games) → Diplomacy
 - [ ] Recruits generated while training facilities upgrade → Diplomacy
-- [ ] Recruits roll every 4 days (from 7) → Diplomacy
+- [x] Recruits roll every 4 days (from 7) → Diplomacy > Haven recruitment [src: TFTV/TFTVDefsInjectedOnlyOnce.cs:328-334]
 - [ ] Starvation renamed attrition; population loss from lack of food reduced → Diplomacy
 - [ ] Synedrion intro mission one thief fewer (2/4/5/6 enemies) → question
 - [ ] Madmen in NJ intro mission no Return Fire → skip: not-on-wiki
@@ -437,7 +437,7 @@ Vanilla 1.3 (Firebird) changes that TFTV keeps; most other vanilla balance chang
 ## 2026-10-09 Hotfix 2 for Patch 26 (v1.1.4.7)
 - [x] Choose Deployment Positions option (off by default): deployment phase, reserve, base defense zones, not in tutorial or when loading → Campaign settings > Choose Deployment Positions [src: TFTV/TFTVConfig.cs:58] [src: TFTV/TFTVPlayerDeploymentPhase.cs:144-149] [src: TFTV/TFTVPlayerDeploymentPhase.cs:76-79] [src: TFTV/TFTVPlayerDeploymentPhase.cs:119-123] [loc: TFTV_Options_Localization.csv:KEY_PlayerDeploymentPhase_DESCRIPTION]
 - [x] Burning forecast info view; left/right labels → skip: not-on-wiki
-- [ ] Pandoran colonies only spawn with a haven or active Phoenix base in range; abandoned after 4 days with nothing in range; Palace exempt → Pandoran Evolution
+- [x] Pandoran colonies only spawn with a haven or active Phoenix base in range; abandoned after 4 days with nothing in range; Palace exempt → Pandoran Evolution [src: TFTV/TFTVPandoranColonyRange.cs:32-46] [src: TFTV/TFTVPandoranColonyRange.cs:110-129]
 - [x] Units always move at least 1 tile per AP (1 per turn when Slowed) regardless of leg damage; Ancient guardians excluded → Other changes > Other tactical rules [src: TFTV/TFTVMinimumMovement.cs:20-28] [src: TFTV/TFTVMinimumMovement.cs:53-70]
 - [ ] Friendly haven defenders not subject to special enemy class limits → Human enemies
 - [x] Agenda swapping; shield retracting on load; shield in hand; delirium pop-up lag; Purgatory fire tiles; allied AI attacking paralysed Pandorans; missing name key; acid on leg armor in other languages → skip: tftv-bugfix
