@@ -158,7 +158,7 @@ the page's "Last update" (1.0, 2024-04-26), plus the page's "Wiki Pending" topic
 - [x] Helmet/loadout buttons in Memorial; Equip All reloading Kaos guns; Adaptive Resistance error; Anu Alliance postponing → skip: tftv-bugfix
 - [ ] Base defense: buildings except scanner, security station, containment turned off with <12 hours left → Phoenix base defense
 - [ ] Base defense: first console use doesn't damage generators → Phoenix base defense
-- [ ] Pandoran with TBTV Call Reinforcements revealed to all → Oneiric Delirium > Touched by the Void
+- [x] Pandoran with TBTV Call Reinforcements revealed to all → Oneiric Delirium > Touched by the Void [src: TFTV/TFTVTouchedByTheVoid.cs:155-161]
 - [ ] Enemies with 1AP multi-shot weapons shoot 2-4 times at once → Human enemies
 - [x] UI changes: Mercenaries augment screen, power-down warning, Delirium widget, resource bar → skip: not-on-wiki
 - [ ] Warning when enemy faction aircraft is on a PX base → Phoenix base defense
@@ -345,7 +345,7 @@ Vanilla 1.3 (Firebird) changes that TFTV keeps; most other vanilla balance chang
 - [ ] Worms and eggs with double HP in intel reports (old Vanilla) → vanilla-fix
 - [ ] Softlock when neutral under Mindfragger MC dies (old Vanilla) → vanilla-fix
 - [ ] New characters with wrong customization tags (old Vanilla) → vanilla-fix
-- [ ] Max Delirium 4/8/12 instead of relative to WP → Oneiric Delirium > Delirium Infection
+- [x] Max Delirium 4/8/12 instead of relative to WP → Oneiric Delirium > Delirium Infection [src: TFTV/TFTVDelirium.cs:323-347] [loc: TFTV_VoidOmensAndODI_Localization.csv:VOID_OMEN_TITLE_10]
 - [ ] Nanotech fieldkit usable on Vehicles and Mutoids → Appendix > Weapons
 - [ ] Repair kit (repairs vehicle and bionic body parts), after any Bionics research → Injuries, bionics and mutations
 - [ ] Spanish and Polish localization (R, Tom Wa) → Introduction > Phoenix Rising
@@ -410,7 +410,7 @@ Vanilla 1.3 (Firebird) changes that TFTV keeps; most other vanilla balance chang
 - [x] Haven Recruits portrait; Food tooltip; controller widgets; localisation keys; RU; performance; exotic materials counters; base defense countdown; patch loading resilience; icons; research backgrounds → skip: not-on-wiki
 - [ ] AI doesn't attack a soldier its mind controller is about to take over → skip: not-on-wiki
 - [ ] Fire pathing cost capped (no huge detours around one burning tile) → skip: not-on-wiki
-- [ ] TBTV reinforcements Arthrons or Tritons at random; Siren on Legend and above → Oneiric Delirium > Touched by the Void
+- [x] TBTV reinforcements Arthrons or Tritons at random; Siren on Legend and above → Oneiric Delirium > Touched by the Void [src: TFTV/TFTVTouchedByTheVoid.cs:859-870] [src: TFTV/TFTVTouchedByTheVoid.cs:871-899] [src: TFTV/TFTVTouchedByTheVoid.cs:915-930] [src: TFTV/TFTVSpecialDifficulties.cs:268-280]
 ### Aircraft Rework Beta
 - [x] Phoenix Shield animation; Draw Fire through MC; Bullet Hell free attacks; drill indicator; Override permanent control; final missions path; training; controller; Junker reload; Just a Grunt for activation; module fixes (Argus, Hephaestus, Proteus); tutorial panels; empty aircraft error; Capture Drones loot; Bioflux; old saves; Conservatory label; Outpost free; training stats; affinity choices carrying over; starving haven incident; Overdrive vs melee; Junker partial ammo; laser battery fixes; drill tooltips; hints toggle → skip: tftv-bugfix
 - [ ] Snap Brace: deploying shield costs no AP (description fixed) → Aircraft Rework (Beta) > Drills (beta)
@@ -453,3 +453,6 @@ Vanilla 1.3 (Firebird) changes that TFTV keeps; most other vanilla balance chang
 - [x] Goo does not affect actors mounted in a vehicle → Other changes > Goo [src: TFTV/TFTVVoxels.cs:387]
 - [x] Vanilla medbay heals 4 HP per hour per facility → Other changes > Medbay [src: TFTV/TFTVDefsInjectedOnlyOnce.cs:7713] [searched: vanilla wiki page "Facilities", Medical Bay row]
 - [x] Vests only for organic characters → Appendix > Armor > Reworked Vests for body armor [src: TFTV/TFTVVests.cs:800-806]
+
+## Found in code — Oneiric Delirium
+- [x] Each bionic lowers max Delirium by 4 and removes 4 Delirium; 3+ bionics: no Delirium (page said "a third") → Oneiric Delirium > How to deal with Delirium? > Bionics [src: TFTV/TFTVDelirium.cs:347-356] [src: TFTV/TFTVDelirium.cs:830-839]
