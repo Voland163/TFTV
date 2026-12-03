@@ -78,11 +78,11 @@ the page's "Last update" (1.0, 2024-04-26), plus the page's "Wiki Pending" topic
 - [ ] Vidar Assault Grenade Launcher no longer an assault rifle (no Aimed Burst; still Assault proficient) → Appendix > Weapons
 
 ## 2024-06-14 Patch 6 (v1.1.0.6) and Hotfix 1 (v1.1.0.7)
-- [ ] Mission briefing opening when buying ability/multiclassing in deploy screen (Vanilla) → vanilla-fix
+- [x] Mission briefing opening when buying ability/multiclassing in deploy screen (Vanilla) → vanilla-fix
 - [x] Haven Defense: Gold Shift guards always under player control → skip: tftv-bugfix
 - [x] Scroller stuck over scrapable vehicles → skip: tftv-bugfix
-- [ ] Mind Control Immunity not restored when head re-enabled (Vanilla) → vanilla-fix
-- [ ] Melee targeting of enemies at much higher elevations (Vanilla) → vanilla-fix
+- [x] Mind Control Immunity not restored when head re-enabled (Vanilla) → vanilla-fix
+- [x] Melee targeting of enemies at much higher elevations (Vanilla) → vanilla-fix
 - [x] Disabling Hoplite/Cyclops legs no impact on Speed → skip: tftv-bugfix
 - [x] Palace gates save/load → skip: tftv-bugfix
 - [x] Palace reinforcements scaling with Geoscape difficulty → skip: tftv-bugfix
@@ -103,12 +103,12 @@ the page's "Last update" (1.0, 2024-04-26), plus the page's "Wiki Pending" topic
 - [x] Aircraft list after Hatching → skip: tftv-bugfix
 - [x] Walking over goo drains 1 AP per tile → superseded: Patch 20
 - [x] Too few human enemies on higher difficulties → skip: tftv-bugfix
-- [ ] Pandoran Colony warning/visuals for Palace (Vanilla) → vanilla-fix
+- [x] Pandoran Colony warning/visuals for Palace (Vanilla) → vanilla-fix
 - [x] Return Fire tactic working after leader dead → skip: tftv-bugfix
 - [x] Hyperalgesia subtracting WP without damage → skip: tftv-bugfix
 - [x] Armadillo in GTA not trampling worms → skip: tftv-bugfix
 - [x] Behemoth softlock poison on Gills → skip: tftv-bugfix
-- [ ] Can retrieve turrets one floor above (Vanilla) → vanilla-fix
+- [x] Can retrieve turrets one floor above (Vanilla) → vanilla-fix [src: TFTV/TFTVVanillaFixes/Tactical/TurretAmmoRefillTacticalVanillaFixes.cs:161-170]
 - [x] Base defense paralyzing monster not counting as kill → skip: tftv-bugfix
 - [x] Palace harmless error → skip: tftv-bugfix
 - [x] Project Osiris with Mercenaries, Slugs, stats, abilities (4 items) → skip: tftv-bugfix
@@ -150,11 +150,11 @@ the page's "Last update" (1.0, 2024-04-26), plus the page's "Wiki Pending" topic
 
 ## 2024-12-10 Patch 12 (v1.1.1.6) and Hotfixes 1-3 (v1.1.1.7-v1.1.1.9)
 - [ ] Umbra spawning when host killed by fire (Vanilla): no Umbra while host has fire status → Oneiric Delirium > Touched by the Void > Umbra
-- [ ] Rare crash with air combat interception screen (Vanilla) → vanilla-fix
+- [x] Rare crash with air combat interception screen (Vanilla) → vanilla-fix [src: TFTV/TFTVVanillaFixes/Geoscape/GeoscapeVanillaFixes.cs:587-600]
 - [x] Ambush crates with More Ambushes VO vs non-Pandorans → skip: tftv-bugfix
 - [x] Messy deployment UI; typos; RU loc → skip: tftv-bugfix
 - [x] Phoenix turrets shooting paralyzed; Mutoid barks; containment error; geosite timer; Osiris dual class; Osiris Slug STR; Equip All error; Lazarus melee → skip: tftv-bugfix
-- [ ] Chirons Stomp ignoring damage to friendlies; Stomp on MCed units (Vanilla) → vanilla-fix
+- [x] Chirons Stomp ignoring damage to friendlies; Stomp on MCed units (Vanilla) → vanilla-fix
 - [x] Helmet/loadout buttons in Memorial; Equip All reloading Kaos guns; Adaptive Resistance error; Anu Alliance postponing → skip: tftv-bugfix
 - [ ] Base defense: buildings except scanner, security station, containment turned off with <12 hours left → Phoenix base defense
 - [ ] Base defense: first console use doesn't damage generators → Phoenix base defense
@@ -172,28 +172,28 @@ the page's "Last update" (1.0, 2024-04-26), plus the page's "Wiki Pending" topic
 ## 2025-01-15 Patch 13 (v1.1.2.0) and Hotfixes 1-2 (v1.1.2.1-v1.1.2.2)
 - [x] Base defense timer error; Osiris text/level; repair cost digits; RU; Scylla text; tooltip; Behemoth convo; Impossible Weapons text; TBTV cloud; guard icons; vents warning; UI; models; barks; final mission Revenants; Domovoy text; melee on structures; battle report → skip: tftv-bugfix
 - [ ] Security guards: 3 under player control in security station when >=12 hours left, 1 if <12; damaged stations spawn none → Phoenix base defense
-- [ ] No/less XP in missions with rescue objective evacuated last (Vanilla) → vanilla-fix
-- [ ] Overwatch less effective at lower animation speed (Vanilla) → vanilla-fix
+- [x] No/less XP in missions with rescue objective evacuated last (Vanilla) → vanilla-fix [src: TFTV/TFTVVanillaFixes/Tactical/XPTacticalVanillaFixes.cs:52-60]
+- [x] Overwatch less effective at lower animation speed (Vanilla) → vanilla-fix [src: TFTV/TFTVVanillaFixes/Tactical/OWNotTriggeringTacticalVanillaFixes.cs:25-35]
 - [x] Revenants golden icon → skip: not-on-wiki
 - [ ] Virophage damage ignores armor → Appendix > Weapons > Viral
 - [x] Shock damage applies first; shock damage of most weapons increased; stomper legs +20, takedown +50 → Other changes > Shock [src: TFTV/TFTVDefsInjectedOnlyOnce.cs:577-606] (stomper +20 and Takedown +50 are commented out at 610-612: not in the release)
 - [ ] Sentinel surveillance radius shown with "v" → question
 - [x] Drag and drop aircraft order; scrap aircraft button; 1-9 aircraft hotkeys; queue drag and drop; log events clickable; containment panel UI; idle animations; manufacture ammo button → skip: not-on-wiki
-- [ ] Inconsistent AP reduction through paralysis damage (Vanilla) → vanilla-fix
+- [x] Inconsistent AP reduction through paralysis damage (Vanilla) → vanilla-fix [src: TFTV/TFTVVanillaFixes/Tactical/ParalysisDamageTacticalVanillaFixes.cs:100-110]
 - [x] Hotfix bugfixes (paralysis info, drag and drop errors, Automata buffs, civilians icons, capture softlock, ODI tooltip, aircraft name) → skip: tftv-bugfix
 
 ## 2025-02-14 Patch 14 (v1.1.2.3) and Hotfixes 1-2 (v1.1.2.4-v1.1.2.5)
-- [ ] Acheron mid torso preferred target in OW and RF (Vanilla) → vanilla-fix
-- [ ] XP given to actors other than PX operatives (Vanilla) → vanilla-fix
+- [x] Acheron mid torso preferred target in OW and RF (Vanilla) → vanilla-fix
+- [x] XP given to actors other than PX operatives (Vanilla) → vanilla-fix [src: TFTV/TFTVVanillaFixes/Tactical/XPTacticalVanillaFixes.cs:52-60]
 - [x] Perception rounding in info panels → skip: tftv-bugfix
 - [x] Harmless errors restarting missions, Umbra strat, new item markers → skip: tftv-bugfix
-- [ ] WP shown as decimals; WP abilities not activating with just enough WP (Vanilla) → vanilla-fix
-- [ ] Mind Control failing when controller WP lower than upkeep (Vanilla) → vanilla-fix
+- [x] WP shown as decimals; WP abilities not activating with just enough WP (Vanilla) → vanilla-fix [src: TFTV/TFTVVanillaFixes/Tactical/DecimalWPTacticalVanillaFixes.cs:14-50]
+- [x] Mind Control failing when controller WP lower than upkeep (Vanilla) → vanilla-fix [src: TFTV/TFTVVanillaFixes/Tactical/MindControlTacticalVanillaFixes.cs:17-30]
 - [x] Fully paralyzed characters performing zero cost actions; Restart mission clearing variables → skip: tftv-bugfix
-- [ ] Horrible noise when casting frenzy (Vanilla); music too loud in Ancient maps (Vanilla) → vanilla-fix
-- [ ] Ground vehicles as haven recruits appearing with Delirium (Vanilla) → vanilla-fix
+- [x] Horrible noise when casting frenzy (Vanilla); music too loud in Ancient maps (Vanilla) → vanilla-fix [src: TFTV/TFTVVanillaFixes/Tactical/AudioTacticalVanillaFixes.cs:19-30]
+- [x] Ground vehicles as haven recruits appearing with Delirium (Vanilla) → vanilla-fix [src: TFTV/TFTVVanillaFixes/Geoscape/GeoscapeVanillaFixes.cs:693-700]
 - [x] Vehicle with Delirium error; resurrected units dropping items → skip: tftv-bugfix
-- [ ] Captured Pandorans not fulfilling research requirements (Vanilla) → vanilla-fix
+- [x] Captured Pandorans not fulfilling research requirements (Vanilla) → vanilla-fix [src: TFTV/TFTVVanillaFixes/Geoscape/ResearchGeoscapeVanillaFixes.cs:85-95]
 - [x] Random start always choosing last start → skip: tftv-bugfix
 - [ ] Acheron husks: armor 0, HP increased → Appendix > Pandorans
 - [ ] Mind Control ends for lack of WP at turn start: no upkeep subtracted → Classes > Priest > Mind Control
@@ -205,14 +205,14 @@ the page's "Last update" (1.0, 2024-04-26), plus the page's "Wiki Pending" topic
 
 ## 2025-03-28 Patch 15 (v1.1.2.6)
 - [x] Pure final mission Subject 24 fixes; spiderbots; Story Mode Cyclops; Armadillo flamethrower copies; UW New Game; Taurus shock; Scylla facehuggers → skip: tftv-bugfix
-- [ ] Armadillo Flamethrower sound looping (Vanilla) → vanilla-fix
+- [x] Armadillo Flamethrower sound looping (Vanilla) → vanilla-fix
 - [x] Medbay heals 16 HP per hour (description was 4) → already [page: "Medbay heals 16 HP per hour"] [src: TFTV/TFTVDefsInjectedOnlyOnce.cs:7712-7713]
 - [ ] Camera stays on target when attacking through context menu → skip: not-on-wiki
 
 ## 2025-04-26 Patch 16 (v1.1.2.7) and Hotfixes 1-2 (v1.1.2.8-v1.1.2.9)
 - [x] Cheat options: max 3 augmentations, augment Mercenaries, unlimited deployment, vehicles/Mutogs 1 space, multiple vehicles per aircraft, drop all equipment on death, Delirium capped at 4, easy air combat, Behemoth submerges → Campaign settings > Cheat options [src: TFTV/TFTVConfig.cs:62-70] [src: TFTV/TFTVNewGameMenu.cs:1265-1280] [loc: TFTV_Options_Localization.csv:KEY_DeliriumCappedAt4_DESCRIPTION]
 - [x] Camera/options UI in base defense; infinite Mind Crush with Killer Instinct; LOS indicator; Cyclops WP; faction names; music volume; AI targeting unrevealed; Final Mission error; Vehicle Bay cost; Science of Madness; Acidworm → skip: tftv-bugfix
-- [ ] Mutoid daze immunity not working (Vanilla) → vanilla-fix
+- [x] Mutoid daze immunity not working (Vanilla) → vanilla-fix
 - [x] Mercenaries special names → skip: not-on-wiki
 - [ ] Saving disabled in Tutorial combat missions → skip: not-on-wiki
 - [x] Custom portraits off by default → Campaign settings [src: TFTV/TFTVConfig.cs:52]
@@ -221,20 +221,20 @@ the page's "Last update" (1.0, 2024-04-26), plus the page's "Wiki Pending" topic
 
 ## 2025-05-24 Patch 17 (v1.1.3.0)
 - [x] Killer Instinct after moving; enemy spawns after restarts; Mist Sentinels capture; Equip All button; battle summary text → skip: tftv-bugfix
-- [ ] Softlock recruiting a haven defender's turret (Vanilla) → vanilla-fix
+- [x] Softlock recruiting a haven defender's turret (Vanilla) → vanilla-fix [src: TFTV/TFTVVanillaFixes/Geoscape/GeoscapeVanillaFixes.cs:451-460]
 
 ## 2025-07-04 Patch 18 (v1.1.3.1) and Hotfix 1 (v1.1.3.2)
 - [x] RU keys; Die Hard deaths; new game text keys; broken bionics self repair; NJ vests; Mutogs final mission; Berserker Shoot error; Scylla Capture Module pic → skip: tftv-bugfix
-- [ ] Mindfraggers in some story missions not capturable (Vanilla) → vanilla-fix
-- [ ] Virophage damage not affecting Anu mutated body parts (Vanilla) → vanilla-fix
-- [ ] Level 1 faction recruits continue to spawn late (Vanilla) → vanilla-fix
+- [x] Mindfraggers in some story missions not capturable (Vanilla) → vanilla-fix
+- [x] Virophage damage not affecting Anu mutated body parts (Vanilla) → vanilla-fix
+- [x] Level 1 faction recruits continue to spawn late (Vanilla) → vanilla-fix
 - [ ] Pure AI won't cast Electric Reinforcement or Disrupt below 50% WP → question
 - [ ] Ignore Pain no longer prevents Stamina loss from broken limb → Classes > Beserker > Ignore Pain
 - [ ] Veteran Mercs: Level 5, more expensive, from around end of January → Other changes > Marketplace
 
 ## 2025-08-11 Patch 19 (v1.1.3.3)
 - [x] Air weapon info; Mutogs neutral in final mission; MC Fire Discipline; portraits → skip: tftv-bugfix
-- [ ] Byzantium mission items auto recovered (Vanilla) → vanilla-fix
+- [x] Byzantium mission items auto recovered (Vanilla) → vanilla-fix
 ### Aircraft Rework Beta
 - [x] Final mission error; Mist repelling aircraft; multiple vehicles warning; Sanctum of the Veil error → skip: tftv-bugfix
 
@@ -248,11 +248,11 @@ the page's "Last update" (1.0, 2024-04-26), plus the page's "Wiki Pending" topic
 ## 2025-11-07 Patch 21 (v1.1.3.6) and Hotfix 1 (v1.1.3.7)
 - [ ] Acid resistance applied twice to global HP → skip: tftv-bugfix
 - [x] Paralyzing Revenant evac XP; unpowered UI error; dismantle button; Delirium tooltip/stat; Osiris key; Revenant resistance description; scrap button → skip: tftv-bugfix
-- [ ] Loading tactical saves causing enemies to miss their turn (Vanilla) → vanilla-fix
-- [ ] Scrapping ground vehicles doesn't empty equipment first (Vanilla) → vanilla-fix
-- [ ] Training Facilities not giving 1 SP for the common pool (Vanilla) → vanilla-fix
-- [ ] Overwatch failing for no reason (Vanilla, maybe) → vanilla-fix
-- [ ] AI taking long detours to avoid fire (Vanilla, maybe) → removed-in-code
+- [x] Loading tactical saves causing enemies to miss their turn (Vanilla) → vanilla-fix
+- [x] Scrapping ground vehicles doesn't empty equipment first (Vanilla) → vanilla-fix [src: TFTV/TFTVVanillaFixes/Geoscape/GeoscapeVanillaFixes.cs:117-125]
+- [x] Training Facilities not giving 1 SP for the common pool (Vanilla) → vanilla-fix
+- [x] Overwatch failing for no reason (Vanilla, maybe) → vanilla-fix [src: TFTV/TFTVVanillaFixes/Tactical/OWNotTriggeringTacticalVanillaFixes.cs:25-35]
+- [x] AI taking long detours to avoid fire (Vanilla, maybe) → removed-in-code [searched: fire detour fix disabled in Hotfix 1 for Patch 21; replaced by a capped fire path cost in Patch 26, TFTV/TFTVVanillaFixes/Tactical/FirePathCostTacticalVanillaFixes.cs]
 - [x] Scylla Xenagos never rolling (50% as first Scylla) → skip: tftv-bugfix
 - [ ] Nanokit can be used on Vehicles → Appendix > Weapons
 - [ ] Turret ammo: basic 40 (80), piercing 48 (96), laser 56 (160) → Appendix > Weapons > Turrets
@@ -277,7 +277,7 @@ the page's "Last update" (1.0, 2024-04-26), plus the page's "Wiki Pending" topic
 - [ ] Drills: replace any 3rd row ability, 10 SP, Stamina to 0; 24 drills listed → Aircraft Rework (Beta) > Drills (beta)
 - [x] Hotfix 1: melee Pandorans failing to attack (fire detour fix disabled) → skip: tftv-bugfix
 - [x] Hotfix 1: non-beta players getting new training facilities → skip: tftv-bugfix
-- [ ] The duplication bug (Vanilla) → vanilla-fix
+- [x] The duplication bug (Vanilla) → vanilla-fix [src: TFTV/TFTVVanillaFixes/Tactical/InventoryDupeTacticalVanillaFixes.cs:18-28]
 
 ## 2025-12-11 Patch 22 (v1.1.3.8) and Hotfixes 1-2 (v1.1.3.9-v1.1.4.0)
 Vanilla 1.3 (Firebird) changes that TFTV keeps; most other vanilla balance changes are reverted (TFTVRevertSGPatchBalance.cs).
@@ -304,10 +304,10 @@ Vanilla 1.3 (Firebird) changes that TFTV keeps; most other vanilla balance chang
 ## 2026-02-05 Patch 23 (v1.1.4.1)
 - [ ] Localizations: updated RU (Arctur), added German (Bartleby, Mar.Sch), updated French (ArLn) → Introduction > Phoenix Rising
 - [x] Starting base location; ancient site generation; error; Priest armor cost; Impossible Shotgun errors; Myrmidon bleeding; Slug repair; Osiris names/refunds; harvesting errors; Acheron abilities; goo; stamina on load; cheat option vehicles; Behemoth variable; security guards; base defense cancel errors; Pure Delirium → skip: tftv-bugfix
-- [ ] Mutoids double perception shown as triple (Vanilla) → vanilla-fix
-- [ ] Rescue missions no XP if last to evac and player turrets left (Vanilla) → vanilla-fix
-- [ ] Crate icon taking over spotted targets bar (Vanilla) → vanilla-fix
-- [ ] Pandorans stop researching; intel shows only eggs and worms (Vanilla) → vanilla-fix
+- [x] Mutoids double perception shown as triple (Vanilla) → vanilla-fix
+- [x] Rescue missions no XP if last to evac and player turrets left (Vanilla) → vanilla-fix [src: TFTV/TFTVVanillaFixes/Tactical/XPTacticalVanillaFixes.cs:52-60]
+- [x] Crate icon taking over spotted targets bar (Vanilla) → vanilla-fix [src: TFTV/TFTVVanillaFixes/Tactical/UITacticalVanillaFixes.cs:128-140]
+- [x] Pandorans stop researching; intel shows only eggs and worms (Vanilla) → vanilla-fix [src: TFTV/TFTVVanillaFixes/Geoscape/ResearchGeoscapeVanillaFixes.cs:20-30]
 - [ ] Synedrion about double training facilities (new games) → Diplomacy
 - [ ] Recruits generated while training facilities upgrade → Diplomacy
 - [ ] Recruits roll every 4 days (from 7) → Diplomacy
@@ -342,9 +342,9 @@ Vanilla 1.3 (Firebird) changes that TFTV keeps; most other vanilla balance chang
 
 ## 2026-05-08 Patch 24 (v1.1.4.2; GitHub title says "PATCH 22")
 - [x] Extra MFed guard in second phase; aircraft order on load; haven recruits during upgrade; extra XP/SP from Secondary Objectives; vests upgrading; Osiris always; Archaeology lab after Time Vault; purge containment; Guardian head softlock → skip: tftv-bugfix
-- [ ] Worms and eggs with double HP in intel reports (old Vanilla) → vanilla-fix
-- [ ] Softlock when neutral under Mindfragger MC dies (old Vanilla) → vanilla-fix
-- [ ] New characters with wrong customization tags (old Vanilla) → vanilla-fix
+- [x] Worms and eggs with double HP in intel reports (old Vanilla) → vanilla-fix
+- [x] Softlock when neutral under Mindfragger MC dies (old Vanilla) → vanilla-fix
+- [x] New characters with wrong customization tags (old Vanilla) → vanilla-fix [src: TFTV/TFTVVanillaFixes/Geoscape/GeoscapeVanillaFixes.cs:209-220]
 - [x] Max Delirium 4/8/12 instead of relative to WP → Oneiric Delirium > Delirium Infection [src: TFTV/TFTVDelirium.cs:323-347] [loc: TFTV_VoidOmensAndODI_Localization.csv:VOID_OMEN_TITLE_10]
 - [ ] Nanotech fieldkit usable on Vehicles and Mutoids → Appendix > Weapons
 - [ ] Repair kit (repairs vehicle and bionic body parts), after any Bionics research → Injuries, bionics and mutations
@@ -368,11 +368,11 @@ Vanilla 1.3 (Firebird) changes that TFTV keeps; most other vanilla balance chang
 
 ## 2026-06-24 Patch 25 (v1.1.4.3) and Hotfix 1 (v1.1.4.4)
 - [x] Shred from armor break twice; bad worm template softlock; missing captured Revenant → skip: tftv-bugfix
-- [ ] Capturing alien before revealing research not counting (Vanilla) → vanilla-fix
+- [x] Capturing alien before revealing research not counting (Vanilla) → vanilla-fix [src: TFTV/TFTVVanillaFixes/Geoscape/ResearchGeoscapeVanillaFixes.cs:202-212]
 - [x] Ammo magazine scrap value: Vanilla value, proportional to ammo left → Other changes > Other tactical rules [src: TFTV/TFTVVanillaFixes/Geoscape/GeoscapeVanillaFixes.cs:188-195]
 - [x] Updated backgrounds/pictures → skip: not-on-wiki
 - [x] Grenade scatter on by default, Vanilla UI and values → Campaign settings [src: TFTV/TFTVConfig.cs:53] [loc: TFTV_Options_Localization.csv:KEY_HandGrenadeScatter_DESCRIPTION]
-- [ ] Globe of Death: Geoscape with no UI (Vanilla) → vanilla-fix
+- [x] Globe of Death: Geoscape with no UI (Vanilla) → vanilla-fix
 - [x] Hotfix 1: final missions; agenda; Fullstop error; infestation briefing → skip: tftv-bugfix
 ### Aircraft Rework Beta
 - [x] Junker reload; Outposts attacked; operatives during Incident; Living Quarters full; Outpost facilities; hostile haven defenders; vehicle ammo + button; duped new game options → skip: tftv-bugfix
@@ -390,15 +390,15 @@ Vanilla 1.3 (Firebird) changes that TFTV keeps; most other vanilla balance chang
 - [ ] Korean localization by Udaruda (separate Workshop items) → Introduction > Phoenix Rising
 - [ ] No separate beta DLL: new-game prompt starts the Aircraft Rework, game restarts; saves detect mode → Aircraft Rework (Beta) (beta)
 - [x] Revenant research trigger; item duplication on unequip (new Vanilla); Geoscape breaking with unique haven buildings; Close Quarters vs melee; paralyzed panicked units; suppression with stun; melee markers; Fast Entry; AI evaluation errors; agenda; Mercenary augment screen; detection circles; infestation hint; base defense widget; recruit names; deployment sun; beta texts; controller; achievements; Cyclops resistance; Failsafe Protocol; mindfragged guards; purge prompt; under-attack warning; Scylla error; capture carry-over; capture objectives; capture widget; interception rewards; Marketplace restock; Citadel crate farming; diplomatic penalties; Rookie VO2; difficulty carry-over; Pure events; TBTV roll 37; VO reroll; log entry; Hoplite beams; Rookie/Eldritch protection vs melee; Revenant tiers and descriptions; Osiris; gang leader ranks; Crabman AI; special enemies caps; enemy burst changing weapon AP; harvest screen; music; briefing skip; Alistair question; final mission consoles; base layouts; goo research; Missionary centers; tooltips; power warning; log chasing; Haven Recruits SP cost; secondary objectives; anniversary bionics; legacy vests stack; save growth; refugee count; rare errors; destroyed bases before 1.30.3 → skip: tftv-bugfix
-- [ ] Equip loadout doing nothing with 2+ copies of an item (Vanilla) → vanilla-fix
-- [ ] Bases/Personnel/Air Force bar unclickable after backing out of infiltration deployment (Vanilla) → vanilla-fix
-- [ ] Opening crate on a vehicle wreck freezing UI and re-awarding WP (Vanilla) → vanilla-fix
-- [ ] Structures targeted by Mutoid Goo Spit (Vanilla) → vanilla-fix
-- [ ] Mist reducing WP on the first turn (Vanilla) → vanilla-fix
-- [ ] Raising stats then buying an ability cancels the stat raise (Vanilla) → vanilla-fix
-- [ ] Tactical portraits ignoring armor pattern/color (Vanilla) → vanilla-fix
-- [ ] Achievement progress wiped on restart, incl. vanilla All Class Combo and Use All Abilities (Vanilla) → vanilla-fix
-- [ ] Humanoid AI unable to Bash or use Spider Drone Launchers (Vanilla) → vanilla-fix
+- [x] Equip loadout doing nothing with 2+ copies of an item (Vanilla) → vanilla-fix [src: TFTV/TFTVVanillaFixes/Geoscape/TemporaryGeoscapeVanillaFixes.cs:145-155]
+- [x] Bases/Personnel/Air Force bar unclickable after backing out of infiltration deployment (Vanilla) → vanilla-fix [src: TFTV/TFTVVanillaFixes/Geoscape/UIGeoscapeVanillaFixes.cs:192-200]
+- [x] Opening crate on a vehicle wreck freezing UI and re-awarding WP (Vanilla) → vanilla-fix [src: TFTV/TFTVVanillaFixes/Tactical/VehicleHulkCrateTacticalVanillaFixes.cs:32-45]
+- [x] Structures targeted by Mutoid Goo Spit (Vanilla) → vanilla-fix
+- [x] Mist reducing WP on the first turn (Vanilla) → vanilla-fix [src: TFTV/TFTVVanillaFixes/Tactical/WPtoMistLossTacticalVanillaFixes.cs:13-22]
+- [x] Raising stats then buying an ability cancels the stat raise (Vanilla) → vanilla-fix [src: TFTV/TFTVVanillaFixes/Geoscape/UIGeoscapeVanillaFixes.cs:23-35]
+- [x] Tactical portraits ignoring armor pattern/color (Vanilla) → vanilla-fix [src: TFTV/TFTVVanillaFixes/Tactical/PortraitsTacticalVanillaFixes.cs:223-235]
+- [x] Achievement progress wiped on restart, incl. vanilla All Class Combo and Use All Abilities (Vanilla) → vanilla-fix
+- [x] Humanoid AI unable to Bash or use Spider Drone Launchers (Vanilla) → vanilla-fix
 - [ ] Cyclops Failsafe Protocol: surviving Hoplites self-destruct when Cyclops destroyed → Legacy of the Ancients
 - [ ] Base Defense: containment breach takes 12 hours off remaining time, never less than 4 → Phoenix base defense
 - [ ] Exalted Psychic Scream AP cost 1 (from 3) → question
@@ -427,8 +427,8 @@ Vanilla 1.3 (Firebird) changes that TFTV keeps; most other vanilla balance chang
 
 ## 2026-10-01 Hotfix 1 for Patch 26 (v1.1.4.6)
 - [x] Missing text on main branch; errors in battle summary; last base lost error → skip: tftv-bugfix
-- [ ] Locate base button doing nothing (new Vanilla) → vanilla-fix
-- [ ] Units panicking after acting during own faction's turn losing two turns (Vanilla) → vanilla-fix
+- [x] Locate base button doing nothing (new Vanilla) → vanilla-fix [src: TFTV/TFTVVanillaFixes/Geoscape/TemporaryGeoscapeVanillaFixes.cs:402-410]
+- [x] Units panicking after acting during own faction's turn losing two turns (Vanilla) → vanilla-fix [src: TFTV/TFTVVanillaFixes/Tactical/PanicTacticalVanillaFixes.cs:25-35]
 ### Aircraft Rework Beta
 - [x] Incident selection on regular events; Snap Brace first turn; personnel as base defenders; personnel as security; defeat screen → skip: tftv-bugfix
 - [ ] Ransacking an Outpost destroys it, personnel return as Unassigned → Aircraft Rework (Beta) > Base activation and Outposts (beta)
@@ -441,7 +441,7 @@ Vanilla 1.3 (Firebird) changes that TFTV keeps; most other vanilla balance chang
 - [x] Units always move at least 1 tile per AP (1 per turn when Slowed) regardless of leg damage; Ancient guardians excluded → Other changes > Other tactical rules [src: TFTV/TFTVMinimumMovement.cs:20-28] [src: TFTV/TFTVMinimumMovement.cs:53-70]
 - [ ] Friendly haven defenders not subject to special enemy class limits → Human enemies
 - [x] Agenda swapping; shield retracting on load; shield in hand; delirium pop-up lag; Purgatory fire tiles; allied AI attacking paralysed Pandorans; missing name key; acid on leg armor in other languages → skip: tftv-bugfix
-- [ ] Some tactical saves failing to load, e.g. Scylla with Mist Launcher (Vanilla) → vanilla-fix
+- [x] Some tactical saves failing to load, e.g. Scylla with Mist Launcher (Vanilla) → vanilla-fix [src: TFTV/TFTVVanillaFixes/Tactical/ShootOriginsTacticalVanillaFixes.cs:25-35]
 ### Aircraft Rework Beta
 - [ ] Compute haven attack warning 12 hours per rank (was 4) → Aircraft Rework (Beta) > Affinities (beta)
 - [x] Aircraft bar modules; controller incident fixes; training shortening; Snap Brace AP display; training saves; replenish list; training stat caps; warning markers; black box; haven defenders vehicles → skip: tftv-bugfix
@@ -459,3 +459,6 @@ Vanilla 1.3 (Firebird) changes that TFTV keeps; most other vanilla balance chang
 
 ## Found in code — Campaign settings
 - [x] Options that can be changed any time (list, defaults, texts); FAR-M stamina and air combat tutorial options hidden with the Aircraft Rework → Campaign settings [src: TFTV/TFTVConfig.cs:30-58] [src: TFTV/TFTVNewGameMenu.cs:1247-1264] [loc: TFTV_Options_Localization.csv:KEY_NoDropReinforcements_DESCRIPTION] [loc: TFTV_Options_Localization.csv:KEY_LimitedRaiding_DESCRIPTION]
+
+## Found in code — Vanilla bug fixes
+- [x] Vanilla bug fixes list added as a new subsection of Other changes (one line per (Vanilla) item above) → Other changes > Vanilla bug fixes [src: TFTV/TFTVVanillaFixes/Geoscape/GeoscapeVanillaFixes.cs:117-125]

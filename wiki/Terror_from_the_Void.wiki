@@ -549,6 +549,57 @@ New Goo mechanics: characters without goo immunity who are hit by goo, or who <b
 *Units always move at least 1 tile per AP (4 tiles per full turn), and at least 1 tile per turn when Slowed, however badly their legs are damaged. Ancient guardians (Hoplites and Cyclops) are excluded, since their Speed depends on their WP.
 *Scrapping an ammo magazine refunds resources in proportion to the ammo left in it.
 
+==Vanilla bug fixes==
+
+TFTV also fixes a number of bugs of the base game.
+
+===Geoscape===
+*Scrapping a ground vehicle empties its equipment and inventory into storage first.
+*Ground vehicles offered as haven recruits no longer come with Delirium.
+*Level 1 faction recruits no longer keep appearing late in the game.
+*No softlock when the game picks a turret deployed by a haven defender as a recruit.
+*No crash with the interception screen.
+*Newly added characters show the right customization (no more pink New Jericho troopers).
+*Raising stats and then buying an ability no longer cancels the stat raise.
+*Equip loadout works when the saved loadout has 2 or more copies of the same item.
+*The Bases/Personnel/Air Force bar stays usable after backing out of an infiltration or aircraft-steal deployment without deploying.
+*The Locate base button in the base screen works.
+*Pandorans no longer stop researching (intel reports showing only eggs and worms).
+*Worms and eggs no longer appear with double hit points in intel reports.
+*Captured Pandorans count towards research that requires them, also when captured before the research was revealed, and when the research needs a captured actor rather than a kill.
+*Training Facilities contribute skill points to the common pool, as intended.
+*No Pandoran Colony warning or visuals for the Pandoran Palace.
+*Achievement progress for the collect-them-all achievements (including All Class Combo and Use All Abilities) is no longer wiped when you restart the game.
+*No Geoscape without UI ("Globe of Death") on loading.
+*Buying an ability or multiclassing in the deployment screen no longer opens the mission briefing.
+
+===Tactical===
+*Loading a tactical save no longer makes enemies miss their turn.
+*Overwatch no longer fails for no reason, and is equally effective at every animation speed.
+*Acheron's mid torso is no longer the preferred target in Overwatch and Return Fire.
+*Will Points no longer appear as decimals, so abilities activate when you have just enough WP.
+*Mind Control no longer fails at activation when the controller's current WP is lower than the upkeep cost of the target.
+*Paralysis damage reduces AP consistently.
+*Units that panic during their own faction's turn, after they have acted, lose one turn, not two.
+*Mist no longer reduces WP on the first turn.
+*Only Phoenix operatives get XP; missions with a rescue objective give full XP even when the rescued vehicle or soldier is the last to evacuate.
+*Opening the crate on a destroyed vehicle wreck no longer freezes the UI or re-awards its Will Points.
+*The crate icon no longer takes over the spotted targets bar when a vehicle is destroyed.
+*Retrieving turrets one floor above the character is no longer possible.
+*Tactical portraits take armor pattern and colour into account.
+*The infamous item duplication bug is fixed.
+*Mind Control Immunity is restored when the head granting it is re-enabled.
+*Melee attacks against enemies at much higher elevations are no longer allowed.
+*Chirons' Stomp takes damage to friendlies into account, and is not used on units mind controlled by the enemy.
+*Mutoid daze immunity works; Mutoids with double perception no longer show triple perception.
+*Mindfraggers in story missions can be captured; Virophage damage affects Anu mutated body parts.
+*Humanoid enemies can Bash and use Spider Drone Launchers.
+*Mutoid Goo Spit no longer targets structures.
+*Items in the Byzantium mission are no longer auto-recovered.
+*No horrible noise when casting Frenzy; music in Ancient maps is not too loud; the Armadillo flamethrower sound no longer loops.
+*No softlock when a neutral character under Mindfragger control dies.
+*Tactical saves that failed to load (e.g. with a Scylla carrying a Mist Launcher) load.
+
 =Compatibility with other mods=
 
 TFTV already contains mods such as BetterEnemies, Grenade Throw Range fix. After vehicle rework is no longer compatible with BetterVehicles. It <i>may</i> work with other mods as well, but that is not likely. The mod affects a huge number of game mechanics and the probability of errors when trying to combine it with other mods is very high.
