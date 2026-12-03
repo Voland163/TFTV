@@ -385,3 +385,63 @@ Vanilla 1.3 (Firebird) changes that TFTV keeps; most other vanilla balance chang
 - [ ] Braced Shot requirements; Mentor Protocol new text → Aircraft Rework (Beta) > Drills (beta)
 - [ ] Power Facility 15 power; Synedrion research +5 power (beta new games) → Aircraft Rework (Beta) (beta)
 - [ ] Training: dismissed personnel; choose level up to 4, 10 SP per level; 2 days per level; +2 STR +1 WP +1 SPD; NJ Training and Antediluvian Protocivilization -25% → Aircraft Rework (Beta) > Personnel (beta)
+
+## 2026-09-27 Patch 26 (v1.1.4.5)
+- [ ] Korean localization by Udaruda (separate Workshop items) → Introduction > Phoenix Rising
+- [ ] No separate beta DLL: new-game prompt starts the Aircraft Rework, game restarts; saves detect mode → Aircraft Rework (Beta) (beta)
+- [x] Revenant research trigger; item duplication on unequip (new Vanilla); Geoscape breaking with unique haven buildings; Close Quarters vs melee; paralyzed panicked units; suppression with stun; melee markers; Fast Entry; AI evaluation errors; agenda; Mercenary augment screen; detection circles; infestation hint; base defense widget; recruit names; deployment sun; beta texts; controller; achievements; Cyclops resistance; Failsafe Protocol; mindfragged guards; purge prompt; under-attack warning; Scylla error; capture carry-over; capture objectives; capture widget; interception rewards; Marketplace restock; Citadel crate farming; diplomatic penalties; Rookie VO2; difficulty carry-over; Pure events; TBTV roll 37; VO reroll; log entry; Hoplite beams; Rookie/Eldritch protection vs melee; Revenant tiers and descriptions; Osiris; gang leader ranks; Crabman AI; special enemies caps; enemy burst changing weapon AP; harvest screen; music; briefing skip; Alistair question; final mission consoles; base layouts; goo research; Missionary centers; tooltips; power warning; log chasing; Haven Recruits SP cost; secondary objectives; anniversary bionics; legacy vests stack; save growth; refugee count; rare errors; destroyed bases before 1.30.3 → skip: tftv-bugfix
+- [ ] Equip loadout doing nothing with 2+ copies of an item (Vanilla) → vanilla-fix
+- [ ] Bases/Personnel/Air Force bar unclickable after backing out of infiltration deployment (Vanilla) → vanilla-fix
+- [ ] Opening crate on a vehicle wreck freezing UI and re-awarding WP (Vanilla) → vanilla-fix
+- [ ] Structures targeted by Mutoid Goo Spit (Vanilla) → vanilla-fix
+- [ ] Mist reducing WP on the first turn (Vanilla) → vanilla-fix
+- [ ] Raising stats then buying an ability cancels the stat raise (Vanilla) → vanilla-fix
+- [ ] Tactical portraits ignoring armor pattern/color (Vanilla) → vanilla-fix
+- [ ] Achievement progress wiped on restart, incl. vanilla All Class Combo and Use All Abilities (Vanilla) → vanilla-fix
+- [ ] Humanoid AI unable to Bash or use Spider Drone Launchers (Vanilla) → vanilla-fix
+- [ ] Cyclops Failsafe Protocol: surviving Hoplites self-destruct when Cyclops destroyed → Legacy of the Ancients
+- [ ] Base Defense: containment breach takes 12 hours off remaining time, never less than 4 → Phoenix base defense
+- [ ] Exalted Psychic Scream AP cost 1 (from 3) → question
+- [x] Extended Agenda order by ETA → skip: not-on-wiki
+- [ ] Base defense infestation phase: no eggs on higher difficulties without a strat; Phase I strats not guaranteed → Phoenix base defense
+- [x] Marketplace button next to Bases → skip: not-on-wiki
+- [x] Mission deployment backgrounds → skip: not-on-wiki
+- [ ] Damage-over-time forecasts on status hover; warning icons → Other changes
+- [x] Haven Recruits portrait; Food tooltip; controller widgets; localisation keys; RU; performance; exotic materials counters; base defense countdown; patch loading resilience; icons; research backgrounds → skip: not-on-wiki
+- [ ] AI doesn't attack a soldier its mind controller is about to take over → skip: not-on-wiki
+- [ ] Fire pathing cost capped (no huge detours around one burning tile) → skip: not-on-wiki
+- [ ] TBTV reinforcements Arthrons or Tritons at random; Siren on Legend and above → Oneiric Delirium > Touched by the Void
+### Aircraft Rework Beta
+- [x] Phoenix Shield animation; Draw Fire through MC; Bullet Hell free attacks; drill indicator; Override permanent control; final missions path; training; controller; Junker reload; Just a Grunt for activation; module fixes (Argus, Hephaestus, Proteus); tutorial panels; empty aircraft error; Capture Drones loot; Bioflux; old saves; Conservatory label; Outpost free; training stats; affinity choices carrying over; starving haven incident; Overdrive vs melee; Junker partial ammo; laser battery fixes; drill tooltips; hints toggle → skip: tftv-bugfix
+- [ ] Snap Brace: deploying shield costs no AP (description fixed) → Aircraft Rework (Beta) > Drills (beta)
+- [ ] Affinity base duty benefits: research/fabrication output per slot by affinity; training caps level 5/6; Psycho-Sociology counts as 3 for activation → Aircraft Rework (Beta) > Affinities (beta)
+- [ ] Compute Mounted Driver: operative in vehicle gets vehicle's mission contribution → Aircraft Rework (Beta) > Affinities (beta)
+- [ ] Incident recruits inherit leader's Affinity (rank 2: first recruit rank 1; rank 3: second recruit random) → Aircraft Rework (Beta) > Incidents (beta)
+- [ ] Outpost/Base activation personnel picker; posted personnel cannot normally be recovered → Aircraft Rework (Beta) > Base activation and Outposts (beta)
+- [x] Affinity badge on assignments screen; tooltips corrected; assignment screen rebuilt; affinity icon colour → skip: not-on-wiki
+- [ ] Unassigned Personnel do not consume food → Aircraft Rework (Beta) > Personnel (beta)
+- [ ] Psycho-Sociology second geoscape benefit 3 Stamina per rank → superseded: Patch 25
+- [ ] Three new faction-agnostic incidents; incident screen rebuilt → Aircraft Rework (Beta) > Incidents (beta)
+- [x] Aircraft rework texts audited; 12 loading tips; research backgrounds → skip: not-on-wiki
+- [ ] Junker ammo bought on replenish screen at cheapest price; Fullstop/Screamer ammo restocks every rotation → Aircraft Rework (Beta) (beta)
+
+## 2026-10-01 Hotfix 1 for Patch 26 (v1.1.4.6)
+- [x] Missing text on main branch; errors in battle summary; last base lost error → skip: tftv-bugfix
+- [ ] Locate base button doing nothing (new Vanilla) → vanilla-fix
+- [ ] Units panicking after acting during own faction's turn losing two turns (Vanilla) → vanilla-fix
+### Aircraft Rework Beta
+- [x] Incident selection on regular events; Snap Brace first turn; personnel as base defenders; personnel as security; defeat screen → skip: tftv-bugfix
+- [ ] Ransacking an Outpost destroys it, personnel return as Unassigned → Aircraft Rework (Beta) > Base activation and Outposts (beta)
+- [ ] Psycho-Sociology Haven Defense benefit: 1 extra friendly haven defender per rank → Aircraft Rework (Beta) > Affinities (beta)
+
+## 2026-10-09 Hotfix 2 for Patch 26 (v1.1.4.7)
+- [ ] Choose Deployment Positions option (off by default): deployment phase, reserve, base defense zones, not in tutorial or when loading → Campaign settings
+- [x] Burning forecast info view; left/right labels → skip: not-on-wiki
+- [ ] Pandoran colonies only spawn with a haven or active Phoenix base in range; abandoned after 4 days with nothing in range; Palace exempt → Pandoran Evolution
+- [ ] Units always move at least 1 tile per AP (1 per turn when Slowed) regardless of leg damage; Ancient guardians excluded → Other changes
+- [ ] Friendly haven defenders not subject to special enemy class limits → Human enemies
+- [x] Agenda swapping; shield retracting on load; shield in hand; delirium pop-up lag; Purgatory fire tiles; allied AI attacking paralysed Pandorans; missing name key; acid on leg armor in other languages → skip: tftv-bugfix
+- [ ] Some tactical saves failing to load, e.g. Scylla with Mist Launcher (Vanilla) → vanilla-fix
+### Aircraft Rework Beta
+- [ ] Compute haven attack warning 12 hours per rank (was 4) → Aircraft Rework (Beta) > Affinities (beta)
+- [x] Aircraft bar modules; controller incident fixes; training shortening; Snap Brace AP display; training saves; replenish list; training stat caps; warning markers; black box; haven defenders vehicles → skip: tftv-bugfix
