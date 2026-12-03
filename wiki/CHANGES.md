@@ -1,7 +1,7 @@
 # Wiki update to TFTV 1.1.4.7 (Hotfix 2 for Patch 26), 2026-12-03 — partial, second session
 Based on live revision 17683 (2026-02-09T02:48:43Z). Code: tag v.1.1.4.7 (544028dddce7ee847b1fec2f5ed6b6ca4a63d125).
 
-**Status: in progress.** The first session built the full ledger (every release from 1.0 to Hotfix 2 for Patch 26) and rewrote the sections listed under "By section". The second session added the Aircraft Rework (Beta) and Phoenix base defense sections and a batch of smaller items, then Revenants, Human enemies, Touched by the Void and more small items. 19 ledger items are still open (see "Not covered"). The page in `wiki/Terror_from_the_Void.wiki` is consistent and can be published as it is, but a later session should finish the open items.
+**Status: in progress.** The first session built the full ledger (every release from 1.0 to Hotfix 2 for Patch 26) and rewrote the sections listed under "By section". The second session added the Aircraft Rework (Beta) and Phoenix base defense sections and a batch of smaller items, then Revenants, Human enemies, Touched by the Void, new-game options, the Ancient Automata and more small items. 17 ledger items are still open (see "Not covered"). The page in `wiki/Terror_from_the_Void.wiki` is consistent and can be published as it is, but a later session should finish the open items.
 
 **Changelog source:** the Discord bot token was not available in this session, so the changelog items come from the GitHub release notes of Voland163/TFTV, which carry the same patch notes as #announcements. The #open-beta-aircraft-rework design notes were not read.
 
@@ -28,6 +28,7 @@ Based on live revision 17683 (2026-02-09T02:48:43Z). Code: tag v.1.1.4.7 (544028
 - New sections **Revenants** (who comes back, Mimic/Dybbuk/Nemesis, class bonuses, Revenant resistance, capture) and **Human enemies** (unit types, ranks by faction, the ten Tactics) (second session).
 - **Touched by the Void**: which Pandorans can be touched and how the chance is calculated (second session).
 - Experimental treatment research trigger (an operative reaching 5 Delirium), Cyclops Failsafe Protocol, Virophage damage ignoring armor, Myrmidon deployment costs (second session).
+- **Campaign settings > Options for a new game** (the 'Special starts' topic: faction background, starting base and squad, scavenging sites, and the other new-game-only options) and **Legacy of the Ancients > Ancient Automata** (powering up, Cyclops defense, self-repair, Tremor Stomp, Failsafe Protocol; the Cyclops reactivation objective) (second session).
 
 ## By section
 **Header** — changed: Last update, version, Wiki Pending. Checked against: `Dist/meta.json`.
@@ -59,6 +60,10 @@ Based on live revision 17683 (2026-02-09T02:48:43Z). Code: tag v.1.1.4.7 (544028
 **Oneiric Delirium > Touched by the Void** — added: eligible Pandorans and the chance (Delirium, Void Omens, Harbinger Acherons). Checked against: `TFTV/TFTVTouchedByTheVoid.cs`, `TFTV_AbilitiesEffectsStatusesTactical_Localization.csv`.
 
 **Smaller fixes, continued** — Oneiric Delirium > Experimental treatment, Legacy of the Ancients (Failsafe Protocol), Appendix > Weapons > Viral, Pandoran Evolution (Myrmidon costs). Checked against: `TFTV/TFTVChangesToDLC4Events.cs`, `TFTV/TFTVAncients.cs`, `TFTV/TFTVDefsInjectedOnlyOnce.cs`, `TFTV_Research_Localization.csv`.
+
+**Campaign settings > Options for a new game (new)** — in-game names and descriptions of every option that can only be set on a new game. Checked against: `TFTV/TFTVNewGameMenu.cs:1206-1235`, `TFTV_Options_Localization.csv`. The intro sentence of Campaign settings was adjusted to match.
+
+**Legacy of the Ancients** — added: Cyclops reactivation objective and an Ancient Automata subsection (the Failsafe Protocol line moved there). Checked against: `TFTV/TFTVAncients.cs`, `TFTV_AbilitiesEffectsStatusesTactical_Localization.csv`, `TFTV_Events_Localization.csv`, `TFTV_GeoUIElements_Localization.csv`.
 
 **Human enemies (new)** — added after Haven recruitment. Checked against: `TFTV/TFTVHumanEnemies.cs`, `TFTV/TFTVHumanEnemiesNames.cs`, `TFTV_AbilitiesEffectsStatusesTactical_Localization.csv`. Not covered: the name lists themselves.
 
@@ -98,14 +103,14 @@ Based on live revision 17683 (2026-02-09T02:48:43Z). Code: tag v.1.1.4.7 (544028
       3  done already
      19  done question
       1  done removed-in-code
-    117  done section
+    119  done section
     171  done skip
       3  done superseded
      50  done vanilla-fix
       9  open question
-     10  open section
+      8  open section
 
-19 open items ([ ]):
+17 open items ([ ]):
 
 ```
 `ledger_check.py` ends in `RESULT: OK`. Spot check: 30 cited lines read (two samples of 15); one wrong citation found and fixed (cheat options pointed at the any-time options block). Second session: one more sample of 15 (six of them Aircraft Rework lines) read, all citations match.

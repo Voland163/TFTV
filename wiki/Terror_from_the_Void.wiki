@@ -34,7 +34,7 @@ non-Steam version: https://github.com/Voland163/TFTV
 
 Wiki Pending:
 
-Festering Skies and Behemoth, Special starts, Lota Rework, new-game options, Exploration and ambush changes
+Festering Skies and Behemoth, Exploration and ambush changes
 
 =Introduction=
 
@@ -131,10 +131,59 @@ Finally, there are <i>a lot</i> of miscellaneous changes and additions, some of 
 
 =Campaign settings=
 
-TFTV adds its own options to the New Game screen (under <b>ADDITIONAL OPTIONS ON NEW GAME START</b>) and to the TFTV tab of Mod Settings in the title screen. Some options can only be chosen when starting a new game; the ones below can also be changed at any time during a campaign.
+TFTV adds its own options to the New Game screen (under <b>ADDITIONAL OPTIONS ON NEW GAME START</b>) and to the TFTV tab of Mod Settings in the title screen. Some options can only be chosen when starting a new game; others can also be changed at any time during a campaign.
 
 The highest difficulty level is called <b>ELDRITCH</b> (formerly Etermes), and the game warns you before you pick it.
 
+==Options for a new game==
+
+These options are set on the New Game screen and can't be changed during the campaign. Many of their defaults depend on the difficulty you pick.
+
+{| class="wikitable"
+! Option !! Choices !! In-game description
+|-
+| <b>AIRCRAFT REWORK BETA</b> || On / Off || Play this campaign with the AIRCRAFT REWORK BETA. The game runs with one setting at a time: starting a campaign with the other setting requires restarting Phoenix Point. Saves remember the setting they were made with. See [[#Aircraft Rework (Beta)|Aircraft Rework (Beta)]].
+|-
+| <b>FACTION BACKGROUND</b> || Phoenix Project, Disciples of Anu, New Jericho, Synedrion || You can choose a different faction background. If you do, one of your Assaults and your starting Heavy on Legend and Hero, Assault on Veteran, or Sniper on Rookie will be replaced by an operative of the elite class of the Faction of your choice. You will also get the corresponding faction technology once the faction researches it.
+|-
+| <b>STARTING BASE LOCATION</b> || A list of locations || Select your starting base. You can choose a specific location to start from. Please note that some locations are harder to start from than others!
+|-
+| <b>STARTING SQUAD</b> || Unbuffed, Buffed, Random || You can choose to get a squad with random identities (as in Vanilla without doing the tutorial), the Vanilla tutorial starting squad (with higher stats), or a squad that will include Sophia Brown and Jacob with unbuffed stats (default on TFTV). Note that Jacob is a sniper, as in the title screen :)
+|-
+| <b>SCAVENGING SITES #</b> || 0 and up || Total number of scavenging sites generated on game start, not counting overgrown sites. (Vanilla: 16, TFTV default 8, because Ambushes generate additional resources).
+|-
+| <b>RESOURCE CRATE PRIORITY</b>, <b>RECRUITS PRIORITY</b>, <b>VEHICLE PRIORITY</b> || High, Medium, Low, None || In Vanilla and default TFTV, resource crate scavenging sites are much more likely to spawn than either vehicle or personnel rescues. You can modify the relative chances of each type of scavenging site being generated. Choose none to have 0 scavenging sites of this type (for reference, high/medium/low ratio is 6/4/1).
+|-
+| <b>STRONGER PANDORANS</b> || On / Off || Applies the changes from Dtony BetterEnemies that make Pandorans more of a challenge.
+|-
+| <b>STAMINA DRAIN ON INJURY/AUGMENTATION</b> || On / Off || The stamina of any operative that sustains an injury in combat that results in a disabled body part will be set to zero after the mission. The stamina of any operative that undergoes a mutation or bionic augmentation will also be set to zero.
+|-
+| <b>LIMITED CAPTURING</b> || On / Off || Play with game mechanics that set a limit to how many Pandorans you can capture per mission.
+|-
+| <b>LIMITED HARVESTING</b> || On / Off || Play with game mechanics that make obtaining food or mutagens from captured Pandorans harder.
+|-
+| <b>HIGHER DIPLOMATIC PENALTIES</b> || On / Off || Diplomatic penalties from choices in events are doubled and revealing diplomatic missions for one faction gives a diplomatic penalty with the other factions. Set to false on Rookie by default
+|-
+| <b>AMOUNT OF EXOTIC RESOURCES</b> || Amount || Choose the amount of Exotic Resources you want to have in your game per playthrough. Each unit provides enough resources to manufacture one set of Impossible Weapons. So, if you want to have two full sets, set this number to 2, and so on. By default, this is set by the difficulty level: 2.5 on Rookie, 2 on Veteran, 1.5 on Hero, 1 on Legend.
+|-
+| <b>HARDER AMBUSHES</b> || On / Off || Ambushes will happen more often and will be harder. Regardless of this setting, all ambushes will have crates in them. Set to false on Rookie by default
+|-
+| <b>ADJUST IMPOSSIBLE WEAPONS</b> || On / Off || In TFTV, Ancient Weapons are replaced by the Impossible Weapons (IW) counterparts. They have different functionality (read: they are nerfed) and some of them require additional faction research. Check this option off to keep Impossible Weapons with the same stats and functionality as Ancient Weapons in Vanilla and without requiring additional faction research. Set to false by default on Rookie.
+|-
+| <b>NO SECOND CHANCES</b> || On / Off || If you fail a story mission, that is <i>it</i>; you may not retry it again. On by default on ELDRITCH.
+|-
+| <b>ELDRITCH VULNERABILITY AND RESISTANCE</b> || On / Off || Phoenix Units suffer 25% extra damage AND all enemies have 25% damage resistance.
+|-
+| <b>SCALE RESOURCE ACQUISITION</b> || Percentage || TFTV adjusts the amount of resources gained in Missions and Events by difficulty level. Please be aware that, for Events, TFTV 100% refers to Vanilla Pre-Azazoth patch levels (so it's actually 80% of current Vanilla amount).
+|-
+| <b>STARTING ENEMY FORCE</b> || Levels || Controls how many enemies can appear at the beginning of the campaign. Higher settings make early missions more crowded and dangerous.
+|-
+| <b>MAXIMUM ENEMY FORCE</b> || Levels || Controls the maximum enemy deployment budget in the late campaign. Higher settings allow larger and more dangerous enemy forces once the campaign has escalated.
+|-
+| <b>ENEMY ESCALATION SPEED</b> || Levels || Controls how quickly enemy deployment grows from its starting value to its maximum value. Higher settings make the campaign reach its full threat level sooner.
+|}
+
+With the Aircraft Rework Beta, there are also five economy options; see [[#New-game economy options|New-game economy options]].
 ==Options that can be changed at any time==
 
 {| class="wikitable"
@@ -525,8 +574,18 @@ Myrmidons cost the Pandorans 65 deployment points (Venomous Myrmidons 95, Acid M
 *Schemata story & missions changed: all Schemata missions replaced by a single mission (Kaos Engines Second Mission). 
 *Gaining control of  one Living Crystal and one Protean Mutane site unlocks a research chain theat leads to the Yuggothian Entity.
 *Yuggothian Entity research unlocks virophage weapons research.
-*Cyclops Failsafe Protocol: once the Cyclops is destroyed, if 3 or fewer Hoplites are left, they destroy themselves.
+*After you have analyzed both Living Crystal and Protean Mutane, you get the objective "Reactivate a Cyclops at one of the Ancient Sites under your control" (REACTIVATE BROKEN CYCLOPS, with a cost of repairs), followed by "Protect the Cyclops from the Pandoran attack".
 
+==Ancient Automata==
+
+The Ancient Automata (Hoplites and the Cyclops) were reworked. The Tactical Combat Interface shows these rules once you have researched them:
+*<b>Dormant</b>: Hoplites lie dormant while buried in the ground. Once they emerge, they become alerted and gradually reactivate their systems, becoming stronger.
+*<b>Powering up</b>: From the moment it is alerted, an Automata gains 5 WP per turn. Its speed equals its current WP. Once it reaches maximum WP, it gains ALL POWERED UP status, receiving +50% damage to all attacks and 25% damage resistance.
+*<b>Cyclops defense</b>: Before any Hoplites are destroyed, the Cyclops has a 50% resistance to all damage. Destroying Hoplites reduces this resistance.
+*<b>Hoplites self-repair</b>: Any Automata destroyed within 7 tiles of another one will allow it to recover a missing body part or 50 HP, and 5 WP.
+*<b>Self-restore</b>: All disabled limbs will be restored with half their maximum health next turn.
+*<b>Tremor Stomp</b> (Cyclops): Disorients, deals 60 damage and 1 psychic damage to all organic targets within 12 tiles.
+*<b>Failsafe Protocol</b>: once the Cyclops is destroyed, if 3 or fewer Hoplites are left, they destroy themselves.
 =Festering Skies=
 
 Besides changes to story, which will not be covered here in detail, a number of other significant changes have been introduced to DLC3.
