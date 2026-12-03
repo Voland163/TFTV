@@ -181,3 +181,207 @@ the page's "Last update" (1.0, 2024-04-26), plus the page's "Wiki Pending" topic
 - [x] Drag and drop aircraft order; scrap aircraft button; 1-9 aircraft hotkeys; queue drag and drop; log events clickable; containment panel UI; idle animations; manufacture ammo button → skip: not-on-wiki
 - [ ] Inconsistent AP reduction through paralysis damage (Vanilla) → vanilla-fix
 - [x] Hotfix bugfixes (paralysis info, drag and drop errors, Automata buffs, civilians icons, capture softlock, ODI tooltip, aircraft name) → skip: tftv-bugfix
+
+## 2025-02-14 Patch 14 (v1.1.2.3) and Hotfixes 1-2 (v1.1.2.4-v1.1.2.5)
+- [ ] Acheron mid torso preferred target in OW and RF (Vanilla) → vanilla-fix
+- [ ] XP given to actors other than PX operatives (Vanilla) → vanilla-fix
+- [x] Perception rounding in info panels → skip: tftv-bugfix
+- [x] Harmless errors restarting missions, Umbra strat, new item markers → skip: tftv-bugfix
+- [ ] WP shown as decimals; WP abilities not activating with just enough WP (Vanilla) → vanilla-fix
+- [ ] Mind Control failing when controller WP lower than upkeep (Vanilla) → vanilla-fix
+- [x] Fully paralyzed characters performing zero cost actions; Restart mission clearing variables → skip: tftv-bugfix
+- [ ] Horrible noise when casting frenzy (Vanilla); music too loud in Ancient maps (Vanilla) → vanilla-fix
+- [ ] Ground vehicles as haven recruits appearing with Delirium (Vanilla) → vanilla-fix
+- [x] Vehicle with Delirium error; resurrected units dropping items → skip: tftv-bugfix
+- [ ] Captured Pandorans not fulfilling research requirements (Vanilla) → vanilla-fix
+- [x] Random start always choosing last start → skip: tftv-bugfix
+- [ ] Acheron husks: armor 0, HP increased → Appendix > Pandorans
+- [ ] Mind Control ends for lack of WP at turn start: no upkeep subtracted → Classes > Priest > Mind Control
+- [x] New UI for Ancients missions, Automata charging → skip: not-on-wiki
+- [ ] More names for human enemies and haven recruits, per faction; gang names → Human enemies
+- [ ] Alternative way of getting Experimental Delirium Treatment (operative with 5+ Delirium) → Oneiric Delirium > How to deal with Delirium? > Experimental treatment
+- [x] Higher quality rendered portraits → skip: not-on-wiki
+- [x] Hotfix 1-2: errors, animation speed, MC upkeep 2WP bug, Ambush tactic, VIP panic → skip: tftv-bugfix
+
+## 2025-03-28 Patch 15 (v1.1.2.6)
+- [x] Pure final mission Subject 24 fixes; spiderbots; Story Mode Cyclops; Armadillo flamethrower copies; UW New Game; Taurus shock; Scylla facehuggers → skip: tftv-bugfix
+- [ ] Armadillo Flamethrower sound looping (Vanilla) → vanilla-fix
+- [ ] Medbay heals 16 HP per hour (description was 4) → Other changes > Medbay
+- [ ] Camera stays on target when attacking through context menu → skip: not-on-wiki
+
+## 2025-04-26 Patch 16 (v1.1.2.7) and Hotfixes 1-2 (v1.1.2.8-v1.1.2.9)
+- [ ] Cheat options: max 3 augmentations, augment Mercenaries, unlimited deployment, vehicles/Mutogs 1 space, multiple vehicles per aircraft, drop all equipment on death, Delirium capped at 4, easy air combat, Behemoth submerges → Campaign settings
+- [x] Camera/options UI in base defense; infinite Mind Crush with Killer Instinct; LOS indicator; Cyclops WP; faction names; music volume; AI targeting unrevealed; Final Mission error; Vehicle Bay cost; Science of Madness; Acidworm → skip: tftv-bugfix
+- [ ] Mutoid daze immunity not working (Vanilla) → vanilla-fix
+- [x] Mercenaries special names → skip: not-on-wiki
+- [ ] Saving disabled in Tutorial combat missions → skip: not-on-wiki
+- [ ] Custom portraits off by default → Campaign settings
+- [ ] Traditional Chinese localization by KamiKT (separate download) → Introduction > Phoenix Rising
+- [x] Hotfix 1-2: cheat option fixes, RU keys, Harder Diplomacy description, deployment errors → skip: tftv-bugfix
+
+## 2025-05-24 Patch 17 (v1.1.3.0)
+- [x] Killer Instinct after moving; enemy spawns after restarts; Mist Sentinels capture; Equip All button; battle summary text → skip: tftv-bugfix
+- [ ] Softlock recruiting a haven defender's turret (Vanilla) → vanilla-fix
+
+## 2025-07-04 Patch 18 (v1.1.3.1) and Hotfix 1 (v1.1.3.2)
+- [x] RU keys; Die Hard deaths; new game text keys; broken bionics self repair; NJ vests; Mutogs final mission; Berserker Shoot error; Scylla Capture Module pic → skip: tftv-bugfix
+- [ ] Mindfraggers in some story missions not capturable (Vanilla) → vanilla-fix
+- [ ] Virophage damage not affecting Anu mutated body parts (Vanilla) → vanilla-fix
+- [ ] Level 1 faction recruits continue to spawn late (Vanilla) → vanilla-fix
+- [ ] Pure AI won't cast Electric Reinforcement or Disrupt below 50% WP → question
+- [ ] Ignore Pain no longer prevents Stamina loss from broken limb → Classes > Beserker > Ignore Pain
+- [ ] Veteran Mercs: Level 5, more expensive, from around end of January → Other changes > Marketplace
+
+## 2025-08-11 Patch 19 (v1.1.3.3)
+- [x] Air weapon info; Mutogs neutral in final mission; MC Fire Discipline; portraits → skip: tftv-bugfix
+- [ ] Byzantium mission items auto recovered (Vanilla) → vanilla-fix
+### Aircraft Rework Beta
+- [x] Final mission error; Mist repelling aircraft; multiple vehicles warning; Sanctum of the Veil error → skip: tftv-bugfix
+
+## 2025-09-02 Patch 20 (v1.1.3.5)
+- [x] Node story panel error; goo slowing passengers; AI MC paralyzed; intro panel; Olena background; limb error; Confusion slowing non-organics; Slow stacking → skip: tftv-bugfix
+- [ ] New goo ruleset: hit by goo or start turn in goo = Slowed; crossing goo no movement penalty → Other changes > Goo
+- [x] New Mark of the Void icon → skip: not-on-wiki
+### Aircraft Rework Beta
+- [x] Salvage Drones resource packs; Signal Harvester 50% of POIs; Conservatory frenzy; keys; Lightning Strike UI; scanner icon; icons → skip: tftv-bugfix
+
+## 2025-11-07 Patch 21 (v1.1.3.6) and Hotfix 1 (v1.1.3.7)
+- [ ] Acid resistance applied twice to global HP → skip: tftv-bugfix
+- [x] Paralyzing Revenant evac XP; unpowered UI error; dismantle button; Delirium tooltip/stat; Osiris key; Revenant resistance description; scrap button → skip: tftv-bugfix
+- [ ] Loading tactical saves causing enemies to miss their turn (Vanilla) → vanilla-fix
+- [ ] Scrapping ground vehicles doesn't empty equipment first (Vanilla) → vanilla-fix
+- [ ] Training Facilities not giving 1 SP for the common pool (Vanilla) → vanilla-fix
+- [ ] Overwatch failing for no reason (Vanilla, maybe) → vanilla-fix
+- [ ] AI taking long detours to avoid fire (Vanilla, maybe) → removed-in-code
+- [x] Scylla Xenagos never rolling (50% as first Scylla) → skip: tftv-bugfix
+- [ ] Nanokit can be used on Vehicles → Appendix > Weapons
+- [ ] Turret ammo: basic 40 (80), piercing 48 (96), laser 56 (160) → Appendix > Weapons > Turrets
+- [ ] Operative death: SP for common pool = missions × half SP per mission → Other changes
+- [ ] Manual Control once per Vehicle/Drone/Turret → Classes > Technician > Remote Control
+- [ ] Disabled body parts with HP above 0 no longer reduce stats → Other changes
+- [ ] AR Targeting replaced by Command Overlay (+20% Accuracy within 10 tiles, share highest Perception), first row 7th; Amplify Pain to 7th personal perk row → Classes > Technician
+- [x] Optimized loading and agenda → skip: not-on-wiki
+- [ ] Haven Recruits panel after Haven Recruitment research → Diplomacy
+- [ ] Suppression mechanic (option): 6/10/16 projectiles = -0.5/-1/-1.5 AP → Campaign settings
+### Aircraft Rework Beta
+- [x] Salvage drones crates; Conservatory frenzy; Hephaestus acid error → skip: tftv-bugfix
+- [ ] NJ Thunderstrike module projectiles from above → Aircraft Rework (Beta) (beta)
+- [ ] Slug benefits from Conservatory of Transmutation → Aircraft Rework (Beta) (beta)
+- [ ] Helios: Aspida cost -2 with Aspida research; +2 seats with Moon Mission Preparation → Aircraft Rework (Beta) (beta)
+- [ ] Ezekiel's Dream reduces vehicle carry cost by 1, cumulative → Aircraft Rework (Beta) (beta)
+- [ ] Blimp can't carry ground vehicles → Aircraft Rework (Beta) (beta)
+- [ ] Delirium only increases Melee/Bash, Mind Crush and Lay Waste damage (beta new games) → Oneiric Delirium (beta)
+- [ ] Sower of Change triggers only on Melee damage (beta) → Oneiric Delirium (beta)
+- [ ] Training Facilities: no XP, 4 SP per day, +2 security personnel level in base defense, Drills (beta) → Aircraft Rework (Beta) (beta)
+- [ ] Mutoids cost 500 Mutagens, LVL5 with 0 Stamina (beta) → Aircraft Rework (Beta) (beta)
+- [ ] Drills: replace any 3rd row ability, 10 SP, Stamina to 0; 24 drills listed → Aircraft Rework (Beta) > Drills (beta)
+- [x] Hotfix 1: melee Pandorans failing to attack (fire detour fix disabled) → skip: tftv-bugfix
+- [x] Hotfix 1: non-beta players getting new training facilities → skip: tftv-bugfix
+- [ ] The duplication bug (Vanilla) → vanilla-fix
+
+## 2025-12-11 Patch 22 (v1.1.3.8) and Hotfixes 1-2 (v1.1.3.9-v1.1.4.0)
+Vanilla 1.3 (Firebird) changes that TFTV keeps; most other vanilla balance changes are reverted (TFTVRevertSGPatchBalance.cs).
+- [ ] Myrmidons nerf kept: advanced types same stats as basic, speed reduced, flight distance increased → Pandoran Evolution
+- [ ] Umbra die instantly from fire → Oneiric Delirium > Touched by the Void > Umbra
+- [ ] Havens higher defense values (vanilla 1.3, kept) → skip: not-on-wiki
+- [ ] Goo duration 2 turns (from 3) → Other changes > Goo
+- [ ] Abbadons and Beriths fewer weapons (vanilla 1.3, kept) → skip: not-on-wiki
+- [ ] Scylla scream 2 AP and 10 WP (vanilla 1.3, kept) → skip: not-on-wiki
+- [ ] Final faction buildings built faster (vanilla 1.3, kept) → skip: not-on-wiki
+- [ ] Ambushes give 4 x SP per mission by difficulty (Vanilla 1.3: flat 120) → Exploration
+- [ ] Ambush reinforcements per turn slightly decreased; VO ambushes initial deployment increased → question
+- [ ] Faction aircraft info UI kept for main branch only → skip: not-on-wiki
+- [x] Scorpion damage prediction; Haven Recruits scrolling; base defense evac broken state → skip: tftv-bugfix
+- [ ] Access lift construction 2 days (from 0) → Phoenix base defense
+### Aircraft Rework Beta
+- [x] Neural link on non-humans; missing keys; Barracuda Berths passengers; Argus Array 2500% → skip: tftv-bugfix
+- [x] New drill icons → skip: not-on-wiki
+- [ ] Neural Link drill requires Remote Control → Aircraft Rework (Beta) > Drills (beta)
+- [ ] Third row abilities that are requirements for acquired drills can't be replaced → Aircraft Rework (Beta) > Drills (beta)
+- [x] Hotfix 1-2: VO error; too few Ambushes; Technician repair; ancient sites missions; Priest armor; Mephistopheles; decimals; red icons; module Stamina; goo launcher error → skip: tftv-bugfix
+- [x] Hotfix 2 beta: Aimed Burst after Bullet Hell; Adaptive Resistance Bazaar modules; stunned Return Fire → skip: tftv-bugfix
+
+## 2026-02-05 Patch 23 (v1.1.4.1)
+- [ ] Localizations: updated RU (Arctur), added German (Bartleby, Mar.Sch), updated French (ArLn) → Introduction > Phoenix Rising
+- [x] Starting base location; ancient site generation; error; Priest armor cost; Impossible Shotgun errors; Myrmidon bleeding; Slug repair; Osiris names/refunds; harvesting errors; Acheron abilities; goo; stamina on load; cheat option vehicles; Behemoth variable; security guards; base defense cancel errors; Pure Delirium → skip: tftv-bugfix
+- [ ] Mutoids double perception shown as triple (Vanilla) → vanilla-fix
+- [ ] Rescue missions no XP if last to evac and player turrets left (Vanilla) → vanilla-fix
+- [ ] Crate icon taking over spotted targets bar (Vanilla) → vanilla-fix
+- [ ] Pandorans stop researching; intel shows only eggs and worms (Vanilla) → vanilla-fix
+- [ ] Synedrion about double training facilities (new games) → Diplomacy
+- [ ] Recruits generated while training facilities upgrade → Diplomacy
+- [ ] Recruits roll every 4 days (from 7) → Diplomacy
+- [ ] Starvation renamed attrition; population loss from lack of food reduced → Diplomacy
+- [ ] Synedrion intro mission one thief fewer (2/4/5/6 enemies) → question
+- [ ] Madmen in NJ intro mission no Return Fire → skip: not-on-wiki
+- [ ] Veteran and lower: grenade/heavy/sniper scavengers limited 1 per mission; all difficulties max 2 on map; heavy scavengers delayed → Human enemies
+- [ ] Base defense easier below Legend: reinforcement waves later, not repeated, fewer enemies → Phoenix base defense
+- [ ] Base defense before 6 hours left: only 1 of 3 guards mindfragged → Phoenix base defense
+- [ ] Myrmidon deployment costs halved → Pandoran Evolution
+- [ ] Vests reworked: Hazmat and Ablative, unlocked by Pandoran Evolution, tiers with vivisections → Appendix > Armor > Reworked Vests for body armor
+- [ ] No perception check for looking inside crates → Exploration
+- [ ] Achlys/Achlys Champion arms: goo 4 and 7 (from 10); Achlys -10 Poison and Acid → question
+- [x] Scaled up UI widgets → skip: not-on-wiki
+- [ ] Kaos Gun ammo bought from personnel screen + ammo button → Other changes > Marketplace
+- [x] Updated Phoenixpaedia; tactical saves warnings removed → skip: not-on-wiki
+- [ ] ETERMES renamed ELDRITCH → Campaign settings
+### Aircraft Rework Beta
+- [x] Neural Link Remote Control removal/hue; drill SP loss; Osiris Drawfire; Shockdrop; Blimp vehicles; Shock Discipline; lvl2 guards; aircraft tab; speed update; Bullet Hell; cold save; Scavenger drones; Draw fire; Helios stealth 3 turns → skip: tftv-bugfix
+- [ ] Ground vehicle weapons use ammo (Marketplace or manufacture), reload 3 AP, one extra mag at start → Aircraft Rework (Beta) (beta)
+- [ ] Ordnance Resupply drill: reload selected vehicle weapon for 2 AP → Aircraft Rework (Beta) > Drills (beta)
+- [ ] Scarab ammo racks: reload 1 AP, side armor, 6 inventory spaces → Aircraft Rework (Beta) (beta)
+- [ ] Themis Aspida weapon unlocked with advanced paralyzing weapons → Aircraft Rework (Beta) (beta)
+- [ ] Mephistopheles: no Obliterator mode, 50 fire damage, NJ Fire tech → Aircraft Rework (Beta) (beta)
+- [ ] Aspida Laser Cannons 12 per mag, use a laser battery → Aircraft Rework (Beta) (beta)
+- [ ] Laser weapons: max charges halved; Laser Battery Pack 6 charges; pistol 1, AR/PDW 2, sniper/Destiny 3, Aspida 6 → Aircraft Rework (Beta) (beta)
+- [x] Module tooltips; tactical module tooltip → skip: not-on-wiki
+- [ ] Panacea Nexus / Hephaestus Workshop research reshuffle → Aircraft Rework (Beta) (beta)
+- [ ] Training facilities SP per day by difficulty: 6 Story Mode … 1 Eldritch → Aircraft Rework (Beta) (beta)
+- [ ] Shock Discipline: lose 1 AP instead of being stunned → Aircraft Rework (Beta) > Drills (beta)
+- [ ] Lucky Shot: explosion twice damage, 50% more range → Aircraft Rework (Beta) > Drills (beta)
+
+## 2026-05-08 Patch 24 (v1.1.4.2; GitHub title says "PATCH 22")
+- [x] Extra MFed guard in second phase; aircraft order on load; haven recruits during upgrade; extra XP/SP from Secondary Objectives; vests upgrading; Osiris always; Archaeology lab after Time Vault; purge containment; Guardian head softlock → skip: tftv-bugfix
+- [ ] Worms and eggs with double HP in intel reports (old Vanilla) → vanilla-fix
+- [ ] Softlock when neutral under Mindfragger MC dies (old Vanilla) → vanilla-fix
+- [ ] New characters with wrong customization tags (old Vanilla) → vanilla-fix
+- [ ] Max Delirium 4/8/12 instead of relative to WP → Oneiric Delirium > Delirium Infection
+- [ ] Nanotech fieldkit usable on Vehicles and Mutoids → Appendix > Weapons
+- [ ] Repair kit (repairs vehicle and bionic body parts), after any Bionics research → Injuries, bionics and mutations
+- [ ] Spanish and Polish localization (R, Tom Wa) → Introduction > Phoenix Rising
+- [ ] Melee Threat Markers option (off by default) → Campaign settings
+- [ ] Aircraft Rework Beta Tutorial Panels option (on by default) → Aircraft Rework (Beta) (beta)
+### Aircraft Rework Beta
+- [x] Junker free reload; Thunderbird module removal; Laser Sniper 2 charges; Overdrive error; Junker replenish; Helios Mist Repeller; Helios base defense turns; single vehicle warning; Shock Discipline 2AP → skip: tftv-bugfix
+- [ ] Laser Sniper Rifle max ammo 9 → Aircraft Rework (Beta) (beta)
+- [ ] Armadillo machinegun ammo 48 → Aircraft Rework (Beta) (beta)
+- [ ] Spider drone launcher explosive tag (Lucky Shot) → Aircraft Rework (Beta) > Drills (beta)
+- [x] Scan ability removed from site context menu → skip: not-on-wiki
+- [ ] Personnel: research labs/manufacturing 2 points + worker slot (4 per Personnel); starting Personnel by difficulty; deploy as lvl1 or train; dismissed operatives become Personnel; Just a Grunt; periodic Personnel by difficulty → Aircraft Rework (Beta) > Personnel (beta)
+- [ ] Base Activation: no remote activation; scan from inactive base; loot on arrival; Ransack / Outpost (200 mat, 50 tech, 1 Personnel, 24h) / Activate (400 mat, 100 tech, 4 Personnel, 72h) → Aircraft Rework (Beta) > Base activation and Outposts (beta)
+- [ ] Living Quarters and Medical Facilities healing don't stack (beta) → Aircraft Rework (Beta) (beta)
+- [ ] Incidents: every 4-6 days at visited haven, 5 days to resolve, approaches, leader, time 24h - 2 per operative, rewards → Aircraft Rework (Beta) > Incidents (beta)
+- [ ] Affinities: 6, three ranks, geo and tactical benefit each chosen from two, highest rank applies, one per character → Aircraft Rework (Beta) > Affinities (beta)
+- [ ] Air combat removed; deploy from one aircraft only (except base defense) → Aircraft Rework (Beta) (beta)
+- [ ] Behemoth not in the Aircraft Rework → Aircraft Rework (Beta) (beta)
+- [x] Design notes, plans, timeline, FAQ → skip: not-on-wiki
+
+## 2026-06-24 Patch 25 (v1.1.4.3) and Hotfix 1 (v1.1.4.4)
+- [x] Shred from armor break twice; bad worm template softlock; missing captured Revenant → skip: tftv-bugfix
+- [ ] Capturing alien before revealing research not counting (Vanilla) → vanilla-fix
+- [ ] Ammo magazine scrap value: Vanilla value, proportional to ammo left → Other changes
+- [x] Updated backgrounds/pictures → skip: not-on-wiki
+- [ ] Grenade scatter on by default, Vanilla UI and values → Campaign settings
+- [ ] Globe of Death: Geoscape with no UI (Vanilla) → vanilla-fix
+- [x] Hotfix 1: final missions; agenda; Fullstop error; infestation briefing → skip: tftv-bugfix
+### Aircraft Rework Beta
+- [x] Junker reload; Outposts attacked; operatives during Incident; Living Quarters full; Outpost facilities; hostile haven defenders; vehicle ammo + button; duped new game options → skip: tftv-bugfix
+- [ ] Abandoned base scans: first 30 mat 5 tech, increasing; aircraft within 4000 km → Aircraft Rework (Beta) > Base activation and Outposts (beta)
+- [ ] Base exploration: 4 hours, ambush chance 10% / 20% in Mist → Aircraft Rework (Beta) > Base activation and Outposts (beta)
+- [ ] Outposts help Pandoran Colony discovery (50% of Uplink) → Aircraft Rework (Beta) > Base activation and Outposts (beta)
+- [ ] Economy sliders on new game: ransack resources, free personnel, loot items, free Manticores/Scarabs → Aircraft Rework (Beta) > Base activation and Outposts (beta)
+- [ ] Ransack 100% demolition value on Veteran; free vehicles by difficulty → Aircraft Rework (Beta) > Base activation and Outposts (beta)
+- [ ] Affinity benefit changes (Exploration, Parapsychology, Biotech) → Aircraft Rework (Beta) > Affinities (beta)
+- [ ] Braced Shot requirements; Mentor Protocol new text → Aircraft Rework (Beta) > Drills (beta)
+- [ ] Power Facility 15 power; Synedrion research +5 power (beta new games) → Aircraft Rework (Beta) (beta)
+- [ ] Training: dismissed personnel; choose level up to 4, 10 SP per level; 2 days per level; +2 STR +1 WP +1 SPD; NJ Training and Antediluvian Protocivilization -25% → Aircraft Rework (Beta) > Personnel (beta)
