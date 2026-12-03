@@ -125,6 +125,137 @@ The passenger modules cost half the resources and take half as much time to manu
 
 Finally, there are <i>a lot</i> of miscellaneous changes and additions, some of them quite significant, but too numerous to mention in this overview (they are however covered elsewhere in the wiki).
 
+=Campaign settings=
+
+TFTV adds its own options to the New Game screen (under <b>ADDITIONAL OPTIONS ON NEW GAME START</b>) and to the TFTV tab of Mod Settings in the title screen. Some options can only be chosen when starting a new game; the ones below can also be changed at any time during a campaign.
+
+The highest difficulty level is called <b>ELDRITCH</b> (formerly Etermes), and the game warns you before you pick it.
+
+==Options that can be changed at any time==
+
+{| class="wikitable"
+! Option !! Default !! Effect
+|-
+| <b>NO ITEM DROPS FROM REINFORCEMENTS</b>
+| style="text-align:center;" |On
+| Enemy reinforcements do not drop items on death; disallows farming for weapons on missions with infinite reinforcements.
+|-
+| <b>FLINCHING</b>
+| style="text-align:center;" |Off
+| The characters will continue to animate during shooting sequences and targets that are hit may flinch, causing subsequent shots in a burst to miss when shooting in freeaim mode.
+|-
+| <b>SKIP MOVIES</b>
+| style="text-align:center;" |On
+| Choose whether to skip Logos on game launch, Intro and Landing cinematics. Adapted from Mad's Assorted Adjustments.
+|-
+| <b>HAVENS SEND SOS</b>
+| style="text-align:center;" |On
+| Havens under attack will send an SOS, revealing their location to the player.
+|-
+| <b>STAMINA RECUPERATION FAR-M</b>
+| style="text-align:center;" |On
+| The starting type of passenger module, FAR-M, will slowly recuperate the stamina of the operatives on board. Not offered with the Aircraft Rework Beta.
+|-
+| <b>LEARN FIRST BACKGROUND PERK</b>
+| style="text-align:center;" |On
+| If enabled, the first personal skill (level 1) is set right after a character is created (starting soldiers, new recruits in havens, rewards, etc).
+|-
+| <b>NO PROFIT FROM TRADING</b>
+| style="text-align:center;" |On
+| Trade is always 1 tech for 5 food or 5 materials, so no profit can be made from trading.
+|-
+| <b>PLAY WITH MORE MIST VOID OMEN</b>
+| style="text-align:center;" |On
+| If you are playing on a Low-end system and experience lag with this Void Omen, you can turn it off here. This will prevent it from rolling.
+|-
+| <b>PLAY WITH LIMITED DEPLOYMENT VOID OMEN</b>
+| style="text-align:center;" |On
+| Turn it off to prevent the Void Omen that reduces Maximum Deployment by 2 (and increases soldier XP by 100%) from rolling and, if already rolled, from having any effect.
+|-
+| <b>LIMITED RAIDING</b>
+| style="text-align:center;" |On
+| After a raid, all faction havens are immediately set to highest alert and may not be raided in the next 7 days.
+|-
+| <b>DISABLE PHOENIX OPERATIVES BARKS</b>
+| style="text-align:center;" |Off
+| Your operatives will silently execute your commands and stoically bear with their consequences.
+|-
+| <b>REVEAL EXIT IN AMBUSH EARLY</b>
+| style="text-align:center;" |Off
+| Reveal exfiltration location on the second turn of the mission, making it considerably easier.
+|-
+| <b>SKIP AIR COMBAT TUTORIAL</b>
+| style="text-align:center;" |Off
+| No air combat tutorial after completing the Hatching (the Gift in Vanilla) (You will still get the armed Manticore). Not offered with the Aircraft Rework Beta.
+|-
+| <b>CUSTOM PORTRAITS IN TACTICAL</b>
+| style="text-align:center;" |Off
+| Your operatives in Tactical will have custom portraits instead of the in-game renders. You can add your own custom portraits by placing jpg files in the Assets\Textures\Portraits folder of the mod.
+|-
+| <b>HAND GRENADES SCATTER</b>
+| style="text-align:center;" |On
+| Hand thrown grenades will not be pinpoint accurate anymore and will have a small scatter.
+|-
+| <b>ALLOW EQUIPPING BEFORE AMBUSHES</b>
+| style="text-align:center;" |On
+| Allows Player to equip operatives before an ambush mission.
+|-
+| <b>ENABLE SUPPRESSION (EXPERIMENTAL)</b>
+| style="text-align:center;" |Off
+| Projectiles that hit actors or land near them, through accumulation, generate light, moderate and heavy suppression, reducing the character's Action Points by 0.5, 1 and 1.5 respectively.
+|-
+| <b>SHOW MELEE THREAT MARKERS</b>
+| style="text-align:center;" |On
+| When hovering a move tile, highlights positions from which known melee enemies could attack the player unit on their next turn.
+|-
+| <b>CHOOSE DEPLOYMENT POSITIONS</b>
+| style="text-align:center;" |Off
+| At the start of a mission, place your operatives anywhere in your deployment zone before enemies and other factions are deployed. They are then deployed around the positions you chose. See [[#Choose Deployment Positions|below]].
+|-
+| <b>TUTORIAL HINTS FOR AIRCRAFT REWORK</b>
+| style="text-align:center;" |On
+| Only with the Aircraft Rework Beta: shows context hints for Base Activation, Personnel Management, Incidents and Affinities.
+|}
+
+==Cheat options==
+
+All cheat options are off by default and can be switched on at any time, including in a campaign in progress. The game warns that they disrupt game balance.
+
+{| class="wikitable"
+! Option !! Effect
+|-
+| <b>DROP ALL ITEMS ON DEATH</b>
+| Friendlies and enemies drop all the equipment and inventory items they are carrying when they die.
+|-
+| <b>UNLIMITED DEPLOYMENT</b>
+| No limit to how many operatives you can deploy on a mission.
+|-
+| <b>DELIRIUM CAPPED AT 4</b>
+| Delirium can never go above 4, therefore fully rested operatives will not suffer a penalty to Willpower. Path to Experimental Treatment research triggered when first operative reaches 4 Delirium, instead of 5.
+|-
+| <b>NO LIMIT TO AUGMENTATIONS</b>
+| Operatives can receive up to 3 bionics or mutations.
+|-
+| <b>MERCENARIES CAN BE AUGMENTED</b>
+| Allows augmenting mercenaries.
+|-
+| <b>VEHICLES AND MUTOGS TAKE 1 SPACE</b>
+| Vehicles and Mutogs only occupy one space in aircraft and during deployment on missions.
+|-
+| <b>MULTIPLE VEHICLES ALLOWED</b>
+| Aircraft can carry multiple vehicles and can deploy multiple vehicles on all missions.
+|-
+| <b>EASY AIR COMBAT</b>
+| Pandoran flyers don't evolve, keeping the basic loadouts throughout the whole game. Not offered with the Aircraft Rework Beta.
+|-
+| <b>SLEEPY BEHEMOTH</b>
+| After first emerging, the Behemoth goes into the deep, and stays there. Completely removes air combat with Pandoran flyers and Behemoth roamings. Not offered with the Aircraft Rework Beta.
+|}
+
+==Choose Deployment Positions==
+
+With this option on, tactical missions start with a deployment phase where only your squad is on the map. Click a highlighted square to move the selected unit there. Units that didn't fit, and units you bench with right click, wait in reserve: click their card and then a square to bring them in, or a deployed unit to swap places. Press DEPLOY (the End Turn button) to bring in the enemies and the other factions, who are deployed around the positions you chose; your first turn then carries on as normal. No AP or WP can be spent and the game can't be saved during the phase, and units still in reserve when you deploy sit the mission out and come home unharmed. In base defense, any of the base's deployment zones can be used, and security guards can be placed too. The phase is not used in tutorial missions or when loading a save.
+
 =Oneiric Delirium=
 
 [[File:SUFFERS_ONEIRIC_DELIRIUM.png|thumb]]

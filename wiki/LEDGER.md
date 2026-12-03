@@ -25,7 +25,7 @@ the page's "Last update" (1.0, 2024-04-26), plus the page's "Wiki Pending" topic
 - [x] Jetpack Control jump not followed by camera → skip: tftv-bugfix
 - [ ] Security guards on Base Defense: 3 guards per security station, placement by timing → Phoenix base defense
 - [x] Game starting without warning about missing DLC → skip: tftv-bugfix
-- [ ] Disable Autostandby mod option off by default → Campaign settings
+- [x] Disable Autostandby mod option off by default → skip: not-on-wiki (a Mod Settings toggle for automatic standby, default off) [src: TFTV/TFTVConfig.cs:47]
 - [x] Protect the Cyclops: quit and reload autosave problems → skip: tftv-bugfix
 - [x] Hacking console / Convincing VIP action now ends turn → Other changes > Other tactical rules [src: TFTV/TFTVDefsInjectedOnlyOnce.cs:2429-2434]
 - [x] Known issues: infested base deploy, Cyclops briefing → skip: not-on-wiki
@@ -116,9 +116,9 @@ the page's "Last update" (1.0, 2024-04-26), plus the page's "Wiki Pending" topic
 - [x] Friendlies healing Mutoids with medkits → skip: tftv-bugfix
 - [x] Error with Secondary Strike Force on multiple bases → skip: tftv-bugfix
 - [x] Extra bleed on guards' arms; Scavengers Ignore Pain → skip: tftv-bugfix
-- [ ] Option to skip air combat tutorial after the Hatching → Festering Skies > The Hatching
+- [x] Option to skip air combat tutorial after the Hatching → Campaign settings [src: TFTV/TFTVConfig.cs:51] [loc: TFTV_Options_Localization.csv:KEY_SkipFSTutorial_DESCRIPTION]
 - [ ] After Hatching aircraft stay over destroyed haven → Festering Skies > The Hatching
-- [ ] Custom portraits (option, replace mission renders) → Campaign settings
+- [x] Custom portraits (option, replace mission renders) → Campaign settings [src: TFTV/TFTVConfig.cs:52] [loc: TFTV_Options_Localization.csv:KEY_CustomPortraits_DESCRIPTION]
 - [x] Hotfix 1 and 2 errors → skip: tftv-bugfix
 
 ## 2024-07-19 Patch 8 (v1.1.1.1)
@@ -138,14 +138,14 @@ the page's "Last update" (1.0, 2024-04-26), plus the page's "Wiki Pending" topic
 - [x] Portrait error; Paralyze targeting paralyzed; final mission MC → skip: tftv-bugfix
 - [ ] Lairs and Citadels mission outcome shows gathered resources → question
 - [ ] Parabolic weapons show scatter range when aiming → Other changes
-- [ ] Option: scatter for hand thrown grenades (off by default) → Campaign settings
+- [x] Option: scatter for hand thrown grenades (off by default) → superseded: Patch 25
 
 ## 2024-09-26 Patch 11 (v1.1.1.4), Hotfix 1 (v1.1.1.5)
 - [x] Facilities offline after base defense; portraits; passenger module scrap; revenant halved damage; grenade spread; diplo autosave error → skip: tftv-bugfix
 - [x] Starvation warning and STARVING perk description → skip: not-on-wiki
 - [ ] Russian localization by Arctur → Introduction > Phoenix Rising
 - [ ] Saved loadouts: missing items popup, instant manufacture; EQUIP ALL button → Other changes
-- [ ] Equip before an Ambush (option, on by default) → Exploration
+- [x] Equip before an Ambush (option, on by default) → Campaign settings [src: TFTV/TFTVConfig.cs:54] [loc: TFTV_Options_Localization.csv:KEY_EquipBeforeAmbush_DESCRIPTION]
 - [x] Hotfix 1 localization and security station fixes → skip: tftv-bugfix
 
 ## 2024-12-10 Patch 12 (v1.1.1.6) and Hotfixes 1-3 (v1.1.1.7-v1.1.1.9)
@@ -210,12 +210,12 @@ the page's "Last update" (1.0, 2024-04-26), plus the page's "Wiki Pending" topic
 - [ ] Camera stays on target when attacking through context menu → skip: not-on-wiki
 
 ## 2025-04-26 Patch 16 (v1.1.2.7) and Hotfixes 1-2 (v1.1.2.8-v1.1.2.9)
-- [ ] Cheat options: max 3 augmentations, augment Mercenaries, unlimited deployment, vehicles/Mutogs 1 space, multiple vehicles per aircraft, drop all equipment on death, Delirium capped at 4, easy air combat, Behemoth submerges → Campaign settings
+- [x] Cheat options: max 3 augmentations, augment Mercenaries, unlimited deployment, vehicles/Mutogs 1 space, multiple vehicles per aircraft, drop all equipment on death, Delirium capped at 4, easy air combat, Behemoth submerges → Campaign settings > Cheat options [src: TFTV/TFTVConfig.cs:62-70] [src: TFTV/TFTVNewGameMenu.cs:1265-1280] [loc: TFTV_Options_Localization.csv:KEY_DeliriumCappedAt4_DESCRIPTION]
 - [x] Camera/options UI in base defense; infinite Mind Crush with Killer Instinct; LOS indicator; Cyclops WP; faction names; music volume; AI targeting unrevealed; Final Mission error; Vehicle Bay cost; Science of Madness; Acidworm → skip: tftv-bugfix
 - [ ] Mutoid daze immunity not working (Vanilla) → vanilla-fix
 - [x] Mercenaries special names → skip: not-on-wiki
 - [ ] Saving disabled in Tutorial combat missions → skip: not-on-wiki
-- [ ] Custom portraits off by default → Campaign settings
+- [x] Custom portraits off by default → Campaign settings [src: TFTV/TFTVConfig.cs:52]
 - [ ] Traditional Chinese localization by KamiKT (separate download) → Introduction > Phoenix Rising
 - [x] Hotfix 1-2: cheat option fixes, RU keys, Harder Diplomacy description, deployment errors → skip: tftv-bugfix
 
@@ -262,7 +262,7 @@ the page's "Last update" (1.0, 2024-04-26), plus the page's "Wiki Pending" topic
 - [ ] AR Targeting replaced by Command Overlay (+20% Accuracy within 10 tiles, share highest Perception), first row 7th; Amplify Pain to 7th personal perk row → Classes > Technician
 - [x] Optimized loading and agenda → skip: not-on-wiki
 - [ ] Haven Recruits panel after Haven Recruitment research → Diplomacy
-- [ ] Suppression mechanic (option): 6/10/16 projectiles = -0.5/-1/-1.5 AP → Campaign settings
+- [x] Suppression mechanic (option): 6/10/16 projectiles = -0.5/-1/-1.5 AP → Campaign settings [src: TFTV/TFTVConfig.cs:55] [loc: TFTV_Options_Localization.csv:KEY_TFTVSuppression_DESCRIPTION]
 ### Aircraft Rework Beta
 - [x] Salvage drones crates; Conservatory frenzy; Hephaestus acid error → skip: tftv-bugfix
 - [ ] NJ Thunderstrike module projectiles from above → Aircraft Rework (Beta) (beta)
@@ -324,7 +324,7 @@ Vanilla 1.3 (Firebird) changes that TFTV keeps; most other vanilla balance chang
 - [x] Scaled up UI widgets → skip: not-on-wiki
 - [ ] Kaos Gun ammo bought from personnel screen + ammo button → Other changes > Marketplace
 - [x] Updated Phoenixpaedia; tactical saves warnings removed → skip: not-on-wiki
-- [ ] ETERMES renamed ELDRITCH → Campaign settings
+- [x] ETERMES renamed ELDRITCH → Campaign settings [src: TFTV/TFTVDefsInjectedOnlyOnce.cs:2081] [loc: TFTV_Options_Localization.csv:TFTV_DIFFICULTY_ETERMES_TITLE] [src: TFTV/TFTVNewGameMenu.cs:95-97]
 ### Aircraft Rework Beta
 - [x] Neural Link Remote Control removal/hue; drill SP loss; Osiris Drawfire; Shockdrop; Blimp vehicles; Shock Discipline; lvl2 guards; aircraft tab; speed update; Bullet Hell; cold save; Scavenger drones; Draw fire; Helios stealth 3 turns → skip: tftv-bugfix
 - [ ] Ground vehicle weapons use ammo (Marketplace or manufacture), reload 3 AP, one extra mag at start → Aircraft Rework (Beta) (beta)
@@ -349,8 +349,8 @@ Vanilla 1.3 (Firebird) changes that TFTV keeps; most other vanilla balance chang
 - [ ] Nanotech fieldkit usable on Vehicles and Mutoids → Appendix > Weapons
 - [ ] Repair kit (repairs vehicle and bionic body parts), after any Bionics research → Injuries, bionics and mutations
 - [ ] Spanish and Polish localization (R, Tom Wa) → Introduction > Phoenix Rising
-- [ ] Melee Threat Markers option (off by default) → Campaign settings
-- [ ] Aircraft Rework Beta Tutorial Panels option (on by default) → Aircraft Rework (Beta) (beta)
+- [x] Melee Threat Markers option (off by default) → Campaign settings (code default is ON, see CHANGES.md) [src: TFTV/TFTVConfig.cs:56] [loc: TFTV_Options_Localization.csv:KEY_ShowMeleeThreatMarkers_DESCRIPTION]
+- [x] Aircraft Rework Beta Tutorial Panels option (on by default) → Campaign settings [src: TFTV/TFTVConfig.cs:57] [loc: TFTV_Options_Localization.csv:KEY_ShowBaseReworkHints_DESCRIPTION]
 ### Aircraft Rework Beta
 - [x] Junker free reload; Thunderbird module removal; Laser Sniper 2 charges; Overdrive error; Junker replenish; Helios Mist Repeller; Helios base defense turns; single vehicle warning; Shock Discipline 2AP → skip: tftv-bugfix
 - [ ] Laser Sniper Rifle max ammo 9 → Aircraft Rework (Beta) (beta)
@@ -371,7 +371,7 @@ Vanilla 1.3 (Firebird) changes that TFTV keeps; most other vanilla balance chang
 - [ ] Capturing alien before revealing research not counting (Vanilla) → vanilla-fix
 - [x] Ammo magazine scrap value: Vanilla value, proportional to ammo left → Other changes > Other tactical rules [src: TFTV/TFTVVanillaFixes/Geoscape/GeoscapeVanillaFixes.cs:188-195]
 - [x] Updated backgrounds/pictures → skip: not-on-wiki
-- [ ] Grenade scatter on by default, Vanilla UI and values → Campaign settings
+- [x] Grenade scatter on by default, Vanilla UI and values → Campaign settings [src: TFTV/TFTVConfig.cs:53] [loc: TFTV_Options_Localization.csv:KEY_HandGrenadeScatter_DESCRIPTION]
 - [ ] Globe of Death: Geoscape with no UI (Vanilla) → vanilla-fix
 - [x] Hotfix 1: final missions; agenda; Fullstop error; infestation briefing → skip: tftv-bugfix
 ### Aircraft Rework Beta
@@ -435,7 +435,7 @@ Vanilla 1.3 (Firebird) changes that TFTV keeps; most other vanilla balance chang
 - [ ] Psycho-Sociology Haven Defense benefit: 1 extra friendly haven defender per rank → Aircraft Rework (Beta) > Affinities (beta)
 
 ## 2026-10-09 Hotfix 2 for Patch 26 (v1.1.4.7)
-- [ ] Choose Deployment Positions option (off by default): deployment phase, reserve, base defense zones, not in tutorial or when loading → Campaign settings
+- [x] Choose Deployment Positions option (off by default): deployment phase, reserve, base defense zones, not in tutorial or when loading → Campaign settings > Choose Deployment Positions [src: TFTV/TFTVConfig.cs:58] [src: TFTV/TFTVPlayerDeploymentPhase.cs:144-149] [src: TFTV/TFTVPlayerDeploymentPhase.cs:76-79] [src: TFTV/TFTVPlayerDeploymentPhase.cs:119-123] [loc: TFTV_Options_Localization.csv:KEY_PlayerDeploymentPhase_DESCRIPTION]
 - [x] Burning forecast info view; left/right labels → skip: not-on-wiki
 - [ ] Pandoran colonies only spawn with a haven or active Phoenix base in range; abandoned after 4 days with nothing in range; Palace exempt → Pandoran Evolution
 - [x] Units always move at least 1 tile per AP (1 per turn when Slowed) regardless of leg damage; Ancient guardians excluded → Other changes > Other tactical rules [src: TFTV/TFTVMinimumMovement.cs:20-28] [src: TFTV/TFTVMinimumMovement.cs:53-70]
@@ -456,3 +456,6 @@ Vanilla 1.3 (Firebird) changes that TFTV keeps; most other vanilla balance chang
 
 ## Found in code — Oneiric Delirium
 - [x] Each bionic lowers max Delirium by 4 and removes 4 Delirium; 3+ bionics: no Delirium (page said "a third") → Oneiric Delirium > How to deal with Delirium? > Bionics [src: TFTV/TFTVDelirium.cs:347-356] [src: TFTV/TFTVDelirium.cs:830-839]
+
+## Found in code — Campaign settings
+- [x] Options that can be changed any time (list, defaults, texts); FAR-M stamina and air combat tutorial options hidden with the Aircraft Rework → Campaign settings [src: TFTV/TFTVConfig.cs:30-58] [src: TFTV/TFTVNewGameMenu.cs:1247-1264] [loc: TFTV_Options_Localization.csv:KEY_NoDropReinforcements_DESCRIPTION] [loc: TFTV_Options_Localization.csv:KEY_LimitedRaiding_DESCRIPTION]
