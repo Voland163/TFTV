@@ -1,7 +1,7 @@
 # Wiki update to TFTV 1.1.4.7 (Hotfix 2 for Patch 26), 2026-12-03 — partial, second session
 Based on live revision 17683 (2026-02-09T02:48:43Z). Code: tag v.1.1.4.7 (544028dddce7ee847b1fec2f5ed6b6ca4a63d125).
 
-**Status: in progress.** The first session built the full ledger (every release from 1.0 to Hotfix 2 for Patch 26) and rewrote the sections listed under "By section". The second session added the Aircraft Rework (Beta) and Phoenix base defense sections and a batch of smaller items, then Revenants, Human enemies and Touched by the Void. 26 ledger items are still open (see "Not covered"). The page in `wiki/Terror_from_the_Void.wiki` is consistent and can be published as it is, but a later session should finish the open items.
+**Status: in progress.** The first session built the full ledger (every release from 1.0 to Hotfix 2 for Patch 26) and rewrote the sections listed under "By section". The second session added the Aircraft Rework (Beta) and Phoenix base defense sections and a batch of smaller items, then Revenants, Human enemies, Touched by the Void and more small items. 19 ledger items are still open (see "Not covered"). The page in `wiki/Terror_from_the_Void.wiki` is consistent and can be published as it is, but a later session should finish the open items.
 
 **Changelog source:** the Discord bot token was not available in this session, so the changelog items come from the GitHub release notes of Voland163/TFTV, which carry the same patch notes as #announcements. The #open-beta-aircraft-rework design notes were not read.
 
@@ -27,6 +27,7 @@ Based on live revision 17683 (2026-02-09T02:48:43Z). Code: tag v.1.1.4.7 (544028
 - Exploration (ambush skill points, crates), Infestation (objective, extra Living Weapons), Diplomacy (population attrition) (second session).
 - New sections **Revenants** (who comes back, Mimic/Dybbuk/Nemesis, class bonuses, Revenant resistance, capture) and **Human enemies** (unit types, ranks by faction, the ten Tactics) (second session).
 - **Touched by the Void**: which Pandorans can be touched and how the chance is calculated (second session).
+- Experimental treatment research trigger (an operative reaching 5 Delirium), Cyclops Failsafe Protocol, Virophage damage ignoring armor, Myrmidon deployment costs (second session).
 
 ## By section
 **Header** — changed: Last update, version, Wiki Pending. Checked against: `Dist/meta.json`.
@@ -56,6 +57,8 @@ Based on live revision 17683 (2026-02-09T02:48:43Z). Code: tag v.1.1.4.7 (544028
 **Revenants (new)** — added before the Revenant rewards spoiler section. Checked against: `TFTV/TFTVRevenant.cs`, `TFTV/TFTVHarmonyTactical.cs`, `TFTV_AbilitiesEffectsStatusesTactical_Localization.csv`, `TFTV_HintsTactical_Localization.csv`.
 
 **Oneiric Delirium > Touched by the Void** — added: eligible Pandorans and the chance (Delirium, Void Omens, Harbinger Acherons). Checked against: `TFTV/TFTVTouchedByTheVoid.cs`, `TFTV_AbilitiesEffectsStatusesTactical_Localization.csv`.
+
+**Smaller fixes, continued** — Oneiric Delirium > Experimental treatment, Legacy of the Ancients (Failsafe Protocol), Appendix > Weapons > Viral, Pandoran Evolution (Myrmidon costs). Checked against: `TFTV/TFTVChangesToDLC4Events.cs`, `TFTV/TFTVAncients.cs`, `TFTV/TFTVDefsInjectedOnlyOnce.cs`, `TFTV_Research_Localization.csv`.
 
 **Human enemies (new)** — added after Haven recruitment. Checked against: `TFTV/TFTVHumanEnemies.cs`, `TFTV/TFTVHumanEnemiesNames.cs`, `TFTV_AbilitiesEffectsStatusesTactical_Localization.csv`. Not covered: the name lists themselves.
 
@@ -88,20 +91,21 @@ Based on live revision 17683 (2026-02-09T02:48:43Z). Code: tag v.1.1.4.7 (544028
 - **Laser weapons (beta)**: the changelog says max charges are halved; the page gives the code's values (`TFTV/TFTVLaserWeapons/LaserWeaponsInit.cs:85-92`) without comparing them to Vanilla, which was not checked.
 - **Base defense facility shutdown**: the changelog says everything except the scanner, Security Station and Containment turns off with less than 12 hours left; the code keeps only Security Stations and Containment powered (`TFTV/TFTVBaseDefenseGeoscape.cs:2979-2990`). The page follows the code.
 - **Base defense security guards**: the changelog says 3 guards under your control with 12 hours or more left and 1 with less; the code gives 3, then 2 (6 to 12 hours), then 1 (6 hours or less) (`TFTV/TFTVBaseDefenseTactical.cs:2177-2214`). The page follows the code.
+- **Myrmidon deployment costs**: the changelog says they were halved; the page gives the code's values (65 / 95 / 105, `TFTV/TFTVDefsInjectedOnlyOnce.cs:1363-1365`) without the Vanilla ones, which were not checked.
 
 ## Verification
 ```
       3  done already
-     16  done question
+     19  done question
       1  done removed-in-code
-    113  done section
+    117  done section
     171  done skip
       3  done superseded
      50  done vanilla-fix
       9  open question
-     17  open section
+     10  open section
 
-26 open items ([ ]):
+19 open items ([ ]):
 
 ```
 `ledger_check.py` ends in `RESULT: OK`. Spot check: 30 cited lines read (two samples of 15); one wrong citation found and fixed (cheat options pointed at the any-time options block). Second session: one more sample of 15 (six of them Aircraft Rework lines) read, all citations match.
@@ -115,7 +119,7 @@ Based on live revision 17683 (2026-02-09T02:48:43Z). Code: tag v.1.1.4.7 (544028
 - Synedrion "about double training facilities" (Patch 23): the code line that sets Synedrion's starting zones is commented out; is this implemented elsewhere?
 - Nanotech Fieldkit on vehicles and Mutoids: confirmed in the second session (the ability has no target-tag restriction, `TFTV/TFTVDefsInjectedOnlyOnce.cs:4627-4633`); now on the page.
 - Second session, not found in the release code (marked `question` in the ledger with what was searched): saved-loadout missing-items popup and instant manufacture (the code is commented out), scatter range for parabolic weapons, damage-over-time forecasts, disabled body parts not reducing stats, Ignore Pain and Stamina loss, Manual Control once per unit, Veteran Mercs, Kaos ammo button, Synedrion training facilities and recruits during upgrades. Each may be vanilla behaviour, a different implementation, or removed.
-- Second session, also not found in the code (ledger `question`): Revenant capture needing containment space (capture only checks that the Revenant is paralyzed at the end), human enemies with 1 AP multi-shot weapons shooting 2-4 times, scavenger class limits on Veteran and lower, haven defenders exempt from class limits. Umbra and fire (both lines): the original fix is commented out in `TFTV/TFTVDefsInjectedOnlyOnce.cs:1553` with a note that it is "implemented differently elsewhere", and that other implementation was not found.
+- Second session, also not found in the code (ledger `question`): Revenant capture needing containment space (capture only checks that the Revenant is paralyzed at the end), human enemies with 1 AP multi-shot weapons shooting 2-4 times, scavenger class limits on Veteran and lower, haven defenders exempt from class limits. Acheron husk armor and HP, the Myrmidon stat nerf, Mind Control ending at turn start for lack of WP. Umbra and fire (both lines): the original fix is commented out in `TFTV/TFTVDefsInjectedOnlyOnce.cs:1553` with a note that it is "implemented differently elsewhere", and that other implementation was not found.
 - Starvation/attrition (Patch 21): the page has the rename; the haven food-loss rates set in `TFTV/TFTVDefsInjectedOnlyOnce.cs:342-345` were not compared with Vanilla, so the page doesn't claim a reduction.
 
 

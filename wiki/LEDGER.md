@@ -175,7 +175,7 @@ the page's "Last update" (1.0, 2024-04-26), plus the page's "Wiki Pending" topic
 - [x] No/less XP in missions with rescue objective evacuated last (Vanilla) → vanilla-fix [src: TFTV/TFTVVanillaFixes/Tactical/XPTacticalVanillaFixes.cs:52-60]
 - [x] Overwatch less effective at lower animation speed (Vanilla) → vanilla-fix [src: TFTV/TFTVVanillaFixes/Tactical/OWNotTriggeringTacticalVanillaFixes.cs:25-35]
 - [x] Revenants golden icon → skip: not-on-wiki
-- [ ] Virophage damage ignores armor → Appendix > Weapons > Viral
+- [x] Virophage damage ignores armor → Appendix > Weapons > Viral [src: TFTV/TFTVDefsInjectedOnlyOnce.cs:660-666]
 - [x] Shock damage applies first; shock damage of most weapons increased; stomper legs +20, takedown +50 → Other changes > Shock [src: TFTV/TFTVDefsInjectedOnlyOnce.cs:577-606] (stomper +20 and Takedown +50 are commented out at 610-612: not in the release)
 - [ ] Sentinel surveillance radius shown with "v" → question
 - [x] Drag and drop aircraft order; scrap aircraft button; 1-9 aircraft hotkeys; queue drag and drop; log events clickable; containment panel UI; idle animations; manufacture ammo button → skip: not-on-wiki
@@ -195,11 +195,11 @@ the page's "Last update" (1.0, 2024-04-26), plus the page's "Wiki Pending" topic
 - [x] Vehicle with Delirium error; resurrected units dropping items → skip: tftv-bugfix
 - [x] Captured Pandorans not fulfilling research requirements (Vanilla) → vanilla-fix [src: TFTV/TFTVVanillaFixes/Geoscape/ResearchGeoscapeVanillaFixes.cs:85-95]
 - [x] Random start always choosing last start → skip: tftv-bugfix
-- [ ] Acheron husks: armor 0, HP increased → Appendix > Pandorans
-- [ ] Mind Control ends for lack of WP at turn start: no upkeep subtracted → Classes > Priest > Mind Control
+- [x] Acheron husks: armor 0, HP increased → question [searched: Acheron *_Husk_BodyPartDef changes in TFTV/TFTVDefsInjectedOnlyOnce.cs:6990-7040 — only abilities and goo values found, no armor/HP]
+- [x] Mind Control ends for lack of WP at turn start: no upkeep subtracted → question [searched: MindControl upkeep/WP checks in TFTV/*.cs — not traced]
 - [x] New UI for Ancients missions, Automata charging → skip: not-on-wiki
 - [x] More names for human enemies and haven recruits, per faction; gang names → Human enemies (names are generated per faction; the lists themselves are not on the page) [src: TFTV/TFTVHumanEnemiesNames.cs:31-108]
-- [ ] Alternative way of getting Experimental Delirium Treatment (operative with 5+ Delirium) → Oneiric Delirium > How to deal with Delirium? > Experimental treatment
+- [x] Alternative way of getting Experimental Delirium Treatment (operative with 5+ Delirium) → Oneiric Delirium > How to deal with Delirium? > Experimental treatment [src: TFTV/TFTVChangesToDLC4Events.cs:58-72] [src: TFTV/TFTVChangesToDLC4Events.cs:209-228] [loc: TFTV_Research_Localization.csv:PX_PROJECT_OD_TREATMENT_GEO_OBJECTIVE]
 - [x] Higher quality rendered portraits → skip: not-on-wiki
 - [x] Hotfix 1-2: errors, animation speed, MC upkeep 2WP bug, Ambush tactic, VIP panic → skip: tftv-bugfix
 
@@ -281,7 +281,7 @@ the page's "Last update" (1.0, 2024-04-26), plus the page's "Wiki Pending" topic
 
 ## 2025-12-11 Patch 22 (v1.1.3.8) and Hotfixes 1-2 (v1.1.3.9-v1.1.4.0)
 Vanilla 1.3 (Firebird) changes that TFTV keeps; most other vanilla balance changes are reverted (TFTVRevertSGPatchBalance.cs).
-- [ ] Myrmidons nerf kept: advanced types same stats as basic, speed reduced, flight distance increased → Pandoran Evolution
+- [x] Myrmidons nerf kept: advanced types same stats as basic, speed reduced, flight distance increased → question [searched: Swarmer stat, speed and flight changes in TFTV/*.cs — only deployment costs found (TFTVDefsInjectedOnlyOnce.cs:1363-1365)]
 - [x] Umbra die instantly from fire → question [searched: Umbra and fire/burning in TFTV/*.cs — no match]
 - [x] Havens higher defense values (vanilla 1.3, kept) → skip: not-on-wiki
 - [x] Goo duration 2 turns (from 3) → skip: not-on-wiki (Vanilla 1.3 value; TFTV leaves goo duration unchanged) [searched: "goo" in TFTV/TFTVRevertSGPatchBalance.cs and TFTV/]
@@ -317,7 +317,7 @@ Vanilla 1.3 (Firebird) changes that TFTV keeps; most other vanilla balance chang
 - [x] Veteran and lower: grenade/heavy/sniper scavengers limited 1 per mission; all difficulties max 2 on map; heavy scavengers delayed → question [searched: scavenger class limits in TFTV/TFTVScavengers.cs — deploy limits there are 0-1000; one difficulty-specific Amount at :1454-1456 not traced further]
 - [x] Base defense easier below Legend: reinforcement waves later, not repeated, fewer enemies → Phoenix base defense > Enemy strategies [src: TFTV/TFTVBaseDefenseTactical.cs:3403-3405] [src: TFTV/TFTVBaseDefenseTactical.cs:3474] [src: TFTV/TFTVBaseDefenseTactical.cs:4199-4209] [src: TFTV/TFTVBaseDefenseGeoscape.cs:2412-2419]
 - [x] Base defense before 6 hours left: only 1 of 3 guards mindfragged → Phoenix base defense > Security guards [src: TFTV/TFTVBaseDefenseGeoscape.cs:2290-2306]
-- [ ] Myrmidon deployment costs halved → Pandoran Evolution
+- [x] Myrmidon deployment costs halved → Pandoran Evolution [src: TFTV/TFTVDefsInjectedOnlyOnce.cs:1363-1365]
 - [x] Vests reworked: Hazmat and Ablative, unlocked by Pandoran Evolution, tiers with vivisections → Appendix > Armor > Reworked Vests for body armor [src: TFTV/TFTVVests.cs:962-1022] [src: TFTV/TFTVVests.cs:483-512] [src: TFTV/TFTVVests.cs:943-951] [loc: TFTV_CharactersItemsFacilities_Localization.csv:TFTV_HAZMATVEST_RES_DESC] [loc: TFTV_CharactersItemsFacilities_Localization.csv:TFTV_ABLATIVEVEST_RES_DESC]
 - [x] No perception check for looking inside crates → Exploration [src: TFTV/TFTVDefsInjectedOnlyOnce.cs:1620-1622]
 - [ ] Achlys/Achlys Champion arms: goo 4 and 7 (from 10); Achlys -10 Poison and Acid → question
@@ -399,7 +399,7 @@ Vanilla 1.3 (Firebird) changes that TFTV keeps; most other vanilla balance chang
 - [x] Tactical portraits ignoring armor pattern/color (Vanilla) → vanilla-fix [src: TFTV/TFTVVanillaFixes/Tactical/PortraitsTacticalVanillaFixes.cs:223-235]
 - [x] Achievement progress wiped on restart, incl. vanilla All Class Combo and Use All Abilities (Vanilla) → vanilla-fix
 - [x] Humanoid AI unable to Bash or use Spider Drone Launchers (Vanilla) → vanilla-fix
-- [ ] Cyclops Failsafe Protocol: surviving Hoplites self-destruct when Cyclops destroyed → Legacy of the Ancients
+- [x] Cyclops Failsafe Protocol: surviving Hoplites self-destruct when Cyclops destroyed → Legacy of the Ancients [src: TFTV/TFTVAncients.cs:2048-2074] [src: TFTV/TFTVAncients.cs:1718-1720]
 - [x] Base Defense: containment breach takes 12 hours off remaining time, never less than 4 → Phoenix base defense > Containment [src: TFTV/TFTVBaseDefenseGeoscape.cs:768-778] [loc: TFTV_Events_Localization.csv:BASEDEFENSE_PURGE_TEXT]
 - [ ] Exalted Psychic Scream AP cost 1 (from 3) → question
 - [x] Extended Agenda order by ETA → skip: not-on-wiki

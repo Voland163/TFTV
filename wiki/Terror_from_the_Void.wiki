@@ -298,6 +298,8 @@ Each mutated body part gives a 2% damage bonus per Delirium point, so a characte
 
 Over the course of the game you may unlock an experimental treatment that will allow you to use Mutagens to remove all Delirium from an operative, but with a chance of suffering side effects like stamina loss or obtaining a random Delirium Perk from the list below. Delirium Perks will disappear after a random number of missions (the chance is very, very small at first and gets larger until it becomes 1; number of missions depends on difficulty level. Gaining a new Delirium perk resets the timer, but all perks removed together).
 
+The research <b>Oneiric Delirium Treatment</b> is revealed when any of your operatives reaches 5 Delirium (4 with the cheat option that caps Delirium at 4). To unlock it, you have to capture a Pandoran capable of emitting Mist.
+
 '''List of Delirium Perks'''
 {| class="wikitable"
 !Picture !! Name !! Debuff !! Buff
@@ -508,6 +510,8 @@ Pandorans get a certain number of Evolution Points per day depending on the diff
 
 Pandoran Colonies are only placed where they have something to attack: a new colony only spawns on a site with at least one haven or active Phoenix base within the maximum range of its type, and a colony that has had nothing in range for 4 days is abandoned (so it no longer counts against the colony limits, and a new one can spawn). The Pandoran Palace is exempt from both rules. In Vanilla, colonies can spawn anywhere in the Mist and stay even with nothing in range.
 
+
+Myrmidons cost the Pandorans 65 deployment points (Venomous Myrmidons 95, Acid Myrmidons 105).
 =Blood and Titanium=
 
 *Added different options to most events/missions, allowing different outcomes. 
@@ -521,6 +525,7 @@ Pandoran Colonies are only placed where they have something to attack: a new col
 *Schemata story & missions changed: all Schemata missions replaced by a single mission (Kaos Engines Second Mission). 
 *Gaining control of  one Living Crystal and one Protean Mutane site unlocks a research chain theat leads to the Yuggothian Entity.
 *Yuggothian Entity research unlocks virophage weapons research.
+*Cyclops Failsafe Protocol: once the Cyclops is destroyed, if 3 or fewer Hoplites are left, they destroy themselves.
 
 =Festering Skies=
 
@@ -2807,6 +2812,7 @@ Damage to Body Parts x3
 |}
 
 ===Viral===
+Virophage damage ignores armor, and also damages Anu mutated body parts.
 {| class="wikitable"
 ! !! Name !! Description !! Research needed !! [[Damage_types#Standard_Damage|Damage]] !! [[Damage_types|Special]] !! [[Combat#burst|Burst]] !! [[Combat#effective range|Effective range]] !! [[Combat#Action_Points_.28APs.29|Action Points]] !! [[Combat#ammo|Ammo capacity]] !! Weight  !! [[File:tech.png|Manufacturing cost in Tech]] !! [[File:materials.png| Manufacturing cost in Materials ]] !! [[File:time.png|Time in hours with one Fabrication Plant]] !!  Ammo !! [[File:tech.png|Manufacturing cost in Tech]] !! [[File:materials.png| Manufacturing cost in Materials ]] !! Materials Cost per Burst
 
