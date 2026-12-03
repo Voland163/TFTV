@@ -375,7 +375,7 @@ Pandoran colonies no longer auto-revealed within range of base scan, instead inc
 
 ==Medbay==
 
-Medbay heals 16 HP per hour
+Medbay heals 16 HP per hour (Vanilla: 4 HP per hour).
 
 ==Marketplace==
 
@@ -392,11 +392,11 @@ Poison reduces accuracy by 50% and subtracts 3 WP each turn
 *Acid no longer does x2 damage to Bionics, but when acid does damage to a bionic body part/vehicle element, it disables it for a turn
 *Synedrion Advanced Nanotech now gives access to a consumable (Nanotech Fieldkit) that removes all negative status effects, including acid. Nanotech buff effect that reduced all incoming DoT damage is removed.
 *Most acid damage from Pandorans was reduced by 10.
-*Acid res vest tech unlocked with Acidworm research.
+*Acid resistance comes from the [[#Reworked Vests for body armor|Hazmat Vest]] (there is no separate acid resistance vest any more).
 
 ==Goo==
 
-New Goo mechanics: characters without goo immunity hit by goo or <b>start</b> their turn in goo receive the Slowed status (reducing their speed to 25%). In addition, moving through goo without goo immunity has 2x movement cost.
+New Goo mechanics: characters without goo immunity who are hit by goo, or who <b>start</b> their turn in goo, receive the Slowed status (reducing their speed to 25%). Crossing goo does not cost extra movement. Passengers inside a vehicle are not affected.
 
 ==Food and Mutagen harvesting==
 
@@ -409,7 +409,14 @@ New Goo mechanics: characters without goo immunity hit by goo or <b>start</b> th
 
 ==Shock==
 
-*Application of shock in Vanilla was complicated. If the attack disabled a body part, the daze check is done before applying standard damage (so shock damage is checked vs HP before the attack). Otherwise, the daze check was done after applying standard damage. As it's very difficult to change the damage calculation itself to ensure that shock damage is applied last, in the next release I change how shock damage works: it will always apply before standard damage, but I increase shock damage of most weapons. So it will be very easy to see if shock damage will apply and it will work very consistently (hopefully).Shock damage now always applies first, before the standard damage is applied
+*Shock damage always applies first, before the standard damage, so the daze check is made against the target's Hit Points before the attack. To compensate, the shock damage of the weapons that deal both shock and standard damage (e.g. Hammer, Devastator, Autocannon, Slamstrike, Heavy Cannon, Mutog head ram and tail) is increased by their standard damage minus 30.
+*In Vanilla, application of shock was inconsistent: if the attack disabled a body part, the daze check was made before applying standard damage; otherwise, after.
+
+==Other tactical rules==
+
+*Hacking a console or convincing a VIP ends the operative's turn.
+*Units always move at least 1 tile per AP (4 tiles per full turn), and at least 1 tile per turn when Slowed, however badly their legs are damaged. Ancient guardians (Hoplites and Cyclops) are excluded, since their Speed depends on their WP.
+*Scrapping an ammo magazine refunds resources in proportion to the ammo left in it.
 
 =Compatibility with other mods=
 
@@ -3278,53 +3285,60 @@ Each class can use any body armor without sanctions. [[Character_Development#Acc
 |}
 
 ===Reworked Vests for body armor===
-NJ Fire Resistance Tech removed; fire and blast vest now unlocked with Incendiary Technology.
+There are only two kinds of vests, the <b>Hazmat Vest</b> and the <b>Ablative Vest</b>, both unlocked by researching <b>Pandoran Evolution</b>. They replace the Vanilla resistance vests (blast, fire, poison and acid resistance vests, and the Nanotech Vest): their research projects are removed. Each vest has three tiers; a vest you own upgrades automatically when you complete the research for the next tier. Vests can only be worn by organic characters.
+
 {| class="wikitable"
-! Picture !! Name !! Description !! Research needed !! Ability !! [[File:tech.png|link=|Manufacturing cost in Tech]] !! [[File:materials.png|link=|Manufacturing cost in Materials ]] !! [[File:time.png|link=|Time in hours with one Fabrication Plant]]
-|- 
-| style="text-align:center;" |[[File:BlastFire.png|70px]]
-| <b>Hazard Protection Vest</b>
-| Blast and Fire damage resistant vest
-| style="text-align:center;" |[[File:NJ.png|30px|link=New Jericho]]
-[[New_Jericho_Research#Incendiary_technology_.28600.29|Incendiary technology]]
-| style="text-align:center;" |<b>Blast Resistant</b> and <b>Fire Resistant</b> 
-Reduces effects of <b>[[damage_types#Blast_Damage|Blast Damage]]</b> and <b>[[damage_types#Fire_Damage|Fire Damage]]</b> by half
-| style="text-align:center;" |5
-| style="text-align:center;" |10
-| style="text-align:center;" |8
-|-
-| style="text-align:center;" |[[File:PoisonParalysis.png|70px]]
-| <b>Trauma Response Vest</b>
-| Poison and Paralysis-resistant enhanced healing undersuit
-| style="text-align:center;" |[[File:Synedrion.png|30px|link=Synedrion]]
-[[Synedrion_Research#Poison_resistance_technology_.281200.29|Poison resistance technology]]
-| style="text-align:center;" |<b>Poison Resistant</b> and <b>Paralysis Resistant</b>
-<b>[[damage_types#Poison_Damage|Poison Damage]]</b> and every incoming <b>[[damage_types#Paralyze_Damage|Paralyze Damage]]</b> are reduced by half
-| style="text-align:center;" |5
-| style="text-align:center;" |21
-| style="text-align:center;" |8
-|-
-| style="text-align:center;" |[[File:AcidRes.png|70px]]
-| <b>Acid-Res Vest Module</b>
-| Acid-resistant undersuit module
+! Picture !! Name !! Description !! Research needed !! Ability !! [[File:tech.png|link=|Manufacturing cost in Tech]] !! [[File:materials.png|link=|Manufacturing cost in Materials ]]
+|- <span id="Hazmat Vest">
+| style="text-align:center;" |[[File:Vest_hazmat_0.png|70px]]
+| <b>Hazmat Vest</b>
+| A sealed protective vest designed to isolate the wearer from toxic, corrosive, and anomalous hazards while reinforcing overall protection.
 | style="text-align:center;" |[[File:1pp.png|30px|link=Phoenix Project]]
-[[Phoenix_Project_research#Acidworm_Autopsy_.28100.29|Acidworm Autopsy]]
-| style="text-align:center;" |<b>Acid Resistance</b>
-Reduces effect of <b>[[damage_types#Acid_Damage|Acid Damage]]</b> by half
-| style="text-align:center;" |4
-| style="text-align:center;" |12
-| style="text-align:center;" |8
-|-
-| style="text-align:center;" |[[File:BodyHP.png|70px]]
-| <b>Nanotech Vest</b>
-| Enhanced limb protection
-| style="text-align:center;" |[[File:Synedrion.png|30px|link=Synedrion]]
-[[Synedrion_Research#Advanced_Nanotechnology_.28700.29|Advanced Nanotechnology]]
-| style="text-align:center;" |<b>Increased Bodypart HP</b>
-Increases HP of all bodyparts by 10
-| style="text-align:center;" |20
+Pandoran Evolution
+| style="text-align:center;" |<b>Hazard Containment</b>: Reduces damage taken from fire, poison, acid, paralysis, sonic, and viral effects by 20%.<br><b>Reinforced Seals</b>: Increases armor on all body parts by 2.
 | style="text-align:center;" |30
-| style="text-align:center;" |8
+| style="text-align:center;" |45
+|-
+| style="text-align:center;" |[[File:Vest_hazmat_0.png|70px]]
+| <b>Improved Hazmat Vest</b>
+| Upgrade of the Hazmat Vest
+| style="text-align:center;" |Myrmidon vivisection
+| style="text-align:center;" |Damage from fire, poison, acid, paralysis, sonic, and viral effects reduced by 35%; armor on all body parts +4
+| style="text-align:center;" |-
+| style="text-align:center;" |-
+|-
+| style="text-align:center;" |[[File:Vest_hazmat_0.png|70px]]
+| <b>Ultimate Hazmat Vest</b>
+| Upgrade of the Improved Hazmat Vest
+| style="text-align:center;" |Acheron Vivisection
+| style="text-align:center;" |Damage from fire, poison, acid, paralysis, sonic, and viral effects reduced by 50%; armor on all body parts +6
+| style="text-align:center;" |-
+| style="text-align:center;" |-
+|- <span id="Ablative Vest">
+| style="text-align:center;" |[[File:Vest_ablative_0.png|70px]]
+| <b>Ablative Vest</b>
+| A torso module designed with layered, sacrificial materials that absorb explosive force and electrical shock, reducing injury to limbs.
+| style="text-align:center;" |[[File:1pp.png|30px|link=Phoenix Project]]
+Pandoran Evolution
+| style="text-align:center;" |<b>Ablative Plating</b>: Reduces damage taken from explosions and shock damage by 10%.<br>Increases the HP of all bodyparts by 10.
+| style="text-align:center;" |25
+| style="text-align:center;" |35
+|-
+| style="text-align:center;" |[[File:Vest_ablative_0.png|70px]]
+| <b>Improved Ablative Vest</b>
+| Upgrade of the Ablative Vest
+| style="text-align:center;" |Any worm vivisection (Acidworm, Fireworm or Poisonworm)
+| style="text-align:center;" |Damage from explosions and shock reduced by 20%; HP of all bodyparts +15
+| style="text-align:center;" |-
+| style="text-align:center;" |-
+|-
+| style="text-align:center;" |[[File:Vest_ablative_0.png|70px]]
+| <b>Ultimate Ablative Vest</b>
+| Upgrade of the Improved Ablative Vest
+| style="text-align:center;" |Chiron vivisection
+| style="text-align:center;" |Damage from explosions and shock reduced by 30%; HP of all bodyparts +20
+| style="text-align:center;" |-
+| style="text-align:center;" |-
 |}
 
 ===Legs===

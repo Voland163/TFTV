@@ -27,7 +27,7 @@ the page's "Last update" (1.0, 2024-04-26), plus the page's "Wiki Pending" topic
 - [x] Game starting without warning about missing DLC → skip: tftv-bugfix
 - [ ] Disable Autostandby mod option off by default → Campaign settings
 - [x] Protect the Cyclops: quit and reload autosave problems → skip: tftv-bugfix
-- [ ] Hacking console / Convincing VIP action now ends turn → Other changes
+- [x] Hacking console / Convincing VIP action now ends turn → Other changes > Other tactical rules [src: TFTV/TFTVDefsInjectedOnlyOnce.cs:2429-2434]
 - [x] Known issues: infested base deploy, Cyclops briefing → skip: not-on-wiki
 
 ## 2024-05-10 Patch 2 (v1.1.0.2)
@@ -101,7 +101,7 @@ the page's "Last update" (1.0, 2024-04-26), plus the page's "Wiki Pending" topic
 - [x] Harmless error re Revenant resistance → skip: tftv-bugfix
 - [x] AR Targeting with Lucus Officer Mod → skip: tftv-bugfix
 - [x] Aircraft list after Hatching → skip: tftv-bugfix
-- [ ] Walking over goo drains 1 AP per tile → Other changes > Goo
+- [x] Walking over goo drains 1 AP per tile → superseded: Patch 20
 - [x] Too few human enemies on higher difficulties → skip: tftv-bugfix
 - [ ] Pandoran Colony warning/visuals for Palace (Vanilla) → vanilla-fix
 - [x] Return Fire tactic working after leader dead → skip: tftv-bugfix
@@ -176,7 +176,7 @@ the page's "Last update" (1.0, 2024-04-26), plus the page's "Wiki Pending" topic
 - [ ] Overwatch less effective at lower animation speed (Vanilla) → vanilla-fix
 - [x] Revenants golden icon → skip: not-on-wiki
 - [ ] Virophage damage ignores armor → Appendix > Weapons > Viral
-- [ ] Shock damage applies first; shock damage of most weapons increased; stomper legs +20, takedown +50 → Other changes > Shock
+- [x] Shock damage applies first; shock damage of most weapons increased; stomper legs +20, takedown +50 → Other changes > Shock [src: TFTV/TFTVDefsInjectedOnlyOnce.cs:577-606] (stomper +20 and Takedown +50 are commented out at 610-612: not in the release)
 - [ ] Sentinel surveillance radius shown with "v" → question
 - [x] Drag and drop aircraft order; scrap aircraft button; 1-9 aircraft hotkeys; queue drag and drop; log events clickable; containment panel UI; idle animations; manufacture ammo button → skip: not-on-wiki
 - [ ] Inconsistent AP reduction through paralysis damage (Vanilla) → vanilla-fix
@@ -206,7 +206,7 @@ the page's "Last update" (1.0, 2024-04-26), plus the page's "Wiki Pending" topic
 ## 2025-03-28 Patch 15 (v1.1.2.6)
 - [x] Pure final mission Subject 24 fixes; spiderbots; Story Mode Cyclops; Armadillo flamethrower copies; UW New Game; Taurus shock; Scylla facehuggers → skip: tftv-bugfix
 - [ ] Armadillo Flamethrower sound looping (Vanilla) → vanilla-fix
-- [ ] Medbay heals 16 HP per hour (description was 4) → Other changes > Medbay
+- [x] Medbay heals 16 HP per hour (description was 4) → already [page: "Medbay heals 16 HP per hour"] [src: TFTV/TFTVDefsInjectedOnlyOnce.cs:7712-7713]
 - [ ] Camera stays on target when attacking through context menu → skip: not-on-wiki
 
 ## 2025-04-26 Patch 16 (v1.1.2.7) and Hotfixes 1-2 (v1.1.2.8-v1.1.2.9)
@@ -240,7 +240,7 @@ the page's "Last update" (1.0, 2024-04-26), plus the page's "Wiki Pending" topic
 
 ## 2025-09-02 Patch 20 (v1.1.3.5)
 - [x] Node story panel error; goo slowing passengers; AI MC paralyzed; intro panel; Olena background; limb error; Confusion slowing non-organics; Slow stacking → skip: tftv-bugfix
-- [ ] New goo ruleset: hit by goo or start turn in goo = Slowed; crossing goo no movement penalty → Other changes > Goo
+- [x] New goo ruleset: hit by goo or start turn in goo = Slowed; crossing goo no movement penalty → Other changes > Goo [src: TFTV/TFTVVoxels.cs:372-397] [src: TFTV/TFTVVoxels.cs:320-338] [src: TFTV/TFTVVoxels.cs:476-490]
 - [x] New Mark of the Void icon → skip: not-on-wiki
 ### Aircraft Rework Beta
 - [x] Salvage Drones resource packs; Signal Harvester 50% of POIs; Conservatory frenzy; keys; Lightning Strike UI; scanner icon; icons → skip: tftv-bugfix
@@ -284,7 +284,7 @@ Vanilla 1.3 (Firebird) changes that TFTV keeps; most other vanilla balance chang
 - [ ] Myrmidons nerf kept: advanced types same stats as basic, speed reduced, flight distance increased → Pandoran Evolution
 - [ ] Umbra die instantly from fire → Oneiric Delirium > Touched by the Void > Umbra
 - [ ] Havens higher defense values (vanilla 1.3, kept) → skip: not-on-wiki
-- [ ] Goo duration 2 turns (from 3) → Other changes > Goo
+- [x] Goo duration 2 turns (from 3) → skip: not-on-wiki (Vanilla 1.3 value; TFTV leaves goo duration unchanged) [searched: "goo" in TFTV/TFTVRevertSGPatchBalance.cs and TFTV/]
 - [ ] Abbadons and Beriths fewer weapons (vanilla 1.3, kept) → skip: not-on-wiki
 - [ ] Scylla scream 2 AP and 10 WP (vanilla 1.3, kept) → skip: not-on-wiki
 - [ ] Final faction buildings built faster (vanilla 1.3, kept) → skip: not-on-wiki
@@ -318,7 +318,7 @@ Vanilla 1.3 (Firebird) changes that TFTV keeps; most other vanilla balance chang
 - [ ] Base defense easier below Legend: reinforcement waves later, not repeated, fewer enemies → Phoenix base defense
 - [ ] Base defense before 6 hours left: only 1 of 3 guards mindfragged → Phoenix base defense
 - [ ] Myrmidon deployment costs halved → Pandoran Evolution
-- [ ] Vests reworked: Hazmat and Ablative, unlocked by Pandoran Evolution, tiers with vivisections → Appendix > Armor > Reworked Vests for body armor
+- [x] Vests reworked: Hazmat and Ablative, unlocked by Pandoran Evolution, tiers with vivisections → Appendix > Armor > Reworked Vests for body armor [src: TFTV/TFTVVests.cs:962-1022] [src: TFTV/TFTVVests.cs:483-512] [src: TFTV/TFTVVests.cs:943-951] [loc: TFTV_CharactersItemsFacilities_Localization.csv:TFTV_HAZMATVEST_RES_DESC] [loc: TFTV_CharactersItemsFacilities_Localization.csv:TFTV_ABLATIVEVEST_RES_DESC]
 - [ ] No perception check for looking inside crates → Exploration
 - [ ] Achlys/Achlys Champion arms: goo 4 and 7 (from 10); Achlys -10 Poison and Acid → question
 - [x] Scaled up UI widgets → skip: not-on-wiki
@@ -369,7 +369,7 @@ Vanilla 1.3 (Firebird) changes that TFTV keeps; most other vanilla balance chang
 ## 2026-06-24 Patch 25 (v1.1.4.3) and Hotfix 1 (v1.1.4.4)
 - [x] Shred from armor break twice; bad worm template softlock; missing captured Revenant → skip: tftv-bugfix
 - [ ] Capturing alien before revealing research not counting (Vanilla) → vanilla-fix
-- [ ] Ammo magazine scrap value: Vanilla value, proportional to ammo left → Other changes
+- [x] Ammo magazine scrap value: Vanilla value, proportional to ammo left → Other changes > Other tactical rules [src: TFTV/TFTVVanillaFixes/Geoscape/GeoscapeVanillaFixes.cs:188-195]
 - [x] Updated backgrounds/pictures → skip: not-on-wiki
 - [ ] Grenade scatter on by default, Vanilla UI and values → Campaign settings
 - [ ] Globe of Death: Geoscape with no UI (Vanilla) → vanilla-fix
@@ -438,10 +438,18 @@ Vanilla 1.3 (Firebird) changes that TFTV keeps; most other vanilla balance chang
 - [ ] Choose Deployment Positions option (off by default): deployment phase, reserve, base defense zones, not in tutorial or when loading → Campaign settings
 - [x] Burning forecast info view; left/right labels → skip: not-on-wiki
 - [ ] Pandoran colonies only spawn with a haven or active Phoenix base in range; abandoned after 4 days with nothing in range; Palace exempt → Pandoran Evolution
-- [ ] Units always move at least 1 tile per AP (1 per turn when Slowed) regardless of leg damage; Ancient guardians excluded → Other changes
+- [x] Units always move at least 1 tile per AP (1 per turn when Slowed) regardless of leg damage; Ancient guardians excluded → Other changes > Other tactical rules [src: TFTV/TFTVMinimumMovement.cs:20-28] [src: TFTV/TFTVMinimumMovement.cs:53-70]
 - [ ] Friendly haven defenders not subject to special enemy class limits → Human enemies
 - [x] Agenda swapping; shield retracting on load; shield in hand; delirium pop-up lag; Purgatory fire tiles; allied AI attacking paralysed Pandorans; missing name key; acid on leg armor in other languages → skip: tftv-bugfix
 - [ ] Some tactical saves failing to load, e.g. Scylla with Mist Launcher (Vanilla) → vanilla-fix
 ### Aircraft Rework Beta
 - [ ] Compute haven attack warning 12 hours per rank (was 4) → Aircraft Rework (Beta) > Affinities (beta)
 - [x] Aircraft bar modules; controller incident fixes; training shortening; Snap Brace AP display; training saves; replenish list; training stat caps; warning markers; black box; haven defenders vehicles → skip: tftv-bugfix
+
+## Found in code — Other changes
+- [x] Poison: -50% accuracy (Trembling) and -3 WP per turn, as the page says → already [page: "Poison reduces accuracy by 50% and subtracts 3 WP each turn"] [src: TFTV/VariousAdjustments/VariousAdjustments.cs:200-226]
+- [x] Acid disables electronic (bionic/vehicle) slots it damages → already [page: "it disables it for a turn"] [src: TFTV/TFTVAcid.cs:515-535]
+- [x] Acid res vest from Acidworm research is gone (vest rework) → Other changes > Acid [src: TFTV/TFTVVests.cs:943-951] [loc: TFTV_CharactersItemsFacilities_Localization.csv:TFTV_HAZMATVEST_RES_DESC]
+- [x] Goo does not affect actors mounted in a vehicle → Other changes > Goo [src: TFTV/TFTVVoxels.cs:387]
+- [x] Vanilla medbay heals 4 HP per hour per facility → Other changes > Medbay [src: TFTV/TFTVDefsInjectedOnlyOnce.cs:7713] [searched: vanilla wiki page "Facilities", Medical Bay row]
+- [x] Vests only for organic characters → Appendix > Armor > Reworked Vests for body armor [src: TFTV/TFTVVests.cs:800-806]
