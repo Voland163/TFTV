@@ -121,7 +121,8 @@ Based on live revision 17683 (2026-02-09T02:48:43Z). Code: tag v.1.1.4.7 (544028
 `wiki_check.py` against the live page: the only new problems are the three images in IMAGES.md (not uploaded yet) and the `<b>` / `<span>` balance lines, which show the same imbalance as the live page (35 unclosed `<b>`, 33 unclosed `<span>`) and are reported only because the totals changed. One heading renamed (Amplify → Command Overlay, anchor kept).
 
 ## Open questions
-- Exalted Psychic Scream AP cost 1 (Patch 26): which unit or item is "Exalted", and does the page need it?
+- Exalted Psychic Scream AP cost 1 (Patch 26): confirmed in code (`TFTV/TFTVDefsInjectedOnlyOnce.cs:3386`, 0.25 = 1 AP). Which unit is "Exalted", and where on the page should it go?
+- Fewer missions to unlock the Bionic Fortress (question): the code uses a threshold of 6 on the PU13 variable (`TFTV/TFTVPureAndForsaken.cs:39`); the Vanilla value and the page's place for it are not known.
 - Pure AI not casting Electric Reinforcement / Disrupt below 50% WP (Patch 18): worth a line under human enemies?
 - Achlys / Achlys Champion arms (Patch 23): is there a Pandoran stats table the page should carry?
 - Synedrion "about double training facilities" (Patch 23): the code line that sets Synedrion's starting zones is commented out; is this implemented elsewhere?
