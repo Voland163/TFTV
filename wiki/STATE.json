@@ -1,6 +1,14 @@
-{"target_version": "1.1.4.7", "tag": "v.1.1.4.7", "commit": "544028dddce7ee847b1fec2f5ed6b6ca4a63d125",
- "last_release": "Hotfix 2 for Patch 26", "last_release_date": "2026-10-09",
- "last_announcement_id": null, "changelog_source": "GitHub release notes (no Discord token in the first session)",
- "baseline_revid": 17683, "run_date": "2026-12-03",
- "complete": false, "open_ledger_items": 139,
- "next": "Continue the open ledger items in wiki/LEDGER.md (largest: Aircraft Rework (Beta), Phoenix base defense, Human enemies, Revenants, Exploration, new-game-only options); the ledger already covers every release up to the tag."}
+{
+ "target_version": "1.1.4.7",
+ "tag": "v.1.1.4.7",
+ "commit": "544028dddce7ee847b1fec2f5ed6b6ca4a63d125",
+ "last_release": "Hotfix 2 for Patch 26",
+ "last_release_date": "2026-10-09",
+ "last_announcement_id": null,
+ "changelog_source": "GitHub release notes (no Discord token in the first session)",
+ "baseline_revid": 17683,
+ "run_date": "2026-12-03",
+ "complete": false,
+ "open_ledger_items": 86,
+ "next": "Continue the open ledger items in wiki/LEDGER.md (largest: Phoenix base defense, Human enemies, Revenants, Exploration, new-game-only options, Other changes leftovers); the Aircraft Rework (Beta) section is done except the Sower of Change line."
+}

@@ -34,7 +34,7 @@ non-Steam version: https://github.com/Voland163/TFTV
 
 Wiki Pending:
 
-Festering Skies and Behemoth, Human Enemies, Revenants, Special starts, TBTV, Lota Rework, Aircraft Rework (Beta), Phoenix base defense, new-game options, Exploration and ambush changes
+Festering Skies and Behemoth, Human Enemies, Revenants, Special starts, TBTV, Lota Rework, Phoenix base defense, new-game options, Exploration and ambush changes
 
 =Introduction=
 
@@ -292,6 +292,8 @@ Each bionic part reduces the maximum Delirium the character can acquire by 4 and
 
 Each mutated body part gives a 2% damage bonus per Delirium point, so a character with 10 Delirium and 2 mutated body parts will deal 40% extra damage with each attack. 
 
+''With the [[#Aircraft Rework (Beta)|Aircraft Rework Beta]]: the Delirium damage bonus applies only to melee and bash damage and to Mind Crush and Lay Waste.''
+
 ===Experimental treatment===
 
 Over the course of the game you may unlock an experimental treatment that will allow you to use Mutagens to remove all Delirium from an operative, but with a chance of suffering side effects like stamina loss or obtaining a random Delirium Perk from the list below. Delirium Perks will disappear after a random number of missions (the chance is very, very small at first and gets larger until it becomes 1; number of missions depends on difficulty level. Gaining a new Delirium perk resets the timer, but all perks removed together).
@@ -497,6 +499,276 @@ In addition, the Berith will not appear until later in the game and the Abbadons
 
 The purpose behind these changes is to make the minigame and everything connected to it as quick and painless as possible for the player: you have to make sure that you have enough aircraft to intercept the flyers, but you are not expected to excel at the minigame.
 
+
+''With the [[#Aircraft Rework (Beta)|Aircraft Rework Beta]]: there is no air combat at all; aircraft carry modules instead of weapons.''
+=Aircraft Rework (Beta)=
+
+The Aircraft Rework is an optional beta that replaces Festering Skies air combat and changes much of the Geoscape. Aircraft carry modules instead of weapons, Phoenix bases have to be explored and activated, Personnel work at your bases, Incidents at havens give Personnel and Affinities, and ground vehicles use ammunition. The rules in this section apply only to campaigns started with the Aircraft Rework. Elsewhere on this page, a line starting with <i>With the Aircraft Rework Beta</i> marks where the beta changes a rule.
+
+<i>This is a beta: expect bugs and balance changes.</i>
+
+==Enabling the Aircraft Rework==
+
+When you start a new game, TFTV asks whether you want to try the AIRCRAFT REWORK BETA in this campaign. You can also change it in the options before starting. There is no separate download: if the campaign's setting differs from the one the game is running with, TFTV offers to switch and restart Phoenix Point, and you then start the new game again.
+
+Saves remember whether they were made with the Aircraft Rework. Loading a save made with the other setting also needs a restart, which TFTV offers. For saves made before TFTV recorded the setting, you are asked whether the campaign used the Aircraft Rework. Answer carefully: playing a campaign with the wrong setting can break it.
+
+With the Aircraft Rework, the Festering Skies air combat is gone: there is no air combat, the Pandoran flyers don't hunt your aircraft, and there is no Behemoth. Aircraft carry no weapons and can't intercept anything. Squads deploy to a mission from a single aircraft, except in Phoenix base defense and ancient site defense missions.
+
+==Aircraft and modules==
+
+Each aircraft can fit up to 3 modules, which give benefits on the Geoscape and in tactical missions. Aircraft also need maintenance: when an aircraft's maintenance falls to 50% or below, its speed is halved.
+
+===Basic modules===
+
+These fit any aircraft. They are bought at the Marketplace or unlocked by research.
+
+{| class="wikitable"
+! Module !! Effect
+|-
+| <b>Salvage Drones</b> || All items left on the ground are collected on mission end.
+|-
+| <b>Ezekiel's Dream</b> || Aircraft can carry a vehicle for 1 space less (the Thunderbird can carry 2 vehicles for 1 space each).
+|-
+| <b>Signal Harvester</b> || SCAN ABILITY: spend 12 hours, 5 tech and 30 mat to detect Points of Interest within 2000 km (50% success rate). The aircraft can't move during the scan.
+|-
+| <b>Barracuda Berths</b> || +2 passenger seats, −200 Speed.
+|-
+| <b>Neurorest Hammocks</b> || Operatives on board recover a small amount of Stamina.
+|-
+| <b>Junker Jet Engine</b> || +150 Speed.
+|-
+| <b>Omni Tank</b> || +1000 Range.
+|}
+
+===New Jericho Thunderbird===
+
+The Thunderbird carries a vehicle for 1 space less than other aircraft. Its modules:
+
+{| class="wikitable"
+! Module !! Effect
+|-
+| <b>Lightning Strike Precision Ordnance</b> || Call down a precision-guided strike in open air locations. The projectiles fall from above. Tier 1: one explosion. Tier 2: two sequential explosions. Tier 3: three sequential explosions.
+|-
+| <b>Argus Array</b> || SCAN ABILITY: 12 hours, 5 tech and 30 mat to detect Points of Interest within 2000 km (75% success at Tier 1, 100% at Tier 2). Tier 2 also gives <b>Argus Eye</b>: operatives gain +10 Perception and +25% Accuracy on Return Fire and Overwatch attacks. With Satellite Uplink, scan range +1000 and a higher chance to detect Pandoran colonies after an attack on a haven. Reveals Hatching Sentinels in Nests and the Spawnery in Lairs on mission start.
+|-
+| <b>Hephaestus Workshop</b> || Repairs vehicles, heals operatives with at least one Bionic and recovers their Stamina, faster at higher tiers. Bionics repair cost −33% (Tier 2) or −66% (Tier 3). With the Live Acheron research, acid on bionic body parts and vehicles drops by 20 instead of 10 per turn.
+|-
+| <b>Daedalus Overdrive Suite</b> || Range +1000/+2000/+3000/+4000, speed +50/+100/+150/+200 and aircraft maintenance loss reduced by 25/50/75/100% at Tiers 1 to 4.
+|}
+
+===Synedrion Helios===
+
+The Helios carries an Aspida for 2 spaces less once you have researched the Aspida. Moon Mission gives it 2 extra passenger seats, and several Synedrion research projects give it extra speed. Its modules:
+
+{| class="wikitable"
+! Module !! Effect
+|-
+| <b>Boreas Purger</b> || In tactical missions, 50% of the Mist on the map dissipates every turn, and there is no automatic +1 Delirium for starting a mission in a Delirium Area.
+|-
+| <b>Proteus Matrix</b> || Operatives gain +10/+30/+30/+50% Stealth and +5/+5/+15/+15 Perception during the first 3 turns of the mission (Tiers 1 to 4).
+|-
+| <b>Panacea Nexus</b> || Operatives heal and recover Stamina (faster at Tier 2). After the Aspida research: Nanotech Resistance (negates the first application of Fire, Acid, Poison or Virus). After the Venom Bolt research: vest effects increased by 50%.
+|}
+
+===Anu Tiamat===
+
+The Tiamat (Anu Blimp) can't carry ground vehicles. Its modules:
+
+{| class="wikitable"
+! Module !! Effect
+|-
+| <b>Sanctum of the Veil</b> || Benefits for characters with at least one mutation, unlocked by research. <b>Ward of Resolve</b>: no WP loss in the Mist. <b>Blessing of Clarity</b>: regain WP in the Mist and reduced sight penalties. <b>Eye of Anu</b>: see through the Mist like Pandorans. <b>Shroud of Paradox</b> (with the Priest research): non-Pandorans that touch Mist become revealed.
+|-
+| <b>Mutog Menagerie</b> || The aircraft can carry and deploy up to 2 Mutogs for 1 space each.
+|-
+| <b>Conservatory of Transmutation</b> || Heals operatives with at least one mutation, Mutoids, Mutogs and Slugs, and recovers their Stamina, faster at higher tiers.
+|-
+| <b>Bioflux Assimilator</b> || Speed through Mist +150/+300/+450/+600 and aircraft maintenance loss reduced by 25/50/75/100% at Tiers 1 to 4.
+|}
+
+===Research that improves modules===
+
+Some research raises a module to its next tier or adds to it. For example:
+*Nanotech: Panacea Nexus begins healing operatives and restoring their Stamina in flight. Nano Healing: it heals and restores Stamina faster.
+*Bionics 2 (New Jericho) and Bionics 3 (Synedrion): Hephaestus Workshop raised to the next tier, with bionics repair costs falling by 33% and 66%.
+*Automated Factories and Centralized AI: Daedalus Overdrive Suite raised to its next and final tier.
+*Advanced Blimp and Advanced Acid Tech: Bioflux Assimilator raised to the next tier.
+
+==Vehicles and ammunition==
+
+Ground vehicle weapons use ammunition, bought at the Marketplace or manufactured, and are not reloaded for free at the end of a mission. Reloading most vehicle weapons costs 3 AP. Vehicles start with some spare magazines (for example, the Scarab carries one Gemini magazine, and the Armadillo three Hailstorm magazines).
+
+*<b>Scarab Ammunition Racks</b>: let the Scarab reload its weapons with the standard reload.
+*<b>Armadillo</b>: the Hailstorm (Gauss turret) holds 48 rounds. The Mephistopheles flamethrower has no Obliterator mode, sets targets ablaze for 50 Fire damage, and is unlocked with New Jericho's fire research (Purification Tech).
+*<b>Aspida</b>: the Themis weapon is unlocked with Synedrion's advanced paralyzing weapons research. The Aspida laser cannons hold 12 shots and use laser batteries.
+*<b>Junker</b>: its weapon ammunition can be bought on the replenish screen at the cheapest Marketplace price. Once the Marketplace has offered the Fullstop or the Screamer module, their ammunition is stocked at every Marketplace rotation.
+
+===Laser weapons===
+
+Laser weapons are reloaded with a <b>LASER BATTERY PACK</b> (6 charges; 40 materials and 10 tech to manufacture). A full reload uses part of a pack:
+
+{| class="wikitable"
+! Weapon !! Max ammo !! Battery charges per reload
+|-
+| Laser Pistol || 10 || 1
+|-
+| Laser Assault Rifle (including the Neon versions) || 36 || 2
+|-
+| Laser PDW || 24 || 2
+|-
+| Laser Sniper Rifle || 9 || 3
+|-
+| Destiny III (Laser Array Pack) || 9 || 3
+|-
+| Aspida laser cannons || 12 || 6
+|}
+
+==Drills==
+
+Drills are special abilities that replace an ability in an operative's personal (third) row of the skill tree. You can only take one once the operative has reached that ability's level, and only if you have a functioning Training Facility. Taking a drill costs 10 SP if the operative had already learned the ability it replaces, or the ability's own cost if not. If the option for Stamina penalties from injuries is on, the operative's Stamina drops to 0. An ability that is required for an acquired drill can't be replaced. Mutoids can't take drills.
+
+Many drills have requirements, such as a class level, a weapon proficiency or a research. The game shows them when you choose a drill.
+
+{| class="wikitable"
+! Drill !! Description
+|-
+| <b>AKSU TRAINING</b> || Wearing the full AKSU armor set doubles its Speed bonus.
+|-
+| <b>BRACED SHOT</b> || Take a carefully aimed shot with a heavy weapon with +100% Accuracy. Requires Heavy Legs Armor/Bionics/Mutation or Tech Legs Armor.
+|-
+| <b>BRUISER</b> || Melee damage increases by +1% for every 2 Strength.
+|-
+| <b>BULLET HELL</b> || For the remainder of the turn, character speed is reduced to 0, can't change nor reload weapon, and after disabling a limb with an ASSAULT RIFLE next attack cost -2 AP.
+|-
+| <b>CAUSTIC JAMMING</b> || Poisoned enemies always fumble their attacks within a Jamming Field.
+|-
+| <b>DRAW FIRE</b> || Activate to become a higher-priority target for enemies until your next turn.
+|-
+| <b>HEAVY CONDITIONING</b> || While wearing a full Heavy Armor set, all armor penalties are halved.
+|-
+| <b>LUCKY SHOT</b> || A SNIPER RIFLE shot that, if it destroys an Explosive Weapon, causes it to explode with twice its normal damage and 50% more range. Explosive Weapons highlighted when aiming at a target. (The Spider Drone Launcher and the Scylla's arms count as Explosive Weapons.)
+|-
+| <b>MARKED WATCH</b> || Mark an enemy: Overwatch triggers only on that target and the shot has +50% Accuracy.
+|-
+| <b>MENTOR PROTOCOL</b> || Mission XP earned goes to the lowest-level squad member not yet given XP by another Mentor. If you earned the most XP in the squad, also add 2 SP to the Common Pool.
+|-
+| <b>NEURAL LINK</b> || Characters affected by Command Overlay gain Remote Control, allowing command of friendly vehicles, turrets, and drones. Requires Remote Control.
+|-
+| <b>ONE-HANDED GRIP</b> || Can use two-handed weapons with a disabled arm at −25% Accuracy.
+|-
+| <b>ORDNANCE RESUPPLY</b> || Instantly reload a vehicle weapon. (Costs 2 AP.)
+|-
+| <b>OVERRIDE</b> || Hack enemy turrets/vehicles to fire, and seize control of enemy Spider Drones.
+|-
+| <b>PACK LOYALTY</b> || Mutogs protected by Mind Ward are immune to Mind Control.
+|-
+| <b>PARTING SHOTS</b> || When below 1 AP, convert any remaining movement into 2 low-accuracy pistol shots.
+|-
+| <b>PINPOINT TOSS</b> || Hand grenades gain +50% Accuracy.
+|-
+| <b>POUNCE PROTOCOL</b> || All Spider Drones controlled by the Faction gain +5 Move.
+|-
+| <b>SHIELDED RIPOSTE</b> || Can Return Fire while the shield is deployed.
+|-
+| <b>SHOCK DISCIPLINE</b> || Daze resistance; effects that would Stun instead reduce your AP by 1 next turn.
+|-
+| <b>SHOCK DROP</b> || After using Jump Jet, the first bash/melee attack deals +150 Shock damage.
+|-
+| <b>SNAP BRACE</b> || Can Deploy Shield for no AP cost.
+|-
+| <b>TOXIC LINK</b> || Poisoned enemies can be Parapsychoed at any distance.
+|-
+| <b>VIRAL PUPPETEER</b> || Enemies with Viral can be Mind-Controlled or Panicked at any range and without line of sight.
+|-
+| <b>VIRULENT GRIP</b> || Maintaining control of Viral targets costs half the usual amount (rounded up).
+|}
+
+==Personnel==
+
+Personnel are the people who work at your bases. They can be assigned to generate additional Research or Manufacturing. Each Research Lab or Manufacturing Plant generates 2 Research or 2 Manufacturing and provides 1 worker slot. Each Personnel assigned to a worker slot generates 2 more, or more if they have an [[#Affinities|Affinity]]. Unassigned Personnel don't consume food.
+
+You start the game with some Personnel, depending on difficulty (2 on Legend, 6 on Rookie). You gain more by resolving [[#Incidents|Incidents]]. By default, you also get free Personnel every 4 days: 3 on Story Mode and Rookie, 2 on Veteran, 1 on Hero and none above. You can change this when you start a new game. You can also dismiss Operatives to add them to the Personnel pool. Some dismissed operatives with the “Just a Grunt” perk, such as Mercenaries, can't be assigned to Research or Manufacturing.
+
+Personnel can also be deployed as regular Level 1 Operatives of the Class of your choosing. Previously dismissed operatives can be redeployed, but you pay 10 Faction SP for each level above 1.
+
+===Training===
+
+If you have a Training Facility, you can train Personnel before deploying them, up to Level 4 (Level 5 for Compute and Occult Personnel, Level 6 for Exploration Personnel). Each Training Facility has 2 training slots. Training costs 10 Faction SP per level and takes 2 days to Level 2, plus 2 days for each further level. Trainees gain +2 Strength, +1 Willpower and +1 Speed per level trained. The New Jericho Training research and the Antediluvian Proto-Civilisation research each make training 25% faster. You can stop training early and get the SP back.
+
+Training Facilities no longer give XP to operatives. Instead, each one adds SP to the common pool every day, depending on difficulty: 6 on Story Mode, 5 on Rookie, 4 on Veteran, 3 on Hero, 2 on Legend and 1 on Etermes. In a Phoenix base defense, a base with a working Training Facility and a working Security Station fields Level 2 security guards.
+
+===Other base changes===
+*Power Generators produce 15 power, and Synedrion's Fusion Cell research adds 5 power to each.
+*Healing and Stamina recovery from several Medical Bays, or from several Living Quarters, at the same base don't stack: only the best one counts.
+*Mutoids cost 500 Mutagens and start at a higher level, with 0 Stamina.
+
+==Base activation and Outposts==
+
+Phoenix bases can no longer be activated remotely. Instead:
+
+*<b>Scans</b>: from any Phoenix base that hasn't been fully activated, you can pay 30 materials and 5 tech for a low-quality scan (each POI in range has a 50% chance of being revealed). You need an aircraft no more than 4000 km from the base. Each further scan, even from a different base, costs 30 materials and 5 tech more.
+*<b>Exploration</b>: when an aircraft reaches a Phoenix base for the first time, you can Explore it. There is a 10% chance (20% in the Mist) that the base is infested, and you have to fight a mission to clear it. Exploring gives you some loot, depending on difficulty.
+
+After exploring, you can:
+#<b>Ransack</b> the base: demolish every facility, including those that can't normally be demolished, for resources.
+#<b>Establish an Outpost</b>: 200 materials, 50 tech and 1 Personnel, takes 24 hours. Outposts provide some repair and healing and can't be attacked, but their facilities don't produce anything, and you can't build or demolish facilities there. When a haven is attacked, an Outpost in range has a 50% chance to raise the chance of detecting a nearby Pandoran Colony.
+#<b>Activate the Base</b>: 400 materials, 100 tech and 4 Personnel, takes 72 hours. Upgrading an Outpost to a Base costs 200 materials, 50 tech and 3 Personnel and takes 48 hours.
+
+You choose which Personnel are posted to the site. Psycho-Sociology Personnel count as 3. Posted Personnel leave the roster and can't normally be recovered. However, ransacking an Outpost destroys it and returns its Personnel as Unassigned.
+
+===New-game economy options===
+When you start a new game with the Aircraft Rework, you can set these options. Defaults by difficulty, from Story Mode to Etermes:
+{| class="wikitable"
+! Option !! Story Mode !! Rookie !! Veteran !! Hero !! Legend !! Etermes
+|-
+| RESOURCES GAINED FROM RANSACKING (share of the demolition value) || 200% || 150% || 100% || 75% || 50% || 25%
+|-
+| LOOT FROM BASES (items per explored base) || 7 || 6 || 5 || 4 || 3 || 2
+|-
+| FREE PERSONNEL EVERY 4 DAYS || 3 || 3 || 2 || 1 || 0 || 0
+|-
+| MANTICORES THAT CAN BE FOUND (damaged, across all base explorations) || 2 || 1 || 1 || 0 || 0 || 0
+|-
+| SCARABS THAT CAN BE FOUND (damaged, across all base explorations) || 2 || 2 || 1 || 1 || 0 || 0
+|}
+
+==Incidents==
+
+Incidents are Geoscape events that take time to resolve. They are the main way to get new Personnel. Every 4 to 6 days, an Incident occurs at a haven you have visited before, and you have 5 days to resolve it. To start it, travel to the haven with an aircraft carrying at least one Operative without the “Just a Grunt” perk.
+
+Each Incident can be resolved two ways: one choice uses a single Approach, the other lets you pick between two. Choose an Operative to lead. On success, the leader gains that Approach's Affinity, or rises a rank in it. Resolution takes 24 hours, minus 2 hours for each Operative aboard (minimum 4 hours, maximum 72 hours), and is faster if the leader already has an Affinity matching the Approach. If you cancel, you can return to the Incident later.
+
+Resolving an Incident gives at least 2 Personnel, among other rewards such as resources, characters and better relations with the faction or the haven leader. If you start it but move the aircraft away before it is done, you get 1 Personnel. If the leader has Rank 2 in an Affinity, one of the Personnel gained has that same Affinity at Rank 1. If the leader has Rank 3, a second Personnel also gains a different, random Affinity at Rank 1.
+
+Besides the faction Incidents, 3 can happen at a haven of any faction: The Vanishing Margin, The Quiet Departure and The Merchant’s Puzzle.
+
+==Affinities==
+
+There are six Affinities: Psycho-Sociology, Exploration, Occult, Biotech, Machinery and Compute. You gain them, and advance their rank, by resolving Incidents. They can also be inherited from a dead operative with an Affinity.
+*There are three ranks. All benefits are multiplied by the rank.
+*Each Affinity gives one Geoscape benefit and one Tactical benefit. Each is chosen from two options every time the Affinity is granted or reaches a new rank, and the choice applies to all characters with that Affinity.
+*Affinity bonuses don't stack: only the highest-ranked specialist's bonus applies.
+*Geoscape benefits apply to the aircraft the character is aboard. Tactical benefits give the character an ability.
+*An Affinity that matches the Approach makes Incident resolution faster (2× at Rank 1, 4× at Rank 2, 6× at Rank 3).
+*Each character can have only one Affinity.
+*Personnel with an Affinity also get Base Duty benefits, which are always active and don't scale with rank.
+
+{| class="wikitable"
+! Affinity !! Geoscape (choose one) !! Tactical (choose one) !! Base duty
+|-
+| <b>Psycho-Sociology</b> || Haven Defense rewards +15% per rank; or all operatives in the aircraft recover 3 Stamina per rank after a mission || Allies recover +2 WP per rank when activating Recovery; or 1 more friendly haven defender per rank in Haven Defense missions || 4 Research or 4 Manufacturing; counts as 3 Personnel for Outposts and Bases
+|-
+| <b>Exploration</b> || Exploration is 1 hour faster per rank; or +15% per rank chance of detecting Pandoran Colonies after an attack || Enemies are 15% per rank more likely to drop loot; or take control of 1 friendly haven defender per rank at mission start, and +1 WP per rank when extracting civilians || 2 Research or 2 Manufacturing; can be trained up to Level 6
+|-
+| <b>Occult</b> || 1 day per rank warning before an attack on a Phoenix base; or 15% per rank less penalty and more buff from flying in the Mist || Reduce TBTV chance by 5% per rank; or, for all allies, the effect of Stamina on Delirium increased by 50% per rank || 4 Research or 4 Manufacturing; can be trained up to Level 5
+|-
+| <b>Biotech</b> || Operatives recover 30 HP per rank after a mission; or haven leaders visited by this character gain +15 Rep per rank toward Phoenix || A Medkit or Virophage Kit gives the target Ignore Pain for 1 turn per rank; or any healing item or ability restores up to 3 WP per rank lost to Delirium (for the mission) || 6 Research (2 Manufacturing)
+|-
+| <b>Machinery</b> || Vehicles recover 150 HP per rank after a mission; or 25% per rank less aircraft maintenance loss || Overdrive: restore 1 AP per rank to a vehicle or an operative with Bionics, who becomes 50% vulnerable to all damage until the end of next turn (1 AP, 3 WP); or any healing item or ability restores up to 4 Armor per rank on each body part || 6 Manufacturing (2 Research)
+|-
+| <b>Compute</b> || Aircraft speed +10% per rank; or 12 hours per rank advance warning of possible attacks on havens || Mounted Driver: ground vehicles with the character inside gain +3 movement and +10% accuracy per rank, and the operative earns the vehicle's mission contribution; or, for all allies, Perception vs Pandorans increased by 1 per rank for every 3 Delirium in the squad, up to +10 per rank || 4 Research or 4 Manufacturing; can be trained up to Level 5
+|}
 =Corrupted Horizons=
 
 *Delirium infection replaces Corruption (see Delirium), 

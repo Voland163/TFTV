@@ -1,7 +1,7 @@
-# Wiki update to TFTV 1.1.4.7 (Hotfix 2 for Patch 26), 2026-12-03 — partial, first session
+# Wiki update to TFTV 1.1.4.7 (Hotfix 2 for Patch 26), 2026-12-03 — partial, second session
 Based on live revision 17683 (2026-02-09T02:48:43Z). Code: tag v.1.1.4.7 (544028dddce7ee847b1fec2f5ed6b6ca4a63d125).
 
-**Status: in progress.** This first session built the full ledger (every release from 1.0 to Hotfix 2 for Patch 26) and rewrote the sections listed under "By section". 139 ledger items are still open (see "Not covered"); the biggest missing piece is the Aircraft Rework (Beta). The page in `wiki/Terror_from_the_Void.wiki` is consistent and can be published as it is, but a later session should finish the open items first.
+**Status: in progress.** The first session built the full ledger (every release from 1.0 to Hotfix 2 for Patch 26) and rewrote the sections listed under "By section". The second session added the Aircraft Rework (Beta) section. 86 ledger items are still open (see "Not covered"). The page in `wiki/Terror_from_the_Void.wiki` is consistent and can be published as it is, but a later session should finish the open items.
 
 **Changelog source:** the Discord bot token was not available in this session, so the changelog items come from the GitHub release notes of Voland163/TFTV, which carry the same patch notes as #announcements. The #open-beta-aircraft-rework design notes were not read.
 
@@ -21,6 +21,7 @@ Based on live revision 17683 (2026-02-09T02:48:43Z). Code: tag v.1.1.4.7 (544028
 - **Pandoran Evolution**: colonies only spawn and stay where a haven or active Phoenix base is in range.
 - **Diplomacy**: new Haven recruitment subsection (4-day recruit roll, Haven Recruits panel).
 - **Phoenix Rising** credits: Spanish, Polish, Traditional Chinese and Korean translators.
+- New section **Aircraft Rework (Beta)** (second session): how to enable it, aircraft modules for every aircraft, vehicle ammunition and laser batteries, all 25 Drills, Personnel and training, base activation and Outposts with the new-game economy options, Incidents, and an Affinities table; beta notes added in Delirium and Air combat.
 
 ## By section
 **Header** — changed: Last update, version, Wiki Pending. Checked against: `Dist/meta.json`.
@@ -41,6 +42,8 @@ Based on live revision 17683 (2026-02-09T02:48:43Z). Code: tag v.1.1.4.7 (544028
 
 **Appendix > Armor > Reworked Vests** — replaced the table. Checked against: `TFTV/TFTVVests.cs`, `TFTV_CharactersItemsFacilities_Localization.csv`, `TFTV_Research_Localization.csv`.
 
+**Aircraft Rework (Beta) (new)** — added after Festering Skies: enabling (new-game prompt, restart, saves remember the mode), Aircraft and modules (basic, Thunderbird, Helios, Tiamat, research that raises tiers), Vehicles and ammunition (vehicle ammo, Scarab racks, Armadillo, Aspida, Junker, laser batteries), Drills (rules and all 25 drills), Personnel (worker slots, sources, training, Training Facility SP, power, healing stacking, Mutoids), Base activation and Outposts (scans, exploration, ransack/outpost/activate, personnel posting, new-game economy options), Incidents, Affinities (table of all benefits). Checked against: `TFTV/TFTVAircraftRework/*`, `TFTV/TFTVBaseRework/*`, `TFTV/TFTVIncidents/*`, `TFTV/TFTVDrills/*`, `TFTV/Vehicles/**`, `TFTV/TFTVLaserWeapons/LaserWeaponsInit.cs`, `TFTV/TFTVNewGameMenu.cs`, `TFTV/TFTVDefsWithConfigDependency.cs`, `TFTV_AircraftRework_Localization.csv`, `TFTV_AbilitiesEffectsStatusesTactical_Localization.csv`, `TFTV_Options_Localization.csv`, `TFTV_Incidents_ANY_Localization.csv`. Also added one-line beta notes in Oneiric Delirium > How to deal with Delirium? (damage bonus only for melee/bash, Mind Crush, Lay Waste; `TFTV/TFTVMeleeDamage.cs:502-504`) and Festering Skies > Air combat.
+
 ## Removed content
 - Goo: "moving through goo without goo immunity has 2x movement cost" — the AP drain for crossing goo is no longer called anywhere (`CheckActorTouchingGoo` in `TFTV/TFTVVoxels.cs` has no caller; the movement-cost patch is commented out), as announced in Patch 20.
 - Acid: "Acid res vest tech unlocked with Acidworm research" — the acid resistance vest research is removed with the vest rework (`TFTV/TFTVVests.cs:943-951`).
@@ -57,22 +60,30 @@ Based on live revision 17683 (2026-02-09T02:48:43Z). Code: tag v.1.1.4.7 (544028
 - **Shock**: Hotfix 1 for Patch 13 says stomper legs +20 and Takedown +50 shock; both lines are commented out in the release (`TFTV/TFTVDefsInjectedOnlyOnce.cs:610-612`). The page does not mention them.
 - **Touched by the Void reinforcements**: Patch 26 says "on Legend and above the extra reinforcement is still a Siren"; the code adds 1 Arthron/Triton on every difficulty, a Myrmidon (or Arthron/Triton) on Hero and above, and a Siren (or fallback) on Legend and above. The page follows the code.
 - **Amplify Pain**: Patch 21 says it moved to the "7th personal perk row"; in the code it is the second faction perk of New Jericho Technicians (`TFTV/BCSettings.cs:262-268`). The page follows the code.
+- **Scarab Ammunition Racks (beta)**: the changelog says reload for 1 AP, side armor and 6 inventory spaces; in the Aircraft Rework the code only gives the racks the standard Reload ability; the extra armor and free reload apply only without the rework (`TFTV/Vehicles/Scarab/AmmunitionRacks.cs:29-44`). The page says the racks give the standard reload.
+- **Training Facility in base defense (beta)**: the changelog says "+2 security personnel level"; the code fields Level 2 security guards when the base has a working Training Facility and Security Station (`TFTV/TFTVBaseDefenseGeoscape.cs:2929-2930`). The page follows the code.
+- **Outpost upgrade (beta)**: the in-game tutorial says activating a base takes 72 hours with the cost reduced by the Outpost's price; the code makes the upgrade 200 materials, 50 tech, 3 Personnel and 48 hours (`TFTV/TFTVBaseRework/BaseActivation.cs:352`, `536-549`). The page follows the code.
+- **Psycho-Sociology haven defense benefit (beta)**: the Affinity summary text says "+50% friendly haven deployment per rank"; the code adds 1 defender per rank (`TFTV/TFTVIncidents/AffinityTacticalEffects.cs:313-318`), as the option text says. The page follows the code.
+- **Vehicle starting ammo (beta)**: the changelog says one extra magazine; the code gives 1 to 3 depending on the weapon (`TFTV/Vehicles/Ammo/VehiclesAmmoMain.cs:157, 377-391, 550`). The page gives examples.
+- **Ordnance Resupply (beta)**: the description says "Instantly reload a vehicle weapon"; the ability costs 2 AP (`TFTV/TFTVDrills/DrillsDefs.cs:1183`). The page quotes the text and adds the cost.
+- **Base exploration time (beta)**: the changelog says exploring takes 4 hours; TFTV does not set the time (it is the site's own exploration time), so the page does not give a duration.
+- **Laser weapons (beta)**: the changelog says max charges are halved; the page gives the code's values (`TFTV/TFTVLaserWeapons/LaserWeaponsInit.cs:85-92`) without comparing them to Vanilla, which was not checked.
 
 ## Verification
 ```
       3  done already
       1  done removed-in-code
-     31  done section
+     84  done section
     155  done skip
       2  done superseded
      50  done vanilla-fix
       9  open question
-    118  open section
+     65  open section
      11  open skip
       1  open superseded
 
 ```
-`ledger_check.py` ends in `RESULT: OK`. Spot check: 30 cited lines read (two samples of 15); one wrong citation found and fixed (cheat options pointed at the any-time options block).
+`ledger_check.py` ends in `RESULT: OK`. Spot check: 30 cited lines read (two samples of 15); one wrong citation found and fixed (cheat options pointed at the any-time options block). Second session: one more sample of 15 (six of them Aircraft Rework lines) read, all citations match.
 
 `wiki_check.py` against the live page: the only new problems are the three images in IMAGES.md (not uploaded yet) and the `<b>` / `<span>` balance lines, which show the same imbalance as the live page (35 unclosed `<b>`, 33 unclosed `<span>`) and are reported only because the totals changed. One heading renamed (Amplify → Command Overlay, anchor kept).
 
@@ -83,9 +94,11 @@ Based on live revision 17683 (2026-02-09T02:48:43Z). Code: tag v.1.1.4.7 (544028
 - Synedrion "about double training facilities" (Patch 23): the code line that sets Synedrion's starting zones is commented out; is this implemented elsewhere?
 - Nanotech Fieldkit "can also be used on vehicles" (Patch 21) and on Mutoids (Patch 24): not confirmed in code yet.
 
+
 ## Not covered
 Open ledger items, by target section (the page's "Wiki Pending" line lists the same topics):
 
+- **Oneiric Delirium (beta)** (1): Sower of Change triggers only on Melee damage (the code change was not found)
 - **Festering Skies** (1): Festering Skies and Behemoth
 - **Human enemies** (5): Human Enemies; Enemies with 1AP multi-shot weapons shoot 2-4 times at once; More names for human enemies and haven recruits, per faction; gang names; Veteran and lower: grenade/heavy/sniper scavengers limited 1 per mission; all difficulties max 2 on map; heavy scavengers delayed; Friendly haven defenders not subject to special enemy class limits
 - **Revenants** (3): Revenants; Revenant Special Resistance: icon, reapplies on player turn; Revenant capture requires containment space
@@ -113,15 +126,8 @@ Open ledger items, by target section (the page's "Wiki Pending" line lists the s
 - **skip: tftv-bugfix** (1): Acid resistance applied twice to global HP
 - **Appendix > Weapons > Turrets** (1): Turret ammo: basic 40 (80), piercing 48 (96), laser 56 (160)
 - **Classes > Technician > Remote Control** (1): Manual Control once per Vehicle/Drone/Turret
-- **Aircraft Rework (Beta) (beta)** (23): NJ Thunderstrike module projectiles from above; Slug benefits from Conservatory of Transmutation; Helios: Aspida cost -2 with Aspida research; +2 seats with Moon Mission Preparation; Ezekiel's Dream reduces vehicle carry cost by 1, cumulative; Blimp can't carry ground vehicles; Training Facilities: no XP, 4 SP per day, +2 security personnel level in base defense, Drills (beta); Mutoids cost 500 Mutagens, LVL5 with 0 Stamina (beta); Ground vehicle weapons use ammo (Marketplace or manufacture), reload 3 AP, one extra mag at start; Scarab ammo racks: reload 1 AP, side armor, 6 inventory spaces; Themis Aspida weapon unlocked with advanced paralyzing weapons; Mephistopheles: no Obliterator mode, 50 fire damage, NJ Fire tech; Aspida Laser Cannons 12 per mag, use a laser battery; Laser weapons: max charges halved; Laser Battery Pack 6 charges; pistol 1, AR/PDW 2, sniper/Destiny 3, Aspida 6; Panacea Nexus / Hephaestus Workshop research reshuffle; Training facilities SP per day by difficulty: 6 Story Mode … 1 Eldritch; Laser Sniper Rifle max ammo 9; Armadillo machinegun ammo 48; Living Quarters and Medical Facilities healing don't stack (beta); Air combat removed; deploy from one aircraft only (except base defense); Behemoth not in the Aircraft Rework; Power Facility 15 power; Synedrion research +5 power (beta new games); No separate beta DLL: new-game prompt starts the Aircraft Rework, game restarts; saves detect mode; Junker ammo bought on replenish screen at cheapest price; Fullstop/Screamer ammo restocks every rotation
-- **Oneiric Delirium (beta)** (2): Delirium only increases Melee/Bash, Mind Crush and Lay Waste damage (beta new games); Sower of Change triggers only on Melee damage (beta)
-- **Aircraft Rework (Beta) > Drills (beta)** (9): Drills: replace any 3rd row ability, 10 SP, Stamina to 0; 24 drills listed; Neural Link drill requires Remote Control; Third row abilities that are requirements for acquired drills can't be replaced; Ordnance Resupply drill: reload selected vehicle weapon for 2 AP; Shock Discipline: lose 1 AP instead of being stunned; Lucky Shot: explosion twice damage, 50% more range; Spider drone launcher explosive tag (Lucky Shot); Braced Shot requirements; Mentor Protocol new text; Snap Brace: deploying shield costs no AP (description fixed)
 - **Pandoran Evolution** (2): Myrmidons nerf kept: advanced types same stats as basic, speed reduced, flight distance increased; Myrmidon deployment costs halved
 - **Exploration** (2): Ambushes give 4 x SP per mission by difficulty (Vanilla 1.3: flat 120); No perception check for looking inside crates
 - **Diplomacy** (3): Synedrion about double training facilities (new games); Recruits generated while training facilities upgrade; Starvation renamed attrition; population loss from lack of food reduced
 - **Injuries, bionics and mutations** (1): Repair kit (repairs vehicle and bionic body parts), after any Bionics research
-- **Aircraft Rework (Beta) > Personnel (beta)** (3): Personnel: research labs/manufacturing 2 points + worker slot (4 per Personnel); starting Personnel by difficulty; deploy as lvl1 or train; dismissed operatives become Personnel; Just a Grunt; periodic Personnel by difficulty; Training: dismissed personnel; choose level up to 4, 10 SP per level; 2 days per level; +2 STR +1 WP +1 SPD; NJ Training and Antediluvian Protocivilization -25%; Unassigned Personnel do not consume food
-- **Aircraft Rework (Beta) > Base activation and Outposts (beta)** (8): Base Activation: no remote activation; scan from inactive base; loot on arrival; Ransack / Outpost (200 mat, 50 tech, 1 Personnel, 24h) / Activate (400 mat, 100 tech, 4 Personnel, 72h); Abandoned base scans: first 30 mat 5 tech, increasing; aircraft within 4000 km; Base exploration: 4 hours, ambush chance 10% / 20% in Mist; Outposts help Pandoran Colony discovery (50% of Uplink); Economy sliders on new game: ransack resources, free personnel, loot items, free Manticores/Scarabs; Ransack 100% demolition value on Veteran; free vehicles by difficulty; Outpost/Base activation personnel picker; posted personnel cannot normally be recovered; Ransacking an Outpost destroys it, personnel return as Unassigned
-- **Aircraft Rework (Beta) > Incidents (beta)** (3): Incidents: every 4-6 days at visited haven, 5 days to resolve, approaches, leader, time 24h - 2 per operative, rewards; Incident recruits inherit leader's Affinity (rank 2: first recruit rank 1; rank 3: second recruit random); Three new faction-agnostic incidents; incident screen rebuilt
-- **Aircraft Rework (Beta) > Affinities (beta)** (6): Affinities: 6, three ranks, geo and tactical benefit each chosen from two, highest rank applies, one per character; Affinity benefit changes (Exploration, Parapsychology, Biotech); Affinity base duty benefits: research/fabrication output per slot by affinity; training caps level 5/6; Psycho-Sociology counts as 3 for activation; Compute Mounted Driver: operative in vehicle gets vehicle's mission contribution; Psycho-Sociology Haven Defense benefit: 1 extra friendly haven defender per rank; Compute haven attack warning 12 hours per rank (was 4)
 - **superseded: Patch 25** (1): Psycho-Sociology second geoscape benefit 3 Stamina per rank

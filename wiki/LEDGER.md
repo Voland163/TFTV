@@ -265,16 +265,16 @@ the page's "Last update" (1.0, 2024-04-26), plus the page's "Wiki Pending" topic
 - [x] Suppression mechanic (option): 6/10/16 projectiles = -0.5/-1/-1.5 AP → Campaign settings [src: TFTV/TFTVConfig.cs:55] [loc: TFTV_Options_Localization.csv:KEY_TFTVSuppression_DESCRIPTION]
 ### Aircraft Rework Beta
 - [x] Salvage drones crates; Conservatory frenzy; Hephaestus acid error → skip: tftv-bugfix
-- [ ] NJ Thunderstrike module projectiles from above → Aircraft Rework (Beta) (beta)
-- [ ] Slug benefits from Conservatory of Transmutation → Aircraft Rework (Beta) (beta)
-- [ ] Helios: Aspida cost -2 with Aspida research; +2 seats with Moon Mission Preparation → Aircraft Rework (Beta) (beta)
-- [ ] Ezekiel's Dream reduces vehicle carry cost by 1, cumulative → Aircraft Rework (Beta) (beta)
-- [ ] Blimp can't carry ground vehicles → Aircraft Rework (Beta) (beta)
-- [ ] Delirium only increases Melee/Bash, Mind Crush and Lay Waste damage (beta new games) → Oneiric Delirium (beta)
+- [x] NJ Thunderstrike module projectiles from above → Aircraft Rework (Beta) > Aircraft and modules [src: TFTV/TFTVAircraftRework/AWOffMapBombardmentAbility.cs:52] [loc: TFTV_AircraftRework_Localization.csv:TFTV_THUNDERBIRD_GROUNDATTACK_MODULE_DESCRIPTION]
+- [x] Slug benefits from Conservatory of Transmutation → Aircraft Rework (Beta) > Aircraft and modules [src: TFTV/TFTVAircraftRework/Healing.cs:121-124]
+- [x] Helios: Aspida cost -2 with Aspida research; +2 seats with Moon Mission Preparation → Aircraft Rework (Beta) > Aircraft and modules [src: TFTV/TFTVAircraftRework/VehiclesAndMutogs.cs:101-104] [src: TFTV/TFTVAircraftRework/PassengerModules.cs:56-59] [loc: TFTV_AircraftRework_Localization.csv:SYN_MOONMISSION_RESEARCHDEF_BENEFITS_AIRCRAFT_REWORK]
+- [x] Ezekiel's Dream reduces vehicle carry cost by 1, cumulative → Aircraft Rework (Beta) > Aircraft and modules [src: TFTV/TFTVAircraftRework/VehiclesAndMutogs.cs:91-99] [loc: TFTV_AircraftRework_Localization.csv:TFTV_VEHICLE_HARNESS_MODULE_DESCRIPTION]
+- [x] Blimp can't carry ground vehicles → Aircraft Rework (Beta) > Aircraft and modules [src: TFTV/TFTVAircraftRework/PassengerModules.cs:183-190]
+- [x] Delirium only increases Melee/Bash, Mind Crush and Lay Waste damage (beta new games) → Oneiric Delirium > How to deal with Delirium? [src: TFTV/TFTVMeleeDamage.cs:502-504] [src: TFTV/TFTVMeleeDamage.cs:538]
 - [ ] Sower of Change triggers only on Melee damage (beta) → Oneiric Delirium (beta)
-- [ ] Training Facilities: no XP, 4 SP per day, +2 security personnel level in base defense, Drills (beta) → Aircraft Rework (Beta) (beta)
-- [ ] Mutoids cost 500 Mutagens, LVL5 with 0 Stamina (beta) → Aircraft Rework (Beta) (beta)
-- [ ] Drills: replace any 3rd row ability, 10 SP, Stamina to 0; 24 drills listed → Aircraft Rework (Beta) > Drills (beta)
+- [x] Training Facilities: no XP, 4 SP per day, +2 security personnel level in base defense, Drills (beta) → Aircraft Rework (Beta) > Personnel [src: TFTV/TFTVDefsWithConfigDependency.cs:123-125] [src: TFTV/TFTVBaseDefenseGeoscape.cs:2929-2930]
+- [x] Mutoids cost 500 Mutagens, LVL5 with 0 Stamina (beta) → Aircraft Rework (Beta) > Personnel [src: TFTV/TFTVDefsWithConfigDependency.cs:127-128] [src: TFTV/TFTVDrills/DrillsHarmony.cs:89-97]
+- [x] Drills: replace any 3rd row ability, 10 SP, Stamina to 0; 24 drills listed → Aircraft Rework (Beta) > Drills [src: TFTV/TFTVDrills/DrillsUI.Patches.cs:61-85] [src: TFTV/TFTVDrills/DrillsUI.cs:9] [src: TFTV/TFTVDrills/DrillSwapUI.cs:382] [src: TFTV/TFTVDrills/DrillsUI.Helpers.cs:348-350] [src: TFTV/TFTVDrills/DrillSwapUI.cs:233-238] [loc: TFTV_AbilitiesEffectsStatusesTactical_Localization.csv:TFTV_DRILLS_UI_STAMINA_WARNING]
 - [x] Hotfix 1: melee Pandorans failing to attack (fire detour fix disabled) → skip: tftv-bugfix
 - [x] Hotfix 1: non-beta players getting new training facilities → skip: tftv-bugfix
 - [x] The duplication bug (Vanilla) → vanilla-fix [src: TFTV/TFTVVanillaFixes/Tactical/InventoryDupeTacticalVanillaFixes.cs:18-28]
@@ -296,8 +296,8 @@ Vanilla 1.3 (Firebird) changes that TFTV keeps; most other vanilla balance chang
 ### Aircraft Rework Beta
 - [x] Neural link on non-humans; missing keys; Barracuda Berths passengers; Argus Array 2500% → skip: tftv-bugfix
 - [x] New drill icons → skip: not-on-wiki
-- [ ] Neural Link drill requires Remote Control → Aircraft Rework (Beta) > Drills (beta)
-- [ ] Third row abilities that are requirements for acquired drills can't be replaced → Aircraft Rework (Beta) > Drills (beta)
+- [x] Neural Link drill requires Remote Control → Aircraft Rework (Beta) > Drills [src: TFTV/TFTVDrills/DrillsUnlock.cs:615-622] [loc: TFTV_AbilitiesEffectsStatusesTactical_Localization.csv:TFTV_DRILL_neurallink_DESC]
+- [x] Third row abilities that are requirements for acquired drills can't be replaced → Aircraft Rework (Beta) > Drills [loc: TFTV_AbilitiesEffectsStatusesTactical_Localization.csv:TFTV_DRILLS_UI_CANNOT_REPLACE_ACQUIRED]
 - [x] Hotfix 1-2: VO error; too few Ambushes; Technician repair; ancient sites missions; Priest armor; Mephistopheles; decimals; red icons; module Stamina; goo launcher error → skip: tftv-bugfix
 - [x] Hotfix 2 beta: Aimed Burst after Bullet Hell; Adaptive Resistance Bazaar modules; stunned Return Fire → skip: tftv-bugfix
 
@@ -327,18 +327,18 @@ Vanilla 1.3 (Firebird) changes that TFTV keeps; most other vanilla balance chang
 - [x] ETERMES renamed ELDRITCH → Campaign settings [src: TFTV/TFTVDefsInjectedOnlyOnce.cs:2081] [loc: TFTV_Options_Localization.csv:TFTV_DIFFICULTY_ETERMES_TITLE] [src: TFTV/TFTVNewGameMenu.cs:95-97]
 ### Aircraft Rework Beta
 - [x] Neural Link Remote Control removal/hue; drill SP loss; Osiris Drawfire; Shockdrop; Blimp vehicles; Shock Discipline; lvl2 guards; aircraft tab; speed update; Bullet Hell; cold save; Scavenger drones; Draw fire; Helios stealth 3 turns → skip: tftv-bugfix
-- [ ] Ground vehicle weapons use ammo (Marketplace or manufacture), reload 3 AP, one extra mag at start → Aircraft Rework (Beta) (beta)
-- [ ] Ordnance Resupply drill: reload selected vehicle weapon for 2 AP → Aircraft Rework (Beta) > Drills (beta)
-- [ ] Scarab ammo racks: reload 1 AP, side armor, 6 inventory spaces → Aircraft Rework (Beta) (beta)
-- [ ] Themis Aspida weapon unlocked with advanced paralyzing weapons → Aircraft Rework (Beta) (beta)
-- [ ] Mephistopheles: no Obliterator mode, 50 fire damage, NJ Fire tech → Aircraft Rework (Beta) (beta)
-- [ ] Aspida Laser Cannons 12 per mag, use a laser battery → Aircraft Rework (Beta) (beta)
-- [ ] Laser weapons: max charges halved; Laser Battery Pack 6 charges; pistol 1, AR/PDW 2, sniper/Destiny 3, Aspida 6 → Aircraft Rework (Beta) (beta)
+- [x] Ground vehicle weapons use ammo (Marketplace or manufacture), reload 3 AP, one extra mag at start → Aircraft Rework (Beta) > Vehicles and ammunition [src: TFTV/Vehicles/Ammo/VehiclesAmmoMain.cs:75-83] [src: TFTV/Vehicles/Ammo/VehiclesAmmoMain.cs:143-157] [src: TFTV/Vehicles/Ammo/VehiclesAmmoMain.cs:539-550]
+- [x] Ordnance Resupply drill: reload selected vehicle weapon for 2 AP → Aircraft Rework (Beta) > Drills [src: TFTV/TFTVDrills/DrillsDefs.cs:1183] [loc: TFTV_AbilitiesEffectsStatusesTactical_Localization.csv:TFTV_DRILL_ordnanceresupply_DESC]
+- [x] Scarab ammo racks: reload 1 AP, side armor, 6 inventory spaces → Aircraft Rework (Beta) > Vehicles and ammunition [src: TFTV/Vehicles/Scarab/AmmunitionRacks.cs:29-35]
+- [x] Themis Aspida weapon unlocked with advanced paralyzing weapons → Aircraft Rework (Beta) > Vehicles and ammunition [src: TFTV/Vehicles/Ammo/VehiclesAmmoMain.cs:227-243]
+- [x] Mephistopheles: no Obliterator mode, 50 fire damage, NJ Fire tech → Aircraft Rework (Beta) > Vehicles and ammunition [src: TFTV/Vehicles/Armadillo/Mephistopheles.cs:42-72] [src: TFTV/Vehicles/Ammo/VehiclesAmmoMain.cs:552-567]
+- [x] Aspida Laser Cannons 12 per mag, use a laser battery → Aircraft Rework (Beta) > Vehicles and ammunition [src: TFTV/TFTVLaserWeapons/LaserWeaponsInit.cs:92] [src: TFTV/TFTVLaserWeapons/LaserWeaponsInit.cs:124-125]
+- [x] Laser weapons: max charges halved; Laser Battery Pack 6 charges; pistol 1, AR/PDW 2, sniper/Destiny 3, Aspida 6 → Aircraft Rework (Beta) > Vehicles and ammunition [src: TFTV/TFTVLaserWeapons/LaserWeaponsInit.cs:85-92] [src: TFTV/TFTVLaserWeapons/LaserWeaponsInit.cs:114-125] [src: TFTV/TFTVLaserWeapons/LaserWeaponsInit.cs:248-253] [loc: TFTV_CharactersItemsFacilities_Localization.csv:TFTV_LASER_BATTERY_NAME]
 - [x] Module tooltips; tactical module tooltip → skip: not-on-wiki
-- [ ] Panacea Nexus / Hephaestus Workshop research reshuffle → Aircraft Rework (Beta) (beta)
-- [ ] Training facilities SP per day by difficulty: 6 Story Mode … 1 Eldritch → Aircraft Rework (Beta) (beta)
-- [ ] Shock Discipline: lose 1 AP instead of being stunned → Aircraft Rework (Beta) > Drills (beta)
-- [ ] Lucky Shot: explosion twice damage, 50% more range → Aircraft Rework (Beta) > Drills (beta)
+- [x] Panacea Nexus / Hephaestus Workshop research reshuffle → Aircraft Rework (Beta) > Aircraft and modules [loc: TFTV_AircraftRework_Localization.csv:SYN_NANOTECH_RESEARCHDEF_BENEFITS_AIRCRAFT_REWORK] [loc: TFTV_AircraftRework_Localization.csv:NJ_BIONICS2_RESEARCHDEF_BENEFITS_AIRCRAFT_REWORK] [loc: TFTV_AircraftRework_Localization.csv:SYN_BIONICS3_RESEARCHDEF_BENEFITS_AIRCRAFT_REWORK]
+- [x] Training facilities SP per day by difficulty: 6 Story Mode … 1 Eldritch → Aircraft Rework (Beta) > Personnel [src: TFTV/TFTVDrills/DrillsHarmony.cs:58-66]
+- [x] Shock Discipline: lose 1 AP instead of being stunned → Aircraft Rework (Beta) > Drills [loc: TFTV_AbilitiesEffectsStatusesTactical_Localization.csv:TFTV_DRILL_shockdiscipline_DESC]
+- [x] Lucky Shot: explosion twice damage, 50% more range → Aircraft Rework (Beta) > Drills [loc: TFTV_AbilitiesEffectsStatusesTactical_Localization.csv:TFTV_DRILL_explosiveshot_DESC]
 
 ## 2026-05-08 Patch 24 (v1.1.4.2; GitHub title says "PATCH 22")
 - [x] Extra MFed guard in second phase; aircraft order on load; haven recruits during upgrade; extra XP/SP from Secondary Objectives; vests upgrading; Osiris always; Archaeology lab after Time Vault; purge containment; Guardian head softlock → skip: tftv-bugfix
@@ -353,17 +353,17 @@ Vanilla 1.3 (Firebird) changes that TFTV keeps; most other vanilla balance chang
 - [x] Aircraft Rework Beta Tutorial Panels option (on by default) → Campaign settings [src: TFTV/TFTVConfig.cs:57] [loc: TFTV_Options_Localization.csv:KEY_ShowBaseReworkHints_DESCRIPTION]
 ### Aircraft Rework Beta
 - [x] Junker free reload; Thunderbird module removal; Laser Sniper 2 charges; Overdrive error; Junker replenish; Helios Mist Repeller; Helios base defense turns; single vehicle warning; Shock Discipline 2AP → skip: tftv-bugfix
-- [ ] Laser Sniper Rifle max ammo 9 → Aircraft Rework (Beta) (beta)
-- [ ] Armadillo machinegun ammo 48 → Aircraft Rework (Beta) (beta)
-- [ ] Spider drone launcher explosive tag (Lucky Shot) → Aircraft Rework (Beta) > Drills (beta)
+- [x] Laser Sniper Rifle max ammo 9 → Aircraft Rework (Beta) > Vehicles and ammunition [src: TFTV/TFTVLaserWeapons/LaserWeaponsInit.cs:88]
+- [x] Armadillo machinegun ammo 48 → Aircraft Rework (Beta) > Vehicles and ammunition [src: TFTV/Vehicles/Armadillo/GaussTurret.cs:21-26]
+- [x] Spider drone launcher explosive tag (Lucky Shot) → Aircraft Rework (Beta) > Drills [src: TFTV/TFTVDrills/DrillsDefs.cs:519-532]
 - [x] Scan ability removed from site context menu → skip: not-on-wiki
-- [ ] Personnel: research labs/manufacturing 2 points + worker slot (4 per Personnel); starting Personnel by difficulty; deploy as lvl1 or train; dismissed operatives become Personnel; Just a Grunt; periodic Personnel by difficulty → Aircraft Rework (Beta) > Personnel (beta)
-- [ ] Base Activation: no remote activation; scan from inactive base; loot on arrival; Ransack / Outpost (200 mat, 50 tech, 1 Personnel, 24h) / Activate (400 mat, 100 tech, 4 Personnel, 72h) → Aircraft Rework (Beta) > Base activation and Outposts (beta)
-- [ ] Living Quarters and Medical Facilities healing don't stack (beta) → Aircraft Rework (Beta) (beta)
-- [ ] Incidents: every 4-6 days at visited haven, 5 days to resolve, approaches, leader, time 24h - 2 per operative, rewards → Aircraft Rework (Beta) > Incidents (beta)
-- [ ] Affinities: 6, three ranks, geo and tactical benefit each chosen from two, highest rank applies, one per character → Aircraft Rework (Beta) > Affinities (beta)
-- [ ] Air combat removed; deploy from one aircraft only (except base defense) → Aircraft Rework (Beta) (beta)
-- [ ] Behemoth not in the Aircraft Rework → Aircraft Rework (Beta) (beta)
+- [x] Personnel: research labs/manufacturing 2 points + worker slot (4 per Personnel); starting Personnel by difficulty; deploy as lvl1 or train; dismissed operatives become Personnel; Just a Grunt; periodic Personnel by difficulty → Aircraft Rework (Beta) > Personnel [src: TFTV/TFTVBaseRework/ResearchAndManufacturing.cs:22-24] [src: TFTV/TFTVBaseRework/Workers.cs:213] [loc: TFTV_AircraftRework_Localization.csv:TUTORIAL_PERSONNEL_TEXT0] [loc: TFTV_AircraftRework_Localization.csv:TUTORIAL_PERSONNEL_TEXT1] [loc: TFTV_Options_Localization.csv:KEY_PersonnelInfluxLevel_DESCRIPTION]
+- [x] Base Activation: no remote activation; scan from inactive base; loot on arrival; Ransack / Outpost (200 mat, 50 tech, 1 Personnel, 24h) / Activate (400 mat, 100 tech, 4 Personnel, 72h) → Aircraft Rework (Beta) > Base activation and Outposts [src: TFTV/TFTVBaseRework/BaseActivation.cs:244-254] [src: TFTV/TFTVBaseRework/BaseActivation.cs:426-436] [src: TFTV/TFTVBaseRework/BaseActivation.cs:536-549] [loc: TFTV_AircraftRework_Localization.csv:TUTORIAL_ADDITIONAL_BASES_TEXT0]
+- [x] Living Quarters and Medical Facilities healing don't stack (beta) → Aircraft Rework (Beta) > Personnel [src: TFTV/TFTVBaseRework/LivingQuarters.cs:113-129]
+- [x] Incidents: every 4-6 days at visited haven, 5 days to resolve, approaches, leader, time 24h - 2 per operative, rewards → Aircraft Rework (Beta) > Incidents [src: TFTV/TFTVIncidents/Roll.cs:23-24] [src: TFTV/TFTVIncidents/Roll.cs:99] [src: TFTV/TFTVIncidents/Resolution.cs:169-172] [loc: TFTV_AircraftRework_Localization.csv:TUTORIAL_INCIDENTS_TEXT0] [loc: TFTV_AircraftRework_Localization.csv:TUTORIAL_INCIDENTS_TEXT1]
+- [x] Affinities: 6, three ranks, geo and tactical benefit each chosen from two, highest rank applies, one per character → Aircraft Rework (Beta) > Affinities [loc: TFTV_AircraftRework_Localization.csv:TUTORIAL_AFFINITIES_TEXT0]
+- [x] Air combat removed; deploy from one aircraft only (except base defense) → Aircraft Rework (Beta) [src: TFTV/TFTVAircraftRework/AircraftReworkRemovingFS.cs:28-33] [src: TFTV/TFTVAircraftRework/AircraftReworkMissionDeployment.cs:207-224]
+- [x] Behemoth not in the Aircraft Rework → Aircraft Rework (Beta) [src: TFTV/TFTVAircraftRework/AircraftReworkRemovingFS.cs:28-33]
 - [x] Design notes, plans, timeline, FAQ → skip: not-on-wiki
 
 ## 2026-06-24 Patch 25 (v1.1.4.3) and Hotfix 1 (v1.1.4.4)
@@ -376,19 +376,19 @@ Vanilla 1.3 (Firebird) changes that TFTV keeps; most other vanilla balance chang
 - [x] Hotfix 1: final missions; agenda; Fullstop error; infestation briefing → skip: tftv-bugfix
 ### Aircraft Rework Beta
 - [x] Junker reload; Outposts attacked; operatives during Incident; Living Quarters full; Outpost facilities; hostile haven defenders; vehicle ammo + button; duped new game options → skip: tftv-bugfix
-- [ ] Abandoned base scans: first 30 mat 5 tech, increasing; aircraft within 4000 km → Aircraft Rework (Beta) > Base activation and Outposts (beta)
-- [ ] Base exploration: 4 hours, ambush chance 10% / 20% in Mist → Aircraft Rework (Beta) > Base activation and Outposts (beta)
-- [ ] Outposts help Pandoran Colony discovery (50% of Uplink) → Aircraft Rework (Beta) > Base activation and Outposts (beta)
-- [ ] Economy sliders on new game: ransack resources, free personnel, loot items, free Manticores/Scarabs → Aircraft Rework (Beta) > Base activation and Outposts (beta)
-- [ ] Ransack 100% demolition value on Veteran; free vehicles by difficulty → Aircraft Rework (Beta) > Base activation and Outposts (beta)
-- [ ] Affinity benefit changes (Exploration, Parapsychology, Biotech) → Aircraft Rework (Beta) > Affinities (beta)
-- [ ] Braced Shot requirements; Mentor Protocol new text → Aircraft Rework (Beta) > Drills (beta)
-- [ ] Power Facility 15 power; Synedrion research +5 power (beta new games) → Aircraft Rework (Beta) (beta)
-- [ ] Training: dismissed personnel; choose level up to 4, 10 SP per level; 2 days per level; +2 STR +1 WP +1 SPD; NJ Training and Antediluvian Protocivilization -25% → Aircraft Rework (Beta) > Personnel (beta)
+- [x] Abandoned base scans: first 30 mat 5 tech, increasing; aircraft within 4000 km → Aircraft Rework (Beta) > Base activation and Outposts [src: TFTV/TFTVBaseRework/BaseLowQualityScanning.cs:16-18]
+- [x] Base exploration: 4 hours, ambush chance 10% / 20% in Mist → Aircraft Rework (Beta) > Base activation and Outposts [src: TFTV/TFTVBaseRework/BaseExploration.cs:27] [src: TFTV/TFTVBaseRework/BaseExploration.cs:187-191]
+- [x] Outposts help Pandoran Colony discovery (50% of Uplink) → Aircraft Rework (Beta) > Base activation and Outposts [src: TFTV/TFTVAircraftRework/AircraftReworkGeoscape.Scanning.cs:855-859]
+- [x] Economy sliders on new game: ransack resources, free personnel, loot items, free Manticores/Scarabs → Aircraft Rework (Beta) > Base activation and Outposts [src: TFTV/TFTVNewGameMenu.cs:1237-1243] [loc: TFTV_Options_Localization.csv:KEY_InitialLootLevel_DESCRIPTION] [loc: TFTV_Options_Localization.csv:KEY_InitialManticoreLimit_DESCRIPTION]
+- [x] Ransack 100% demolition value on Veteran; free vehicles by difficulty → Aircraft Rework (Beta) > Base activation and Outposts [src: TFTV/TFTVNewGameMenu.cs:315-327] [src: TFTV/TFTVNewGameMenu.cs:337-372] [loc: TFTV_Options_Localization.csv:KEY_RansackResources_DESCRIPTION]
+- [x] Affinity benefit changes (Exploration, Parapsychology, Biotech) → Aircraft Rework (Beta) > Affinities [loc: TFTV_AircraftRework_Localization.csv:KEY_AFFINITY_EXPLORATION_ALL_BENEFITS] [loc: TFTV_AircraftRework_Localization.csv:KEY_AFFINITY_OCCULT_ALL_BENEFITS] [loc: TFTV_AircraftRework_Localization.csv:KEY_AFFINITY_BIOTECH_ALL_BENEFITS] [src: TFTV/TFTVIncidents/Affinities.cs:302]
+- [x] Braced Shot requirements; Mentor Protocol new text → Aircraft Rework (Beta) > Drills [src: TFTV/TFTVDrills/DrillsDefs.cs:348-359] [loc: TFTV_AbilitiesEffectsStatusesTactical_Localization.csv:TFTV_DRILL_heavysharpshot_DESC] [loc: TFTV_AbilitiesEffectsStatusesTactical_Localization.csv:TFTV_DRILL_mentorprotocol_DESC]
+- [x] Power Facility 15 power; Synedrion research +5 power (beta new games) → Aircraft Rework (Beta) > Personnel [src: TFTV/TFTVDefsWithConfigDependency.cs:1545-1547]
+- [x] Training: dismissed personnel; choose level up to 4, 10 SP per level; 2 days per level; +2 STR +1 WP +1 SPD; NJ Training and Antediluvian Protocivilization -25% → Aircraft Rework (Beta) > Personnel [src: TFTV/TFTVBaseRework/TrainingFacilityRework.cs:25-48]
 
 ## 2026-09-27 Patch 26 (v1.1.4.5)
 - [ ] Korean localization by Udaruda (separate Workshop items) → Introduction > Phoenix Rising
-- [ ] No separate beta DLL: new-game prompt starts the Aircraft Rework, game restarts; saves detect mode → Aircraft Rework (Beta) (beta)
+- [x] No separate beta DLL: new-game prompt starts the Aircraft Rework, game restarts; saves detect mode → Aircraft Rework (Beta) [loc: TFTV_Options_Localization.csv:TFTV_AIRCRAFT_REWORK_NEW_GAME_PROMPT] [loc: TFTV_Options_Localization.csv:TFTV_AIRCRAFT_REWORK_SAVE_NEEDS_ON]
 - [x] Revenant research trigger; item duplication on unequip (new Vanilla); Geoscape breaking with unique haven buildings; Close Quarters vs melee; paralyzed panicked units; suppression with stun; melee markers; Fast Entry; AI evaluation errors; agenda; Mercenary augment screen; detection circles; infestation hint; base defense widget; recruit names; deployment sun; beta texts; controller; achievements; Cyclops resistance; Failsafe Protocol; mindfragged guards; purge prompt; under-attack warning; Scylla error; capture carry-over; capture objectives; capture widget; interception rewards; Marketplace restock; Citadel crate farming; diplomatic penalties; Rookie VO2; difficulty carry-over; Pure events; TBTV roll 37; VO reroll; log entry; Hoplite beams; Rookie/Eldritch protection vs melee; Revenant tiers and descriptions; Osiris; gang leader ranks; Crabman AI; special enemies caps; enemy burst changing weapon AP; harvest screen; music; briefing skip; Alistair question; final mission consoles; base layouts; goo research; Missionary centers; tooltips; power warning; log chasing; Haven Recruits SP cost; secondary objectives; anniversary bionics; legacy vests stack; save growth; refugee count; rare errors; destroyed bases before 1.30.3 → skip: tftv-bugfix
 - [x] Equip loadout doing nothing with 2+ copies of an item (Vanilla) → vanilla-fix [src: TFTV/TFTVVanillaFixes/Geoscape/TemporaryGeoscapeVanillaFixes.cs:145-155]
 - [x] Bases/Personnel/Air Force bar unclickable after backing out of infiltration deployment (Vanilla) → vanilla-fix [src: TFTV/TFTVVanillaFixes/Geoscape/UIGeoscapeVanillaFixes.cs:192-200]
@@ -413,17 +413,17 @@ Vanilla 1.3 (Firebird) changes that TFTV keeps; most other vanilla balance chang
 - [x] TBTV reinforcements Arthrons or Tritons at random; Siren on Legend and above → Oneiric Delirium > Touched by the Void [src: TFTV/TFTVTouchedByTheVoid.cs:859-870] [src: TFTV/TFTVTouchedByTheVoid.cs:871-899] [src: TFTV/TFTVTouchedByTheVoid.cs:915-930] [src: TFTV/TFTVSpecialDifficulties.cs:268-280]
 ### Aircraft Rework Beta
 - [x] Phoenix Shield animation; Draw Fire through MC; Bullet Hell free attacks; drill indicator; Override permanent control; final missions path; training; controller; Junker reload; Just a Grunt for activation; module fixes (Argus, Hephaestus, Proteus); tutorial panels; empty aircraft error; Capture Drones loot; Bioflux; old saves; Conservatory label; Outpost free; training stats; affinity choices carrying over; starving haven incident; Overdrive vs melee; Junker partial ammo; laser battery fixes; drill tooltips; hints toggle → skip: tftv-bugfix
-- [ ] Snap Brace: deploying shield costs no AP (description fixed) → Aircraft Rework (Beta) > Drills (beta)
-- [ ] Affinity base duty benefits: research/fabrication output per slot by affinity; training caps level 5/6; Psycho-Sociology counts as 3 for activation → Aircraft Rework (Beta) > Affinities (beta)
-- [ ] Compute Mounted Driver: operative in vehicle gets vehicle's mission contribution → Aircraft Rework (Beta) > Affinities (beta)
-- [ ] Incident recruits inherit leader's Affinity (rank 2: first recruit rank 1; rank 3: second recruit random) → Aircraft Rework (Beta) > Incidents (beta)
-- [ ] Outpost/Base activation personnel picker; posted personnel cannot normally be recovered → Aircraft Rework (Beta) > Base activation and Outposts (beta)
+- [x] Snap Brace: deploying shield costs no AP (description fixed) → Aircraft Rework (Beta) > Drills [loc: TFTV_AbilitiesEffectsStatusesTactical_Localization.csv:TFTV_DRILL_snapbrace_DESC] [src: TFTV/TFTVDrills/DrillsDefs.cs:1859]
+- [x] Affinity base duty benefits: research/fabrication output per slot by affinity; training caps level 5/6; Psycho-Sociology counts as 3 for activation → Aircraft Rework (Beta) > Affinities [src: TFTV/TFTVBaseRework/ResearchAndManufacturing.cs:22-24] [src: TFTV/TFTVBaseRework/TrainingFacilityRework.cs:47-48] [src: TFTV/TFTVBaseRework/Data.cs:435]
+- [x] Compute Mounted Driver: operative in vehicle gets vehicle's mission contribution → Aircraft Rework (Beta) > Affinities [src: TFTV/TFTVExperienceDistribution.cs:173-178] [loc: TFTV_GeoUIElements_Localization.csv:KEY_TFTV_MOUNTED_DRIVER_DESC]
+- [x] Incident recruits inherit leader's Affinity (rank 2: first recruit rank 1; rank 3: second recruit random) → Aircraft Rework (Beta) > Incidents [loc: TFTV_AircraftRework_Localization.csv:TUTORIAL_PERSONNEL_TEXT1]
+- [x] Outpost/Base activation personnel picker; posted personnel cannot normally be recovered → Aircraft Rework (Beta) > Base activation and Outposts [loc: TFTV_AircraftRework_Localization.csv:KEY_BASE_PERSONNEL_SELECT_WARNING] [src: TFTV/TFTVBaseRework/BaseActivation.cs:362-375]
 - [x] Affinity badge on assignments screen; tooltips corrected; assignment screen rebuilt; affinity icon colour → skip: not-on-wiki
-- [ ] Unassigned Personnel do not consume food → Aircraft Rework (Beta) > Personnel (beta)
+- [x] Unassigned Personnel do not consume food → Aircraft Rework (Beta) > Personnel [src: TFTV/TFTVBaseRework/FoodAndLivingSpacePolicy.cs:107-119] [src: TFTV/TFTVBaseRework/Data.cs:595-599]
 - [ ] Psycho-Sociology second geoscape benefit 3 Stamina per rank → superseded: Patch 25
-- [ ] Three new faction-agnostic incidents; incident screen rebuilt → Aircraft Rework (Beta) > Incidents (beta)
+- [x] Three new faction-agnostic incidents; incident screen rebuilt → Aircraft Rework (Beta) > Incidents [loc: TFTV_Incidents_ANY_Localization.csv:TFTV_INCIDENT_45_TITLE_ANY] [loc: TFTV_Incidents_ANY_Localization.csv:TFTV_INCIDENT_46_TITLE_ANY] [loc: TFTV_Incidents_ANY_Localization.csv:TFTV_INCIDENT_47_TITLE_ANY]
 - [x] Aircraft rework texts audited; 12 loading tips; research backgrounds → skip: not-on-wiki
-- [ ] Junker ammo bought on replenish screen at cheapest price; Fullstop/Screamer ammo restocks every rotation → Aircraft Rework (Beta) (beta)
+- [x] Junker ammo bought on replenish screen at cheapest price; Fullstop/Screamer ammo restocks every rotation → Aircraft Rework (Beta) > Vehicles and ammunition [src: TFTV/Vehicles/Ammo/MissionEndReplenish.cs:402-425] [src: TFTV/TFTVMarketplace/TFTVMarketPlaceGenerateOffers.cs:410-413] [src: TFTV/TFTVMarketplace/TFTVMarketPlaceGenerateOffers.cs:642-665]
 
 ## 2026-10-01 Hotfix 1 for Patch 26 (v1.1.4.6)
 - [x] Missing text on main branch; errors in battle summary; last base lost error → skip: tftv-bugfix
@@ -431,8 +431,8 @@ Vanilla 1.3 (Firebird) changes that TFTV keeps; most other vanilla balance chang
 - [x] Units panicking after acting during own faction's turn losing two turns (Vanilla) → vanilla-fix [src: TFTV/TFTVVanillaFixes/Tactical/PanicTacticalVanillaFixes.cs:25-35]
 ### Aircraft Rework Beta
 - [x] Incident selection on regular events; Snap Brace first turn; personnel as base defenders; personnel as security; defeat screen → skip: tftv-bugfix
-- [ ] Ransacking an Outpost destroys it, personnel return as Unassigned → Aircraft Rework (Beta) > Base activation and Outposts (beta)
-- [ ] Psycho-Sociology Haven Defense benefit: 1 extra friendly haven defender per rank → Aircraft Rework (Beta) > Affinities (beta)
+- [x] Ransacking an Outpost destroys it, personnel return as Unassigned → Aircraft Rework (Beta) > Base activation and Outposts [src: TFTV/TFTVBaseRework/BaseRansack.cs:150] [src: TFTV/TFTVBaseRework/Data.cs:650-655]
+- [x] Psycho-Sociology Haven Defense benefit: 1 extra friendly haven defender per rank → Aircraft Rework (Beta) > Affinities [src: TFTV/TFTVIncidents/AffinityTacticalEffects.cs:313-318] [loc: TFTV_AircraftRework_Localization.csv:KEY_AFFINITY_TAC_DESC_PSYCHO_SOCIOLOGY_OPTION_2]
 
 ## 2026-10-09 Hotfix 2 for Patch 26 (v1.1.4.7)
 - [x] Choose Deployment Positions option (off by default): deployment phase, reserve, base defense zones, not in tutorial or when loading → Campaign settings > Choose Deployment Positions [src: TFTV/TFTVConfig.cs:58] [src: TFTV/TFTVPlayerDeploymentPhase.cs:144-149] [src: TFTV/TFTVPlayerDeploymentPhase.cs:76-79] [src: TFTV/TFTVPlayerDeploymentPhase.cs:119-123] [loc: TFTV_Options_Localization.csv:KEY_PlayerDeploymentPhase_DESCRIPTION]
@@ -443,7 +443,7 @@ Vanilla 1.3 (Firebird) changes that TFTV keeps; most other vanilla balance chang
 - [x] Agenda swapping; shield retracting on load; shield in hand; delirium pop-up lag; Purgatory fire tiles; allied AI attacking paralysed Pandorans; missing name key; acid on leg armor in other languages → skip: tftv-bugfix
 - [x] Some tactical saves failing to load, e.g. Scylla with Mist Launcher (Vanilla) → vanilla-fix [src: TFTV/TFTVVanillaFixes/Tactical/ShootOriginsTacticalVanillaFixes.cs:25-35]
 ### Aircraft Rework Beta
-- [ ] Compute haven attack warning 12 hours per rank (was 4) → Aircraft Rework (Beta) > Affinities (beta)
+- [x] Compute haven attack warning 12 hours per rank (was 4) → Aircraft Rework (Beta) > Affinities [src: TFTV/TFTVIncidents/AffinityGeoscapeEffects.cs:573] [loc: TFTV_AircraftRework_Localization.csv:KEY_AFFINITY_COMPUTE_ALL_BENEFITS]
 - [x] Aircraft bar modules; controller incident fixes; training shortening; Snap Brace AP display; training saves; replenish list; training stat caps; warning markers; black box; haven defenders vehicles → skip: tftv-bugfix
 
 ## Found in code — Other changes
