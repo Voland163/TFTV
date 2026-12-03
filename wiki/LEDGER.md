@@ -10,7 +10,7 @@ the page's "Last update" (1.0, 2024-04-26), plus the page's "Wiki Pending" topic
 - [x] Human Enemies → Human enemies [src: TFTV/TFTVHumanEnemies.cs:722-740] [src: TFTV/TFTVHumanEnemies.cs:400] [src: TFTV/TFTVHumanEnemies.cs:445-500] [src: TFTV/TFTVHumanEnemiesNames.cs:847-877] [loc: TFTV_AbilitiesEffectsStatusesTactical_Localization.csv:KEY_HUMAN_ENEMIES_SIGHTED] [loc: TFTV_AbilitiesEffectsStatusesTactical_Localization.csv:HUMAN_ENEMIES_KEY_TIER_1] [loc: TFTV_AbilitiesEffectsStatusesTactical_Localization.csv:TFTV_HUMAN_ENEMIES_TARGETING_TEXT]
 - [x] Revenants → Revenants [src: TFTV/TFTVRevenant.cs:1498-1500] [src: TFTV/TFTVRevenant.cs:677] [src: TFTV/TFTVRevenant.cs:1844-1845] [src: TFTV/TFTVRevenant.cs:1902-1904] [src: TFTV/TFTVRevenant.cs:1543-1570] [src: TFTV/TFTVRevenant.cs:1740-1754] [src: TFTV/TFTVRevenant.cs:727-736] [src: TFTV/TFTVRevenant.cs:1233-1278] [src: TFTV/TFTVRevenant.cs:1314] [loc: TFTV_AbilitiesEffectsStatusesTactical_Localization.csv:KEY_REVENANT_DESCRIPTION_ASSAULT] [loc: TFTV_AbilitiesEffectsStatusesTactical_Localization.csv:KEY_REVENANT_RESISTANCE3] [src: TFTV/TFTVRevenant.cs:2773-2789]
 - [ ] Special starts → Campaign settings
-- [ ] TBTV (Touched by the Void) → Oneiric Delirium > Touched by the Void
+- [x] TBTV (Touched by the Void) → Oneiric Delirium > Touched by the Void [src: TFTV/TFTVTouchedByTheVoid.cs:544-579] [loc: TFTV_AbilitiesEffectsStatusesTactical_Localization.csv:TFTV_TBTV_CHANCES_DESC] [loc: TFTV_AbilitiesEffectsStatusesTactical_Localization.csv:TFTV_TBTV_CHANCES_ACHERONS]
 - [ ] LotA Rework → Legacy of the Ancients
 
 ## 2024-05-07 Patch 1 (v1.1.0.1)
@@ -149,7 +149,7 @@ the page's "Last update" (1.0, 2024-04-26), plus the page's "Wiki Pending" topic
 - [x] Hotfix 1 localization and security station fixes → skip: tftv-bugfix
 
 ## 2024-12-10 Patch 12 (v1.1.1.6) and Hotfixes 1-3 (v1.1.1.7-v1.1.1.9)
-- [ ] Umbra spawning when host killed by fire (Vanilla): no Umbra while host has fire status → Oneiric Delirium > Touched by the Void > Umbra
+- [x] Umbra spawning when host killed by fire (Vanilla): no Umbra while host has fire status → question [searched: Umbra and fire in TFTV/*.cs — the fix FixUmbraFire is commented out at TFTV/TFTVDefsInjectedOnlyOnce.cs:1553 ("implemented differently elsewhere"); the other implementation was not found]
 - [x] Rare crash with air combat interception screen (Vanilla) → vanilla-fix [src: TFTV/TFTVVanillaFixes/Geoscape/GeoscapeVanillaFixes.cs:587-600]
 - [x] Ambush crates with More Ambushes VO vs non-Pandorans → skip: tftv-bugfix
 - [x] Messy deployment UI; typos; RU loc → skip: tftv-bugfix
@@ -282,7 +282,7 @@ the page's "Last update" (1.0, 2024-04-26), plus the page's "Wiki Pending" topic
 ## 2025-12-11 Patch 22 (v1.1.3.8) and Hotfixes 1-2 (v1.1.3.9-v1.1.4.0)
 Vanilla 1.3 (Firebird) changes that TFTV keeps; most other vanilla balance changes are reverted (TFTVRevertSGPatchBalance.cs).
 - [ ] Myrmidons nerf kept: advanced types same stats as basic, speed reduced, flight distance increased → Pandoran Evolution
-- [ ] Umbra die instantly from fire → Oneiric Delirium > Touched by the Void > Umbra
+- [x] Umbra die instantly from fire → question [searched: Umbra and fire/burning in TFTV/*.cs — no match]
 - [x] Havens higher defense values (vanilla 1.3, kept) → skip: not-on-wiki
 - [x] Goo duration 2 turns (from 3) → skip: not-on-wiki (Vanilla 1.3 value; TFTV leaves goo duration unchanged) [searched: "goo" in TFTV/TFTVRevertSGPatchBalance.cs and TFTV/]
 - [x] Abbadons and Beriths fewer weapons (vanilla 1.3, kept) → skip: not-on-wiki

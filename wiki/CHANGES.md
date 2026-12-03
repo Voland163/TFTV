@@ -1,7 +1,7 @@
 # Wiki update to TFTV 1.1.4.7 (Hotfix 2 for Patch 26), 2026-12-03 — partial, second session
 Based on live revision 17683 (2026-02-09T02:48:43Z). Code: tag v.1.1.4.7 (544028dddce7ee847b1fec2f5ed6b6ca4a63d125).
 
-**Status: in progress.** The first session built the full ledger (every release from 1.0 to Hotfix 2 for Patch 26) and rewrote the sections listed under "By section". The second session added the Aircraft Rework (Beta) and Phoenix base defense sections and a batch of smaller items, then Revenants and Human enemies. 29 ledger items are still open (see "Not covered"). The page in `wiki/Terror_from_the_Void.wiki` is consistent and can be published as it is, but a later session should finish the open items.
+**Status: in progress.** The first session built the full ledger (every release from 1.0 to Hotfix 2 for Patch 26) and rewrote the sections listed under "By section". The second session added the Aircraft Rework (Beta) and Phoenix base defense sections and a batch of smaller items, then Revenants, Human enemies and Touched by the Void. 26 ledger items are still open (see "Not covered"). The page in `wiki/Terror_from_the_Void.wiki` is consistent and can be published as it is, but a later session should finish the open items.
 
 **Changelog source:** the Discord bot token was not available in this session, so the changelog items come from the GitHub release notes of Voland163/TFTV, which carry the same patch notes as #announcements. The #open-beta-aircraft-rework design notes were not read.
 
@@ -26,6 +26,7 @@ Based on live revision 17683 (2026-02-09T02:48:43Z). Code: tag v.1.1.4.7 (544028
 - Smaller fixes (second session): turret ammo and armor, Vidar no longer an Assault Rifle, Venom Torso spike (unlimited ammo, not a handgun for Gun Kata), Nanotech Fieldkit targets, Repair Kit, Evac All, skill-point refund on death, Infiltrator perception circles; translator credit lines confirmed.
 - Exploration (ambush skill points, crates), Infestation (objective, extra Living Weapons), Diplomacy (population attrition) (second session).
 - New sections **Revenants** (who comes back, Mimic/Dybbuk/Nemesis, class bonuses, Revenant resistance, capture) and **Human enemies** (unit types, ranks by faction, the ten Tactics) (second session).
+- **Touched by the Void**: which Pandorans can be touched and how the chance is calculated (second session).
 
 ## By section
 **Header** — changed: Last update, version, Wiki Pending. Checked against: `Dist/meta.json`.
@@ -53,6 +54,8 @@ Based on live revision 17683 (2026-02-09T02:48:43Z). Code: tag v.1.1.4.7 (544028
 **Smaller fixes (second session)** — Appendix > Weapons (Vidar note; Turrets ammo 56/48/40 and armor 10), Appendix > Mutations (Venom Torso), Classes > Berserker > Gun Kata, Classes > Infiltrator (perception circles), Other changes > Acid (Nanotech Fieldkit targets), Other changes > Other tactical rules (Evac All, death refund), Injuries, bionics and mutations (Repair Kit), Exploration (ambush skill points, crates without line of sight), Infestation (search and rescue objective, extra Living Weapons copies), Diplomacy (POPULATION ATTRITION). Also checked: `TFTV/TFTVAmbushes.cs`, `TFTV/TFTVInfestation.cs`, `TFTV_GeoUIElements_Localization.csv`. Checked against: `TFTV/VariousAdjustments/VariousAdjustments.cs`, `TFTV/SkillModifications/AssaultSkills.cs`, `TFTV/SkillModifications/HeavySkills.cs`, `TFTV/TFTVDefsInjectedOnlyOnce.cs`, `TFTV/TFTVHealing.cs`, `TFTV/TFTVEvacAll.cs`, `TFTV/TFTVExperienceDistribution.cs`, `TFTV/TFTVVanillaFixes/Tactical/UICharacterSelectedVanillaFixes.cs`.
 
 **Revenants (new)** — added before the Revenant rewards spoiler section. Checked against: `TFTV/TFTVRevenant.cs`, `TFTV/TFTVHarmonyTactical.cs`, `TFTV_AbilitiesEffectsStatusesTactical_Localization.csv`, `TFTV_HintsTactical_Localization.csv`.
+
+**Oneiric Delirium > Touched by the Void** — added: eligible Pandorans and the chance (Delirium, Void Omens, Harbinger Acherons). Checked against: `TFTV/TFTVTouchedByTheVoid.cs`, `TFTV_AbilitiesEffectsStatusesTactical_Localization.csv`.
 
 **Human enemies (new)** — added after Haven recruitment. Checked against: `TFTV/TFTVHumanEnemies.cs`, `TFTV/TFTVHumanEnemiesNames.cs`, `TFTV_AbilitiesEffectsStatusesTactical_Localization.csv`. Not covered: the name lists themselves.
 
@@ -89,16 +92,16 @@ Based on live revision 17683 (2026-02-09T02:48:43Z). Code: tag v.1.1.4.7 (544028
 ## Verification
 ```
       3  done already
-     14  done question
+     16  done question
       1  done removed-in-code
-    112  done section
+    113  done section
     171  done skip
       3  done superseded
      50  done vanilla-fix
       9  open question
-     20  open section
+     17  open section
 
-29 open items ([ ]):
+26 open items ([ ]):
 
 ```
 `ledger_check.py` ends in `RESULT: OK`. Spot check: 30 cited lines read (two samples of 15); one wrong citation found and fixed (cheat options pointed at the any-time options block). Second session: one more sample of 15 (six of them Aircraft Rework lines) read, all citations match.
@@ -112,7 +115,7 @@ Based on live revision 17683 (2026-02-09T02:48:43Z). Code: tag v.1.1.4.7 (544028
 - Synedrion "about double training facilities" (Patch 23): the code line that sets Synedrion's starting zones is commented out; is this implemented elsewhere?
 - Nanotech Fieldkit on vehicles and Mutoids: confirmed in the second session (the ability has no target-tag restriction, `TFTV/TFTVDefsInjectedOnlyOnce.cs:4627-4633`); now on the page.
 - Second session, not found in the release code (marked `question` in the ledger with what was searched): saved-loadout missing-items popup and instant manufacture (the code is commented out), scatter range for parabolic weapons, damage-over-time forecasts, disabled body parts not reducing stats, Ignore Pain and Stamina loss, Manual Control once per unit, Veteran Mercs, Kaos ammo button, Synedrion training facilities and recruits during upgrades. Each may be vanilla behaviour, a different implementation, or removed.
-- Second session, also not found in the code (ledger `question`): Revenant capture needing containment space (capture only checks that the Revenant is paralyzed at the end), human enemies with 1 AP multi-shot weapons shooting 2-4 times, scavenger class limits on Veteran and lower, haven defenders exempt from class limits.
+- Second session, also not found in the code (ledger `question`): Revenant capture needing containment space (capture only checks that the Revenant is paralyzed at the end), human enemies with 1 AP multi-shot weapons shooting 2-4 times, scavenger class limits on Veteran and lower, haven defenders exempt from class limits. Umbra and fire (both lines): the original fix is commented out in `TFTV/TFTVDefsInjectedOnlyOnce.cs:1553` with a note that it is "implemented differently elsewhere", and that other implementation was not found.
 - Starvation/attrition (Patch 21): the page has the rename; the haven food-loss rates set in `TFTV/TFTVDefsInjectedOnlyOnce.cs:342-345` were not compared with Vanilla, so the page doesn't claim a reduction.
 
 
