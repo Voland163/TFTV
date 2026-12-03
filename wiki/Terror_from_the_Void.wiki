@@ -34,7 +34,7 @@ non-Steam version: https://github.com/Voland163/TFTV
 
 Wiki Pending:
 
-Festering Skies and Behemoth, Human Enemies, Revenants, Special starts, TBTV, Lota Rework, new-game options, Exploration and ambush changes
+Festering Skies and Behemoth, Special starts, TBTV, Lota Rework, new-game options, Exploration and ambush changes
 
 =Introduction=
 
@@ -437,6 +437,53 @@ The haven information panel shows the population a haven loses to lack of food a
 
 Factions roll for new recruits in their havens every 4 days. After you research Haven Recruitment, a <b>Haven Recruits</b> button appears next to BASES on the Geoscape: it opens a panel listing the recruits available in all the havens you know, with their stats, abilities and cost.
 
+=Human enemies=
+
+Human enemies fight as units: <i>a gang</i> of bandits, <i>a squad</i> of New Jericho, Synedrion or the Disciples of Anu, <i>a pack of Forsaken</i>, or <i>an array of the Pure</i>. Each unit has its own name, and each of its members has a name and a rank. When you first see them, you are told who you are facing: "You are facing {unit}, called the {name}. Their leader is {leader}, using the tactic {tactic}: {description}"
+
+==Ranks==
+
+The member with the highest level (or, if they are all the same level, the highest Willpower) becomes the Leader. The others are split between the three lower ranks; on higher difficulties, more of them hold the higher ranks.
+
+{| class="wikitable"
+! Rank !! Bandits !! New Jericho !! Synedrion !! Disciples of Anu !! Pure !! Forsaken !! Effect
+|-
+| 1 || Boss || Leader || Warden || Taxiarch || Machina || Scourge || Creates special effect on allies and/or enemies (Tactic). Allies lose 4 WP if character dies.
+|-
+| 2 || Enforcer || Veteran || Ranger || Adept || Metalheart || Evolved || Allies who can see the character gain +1 WP per turn and lose 3WP if character dies.
+|-
+| 3 || Raider || Jackboot || Peacekeeper || Acolyte || Cleansed || Reborn || Allies lose 2 WP if character dies.
+|-
+| 4 || Carrion || Greenhorn || Citizen || Neophyte || Meathead || Fledgling || Allies do not lose WP if character dies. Nobody expects them to live long anyway.
+|}
+
+==Tactics==
+
+Each unit's leader uses one Tactic, chosen at random:
+
+{| class="wikitable"
+! Tactic !! Effect
+|-
+| <b>Fearsome</b> || Enemies who can see the character lose 2 WP
+|-
+| <b>Starting volley</b> || While leader is alive, allies first attack with firearms costs 2 AP less
+|-
+| <b>Experimental drugs</b> (not the Pure) || All lowest tier friendlies gain 10 regeneration
+|-
+| <b>Self-repair protocol</b> (the Pure only) || Metalhearts gain self-repair ability that restores disabled limbs
+|-
+| <b>Active camo</b> || Allies within 16 tiles invisible; effect disappears immediately on leader's death
+|-
+| <b>Fire discipline</b> || Allies within 20 tiles of the Leader have return fire ability
+|-
+| <b>Blood frenzy</b> || When any high ranking character dies, allies gain frenzy status
+|-
+| <b>Retribution</b> || Enemy that attacks any high ranking character becomes Marked for Death
+|-
+| <b>Ambush</b> || Each ally does +10% damage while leader is alive if there are no enemies in sight within 10 tiles at the start of its turn
+|-
+| <b>Assisted targeting</b> || While leader is alive each ally gains +15% accuracy per ally within 12 tiles, up to +60%
+|}
 =Research=
 
 There are many changes to research. A lot of text was adjusted due to story changes, and some technologies have been switched or moved around their research trees. The biggest change concerns Reverse Engineering: now reverse engineering an item grants access to the underlying research. For example, reverse engineering a Deimos Assault Rifle allows researching Laser Weapons. The cost in RP of Reverse Engineering has been adjusted so that getting access to the underlying technology has the same RP cost, regardless of the item that you have reversed engineered. 
@@ -945,6 +992,55 @@ TFTV also fixes a number of bugs of the base game.
 
 TFTV already contains mods such as BetterEnemies, Grenade Throw Range fix. After vehicle rework is no longer compatible with BetterVehicles. It <i>may</i> work with other mods as well, but that is not likely. The mod affects a huge number of game mechanics and the probability of errors when trying to combine it with other mods is very high.
 
+=Revenants=
+
+<i>"The Pandorans were somehow stealing our dead and splicing them into new monstrosities. We would recognize them in the field because of some small, inconsequential detail - an involuntary spasm, betraying a familiar gesture, a terrifying scream, bearing the echo of a beloved voice."</i>
+
+Your dead operatives may come back as Revenants: Pandorans built from a fallen comrade, carrying their name.
+
+==Who comes back==
+*Only operatives who die with some Delirium can return. Deaths in the tutorial and in the final mission don't count.
+*A Revenant can appear in a mission against Pandorans (not the final mission), at most once every 3 days.
+*The fallen operative is chosen at random. The more Delirium they had when they died, the more dangerous the Pandoran they can become: an Arthron, a Triton (Delirium 3+), a Siren (6+), a Chiron (7+), an Acheron (9+) or a Scylla (10+). The Revenant takes over the most expensive Pandoran of the strongest of these types that is present on the map.
+
+==Mimic, Dybbuk and Nemesis==
+The operative's career decides the Revenant's tier. The score is (missions + kills + level) ÷ 2:
+{| class="wikitable"
+! Score !! Revenant !! Hit Points
+|-
+| 10 or less || <b>Mimic</b> || +15%
+|-
+| 11 to 29 || <b>Dybbuk</b> || +20%
+|-
+| 30 or more || <b>Nemesis</b> || +25%
+|}
+
+A Revenant also keeps something of its old class. These bonuses grow with the tier:
+{| class="wikitable"
+! Class !! Revenant ability
+|-
+| Assault || Increased damage potential and speed.
+|-
+| Berserker || Fearless, fast, unstoppable... (more Speed)
+|-
+| Heavy || Bullet sponge. (more Strength and Hit Points)
+|-
+| Infiltrator || Scary quiet. (more Stealth)
+|-
+| Priest || Power overflowing. (more Willpower)
+|-
+| Sniper || All seeing. (more Perception, and Accuracy at higher tiers)
+|-
+| Technician || Surge! (more Strength and Willpower)
+|}
+
+==Revenant resistance==
+When a Revenant appears, it and every other Pandoran in the mission gain <b>Revenant resistance</b>: "resistance gained from knowledge of Phoenix ways". The resistance is against one of the damage types that your operatives have used most (fire, acid, blast, shred from burst weapons, viral, paralysis, or high damage attacks), picked at random among the top three. Damage of that type is halved.
+
+If the pick is high damage attacks (weapons that deal 70 or more damage per hit), the resistance works differently: "<b>Damage from first hit in a turn is reduced by 50%</b>, an evolutionary response to Phoenix Project overwhelming use of weapons with high damage per projectile/strike." Each Pandoran shows a RESISTANCE ACTIVE status, and it is restored at the start of each of your turns.
+
+==Capturing Revenants==
+A Revenant that is paralyzed when you win the mission is captured. Capturing your first Revenant starts the Revenant research; see the spoiler section below for where it leads.
 =***spoilers re Revenant rewards***=
 
 To trigger the questline you need to first capture a Revenant. That will give you access to the Revenant research project. 

@@ -7,8 +7,8 @@ the page's "Last update" (1.0, 2024-04-26), plus the page's "Wiki Pending" topic
 
 ## Wiki Pending (listed at the top of the live page)
 - [ ] Festering Skies and Behemoth → Festering Skies
-- [ ] Human Enemies → Human enemies
-- [ ] Revenants → Revenants
+- [x] Human Enemies → Human enemies [src: TFTV/TFTVHumanEnemies.cs:722-740] [src: TFTV/TFTVHumanEnemies.cs:400] [src: TFTV/TFTVHumanEnemies.cs:445-500] [src: TFTV/TFTVHumanEnemiesNames.cs:847-877] [loc: TFTV_AbilitiesEffectsStatusesTactical_Localization.csv:KEY_HUMAN_ENEMIES_SIGHTED] [loc: TFTV_AbilitiesEffectsStatusesTactical_Localization.csv:HUMAN_ENEMIES_KEY_TIER_1] [loc: TFTV_AbilitiesEffectsStatusesTactical_Localization.csv:TFTV_HUMAN_ENEMIES_TARGETING_TEXT]
+- [x] Revenants → Revenants [src: TFTV/TFTVRevenant.cs:1498-1500] [src: TFTV/TFTVRevenant.cs:677] [src: TFTV/TFTVRevenant.cs:1844-1845] [src: TFTV/TFTVRevenant.cs:1902-1904] [src: TFTV/TFTVRevenant.cs:1543-1570] [src: TFTV/TFTVRevenant.cs:1740-1754] [src: TFTV/TFTVRevenant.cs:727-736] [src: TFTV/TFTVRevenant.cs:1233-1278] [src: TFTV/TFTVRevenant.cs:1314] [loc: TFTV_AbilitiesEffectsStatusesTactical_Localization.csv:KEY_REVENANT_DESCRIPTION_ASSAULT] [loc: TFTV_AbilitiesEffectsStatusesTactical_Localization.csv:KEY_REVENANT_RESISTANCE3] [src: TFTV/TFTVRevenant.cs:2773-2789]
 - [ ] Special starts → Campaign settings
 - [ ] TBTV (Touched by the Void) → Oneiric Delirium > Touched by the Void
 - [ ] LotA Rework → Legacy of the Ancients
@@ -93,7 +93,7 @@ the page's "Last update" (1.0, 2024-04-26), plus the page's "Wiki Pending" topic
 - [x] Missing localization keys, typos → skip: not-on-wiki
 - [ ] Palace: fewer than 3 humans on South Side leave play when gates close → ***spoilers re Revenant rewards***
 - [x] Additional Living Weapons copies after clearing 3 infested havens → Infestation [src: TFTV/TFTVInfestation.cs:939-959]
-- [ ] Revenant Special Resistance: icon, reapplies on player turn → Revenants
+- [x] Revenant Special Resistance: icon, reapplies on player turn → Revenants > Revenant resistance [src: TFTV/TFTVHarmonyTactical.cs:481] [src: TFTV/TFTVRevenant.cs:1383-1408] [src: TFTV/TFTVRevenant.cs:223] [loc: TFTV_AbilitiesEffectsStatusesTactical_Localization.csv:KEY_TFTV_REVENANT_ARMOR_STACK_NAME]
 - [x] Unable to hit some enemies in melee (Hotfix 1) → skip: tftv-bugfix
 
 ## 2024-07-09 Patch 7 (v1.1.0.8), Hotfix 1 (v1.1.0.9), Hotfix 2 (v1.1.1.0)
@@ -159,14 +159,14 @@ the page's "Last update" (1.0, 2024-04-26), plus the page's "Wiki Pending" topic
 - [x] Base defense: buildings except scanner, security station, containment turned off with <12 hours left → Phoenix base defense > Stages of the attack [src: TFTV/TFTVBaseDefenseGeoscape.cs:2979-2990] [src: TFTV/TFTVBaseDefenseGeoscape.cs:3376-3380] [src: TFTV/TFTVBaseDefenseGeoscape.cs:2965-2968]
 - [x] Base defense: first console use doesn't damage generators → Phoenix base defense > Consoles and generators [src: TFTV/TFTVBaseDefenseTactical.cs:1284-1292]
 - [x] Pandoran with TBTV Call Reinforcements revealed to all → Oneiric Delirium > Touched by the Void [src: TFTV/TFTVTouchedByTheVoid.cs:155-161]
-- [ ] Enemies with 1AP multi-shot weapons shoot 2-4 times at once → Human enemies
+- [x] Enemies with 1AP multi-shot weapons shoot 2-4 times at once → question [searched: AI shot-count and ProjectilesPerShot patches in TFTV/*.cs — none found]
 - [x] UI changes: Mercenaries augment screen, power-down warning, Delirium widget, resource bar → skip: not-on-wiki
 - [ ] Warning when enemy faction aircraft is on a PX base → Phoenix base defense
 - [x] Infiltrator: enemy perception circles visible; "v" toggles all perception circles → Classes > Infiltrator [src: TFTV/TFTVVanillaFixes/Tactical/UICharacterSelectedVanillaFixes.cs:40] [src: TFTV/TFTVVanillaFixes/Tactical/UICharacterSelectedVanillaFixes.cs:70] [src: TFTV/TFTVDefsInjectedOnlyOnce.cs:915]
 - [x] New UI for capture slots, human enemies, Delirium, objectives, base defense, TBTV; icons; backgrounds; colours → skip: not-on-wiki
 - [x] Evac all prompt when all units in evac zone; Evac All button → Other changes > Other tactical rules [src: TFTV/TFTVEvacAll.cs:107-123] [src: TFTV/TFTVEvacAll.cs:213-215] [loc: TFTV_AbilitiesEffectsStatusesTactical_Localization.csv:TFTV_EVACUATE_SQUAD]
 - [x] Hotfix 1-3 bugfixes (errors, Revenant capture, EVAC ALL, secondary objectives, AP after AI use, ODI tooltip) → skip: tftv-bugfix
-- [ ] Revenant capture requires containment space → Revenants
+- [x] Revenant capture requires containment space → question [searched: containment/prison/capacity checks for Revenants in TFTV/TFTVRevenant.cs and TFTV/*.cs — capture only checks that the Revenant is paralyzed at mission win (TFTVRevenant.cs:2773)]
 - [ ] Mindfraggers in base defense Secondary Force with less than 1 AP → Phoenix base defense
 
 ## 2025-01-15 Patch 13 (v1.1.2.0) and Hotfixes 1-2 (v1.1.2.1-v1.1.2.2)
@@ -198,7 +198,7 @@ the page's "Last update" (1.0, 2024-04-26), plus the page's "Wiki Pending" topic
 - [ ] Acheron husks: armor 0, HP increased → Appendix > Pandorans
 - [ ] Mind Control ends for lack of WP at turn start: no upkeep subtracted → Classes > Priest > Mind Control
 - [x] New UI for Ancients missions, Automata charging → skip: not-on-wiki
-- [ ] More names for human enemies and haven recruits, per faction; gang names → Human enemies
+- [x] More names for human enemies and haven recruits, per faction; gang names → Human enemies (names are generated per faction; the lists themselves are not on the page) [src: TFTV/TFTVHumanEnemiesNames.cs:31-108]
 - [ ] Alternative way of getting Experimental Delirium Treatment (operative with 5+ Delirium) → Oneiric Delirium > How to deal with Delirium? > Experimental treatment
 - [x] Higher quality rendered portraits → skip: not-on-wiki
 - [x] Hotfix 1-2: errors, animation speed, MC upkeep 2WP bug, Ambush tactic, VIP panic → skip: tftv-bugfix
@@ -314,7 +314,7 @@ Vanilla 1.3 (Firebird) changes that TFTV keeps; most other vanilla balance chang
 - [x] Starvation renamed attrition; population loss from lack of food reduced → Diplomacy (rename only; the size of the reduction was not checked, see CHANGES.md) [loc: TFTV_GeoUIElements_Localization.csv:KEY_HAVEN_INFO_STARVATION_PER_DAY] [src: TFTV/TFTVDefsInjectedOnlyOnce.cs:342-345]
 - [ ] Synedrion intro mission one thief fewer (2/4/5/6 enemies) → question
 - [x] Madmen in NJ intro mission no Return Fire → skip: not-on-wiki
-- [ ] Veteran and lower: grenade/heavy/sniper scavengers limited 1 per mission; all difficulties max 2 on map; heavy scavengers delayed → Human enemies
+- [x] Veteran and lower: grenade/heavy/sniper scavengers limited 1 per mission; all difficulties max 2 on map; heavy scavengers delayed → question [searched: scavenger class limits in TFTV/TFTVScavengers.cs — deploy limits there are 0-1000; one difficulty-specific Amount at :1454-1456 not traced further]
 - [x] Base defense easier below Legend: reinforcement waves later, not repeated, fewer enemies → Phoenix base defense > Enemy strategies [src: TFTV/TFTVBaseDefenseTactical.cs:3403-3405] [src: TFTV/TFTVBaseDefenseTactical.cs:3474] [src: TFTV/TFTVBaseDefenseTactical.cs:4199-4209] [src: TFTV/TFTVBaseDefenseGeoscape.cs:2412-2419]
 - [x] Base defense before 6 hours left: only 1 of 3 guards mindfragged → Phoenix base defense > Security guards [src: TFTV/TFTVBaseDefenseGeoscape.cs:2290-2306]
 - [ ] Myrmidon deployment costs halved → Pandoran Evolution
@@ -439,7 +439,7 @@ Vanilla 1.3 (Firebird) changes that TFTV keeps; most other vanilla balance chang
 - [x] Burning forecast info view; left/right labels → skip: not-on-wiki
 - [x] Pandoran colonies only spawn with a haven or active Phoenix base in range; abandoned after 4 days with nothing in range; Palace exempt → Pandoran Evolution [src: TFTV/TFTVPandoranColonyRange.cs:32-46] [src: TFTV/TFTVPandoranColonyRange.cs:110-129]
 - [x] Units always move at least 1 tile per AP (1 per turn when Slowed) regardless of leg damage; Ancient guardians excluded → Other changes > Other tactical rules [src: TFTV/TFTVMinimumMovement.cs:20-28] [src: TFTV/TFTVMinimumMovement.cs:53-70]
-- [ ] Friendly haven defenders not subject to special enemy class limits → Human enemies
+- [x] Friendly haven defenders not subject to special enemy class limits → question [searched: class limit code for haven defenders in TFTV/*.cs — none found]
 - [x] Agenda swapping; shield retracting on load; shield in hand; delirium pop-up lag; Purgatory fire tiles; allied AI attacking paralysed Pandorans; missing name key; acid on leg armor in other languages → skip: tftv-bugfix
 - [x] Some tactical saves failing to load, e.g. Scylla with Mist Launcher (Vanilla) → vanilla-fix [src: TFTV/TFTVVanillaFixes/Tactical/ShootOriginsTacticalVanillaFixes.cs:25-35]
 ### Aircraft Rework Beta
