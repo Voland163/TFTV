@@ -53,7 +53,7 @@ the page's "Last update" (1.0, 2024-04-26), plus the page's "Wiki Pending" topic
 - [x] Error on humanoid enemy info after tactical save → skip: tftv-bugfix
 - [x] Behemoth mission wrong player deployment → skip: tftv-bugfix
 - [x] Typos → skip: not-on-wiki
-- [ ] Venom Torso no longer a handgun for Gun Kata and Gunslinger → Classes > Beserker > Gun Kata
+- [x] Venom Torso no longer a handgun for Gun Kata and Gunslinger → Classes > Beserker > Gun Kata [src: TFTV/VariousAdjustments/VariousAdjustments.cs:559-573]
 - [x] Tooltip over characters in tactical shows more info → skip: not-on-wiki
 - [x] Clarified ability descriptions Troublemaker and Return Fire → skip: not-on-wiki
 - [ ] Fewer missions required to unlock Bionic Fortress → question
@@ -75,7 +75,7 @@ the page's "Last update" (1.0, 2024-04-26), plus the page's "Wiki Pending" topic
 - [x] TFTV breaking other Harmony mods → skip: tftv-bugfix
 - [x] Decoy Ares not passthrough for projectiles → skip: tftv-bugfix
 - [x] Pure and full bionics not immune to Delirium → skip: tftv-bugfix
-- [ ] Vidar Assault Grenade Launcher no longer an assault rifle (no Aimed Burst; still Assault proficient) → Appendix > Weapons
+- [x] Vidar Assault Grenade Launcher no longer an assault rifle (no Aimed Burst; still Assault proficient) → Appendix > Weapons [src: TFTV/VariousAdjustments/VariousAdjustments.cs:686-690] [src: TFTV/SkillModifications/AssaultSkills.cs:343] [src: TFTV/SkillModifications/HeavySkills.cs:461-470]
 
 ## 2024-06-14 Patch 6 (v1.1.0.6) and Hotfix 1 (v1.1.0.7)
 - [x] Mission briefing opening when buying ability/multiclassing in deploy screen (Vanilla) → vanilla-fix
@@ -143,7 +143,7 @@ the page's "Last update" (1.0, 2024-04-26), plus the page's "Wiki Pending" topic
 ## 2024-09-26 Patch 11 (v1.1.1.4), Hotfix 1 (v1.1.1.5)
 - [x] Facilities offline after base defense; portraits; passenger module scrap; revenant halved damage; grenade spread; diplo autosave error → skip: tftv-bugfix
 - [x] Starvation warning and STARVING perk description → skip: not-on-wiki
-- [ ] Russian localization by Arctur → Introduction > Phoenix Rising
+- [x] Russian localization by Arctur → skip: credits, already on the page (names are not in the release files) [page: "Russian: Arctur"]
 - [ ] Saved loadouts: missing items popup, instant manufacture; EQUIP ALL button → Other changes
 - [x] Equip before an Ambush (option, on by default) → Campaign settings [src: TFTV/TFTVConfig.cs:54] [loc: TFTV_Options_Localization.csv:KEY_EquipBeforeAmbush_DESCRIPTION]
 - [x] Hotfix 1 localization and security station fixes → skip: tftv-bugfix
@@ -162,9 +162,9 @@ the page's "Last update" (1.0, 2024-04-26), plus the page's "Wiki Pending" topic
 - [ ] Enemies with 1AP multi-shot weapons shoot 2-4 times at once → Human enemies
 - [x] UI changes: Mercenaries augment screen, power-down warning, Delirium widget, resource bar → skip: not-on-wiki
 - [ ] Warning when enemy faction aircraft is on a PX base → Phoenix base defense
-- [ ] Infiltrator: enemy perception circles visible; "v" toggles all perception circles → Classes > Infiltrator
+- [x] Infiltrator: enemy perception circles visible; "v" toggles all perception circles → Classes > Infiltrator [src: TFTV/TFTVVanillaFixes/Tactical/UICharacterSelectedVanillaFixes.cs:40] [src: TFTV/TFTVVanillaFixes/Tactical/UICharacterSelectedVanillaFixes.cs:70] [src: TFTV/TFTVDefsInjectedOnlyOnce.cs:915]
 - [x] New UI for capture slots, human enemies, Delirium, objectives, base defense, TBTV; icons; backgrounds; colours → skip: not-on-wiki
-- [ ] Evac all prompt when all units in evac zone; Evac All button → Other changes
+- [x] Evac all prompt when all units in evac zone; Evac All button → Other changes > Other tactical rules [src: TFTV/TFTVEvacAll.cs:107-123] [src: TFTV/TFTVEvacAll.cs:213-215] [loc: TFTV_AbilitiesEffectsStatusesTactical_Localization.csv:TFTV_EVACUATE_SQUAD]
 - [x] Hotfix 1-3 bugfixes (errors, Revenant capture, EVAC ALL, secondary objectives, AP after AI use, ODI tooltip) → skip: tftv-bugfix
 - [ ] Revenant capture requires containment space → Revenants
 - [ ] Mindfraggers in base defense Secondary Force with less than 1 AP → Phoenix base defense
@@ -207,16 +207,16 @@ the page's "Last update" (1.0, 2024-04-26), plus the page's "Wiki Pending" topic
 - [x] Pure final mission Subject 24 fixes; spiderbots; Story Mode Cyclops; Armadillo flamethrower copies; UW New Game; Taurus shock; Scylla facehuggers → skip: tftv-bugfix
 - [x] Armadillo Flamethrower sound looping (Vanilla) → vanilla-fix
 - [x] Medbay heals 16 HP per hour (description was 4) → already [page: "Medbay heals 16 HP per hour"] [src: TFTV/TFTVDefsInjectedOnlyOnce.cs:7712-7713]
-- [ ] Camera stays on target when attacking through context menu → skip: not-on-wiki
+- [x] Camera stays on target when attacking through context menu → skip: not-on-wiki
 
 ## 2025-04-26 Patch 16 (v1.1.2.7) and Hotfixes 1-2 (v1.1.2.8-v1.1.2.9)
 - [x] Cheat options: max 3 augmentations, augment Mercenaries, unlimited deployment, vehicles/Mutogs 1 space, multiple vehicles per aircraft, drop all equipment on death, Delirium capped at 4, easy air combat, Behemoth submerges → Campaign settings > Cheat options [src: TFTV/TFTVConfig.cs:62-70] [src: TFTV/TFTVNewGameMenu.cs:1280-1293] [loc: TFTV_Options_Localization.csv:KEY_DeliriumCappedAt4_DESCRIPTION]
 - [x] Camera/options UI in base defense; infinite Mind Crush with Killer Instinct; LOS indicator; Cyclops WP; faction names; music volume; AI targeting unrevealed; Final Mission error; Vehicle Bay cost; Science of Madness; Acidworm → skip: tftv-bugfix
 - [x] Mutoid daze immunity not working (Vanilla) → vanilla-fix
 - [x] Mercenaries special names → skip: not-on-wiki
-- [ ] Saving disabled in Tutorial combat missions → skip: not-on-wiki
+- [x] Saving disabled in Tutorial combat missions → skip: not-on-wiki
 - [x] Custom portraits off by default → Campaign settings [src: TFTV/TFTVConfig.cs:52]
-- [ ] Traditional Chinese localization by KamiKT (separate download) → Introduction > Phoenix Rising
+- [x] Traditional Chinese localization by KamiKT (separate download) → skip: credits, already on the page (separate download, not in the release) [page: "Traditional Chinese: KamiKT (separate download, see #useful-links on our Discord)"]
 - [x] Hotfix 1-2: cheat option fixes, RU keys, Harder Diplomacy description, deployment errors → skip: tftv-bugfix
 
 ## 2025-05-24 Patch 17 (v1.1.3.0)
@@ -246,7 +246,7 @@ the page's "Last update" (1.0, 2024-04-26), plus the page's "Wiki Pending" topic
 - [x] Salvage Drones resource packs; Signal Harvester 50% of POIs; Conservatory frenzy; keys; Lightning Strike UI; scanner icon; icons → skip: tftv-bugfix
 
 ## 2025-11-07 Patch 21 (v1.1.3.6) and Hotfix 1 (v1.1.3.7)
-- [ ] Acid resistance applied twice to global HP → skip: tftv-bugfix
+- [x] Acid resistance applied twice to global HP → skip: tftv-bugfix
 - [x] Paralyzing Revenant evac XP; unpowered UI error; dismantle button; Delirium tooltip/stat; Osiris key; Revenant resistance description; scrap button → skip: tftv-bugfix
 - [x] Loading tactical saves causing enemies to miss their turn (Vanilla) → vanilla-fix
 - [x] Scrapping ground vehicles doesn't empty equipment first (Vanilla) → vanilla-fix [src: TFTV/TFTVVanillaFixes/Geoscape/GeoscapeVanillaFixes.cs:117-125]
@@ -254,9 +254,9 @@ the page's "Last update" (1.0, 2024-04-26), plus the page's "Wiki Pending" topic
 - [x] Overwatch failing for no reason (Vanilla, maybe) → vanilla-fix [src: TFTV/TFTVVanillaFixes/Tactical/OWNotTriggeringTacticalVanillaFixes.cs:25-35]
 - [x] AI taking long detours to avoid fire (Vanilla, maybe) → removed-in-code [searched: fire detour fix disabled in Hotfix 1 for Patch 21; replaced by a capped fire path cost in Patch 26, TFTV/TFTVVanillaFixes/Tactical/FirePathCostTacticalVanillaFixes.cs]
 - [x] Scylla Xenagos never rolling (50% as first Scylla) → skip: tftv-bugfix
-- [ ] Nanokit can be used on Vehicles → Appendix > Weapons
-- [ ] Turret ammo: basic 40 (80), piercing 48 (96), laser 56 (160) → Appendix > Weapons > Turrets
-- [ ] Operative death: SP for common pool = missions × half SP per mission → Other changes
+- [x] Nanokit can be used on Vehicles → Other changes > Acid [src: TFTV/TFTVDefsInjectedOnlyOnce.cs:4627-4633] [src: TFTV/TFTVHealing.cs:76-96]
+- [x] Turret ammo: basic 40 (80), piercing 48 (96), laser 56 (160) → Appendix > Weapons > Turrets [src: TFTV/VariousAdjustments/VariousAdjustments.cs:349-374] [src: TFTV/VariousAdjustments/VariousAdjustments.cs:58]
+- [x] Operative death: SP for common pool = missions × half SP per mission → Other changes > Other tactical rules [src: TFTV/TFTVExperienceDistribution.cs:73-87] [src: TFTV/TFTVExperienceDistribution.cs:58-63]
 - [ ] Manual Control once per Vehicle/Drone/Turret → Classes > Technician > Remote Control
 - [ ] Disabled body parts with HP above 0 no longer reduce stats → Other changes
 - [x] AR Targeting replaced by Command Overlay (+20% Accuracy within 10 tiles, share highest Perception), first row 7th; Amplify Pain to 7th personal perk row → Classes > Technician > Command Overlay [src: TFTV/SkillModifications/TechnicianSkills.cs:269-283] [src: TFTV/SkillModifications/TechnicianSkills.cs:308-335] [src: TFTV/BCSettings.cs:80-89] [src: TFTV/BCSettings.cs:262-268] [loc: TFTV_AbilitiesEffectsStatusesTactical_Localization.csv:TFTV_TECH7_COMMANDOVERLAY_DESC] [loc: PR_BC_Localization.csv:PR_BC_AMPLIFY_PAIN_DESC]
@@ -283,14 +283,14 @@ the page's "Last update" (1.0, 2024-04-26), plus the page's "Wiki Pending" topic
 Vanilla 1.3 (Firebird) changes that TFTV keeps; most other vanilla balance changes are reverted (TFTVRevertSGPatchBalance.cs).
 - [ ] Myrmidons nerf kept: advanced types same stats as basic, speed reduced, flight distance increased → Pandoran Evolution
 - [ ] Umbra die instantly from fire → Oneiric Delirium > Touched by the Void > Umbra
-- [ ] Havens higher defense values (vanilla 1.3, kept) → skip: not-on-wiki
+- [x] Havens higher defense values (vanilla 1.3, kept) → skip: not-on-wiki
 - [x] Goo duration 2 turns (from 3) → skip: not-on-wiki (Vanilla 1.3 value; TFTV leaves goo duration unchanged) [searched: "goo" in TFTV/TFTVRevertSGPatchBalance.cs and TFTV/]
-- [ ] Abbadons and Beriths fewer weapons (vanilla 1.3, kept) → skip: not-on-wiki
-- [ ] Scylla scream 2 AP and 10 WP (vanilla 1.3, kept) → skip: not-on-wiki
-- [ ] Final faction buildings built faster (vanilla 1.3, kept) → skip: not-on-wiki
+- [x] Abbadons and Beriths fewer weapons (vanilla 1.3, kept) → skip: not-on-wiki
+- [x] Scylla scream 2 AP and 10 WP (vanilla 1.3, kept) → skip: not-on-wiki
+- [x] Final faction buildings built faster (vanilla 1.3, kept) → skip: not-on-wiki
 - [ ] Ambushes give 4 x SP per mission by difficulty (Vanilla 1.3: flat 120) → Exploration
 - [ ] Ambush reinforcements per turn slightly decreased; VO ambushes initial deployment increased → question
-- [ ] Faction aircraft info UI kept for main branch only → skip: not-on-wiki
+- [x] Faction aircraft info UI kept for main branch only → skip: not-on-wiki
 - [x] Scorpion damage prediction; Haven Recruits scrolling; base defense evac broken state → skip: tftv-bugfix
 - [x] Access lift construction 2 days (from 0) → Phoenix base defense > Stages of the attack [src: TFTV/TFTVRevertSGPatchBalance.cs:357]
 ### Aircraft Rework Beta
@@ -302,7 +302,7 @@ Vanilla 1.3 (Firebird) changes that TFTV keeps; most other vanilla balance chang
 - [x] Hotfix 2 beta: Aimed Burst after Bullet Hell; Adaptive Resistance Bazaar modules; stunned Return Fire → skip: tftv-bugfix
 
 ## 2026-02-05 Patch 23 (v1.1.4.1)
-- [ ] Localizations: updated RU (Arctur), added German (Bartleby, Mar.Sch), updated French (ArLn) → Introduction > Phoenix Rising
+- [x] Localizations: updated RU (Arctur), added German (Bartleby, Mar.Sch), updated French (ArLn) → skip: credits, already on the page (names are not in the release files) [page: "German: Bartleby, with testing by mar.sch"] [page: "French: first Brainkiller in 2022, massively updated by ArLn in 2026"]
 - [x] Starting base location; ancient site generation; error; Priest armor cost; Impossible Shotgun errors; Myrmidon bleeding; Slug repair; Osiris names/refunds; harvesting errors; Acheron abilities; goo; stamina on load; cheat option vehicles; Behemoth variable; security guards; base defense cancel errors; Pure Delirium → skip: tftv-bugfix
 - [x] Mutoids double perception shown as triple (Vanilla) → vanilla-fix
 - [x] Rescue missions no XP if last to evac and player turrets left (Vanilla) → vanilla-fix [src: TFTV/TFTVVanillaFixes/Tactical/XPTacticalVanillaFixes.cs:52-60]
@@ -313,7 +313,7 @@ Vanilla 1.3 (Firebird) changes that TFTV keeps; most other vanilla balance chang
 - [x] Recruits roll every 4 days (from 7) → Diplomacy > Haven recruitment [src: TFTV/TFTVDefsInjectedOnlyOnce.cs:328-334]
 - [ ] Starvation renamed attrition; population loss from lack of food reduced → Diplomacy
 - [ ] Synedrion intro mission one thief fewer (2/4/5/6 enemies) → question
-- [ ] Madmen in NJ intro mission no Return Fire → skip: not-on-wiki
+- [x] Madmen in NJ intro mission no Return Fire → skip: not-on-wiki
 - [ ] Veteran and lower: grenade/heavy/sniper scavengers limited 1 per mission; all difficulties max 2 on map; heavy scavengers delayed → Human enemies
 - [x] Base defense easier below Legend: reinforcement waves later, not repeated, fewer enemies → Phoenix base defense > Enemy strategies [src: TFTV/TFTVBaseDefenseTactical.cs:3403-3405] [src: TFTV/TFTVBaseDefenseTactical.cs:3474] [src: TFTV/TFTVBaseDefenseTactical.cs:4199-4209] [src: TFTV/TFTVBaseDefenseGeoscape.cs:2412-2419]
 - [x] Base defense before 6 hours left: only 1 of 3 guards mindfragged → Phoenix base defense > Security guards [src: TFTV/TFTVBaseDefenseGeoscape.cs:2290-2306]
@@ -346,9 +346,9 @@ Vanilla 1.3 (Firebird) changes that TFTV keeps; most other vanilla balance chang
 - [x] Softlock when neutral under Mindfragger MC dies (old Vanilla) → vanilla-fix
 - [x] New characters with wrong customization tags (old Vanilla) → vanilla-fix [src: TFTV/TFTVVanillaFixes/Geoscape/GeoscapeVanillaFixes.cs:209-220]
 - [x] Max Delirium 4/8/12 instead of relative to WP → Oneiric Delirium > Delirium Infection [src: TFTV/TFTVDelirium.cs:323-347] [loc: TFTV_VoidOmensAndODI_Localization.csv:VOID_OMEN_TITLE_10]
-- [ ] Nanotech fieldkit usable on Vehicles and Mutoids → Appendix > Weapons
-- [ ] Repair kit (repairs vehicle and bionic body parts), after any Bionics research → Injuries, bionics and mutations
-- [ ] Spanish and Polish localization (R, Tom Wa) → Introduction > Phoenix Rising
+- [x] Nanotech fieldkit usable on Vehicles and Mutoids → Other changes > Acid [src: TFTV/TFTVDefsInjectedOnlyOnce.cs:4627-4633] [loc: TFTV_CharactersItemsFacilities_Localization.csv:KEY_NANOTECH_KIT_DESCRIPTION]
+- [x] Repair kit (repairs vehicle and bionic body parts), after any Bionics research → Injuries, bionics and mutations [src: TFTV/TFTVDefsInjectedOnlyOnce.cs:4616-4623] [loc: TFTV_CharactersItemsFacilities_Localization.csv:KEY_REPAIR_KIT_DESCRIPTION]
+- [x] Spanish and Polish localization (R, Tom Wa) → skip: credits, already on the page (Spanish and Polish columns are in the shipped CSVs) [page: "Spanish: R"] [page: "Polish: Tom Wa"]
 - [x] Melee Threat Markers option (off by default) → Campaign settings (code default is ON, see CHANGES.md) [src: TFTV/TFTVConfig.cs:56] [loc: TFTV_Options_Localization.csv:KEY_ShowMeleeThreatMarkers_DESCRIPTION]
 - [x] Aircraft Rework Beta Tutorial Panels option (on by default) → Campaign settings [src: TFTV/TFTVConfig.cs:57] [loc: TFTV_Options_Localization.csv:KEY_ShowBaseReworkHints_DESCRIPTION]
 ### Aircraft Rework Beta
@@ -387,7 +387,7 @@ Vanilla 1.3 (Firebird) changes that TFTV keeps; most other vanilla balance chang
 - [x] Training: dismissed personnel; choose level up to 4, 10 SP per level; 2 days per level; +2 STR +1 WP +1 SPD; NJ Training and Antediluvian Protocivilization -25% → Aircraft Rework (Beta) > Personnel [src: TFTV/TFTVBaseRework/TrainingFacilityRework.cs:25-48]
 
 ## 2026-09-27 Patch 26 (v1.1.4.5)
-- [ ] Korean localization by Udaruda (separate Workshop items) → Introduction > Phoenix Rising
+- [x] Korean localization by Udaruda (separate Workshop items) → skip: credits, already on the page (separate Workshop items, not in the release) [page: "Korean: Udaruda (separate Steam Workshop items)"]
 - [x] No separate beta DLL: new-game prompt starts the Aircraft Rework, game restarts; saves detect mode → Aircraft Rework (Beta) [loc: TFTV_Options_Localization.csv:TFTV_AIRCRAFT_REWORK_NEW_GAME_PROMPT] [loc: TFTV_Options_Localization.csv:TFTV_AIRCRAFT_REWORK_SAVE_NEEDS_ON]
 - [x] Revenant research trigger; item duplication on unequip (new Vanilla); Geoscape breaking with unique haven buildings; Close Quarters vs melee; paralyzed panicked units; suppression with stun; melee markers; Fast Entry; AI evaluation errors; agenda; Mercenary augment screen; detection circles; infestation hint; base defense widget; recruit names; deployment sun; beta texts; controller; achievements; Cyclops resistance; Failsafe Protocol; mindfragged guards; purge prompt; under-attack warning; Scylla error; capture carry-over; capture objectives; capture widget; interception rewards; Marketplace restock; Citadel crate farming; diplomatic penalties; Rookie VO2; difficulty carry-over; Pure events; TBTV roll 37; VO reroll; log entry; Hoplite beams; Rookie/Eldritch protection vs melee; Revenant tiers and descriptions; Osiris; gang leader ranks; Crabman AI; special enemies caps; enemy burst changing weapon AP; harvest screen; music; briefing skip; Alistair question; final mission consoles; base layouts; goo research; Missionary centers; tooltips; power warning; log chasing; Haven Recruits SP cost; secondary objectives; anniversary bionics; legacy vests stack; save growth; refugee count; rare errors; destroyed bases before 1.30.3 → skip: tftv-bugfix
 - [x] Equip loadout doing nothing with 2+ copies of an item (Vanilla) → vanilla-fix [src: TFTV/TFTVVanillaFixes/Geoscape/TemporaryGeoscapeVanillaFixes.cs:145-155]
@@ -408,8 +408,8 @@ Vanilla 1.3 (Firebird) changes that TFTV keeps; most other vanilla balance chang
 - [x] Mission deployment backgrounds → skip: not-on-wiki
 - [ ] Damage-over-time forecasts on status hover; warning icons → Other changes
 - [x] Haven Recruits portrait; Food tooltip; controller widgets; localisation keys; RU; performance; exotic materials counters; base defense countdown; patch loading resilience; icons; research backgrounds → skip: not-on-wiki
-- [ ] AI doesn't attack a soldier its mind controller is about to take over → skip: not-on-wiki
-- [ ] Fire pathing cost capped (no huge detours around one burning tile) → skip: not-on-wiki
+- [x] AI doesn't attack a soldier its mind controller is about to take over → skip: not-on-wiki
+- [x] Fire pathing cost capped (no huge detours around one burning tile) → skip: not-on-wiki
 - [x] TBTV reinforcements Arthrons or Tritons at random; Siren on Legend and above → Oneiric Delirium > Touched by the Void [src: TFTV/TFTVTouchedByTheVoid.cs:859-870] [src: TFTV/TFTVTouchedByTheVoid.cs:871-899] [src: TFTV/TFTVTouchedByTheVoid.cs:915-930] [src: TFTV/TFTVSpecialDifficulties.cs:268-280]
 ### Aircraft Rework Beta
 - [x] Phoenix Shield animation; Draw Fire through MC; Bullet Hell free attacks; drill indicator; Override permanent control; final missions path; training; controller; Junker reload; Just a Grunt for activation; module fixes (Argus, Hephaestus, Proteus); tutorial panels; empty aircraft error; Capture Drones loot; Bioflux; old saves; Conservatory label; Outpost free; training stats; affinity choices carrying over; starving haven incident; Overdrive vs melee; Junker partial ammo; laser battery fixes; drill tooltips; hints toggle → skip: tftv-bugfix
@@ -420,7 +420,7 @@ Vanilla 1.3 (Firebird) changes that TFTV keeps; most other vanilla balance chang
 - [x] Outpost/Base activation personnel picker; posted personnel cannot normally be recovered → Aircraft Rework (Beta) > Base activation and Outposts [loc: TFTV_AircraftRework_Localization.csv:KEY_BASE_PERSONNEL_SELECT_WARNING] [src: TFTV/TFTVBaseRework/BaseActivation.cs:362-375]
 - [x] Affinity badge on assignments screen; tooltips corrected; assignment screen rebuilt; affinity icon colour → skip: not-on-wiki
 - [x] Unassigned Personnel do not consume food → Aircraft Rework (Beta) > Personnel [src: TFTV/TFTVBaseRework/FoodAndLivingSpacePolicy.cs:107-119] [src: TFTV/TFTVBaseRework/Data.cs:595-599]
-- [ ] Psycho-Sociology second geoscape benefit 3 Stamina per rank → superseded: Patch 25
+- [x] Psycho-Sociology second geoscape benefit 3 Stamina per rank → superseded: Patch 25
 - [x] Three new faction-agnostic incidents; incident screen rebuilt → Aircraft Rework (Beta) > Incidents [loc: TFTV_Incidents_ANY_Localization.csv:TFTV_INCIDENT_45_TITLE_ANY] [loc: TFTV_Incidents_ANY_Localization.csv:TFTV_INCIDENT_46_TITLE_ANY] [loc: TFTV_Incidents_ANY_Localization.csv:TFTV_INCIDENT_47_TITLE_ANY]
 - [x] Aircraft rework texts audited; 12 loading tips; research backgrounds → skip: not-on-wiki
 - [x] Junker ammo bought on replenish screen at cheapest price; Fullstop/Screamer ammo restocks every rotation → Aircraft Rework (Beta) > Vehicles and ammunition [src: TFTV/Vehicles/Ammo/MissionEndReplenish.cs:402-425] [src: TFTV/TFTVMarketplace/TFTVMarketPlaceGenerateOffers.cs:410-413] [src: TFTV/TFTVMarketplace/TFTVMarketPlaceGenerateOffers.cs:642-665]
@@ -462,3 +462,7 @@ Vanilla 1.3 (Firebird) changes that TFTV keeps; most other vanilla balance chang
 
 ## Found in code — Vanilla bug fixes
 - [x] Vanilla bug fixes list added as a new subsection of Other changes (one line per (Vanilla) item above) → Other changes > Vanilla bug fixes [src: TFTV/TFTVVanillaFixes/Geoscape/GeoscapeVanillaFixes.cs:117-125]
+
+## Found in code — Appendix
+- [x] Turret armor set to 10 for all three auto turrets (page said 30/30/25) → Appendix > Weapons > Turrets [src: TFTV/VariousAdjustments/VariousAdjustments.cs:351-374]
+- [x] Venom Torso spike: unlimited ammo and no range limit (page said "Ammo increased to 99"); 2-handed weapons still blocked (that change is commented out) → Appendix > Mutations [src: TFTV/VariousAdjustments/VariousAdjustments.cs:571-573] [searched: removal of UnusableLeftHand in Change_VenomTorso, VariousAdjustments.cs — only in a commented-out block]

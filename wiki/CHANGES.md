@@ -1,7 +1,7 @@
 # Wiki update to TFTV 1.1.4.7 (Hotfix 2 for Patch 26), 2026-12-03 — partial, second session
 Based on live revision 17683 (2026-02-09T02:48:43Z). Code: tag v.1.1.4.7 (544028dddce7ee847b1fec2f5ed6b6ca4a63d125).
 
-**Status: in progress.** The first session built the full ledger (every release from 1.0 to Hotfix 2 for Patch 26) and rewrote the sections listed under "By section". The second session added the Aircraft Rework (Beta) and Phoenix base defense sections. 78 ledger items are still open (see "Not covered"). The page in `wiki/Terror_from_the_Void.wiki` is consistent and can be published as it is, but a later session should finish the open items.
+**Status: in progress.** The first session built the full ledger (every release from 1.0 to Hotfix 2 for Patch 26) and rewrote the sections listed under "By section". The second session added the Aircraft Rework (Beta) and Phoenix base defense sections and a batch of smaller items. 52 ledger items are still open (see "Not covered"). The page in `wiki/Terror_from_the_Void.wiki` is consistent and can be published as it is, but a later session should finish the open items.
 
 **Changelog source:** the Discord bot token was not available in this session, so the changelog items come from the GitHub release notes of Voland163/TFTV, which carry the same patch notes as #announcements. The #open-beta-aircraft-rework design notes were not read.
 
@@ -23,6 +23,7 @@ Based on live revision 17683 (2026-02-09T02:48:43Z). Code: tag v.1.1.4.7 (544028
 - **Phoenix Rising** credits: Spanish, Polish, Traditional Chinese and Korean translators.
 - New section **Aircraft Rework (Beta)** (second session): how to enable it, aircraft modules for every aircraft, vehicle ammunition and laser batteries, all 25 Drills, Personnel and training, base activation and Outposts with the new-game economy options, Incidents, and an Affinities table; beta notes added in Delirium and Air combat.
 - New section **Phoenix base defense** (second session): attack stages by time left, deployment, facility shutdown, security guards, consoles and generators, enemy strategies by difficulty, containment breach.
+- Smaller fixes (second session): turret ammo and armor, Vidar no longer an Assault Rifle, Venom Torso spike (unlimited ammo, not a handgun for Gun Kata), Nanotech Fieldkit targets, Repair Kit, Evac All, skill-point refund on death, Infiltrator perception circles; translator credit lines confirmed.
 
 ## By section
 **Header** — changed: Last update, version, Wiki Pending. Checked against: `Dist/meta.json`.
@@ -47,12 +48,17 @@ Based on live revision 17683 (2026-02-09T02:48:43Z). Code: tag v.1.1.4.7 (544028
 
 **Phoenix base defense (new)** — added after Corrupted Horizons: stages by time left, deployment and Access Lift, smaller attacking force and facility shutdown under 12 hours, security guards, consoles, enemy strategies and Secondary Strike Force by difficulty, containment purge and breach. Checked against: `TFTV/TFTVBaseDefenseGeoscape.cs`, `TFTV/TFTVBaseDefenseTactical.cs`, `TFTV/TFTVRevertSGPatchBalance.cs`, `TFTV_HintsGeo_Localization.csv`, `TFTV_HintsTactical_Localization.csv`, `TFTV_Events_Localization.csv`. Not yet covered: the warning when an enemy faction aircraft is at a Phoenix base, Mindfraggers in the Secondary Force arriving with less than 1 AP, and egg spawning in the infestation phase.
 
+**Smaller fixes (second session)** — Appendix > Weapons (Vidar note; Turrets ammo 56/48/40 and armor 10), Appendix > Mutations (Venom Torso), Classes > Berserker > Gun Kata, Classes > Infiltrator (perception circles), Other changes > Acid (Nanotech Fieldkit targets), Other changes > Other tactical rules (Evac All, death refund), Injuries, bionics and mutations (Repair Kit). Checked against: `TFTV/VariousAdjustments/VariousAdjustments.cs`, `TFTV/SkillModifications/AssaultSkills.cs`, `TFTV/SkillModifications/HeavySkills.cs`, `TFTV/TFTVDefsInjectedOnlyOnce.cs`, `TFTV/TFTVHealing.cs`, `TFTV/TFTVEvacAll.cs`, `TFTV/TFTVExperienceDistribution.cs`, `TFTV/TFTVVanillaFixes/Tactical/UICharacterSelectedVanillaFixes.cs`.
+
 ## Removed content
 - Goo: "moving through goo without goo immunity has 2x movement cost" — the AP drain for crossing goo is no longer called anywhere (`CheckActorTouchingGoo` in `TFTV/TFTVVoxels.cs` has no caller; the movement-cost patch is commented out), as announced in Patch 20.
 - Acid: "Acid res vest tech unlocked with Acidworm research" — the acid resistance vest research is removed with the vest rework (`TFTV/TFTVVests.cs:943-951`).
 - Reworked Vests table: Hazard Protection Vest, Trauma Response Vest, Acid-Res Vest Module and Nanotech Vest rows — replaced by Hazmat and Ablative (Patch 23; their research projects are removed in `TFTV/TFTVVests.cs`).
 - Shock: the paragraph announcing the change "in the next release" — rewritten as the current rule.
 - Heading "Amplify" (Technician) is renamed "Command Overlay"; the anchor `#Amplify` is kept on the new heading so old links still land there.
+- Weapons: "The Vidar Grenade Launcher is classed as an Assault Rifle" — the code removes its Assault Rifle tag (`TFTV/VariousAdjustments/VariousAdjustments.cs:686-690`); replaced by a note on what it counts as.
+- Mutations > Venom Torso: "Ammo increased to 99" — the spike has unlimited ammo (`VariousAdjustments.cs:573`).
+- Turrets: Vanilla ammo (160/96/80) and armor (30/30/25) values — replaced by the code's 56/48/40 and 10 (`VariousAdjustments.cs:349-374`).
 
 ## Unverified numbers
 - Myrmidon vivisection as the research for the Improved Hazmat Vest: the code checks `PX_Alien_LiveSwarmer_ResearchDef`; Swarmer is the internal name of the Myrmidon (`TFTV/TFTVRevertSGPatchBalance.cs`, "Myrmidons not bleeding" fix uses the Swarmer defs). The English research name was not found in the TFTV localization (it is a vanilla text).
@@ -78,14 +84,15 @@ Based on live revision 17683 (2026-02-09T02:48:43Z). Code: tag v.1.1.4.7 (544028
 ```
       3  done already
       1  done removed-in-code
-     92  done section
-    155  done skip
-      2  done superseded
+    103  done section
+    171  done skip
+      3  done superseded
      50  done vanilla-fix
       9  open question
-     57  open section
-     11  open skip
-      1  open superseded
+     43  open section
+
+52 open items ([ ]):
+  line 9: Festering Skies and Behemoth → Festering Skies
 
 ```
 `ledger_check.py` ends in `RESULT: OK`. Spot check: 30 cited lines read (two samples of 15); one wrong citation found and fixed (cheat options pointed at the any-time options block). Second session: one more sample of 15 (six of them Aircraft Rework lines) read, all citations match.

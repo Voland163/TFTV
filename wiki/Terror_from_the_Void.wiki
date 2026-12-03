@@ -415,6 +415,8 @@ The aircraft have a modular design, and you will want to use some of them for in
 
 Operatives that suffer a crippling injury (get a limb disabled during combat) will have their Stamina reduced to 0 after the combat. So will the characters who receive a bionic prosthetic or a mutation. In addition, be mindful that the Factions may react negatively to your choices regarding augmentations (who doesn't like mutations? Who doesn't like bionics? Wink-wink, nudge-nudge) 
 
+
+A <b>Repair Kit</b> can be manufactured after any of the bionics research projects (New Jericho's first and second, and Synedrion's). It repairs Hit Points of bionic and vehicle body parts only.
 =Diplomacy=
 
 All penalties to the attitude of the different factions towards Phoenix Project have been doubled, and doing story critical missions to take the diplomatic relationship with a faction to a supportive, aligned or allied level normally carries substantial penalties with the other factions.
@@ -850,7 +852,7 @@ Poison reduces accuracy by 50% and subtracts 3 WP each turn
 ==Acid==
 
 *Acid no longer does x2 damage to Bionics, but when acid does damage to a bionic body part/vehicle element, it disables it for a turn
-*Synedrion Advanced Nanotech now gives access to a consumable (Nanotech Fieldkit) that removes all negative status effects, including acid. Nanotech buff effect that reduced all incoming DoT damage is removed.
+*Synedrion Advanced Nanotech now gives access to a consumable (Nanotech Fieldkit) that removes all negative status effects, including acid. It can be used on any target, including vehicles and Mutoids. Nanotech buff effect that reduced all incoming DoT damage is removed.
 *Most acid damage from Pandorans was reduced by 10.
 *Acid resistance comes from the [[#Reworked Vests for body armor|Hazmat Vest]] (there is no separate acid resistance vest any more).
 
@@ -878,6 +880,8 @@ New Goo mechanics: characters without goo immunity who are hit by goo, or who <b
 *Units always move at least 1 tile per AP (4 tiles per full turn), and at least 1 tile per turn when Slowed, however badly their legs are damaged. Ancient guardians (Hoplites and Cyclops) are excluded, since their Speed depends on their WP.
 *Scrapping an ammo magazine refunds resources in proportion to the ammo left in it.
 
+*When every unit you have left is in the evacuation zone, moving a unit there asks "Evacuate Squad?". There is also an <b>EVAC ALL</b> button.
+*When an operative dies, half of the skill points they earned on missions go to the common pool (number of missions × the difficulty's skill points per mission ÷ 2). If the operative is a candidate for Project Osiris, the refund waits until it is clear the operative won't come back.
 ==Vanilla bug fixes==
 
 TFTV also fixes a number of bugs of the base game.
@@ -1320,6 +1324,8 @@ Note that Scyther is 2-handed melee weapon and does not benefit from this.
 
 This is useful for disabling enemy limbs early on, preventing enemies from retaliating, finishing them off or lowering their willpower (for example when using Viral mace). It can also be highly effective with Hera NP-1, able to paralyse or cripple many of the early game enemies at no AP cost at all.
 
+The Venom Torso's spike is not a handgun, so Gun Kata can't use it.
+
 ===<span id="Killer instinct"></span>[[file:killerinstinct.jpg|40px|link=|Exertion]] Killer instinct===
 <code>At the beggining of your turn, if there is an enemy within 5 tiles your next attack costs -2AP</code><br>
 <code>Passive</code>
@@ -1333,6 +1339,8 @@ We have moved from the D&D Rogue fantasy into something more control-oriented. U
 The preferred range for Inflitrator is medium. They can’t perform most of their skills at long range, but being Stealthy they dont want to get too close either.
 
 The infiltrator requires high mobility and stealth, so anything that adds to these stats helps. Naturally, Tunnel Rat is the best perk you can get for this class.
+
+When you select an Infiltrator, you see the perception circles of the enemies: how close you can get before they detect you. Press <b>v</b> to cycle between showing them only for Infiltrators and Scarabs with the Lazarus module (the default), for every operative, and not at all.
 
 ===<span id="Surprise Attack"></span>[[file:surprise_attack.png|40px|link=|Surprise Attack]] Surprise Attack===
 <code>Attacks from behind gain shock damage equal to 5 times the damage dealt</code><br>
@@ -1550,7 +1558,7 @@ Some impossible (ancient) weapons were nerfed and some gained additional researc
 
 Materials cost per burst assumes Tech conversion of 1:5 Tech:Materials.
 ===Assault Rifles===
-The Vidar Grenade Launcher is classed as an Assault Rifle.
+The Vidar Grenade Launcher is listed here, but it is not an Assault Rifle: it can't be used with Aimed Burst, and the Assault Rifles proficiency doesn't cover it. Assaults are still proficient with it, and it counts as a Grenade Launcher for Boom Blast.
 {| class="wikitable sortable"
 ! Name !! Description !! Research needed !! [[Damage_types#Standard_Damage|Damage]] !! [[Damage_types|Special]] !! [[Combat#burst|Burst]] !! [[Combat#effective range|Effective range]] !! [[Combat#ammo|Ammo capacity]] !! [[Combat#weight|Weight]] !! [[File:tech.png|link=|Manufacturing cost in Tech]] !! [[File:materials.png|link=|Manufacturing cost in Materials ]] !! [[File:time.png|link=|Time in hours with one Fabrication Plant]] !! [[File:livingcrystal.png|link=|Manufacturing cost in Living crystal]] !! [[File:proteanmutane.png|link=|Manufacturing cost in Protean Mutane]] !!  Ammo !! [[File:tech.png|link=|Manufacturing cost of ammo in Tech]] !! [[File:materials.png|link=| Manufacturing cost of ammo in Materials]] !! Materials Cost per Burst
 
@@ -2851,11 +2859,11 @@ Damage to Body Parts x3
 | style="text-align:center;" |
 | style="text-align:center;" |4
 | style="text-align:center;" |29
-| style="text-align:center;" |160
+| style="text-align:center;" |56
 | style="text-align:center;" |1
 | style="text-align:center;" |4
 | style="text-align:center;" |150
-| style="text-align:center;" |30
+| style="text-align:center;" |10
 | style="text-align:center;" |61
 | style="text-align:center;" |120
 | style="text-align:center;" |33
@@ -2872,11 +2880,11 @@ Damage to Body Parts x3
 | style="text-align:center;" |<b>[[damage_types#Pierce value|Piercing]] 30</b>
 | style="text-align:center;" |4
 | style="text-align:center;" |25
-| style="text-align:center;" |96
+| style="text-align:center;" |48
 | style="text-align:center;" |1
 | style="text-align:center;" |4
 | style="text-align:center;" |120
-| style="text-align:center;" |30
+| style="text-align:center;" |10
 | style="text-align:center;" |35
 | style="text-align:center;" |105
 | style="text-align:center;" |25
@@ -2893,11 +2901,11 @@ Damage to Body Parts x3
 | style="text-align:center;" |<b>[[damage_types#shred_damage|Shred]] 3</b>
 | style="text-align:center;" |4
 | style="text-align:center;" |22
-| style="text-align:center;" |80
+| style="text-align:center;" |40
 | style="text-align:center;" |1
 | style="text-align:center;" |4
 | style="text-align:center;" |120
-| style="text-align:center;" |25
+| style="text-align:center;" |10
 | style="text-align:center;" |20
 | style="text-align:center;" |60
 | style="text-align:center;" |15
@@ -4247,7 +4255,7 @@ increasing their [[Attributes#Speed|Speed]] by 33% and making them immune to <b>
 | style="text-align:center;" |+10%
 | style="text-align:center;" |+20%
 | style="text-align:center;" |3
-| style="text-align:center;" |[[File:shoot spike.png|30px|link=]] <b>Shoot Spike</b> (1AP) - Launch a <b>[[Status_effects#POISONED|POISON]]</b>ed spike at a target. Due to arm mutation prohibits use of 2-h weapons. <br/> Ammo increased to 99.
+| style="text-align:center;" |[[File:shoot spike.png|30px|link=]] <b>Shoot Spike</b> (1AP) - Launch a <b>[[Status_effects#POISONED|POISON]]</b>ed spike at a target. Due to arm mutation prohibits use of 2-h weapons. <br/> Unlimited ammo, and no range limit (like other direct-fire weapons). The torso gives Handgun proficiency, but the spike is not a handgun, so it can't be used with Gun Kata or Gunslinger.
 | style="text-align:center;" |200
 |- <span id ="tentacle"></span>
 | style="text-align:center;" |[[File:tentacle torso.jpg|130px]]
