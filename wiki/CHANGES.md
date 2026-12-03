@@ -1,7 +1,7 @@
 # Wiki update to TFTV 1.1.4.7 (Hotfix 2 for Patch 26), 2026-12-03 — partial, second session
 Based on live revision 17683 (2026-02-09T02:48:43Z). Code: tag v.1.1.4.7 (544028dddce7ee847b1fec2f5ed6b6ca4a63d125).
 
-**Status: in progress.** The first session built the full ledger (every release from 1.0 to Hotfix 2 for Patch 26) and rewrote the sections listed under "By section". The second session added the Aircraft Rework (Beta) section. 86 ledger items are still open (see "Not covered"). The page in `wiki/Terror_from_the_Void.wiki` is consistent and can be published as it is, but a later session should finish the open items.
+**Status: in progress.** The first session built the full ledger (every release from 1.0 to Hotfix 2 for Patch 26) and rewrote the sections listed under "By section". The second session added the Aircraft Rework (Beta) and Phoenix base defense sections. 78 ledger items are still open (see "Not covered"). The page in `wiki/Terror_from_the_Void.wiki` is consistent and can be published as it is, but a later session should finish the open items.
 
 **Changelog source:** the Discord bot token was not available in this session, so the changelog items come from the GitHub release notes of Voland163/TFTV, which carry the same patch notes as #announcements. The #open-beta-aircraft-rework design notes were not read.
 
@@ -22,6 +22,7 @@ Based on live revision 17683 (2026-02-09T02:48:43Z). Code: tag v.1.1.4.7 (544028
 - **Diplomacy**: new Haven recruitment subsection (4-day recruit roll, Haven Recruits panel).
 - **Phoenix Rising** credits: Spanish, Polish, Traditional Chinese and Korean translators.
 - New section **Aircraft Rework (Beta)** (second session): how to enable it, aircraft modules for every aircraft, vehicle ammunition and laser batteries, all 25 Drills, Personnel and training, base activation and Outposts with the new-game economy options, Incidents, and an Affinities table; beta notes added in Delirium and Air combat.
+- New section **Phoenix base defense** (second session): attack stages by time left, deployment, facility shutdown, security guards, consoles and generators, enemy strategies by difficulty, containment breach.
 
 ## By section
 **Header** — changed: Last update, version, Wiki Pending. Checked against: `Dist/meta.json`.
@@ -43,6 +44,8 @@ Based on live revision 17683 (2026-02-09T02:48:43Z). Code: tag v.1.1.4.7 (544028
 **Appendix > Armor > Reworked Vests** — replaced the table. Checked against: `TFTV/TFTVVests.cs`, `TFTV_CharactersItemsFacilities_Localization.csv`, `TFTV_Research_Localization.csv`.
 
 **Aircraft Rework (Beta) (new)** — added after Festering Skies: enabling (new-game prompt, restart, saves remember the mode), Aircraft and modules (basic, Thunderbird, Helios, Tiamat, research that raises tiers), Vehicles and ammunition (vehicle ammo, Scarab racks, Armadillo, Aspida, Junker, laser batteries), Drills (rules and all 25 drills), Personnel (worker slots, sources, training, Training Facility SP, power, healing stacking, Mutoids), Base activation and Outposts (scans, exploration, ransack/outpost/activate, personnel posting, new-game economy options), Incidents, Affinities (table of all benefits). Checked against: `TFTV/TFTVAircraftRework/*`, `TFTV/TFTVBaseRework/*`, `TFTV/TFTVIncidents/*`, `TFTV/TFTVDrills/*`, `TFTV/Vehicles/**`, `TFTV/TFTVLaserWeapons/LaserWeaponsInit.cs`, `TFTV/TFTVNewGameMenu.cs`, `TFTV/TFTVDefsWithConfigDependency.cs`, `TFTV_AircraftRework_Localization.csv`, `TFTV_AbilitiesEffectsStatusesTactical_Localization.csv`, `TFTV_Options_Localization.csv`, `TFTV_Incidents_ANY_Localization.csv`. Also added one-line beta notes in Oneiric Delirium > How to deal with Delirium? (damage bonus only for melee/bash, Mind Crush, Lay Waste; `TFTV/TFTVMeleeDamage.cs:502-504`) and Festering Skies > Air combat.
+
+**Phoenix base defense (new)** — added after Corrupted Horizons: stages by time left, deployment and Access Lift, smaller attacking force and facility shutdown under 12 hours, security guards, consoles, enemy strategies and Secondary Strike Force by difficulty, containment purge and breach. Checked against: `TFTV/TFTVBaseDefenseGeoscape.cs`, `TFTV/TFTVBaseDefenseTactical.cs`, `TFTV/TFTVRevertSGPatchBalance.cs`, `TFTV_HintsGeo_Localization.csv`, `TFTV_HintsTactical_Localization.csv`, `TFTV_Events_Localization.csv`. Not yet covered: the warning when an enemy faction aircraft is at a Phoenix base, Mindfraggers in the Secondary Force arriving with less than 1 AP, and egg spawning in the infestation phase.
 
 ## Removed content
 - Goo: "moving through goo without goo immunity has 2x movement cost" — the AP drain for crossing goo is no longer called anywhere (`CheckActorTouchingGoo` in `TFTV/TFTVVoxels.cs` has no caller; the movement-cost patch is commented out), as announced in Patch 20.
@@ -68,17 +71,19 @@ Based on live revision 17683 (2026-02-09T02:48:43Z). Code: tag v.1.1.4.7 (544028
 - **Ordnance Resupply (beta)**: the description says "Instantly reload a vehicle weapon"; the ability costs 2 AP (`TFTV/TFTVDrills/DrillsDefs.cs:1183`). The page quotes the text and adds the cost.
 - **Base exploration time (beta)**: the changelog says exploring takes 4 hours; TFTV does not set the time (it is the site's own exploration time), so the page does not give a duration.
 - **Laser weapons (beta)**: the changelog says max charges are halved; the page gives the code's values (`TFTV/TFTVLaserWeapons/LaserWeaponsInit.cs:85-92`) without comparing them to Vanilla, which was not checked.
+- **Base defense facility shutdown**: the changelog says everything except the scanner, Security Station and Containment turns off with less than 12 hours left; the code keeps only Security Stations and Containment powered (`TFTV/TFTVBaseDefenseGeoscape.cs:2979-2990`). The page follows the code.
+- **Base defense security guards**: the changelog says 3 guards under your control with 12 hours or more left and 1 with less; the code gives 3, then 2 (6 to 12 hours), then 1 (6 hours or less) (`TFTV/TFTVBaseDefenseTactical.cs:2177-2214`). The page follows the code.
 
 ## Verification
 ```
       3  done already
       1  done removed-in-code
-     84  done section
+     92  done section
     155  done skip
       2  done superseded
      50  done vanilla-fix
       9  open question
-     65  open section
+     57  open section
      11  open skip
       1  open superseded
 
@@ -98,6 +103,7 @@ Based on live revision 17683 (2026-02-09T02:48:43Z). Code: tag v.1.1.4.7 (544028
 ## Not covered
 Open ledger items, by target section (the page's "Wiki Pending" line lists the same topics):
 
+- **Phoenix base defense** (3): Warning when enemy faction aircraft is on a PX base; Mindfraggers in base defense Secondary Force with less than 1 AP; Base defense infestation phase: no eggs on higher difficulties without a strat
 - **Oneiric Delirium (beta)** (1): Sower of Change triggers only on Melee damage (the code change was not found)
 - **Festering Skies** (1): Festering Skies and Behemoth
 - **Human enemies** (5): Human Enemies; Enemies with 1AP multi-shot weapons shoot 2-4 times at once; More names for human enemies and haven recruits, per faction; gang names; Veteran and lower: grenade/heavy/sniper scavengers limited 1 per mission; all difficulties max 2 on map; heavy scavengers delayed; Friendly haven defenders not subject to special enemy class limits
@@ -105,7 +111,6 @@ Open ledger items, by target section (the page's "Wiki Pending" line lists the s
 - **Campaign settings** (1): Special starts
 - **Oneiric Delirium > Touched by the Void** (1): TBTV (Touched by the Void)
 - **Legacy of the Ancients** (2): LotA Rework; Cyclops Failsafe Protocol: surviving Hoplites self-destruct when Cyclops destroyed
-- **Phoenix base defense** (11): Security guards on Base Defense: 3 guards per security station, placement by timing; Base defense: buildings except scanner, security station, containment turned off with <12 hours left; Base defense: first console use doesn't damage generators; Warning when enemy faction aircraft is on a PX base; Mindfraggers in base defense Secondary Force with less than 1 AP; Security guards: 3 under player control in security station when >=12 hours left, 1 if <12; damaged stations spawn none; Access lift construction 2 days (from 0); Base defense easier below Legend: reinforcement waves later, not repeated, fewer enemies; Base defense before 6 hours left: only 1 of 3 guards mindfragged; Base Defense: containment breach takes 12 hours off remaining time, never less than 4; Base defense infestation phase: no eggs on higher difficulties without a strat; Phase I strats not guaranteed
 - **Classes > Beserker > Gun Kata** (1): Venom Torso no longer a handgun for Gun Kata and Gunslinger
 - **question** (9): Fewer missions required to unlock Bionic Fortress; No Beriths once Abaddons appear; Abaddon chance scales with difficulty; Lairs and Citadels mission outcome shows gathered resources; Sentinel surveillance radius shown with "v"; Pure AI won't cast Electric Reinforcement or Disrupt below 50% WP; Ambush reinforcements per turn slightly decreased; VO ambushes initial deployment increased; Synedrion intro mission one thief fewer (2/4/5/6 enemies); Achlys/Achlys Champion arms: goo 4 and 7 (from 10); Achlys -10 Poison and Acid; Exalted Psychic Scream AP cost 1 (from 3)
 - **Other changes > Marketplace** (3): Choose where to deploy recruits from Marketplace / Project [REDACTED] subjects; Veteran Mercs: Level 5, more expensive, from around end of January; Kaos Gun ammo bought from personnel screen + ammo button

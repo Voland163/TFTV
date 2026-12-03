@@ -23,7 +23,7 @@ the page's "Last update" (1.0, 2024-04-26), plus the page's "Wiki Pending" topic
 - [x] Alistair and Olena lore not added with Tutorial → skip: tftv-bugfix
 - [x] Warning about Tactical Saves option appearing irregularly → skip: tftv-bugfix
 - [x] Jetpack Control jump not followed by camera → skip: tftv-bugfix
-- [ ] Security guards on Base Defense: 3 guards per security station, placement by timing → Phoenix base defense
+- [x] Security guards on Base Defense: 3 guards per security station, placement by timing → Phoenix base defense > Security guards [src: TFTV/TFTVBaseDefenseTactical.cs:2177-2190]
 - [x] Game starting without warning about missing DLC → skip: tftv-bugfix
 - [x] Disable Autostandby mod option off by default → skip: not-on-wiki (a Mod Settings toggle for automatic standby, default off) [src: TFTV/TFTVConfig.cs:47]
 - [x] Protect the Cyclops: quit and reload autosave problems → skip: tftv-bugfix
@@ -156,8 +156,8 @@ the page's "Last update" (1.0, 2024-04-26), plus the page's "Wiki Pending" topic
 - [x] Phoenix turrets shooting paralyzed; Mutoid barks; containment error; geosite timer; Osiris dual class; Osiris Slug STR; Equip All error; Lazarus melee → skip: tftv-bugfix
 - [x] Chirons Stomp ignoring damage to friendlies; Stomp on MCed units (Vanilla) → vanilla-fix
 - [x] Helmet/loadout buttons in Memorial; Equip All reloading Kaos guns; Adaptive Resistance error; Anu Alliance postponing → skip: tftv-bugfix
-- [ ] Base defense: buildings except scanner, security station, containment turned off with <12 hours left → Phoenix base defense
-- [ ] Base defense: first console use doesn't damage generators → Phoenix base defense
+- [x] Base defense: buildings except scanner, security station, containment turned off with <12 hours left → Phoenix base defense > Stages of the attack [src: TFTV/TFTVBaseDefenseGeoscape.cs:2979-2990] [src: TFTV/TFTVBaseDefenseGeoscape.cs:3376-3380] [src: TFTV/TFTVBaseDefenseGeoscape.cs:2965-2968]
+- [x] Base defense: first console use doesn't damage generators → Phoenix base defense > Consoles and generators [src: TFTV/TFTVBaseDefenseTactical.cs:1284-1292]
 - [x] Pandoran with TBTV Call Reinforcements revealed to all → Oneiric Delirium > Touched by the Void [src: TFTV/TFTVTouchedByTheVoid.cs:155-161]
 - [ ] Enemies with 1AP multi-shot weapons shoot 2-4 times at once → Human enemies
 - [x] UI changes: Mercenaries augment screen, power-down warning, Delirium widget, resource bar → skip: not-on-wiki
@@ -171,7 +171,7 @@ the page's "Last update" (1.0, 2024-04-26), plus the page's "Wiki Pending" topic
 
 ## 2025-01-15 Patch 13 (v1.1.2.0) and Hotfixes 1-2 (v1.1.2.1-v1.1.2.2)
 - [x] Base defense timer error; Osiris text/level; repair cost digits; RU; Scylla text; tooltip; Behemoth convo; Impossible Weapons text; TBTV cloud; guard icons; vents warning; UI; models; barks; final mission Revenants; Domovoy text; melee on structures; battle report → skip: tftv-bugfix
-- [ ] Security guards: 3 under player control in security station when >=12 hours left, 1 if <12; damaged stations spawn none → Phoenix base defense
+- [x] Security guards: 3 under player control in security station when >=12 hours left, 1 if <12; damaged stations spawn none → Phoenix base defense > Security guards [src: TFTV/TFTVBaseDefenseTactical.cs:2177-2214] [src: TFTV/TFTVBaseDefenseTactical.cs:2160-2166]
 - [x] No/less XP in missions with rescue objective evacuated last (Vanilla) → vanilla-fix [src: TFTV/TFTVVanillaFixes/Tactical/XPTacticalVanillaFixes.cs:52-60]
 - [x] Overwatch less effective at lower animation speed (Vanilla) → vanilla-fix [src: TFTV/TFTVVanillaFixes/Tactical/OWNotTriggeringTacticalVanillaFixes.cs:25-35]
 - [x] Revenants golden icon → skip: not-on-wiki
@@ -292,7 +292,7 @@ Vanilla 1.3 (Firebird) changes that TFTV keeps; most other vanilla balance chang
 - [ ] Ambush reinforcements per turn slightly decreased; VO ambushes initial deployment increased → question
 - [ ] Faction aircraft info UI kept for main branch only → skip: not-on-wiki
 - [x] Scorpion damage prediction; Haven Recruits scrolling; base defense evac broken state → skip: tftv-bugfix
-- [ ] Access lift construction 2 days (from 0) → Phoenix base defense
+- [x] Access lift construction 2 days (from 0) → Phoenix base defense > Stages of the attack [src: TFTV/TFTVRevertSGPatchBalance.cs:357]
 ### Aircraft Rework Beta
 - [x] Neural link on non-humans; missing keys; Barracuda Berths passengers; Argus Array 2500% → skip: tftv-bugfix
 - [x] New drill icons → skip: not-on-wiki
@@ -315,8 +315,8 @@ Vanilla 1.3 (Firebird) changes that TFTV keeps; most other vanilla balance chang
 - [ ] Synedrion intro mission one thief fewer (2/4/5/6 enemies) → question
 - [ ] Madmen in NJ intro mission no Return Fire → skip: not-on-wiki
 - [ ] Veteran and lower: grenade/heavy/sniper scavengers limited 1 per mission; all difficulties max 2 on map; heavy scavengers delayed → Human enemies
-- [ ] Base defense easier below Legend: reinforcement waves later, not repeated, fewer enemies → Phoenix base defense
-- [ ] Base defense before 6 hours left: only 1 of 3 guards mindfragged → Phoenix base defense
+- [x] Base defense easier below Legend: reinforcement waves later, not repeated, fewer enemies → Phoenix base defense > Enemy strategies [src: TFTV/TFTVBaseDefenseTactical.cs:3403-3405] [src: TFTV/TFTVBaseDefenseTactical.cs:3474] [src: TFTV/TFTVBaseDefenseTactical.cs:4199-4209] [src: TFTV/TFTVBaseDefenseGeoscape.cs:2412-2419]
+- [x] Base defense before 6 hours left: only 1 of 3 guards mindfragged → Phoenix base defense > Security guards [src: TFTV/TFTVBaseDefenseGeoscape.cs:2290-2306]
 - [ ] Myrmidon deployment costs halved → Pandoran Evolution
 - [x] Vests reworked: Hazmat and Ablative, unlocked by Pandoran Evolution, tiers with vivisections → Appendix > Armor > Reworked Vests for body armor [src: TFTV/TFTVVests.cs:962-1022] [src: TFTV/TFTVVests.cs:483-512] [src: TFTV/TFTVVests.cs:943-951] [loc: TFTV_CharactersItemsFacilities_Localization.csv:TFTV_HAZMATVEST_RES_DESC] [loc: TFTV_CharactersItemsFacilities_Localization.csv:TFTV_ABLATIVEVEST_RES_DESC]
 - [ ] No perception check for looking inside crates → Exploration
@@ -400,7 +400,7 @@ Vanilla 1.3 (Firebird) changes that TFTV keeps; most other vanilla balance chang
 - [x] Achievement progress wiped on restart, incl. vanilla All Class Combo and Use All Abilities (Vanilla) → vanilla-fix
 - [x] Humanoid AI unable to Bash or use Spider Drone Launchers (Vanilla) → vanilla-fix
 - [ ] Cyclops Failsafe Protocol: surviving Hoplites self-destruct when Cyclops destroyed → Legacy of the Ancients
-- [ ] Base Defense: containment breach takes 12 hours off remaining time, never less than 4 → Phoenix base defense
+- [x] Base Defense: containment breach takes 12 hours off remaining time, never less than 4 → Phoenix base defense > Containment [src: TFTV/TFTVBaseDefenseGeoscape.cs:768-778] [loc: TFTV_Events_Localization.csv:BASEDEFENSE_PURGE_TEXT]
 - [ ] Exalted Psychic Scream AP cost 1 (from 3) → question
 - [x] Extended Agenda order by ETA → skip: not-on-wiki
 - [ ] Base defense infestation phase: no eggs on higher difficulties without a strat; Phase I strats not guaranteed → Phoenix base defense

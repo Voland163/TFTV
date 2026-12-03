@@ -34,7 +34,7 @@ non-Steam version: https://github.com/Voland163/TFTV
 
 Wiki Pending:
 
-Festering Skies and Behemoth, Human Enemies, Revenants, Special starts, TBTV, Lota Rework, Phoenix base defense, new-game options, Exploration and ambush changes
+Festering Skies and Behemoth, Human Enemies, Revenants, Special starts, TBTV, Lota Rework, new-game options, Exploration and ambush changes
 
 =Introduction=
 
@@ -780,6 +780,53 @@ There are six Affinities: Psycho-Sociology, Exploration, Occult, Biotech, Machin
 **Specimen 2 research unlocks Experimental Treatment,
 **Destroying the Behemoth removes Delirium from all operatives that do not have Mutations and clears the Void Omens list.
 
+=Phoenix base defense=
+
+In TFTV, an attack on a Phoenix base by Pandorans plays out over time. When the attack starts, a timer shows how long the base can hold out. The longer you wait before deploying a squad, the worse the mission gets. If you fail, you lose control of the base, and you have to send a team to clear the infestation to get it back.
+
+==Stages of the attack==
+
+{| class="wikitable"
+! Time left !! Stage !! What it means
+|-
+| 12 hours or more || <b>Tactical Advantage!</b> || Your squad can take defensive positions around the main entrance. Enemy reinforcements (30% of the attacking force) arrive after 2 to 3 turns.
+|-
+| 6 to 12 hours || <b>Infestation in progress...</b> || The Pandorans have breached the defenses and spread through the base. One objective is to destroy the Sentinel.
+|-
+| Less than 6 hours || <b>Infested.</b> || The Pandorans have almost taken over the base. One objective is to destroy the Spawnery.
+|}
+
+With 12 hours or more left, you can deploy at the Hangar or at a choke point in the Entrance to the base. With less than 12 hours left, you have to deploy at the Entrance. If the base has an operational Access Lift, you can also deploy your operatives there. An Access Lift takes 2 days to build.
+
+With less than 12 hours left, the attacking force starts smaller: 55% of its size on Rookie and Story Mode, 5% more for each higher difficulty, up to 75% on Etermes. Also, every powered facility at the base except Security Stations and Containment shuts down, and you can't power it back on until the attack is over.
+
+==Security guards==
+
+Each Security Station at the base provides 3 security guards. They spawn next to the station. Against Pandorans, how many of them you control depends on the time left:
+*12 hours or more: you control all 3.
+*6 to 12 hours: you control 2; the third is mindfragged and fights for the Pandorans.
+*6 hours or less: you control 1; the other 2 are mindfragged.
+
+Security Stations still under construction provide no guards.
+
+''With the [[#Aircraft Rework (Beta)|Aircraft Rework Beta]]: a base with a working Training Facility and a working Security Station fields Level 2 security guards.''
+
+==Consoles and generators==
+
+The base has 3 consoles. Using the first one does not damage the base's generators. Each further console you use damages every generator (60 for the second, 120 for the third) and sets off explosions.
+
+==Enemy strategies==
+
+During the mission, the Pandorans use special strategies, which are announced when they happen:
+*<b>Umbra or Tritons</b>: "Director, we are detecting something in the air vents. It's the Mist. Could be a Triton infiltration team. Could be something worse..."
+*<b>Worms or Myrmidons</b>: "Director, there is something burrowing down towards your team. Small, multiple targets bearing on the hangar."
+*<b>Secondary Strike Force</b>: "Director, be advised, we have detected a secondary strike force digging their way in. They can appear behind our backs any minute!" The strike force has 1 Mindfragger per difficulty level (1 on Rookie and Story Mode up to 5 on Etermes), plus Chirons from Veteran up and Sirens from Legend up.
+
+Strategies start on turn 4 on Rookie and Story Mode, one turn earlier for each higher difficulty, and from the first turn on Etermes. On Legend and Etermes, once every strategy has been used, they all become available again after a one-turn pause. On lower difficulties, each one is used only once.
+
+==Containment==
+
+If the base holds captured Pandorans, you are asked whether to purge them when the attack starts. If you don't, they may break free. A containment breach takes 12 hours off the time left, but never brings it below 4 hours. If a captured Scylla breaks loose, you have to neutralize it: while it remains active, the Pandorans receive reinforcements.
 =Other changes=
 
 ==Base scan==
