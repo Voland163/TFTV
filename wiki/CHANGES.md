@@ -1,7 +1,7 @@
 # Wiki update to TFTV 1.1.4.7 (Hotfix 2 for Patch 26), 2026-12-03 — partial, second session
 Based on live revision 17683 (2026-02-09T02:48:43Z). Code: tag v.1.1.4.7 (544028dddce7ee847b1fec2f5ed6b6ca4a63d125).
 
-**Status: in progress.** The first session built the full ledger (every release from 1.0 to Hotfix 2 for Patch 26) and rewrote the sections listed under "By section". The second session added the Aircraft Rework (Beta) and Phoenix base defense sections and a batch of smaller items, then Revenants, Human enemies, Touched by the Void, new-game options, the Ancient Automata and more small items. 17 ledger items are still open (see "Not covered"). The page in `wiki/Terror_from_the_Void.wiki` is consistent and can be published as it is, but a later session should finish the open items.
+**Status: in progress.** The first session built the full ledger (every release from 1.0 to Hotfix 2 for Patch 26) and rewrote the sections listed under "By section". The second session added the Aircraft Rework (Beta) and Phoenix base defense sections and a batch of smaller items, then Revenants, Human enemies, Touched by the Void, new-game options, the Ancient Automata, the Behemoth and more small items. 15 ledger items are still open (see "Not covered"). The page in `wiki/Terror_from_the_Void.wiki` is consistent and can be published as it is, but a later session should finish the open items.
 
 **Changelog source:** the Discord bot token was not available in this session, so the changelog items come from the GitHub release notes of Voland163/TFTV, which carry the same patch notes as #announcements. The #open-beta-aircraft-rework design notes were not read.
 
@@ -29,6 +29,7 @@ Based on live revision 17683 (2026-02-09T02:48:43Z). Code: tag v.1.1.4.7 (544028
 - **Touched by the Void**: which Pandorans can be touched and how the chance is calculated (second session).
 - Experimental treatment research trigger (an operative reaching 5 Delirium), Cyclops Failsafe Protocol, Virophage damage ignoring armor, Myrmidon deployment costs (second session).
 - **Campaign settings > Options for a new game** (the 'Special starts' topic: faction background, starting base and squad, scavenging sites, and the other new-game-only options) and **Legacy of the Ancients > Ancient Automata** (powering up, Cyclops defense, self-repair, Tremor Stomp, Failsafe Protocol; the Cyclops reactivation objective) (second session).
+- **The Behemoth**: disruption threshold (roamings, Void Omen, SLEEPY BEHEMOTH) and the two-team Behemoth mission (second session).
 
 ## By section
 **Header** — changed: Last update, version, Wiki Pending. Checked against: `Dist/meta.json`.
@@ -64,6 +65,8 @@ Based on live revision 17683 (2026-02-09T02:48:43Z). Code: tag v.1.1.4.7 (544028
 **Campaign settings > Options for a new game (new)** — in-game names and descriptions of every option that can only be set on a new game. Checked against: `TFTV/TFTVNewGameMenu.cs:1206-1235`, `TFTV_Options_Localization.csv`. The intro sentence of Campaign settings was adjusted to match.
 
 **Legacy of the Ancients** — added: Cyclops reactivation objective and an Ancient Automata subsection (the Failsafe Protocol line moved there). Checked against: `TFTV/TFTVAncients.cs`, `TFTV_AbilitiesEffectsStatusesTactical_Localization.csv`, `TFTV_Events_Localization.csv`, `TFTV_GeoUIElements_Localization.csv`.
+
+**Festering Skies > The Behemoth** — added: what makes it stay up longer, and the A/B team mission. Checked against: `TFTV/TFTVBehemothAndRaids.cs`, `TFTV_HintsGeo_Localization.csv`, `TFTV_VoidOmensAndODI_Localization.csv`, `TFTV_Options_Localization.csv`.
 
 **Human enemies (new)** — added after Haven recruitment. Checked against: `TFTV/TFTVHumanEnemies.cs`, `TFTV/TFTVHumanEnemiesNames.cs`, `TFTV_AbilitiesEffectsStatusesTactical_Localization.csv`. Not covered: the name lists themselves.
 
@@ -101,16 +104,16 @@ Based on live revision 17683 (2026-02-09T02:48:43Z). Code: tag v.1.1.4.7 (544028
 ## Verification
 ```
       3  done already
-     19  done question
+     20  done question
       1  done removed-in-code
-    119  done section
+    120  done section
     171  done skip
       3  done superseded
      50  done vanilla-fix
       9  open question
-      8  open section
+      6  open section
 
-17 open items ([ ]):
+15 open items ([ ]):
 
 ```
 `ledger_check.py` ends in `RESULT: OK`. Spot check: 30 cited lines read (two samples of 15); one wrong citation found and fixed (cheat options pointed at the any-time options block). Second session: one more sample of 15 (six of them Aircraft Rework lines) read, all citations match.
@@ -124,7 +127,7 @@ Based on live revision 17683 (2026-02-09T02:48:43Z). Code: tag v.1.1.4.7 (544028
 - Synedrion "about double training facilities" (Patch 23): the code line that sets Synedrion's starting zones is commented out; is this implemented elsewhere?
 - Nanotech Fieldkit on vehicles and Mutoids: confirmed in the second session (the ability has no target-tag restriction, `TFTV/TFTVDefsInjectedOnlyOnce.cs:4627-4633`); now on the page.
 - Second session, not found in the release code (marked `question` in the ledger with what was searched): saved-loadout missing-items popup and instant manufacture (the code is commented out), scatter range for parabolic weapons, damage-over-time forecasts, disabled body parts not reducing stats, Ignore Pain and Stamina loss, Manual Control once per unit, Veteran Mercs, Kaos ammo button, Synedrion training facilities and recruits during upgrades. Each may be vanilla behaviour, a different implementation, or removed.
-- Second session, also not found in the code (ledger `question`): Revenant capture needing containment space (capture only checks that the Revenant is paralyzed at the end), human enemies with 1 AP multi-shot weapons shooting 2-4 times, scavenger class limits on Veteran and lower, haven defenders exempt from class limits. Acheron husk armor and HP, the Myrmidon stat nerf, Mind Control ending at turn start for lack of WP. Umbra and fire (both lines): the original fix is commented out in `TFTV/TFTVDefsInjectedOnlyOnce.cs:1553` with a note that it is "implemented differently elsewhere", and that other implementation was not found.
+- Second session, also not found in the code (ledger `question`): Revenant capture needing containment space (capture only checks that the Revenant is paralyzed at the end), human enemies with 1 AP multi-shot weapons shooting 2-4 times, scavenger class limits on Veteran and lower, haven defenders exempt from class limits. Acheron husk armor and HP, the Myrmidon stat nerf, Mind Control ending at turn start for lack of WP. Aircraft staying over the destroyed haven after the Hatching. Umbra and fire (both lines): the original fix is commented out in `TFTV/TFTVDefsInjectedOnlyOnce.cs:1553` with a note that it is "implemented differently elsewhere", and that other implementation was not found.
 - Starvation/attrition (Patch 21): the page has the rename; the haven food-loss rates set in `TFTV/TFTVDefsInjectedOnlyOnce.cs:342-345` were not compared with Vanilla, so the page doesn't claim a reduction.
 
 

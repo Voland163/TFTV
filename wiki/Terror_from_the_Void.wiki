@@ -34,7 +34,7 @@ non-Steam version: https://github.com/Voland163/TFTV
 
 Wiki Pending:
 
-Festering Skies and Behemoth, Exploration and ambush changes
+Exploration and ambush changes
 
 =Introduction=
 
@@ -614,6 +614,10 @@ To prevent the Behemoth from targeting the havens you should destroy the Pandora
 
 However, it will not be possible to destroy the Behemoth until late in the game.
 
+
+The Behemoth stays on the surface until it has caused enough disruption, and then submerges. Each time it has roamed before, the amount of disruption needed rises by 2. The Void Omen "Behemoth disruption threshold increased" raises it further. With the cheat option SLEEPY BEHEMOTH, it goes into the deep after first emerging and stays there.
+
+When you can attack it, you land a squad on the Behemoth from the Masked Manticore while it is on the surface. "Your squad will have to separate into 2 teams to complete the objective. Because of the high winds it will be very difficult, if not impossible for the 2 teams to rendezvous, so you should assume that each will have to act fully independently. Assign your operatives to A and B teams accordingly." The deployment screen has a button on each operative to assign them to team A or team B.
 ==Air combat==
 
 The Pandoran flyers have been nerfed and researching aerial weapons and defenses has been made easier (generally the technology that in Vanilla permitted researching some weapon or module now directly allows to manufacture it). 

@@ -6,7 +6,7 @@ Source of the changelog items: the GitHub release notes of Voland163/TFTV (same 
 the page's "Last update" (1.0, 2024-04-26), plus the page's "Wiki Pending" topics.
 
 ## Wiki Pending (listed at the top of the live page)
-- [ ] Festering Skies and Behemoth → Festering Skies
+- [x] Festering Skies and Behemoth → Festering Skies > The Behemoth [src: TFTV/TFTVBehemothAndRaids.cs:1115-1117] [src: TFTV/TFTVBehemothAndRaids.cs:1128-1130] [src: TFTV/TFTVBehemothAndRaids.cs:1139-1141] [src: TFTV/TFTVBehemothAndRaids.cs:549-559] [loc: TFTV_HintsGeo_Localization.csv:KEY_HINT_BEHEMOTH_DEPLOY_DESCRIPTION] [loc: TFTV_HintsGeo_Localization.csv:KEY_HINT_BEHEMOTH_MISSION_DESCRIPTION] [loc: TFTV_VoidOmensAndODI_Localization.csv:VOID_OMEN_TITLE_11]
 - [x] Human Enemies → Human enemies [src: TFTV/TFTVHumanEnemies.cs:722-740] [src: TFTV/TFTVHumanEnemies.cs:400] [src: TFTV/TFTVHumanEnemies.cs:445-500] [src: TFTV/TFTVHumanEnemiesNames.cs:847-877] [loc: TFTV_AbilitiesEffectsStatusesTactical_Localization.csv:KEY_HUMAN_ENEMIES_SIGHTED] [loc: TFTV_AbilitiesEffectsStatusesTactical_Localization.csv:HUMAN_ENEMIES_KEY_TIER_1] [loc: TFTV_AbilitiesEffectsStatusesTactical_Localization.csv:TFTV_HUMAN_ENEMIES_TARGETING_TEXT]
 - [x] Revenants → Revenants [src: TFTV/TFTVRevenant.cs:1498-1500] [src: TFTV/TFTVRevenant.cs:677] [src: TFTV/TFTVRevenant.cs:1844-1845] [src: TFTV/TFTVRevenant.cs:1902-1904] [src: TFTV/TFTVRevenant.cs:1543-1570] [src: TFTV/TFTVRevenant.cs:1740-1754] [src: TFTV/TFTVRevenant.cs:727-736] [src: TFTV/TFTVRevenant.cs:1233-1278] [src: TFTV/TFTVRevenant.cs:1314] [loc: TFTV_AbilitiesEffectsStatusesTactical_Localization.csv:KEY_REVENANT_DESCRIPTION_ASSAULT] [loc: TFTV_AbilitiesEffectsStatusesTactical_Localization.csv:KEY_REVENANT_RESISTANCE3] [src: TFTV/TFTVRevenant.cs:2773-2789]
 - [x] Special starts → Campaign settings > Options for a new game [src: TFTV/TFTVNewGameMenu.cs:1206-1235] [src: TFTV/TFTVNewGameMenu.cs:725] [src: TFTV/TFTVNewGameMenu.cs:752] [loc: TFTV_Options_Localization.csv:KEY_StartingFaction_DESCRIPTION] [loc: TFTV_Options_Localization.csv:KEY_StartingSquad_DESCRIPTION] [loc: TFTV_Options_Localization.csv:KEY_ScavSites_DESCRIPTION] [loc: TFTV_Options_Localization.csv:KEY_EnemyEscalationSpeed_DESCRIPTION]
@@ -117,7 +117,7 @@ the page's "Last update" (1.0, 2024-04-26), plus the page's "Wiki Pending" topic
 - [x] Error with Secondary Strike Force on multiple bases → skip: tftv-bugfix
 - [x] Extra bleed on guards' arms; Scavengers Ignore Pain → skip: tftv-bugfix
 - [x] Option to skip air combat tutorial after the Hatching → Campaign settings [src: TFTV/TFTVConfig.cs:51] [loc: TFTV_Options_Localization.csv:KEY_SkipFSTutorial_DESCRIPTION]
-- [ ] After Hatching aircraft stay over destroyed haven → Festering Skies > The Hatching
+- [x] After Hatching aircraft stay over destroyed haven → question [searched: Hatching / PROG_FS0 handling in TFTV/*.cs — only event text changes found (TFTVChangesToDLC3Events.cs:36-37), nothing about aircraft position]
 - [x] Custom portraits (option, replace mission renders) → Campaign settings [src: TFTV/TFTVConfig.cs:52] [loc: TFTV_Options_Localization.csv:KEY_CustomPortraits_DESCRIPTION]
 - [x] Hotfix 1 and 2 errors → skip: tftv-bugfix
 
