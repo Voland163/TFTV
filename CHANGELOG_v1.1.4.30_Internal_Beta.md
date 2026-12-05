@@ -2,19 +2,7 @@
 
 Changes since the last internal beta, **v1.1.4.29** (Internal Beta 20261202).
 
-This internal test build:
-
-- stops shots and free aim from passing through the joints of stalagmite pillars and similar props;
-- makes hidden Acherons untargetable through walls;
-- makes hostile factions ignore paralysed Pandorans and the AI deprioritise stunned or heavily paralysed targets;
-- fixes an enemy turn that waited 45 s on a path error;
-- fixes a slow decision by distant melee units;
-- stops ambushers waiting by loot crates;
-- fixes the research bonus of the Bionics Lab and of assigned personnel;
-- pauses the game the moment a research completes;
-- corrects two texts.
-
-The pillar, Acheron and Bionics Lab fixes have been playtested.
+This internal test build stops shots and free aim from passing through the joints of stalagmite pillars and similar props, and makes hidden Acherons untargetable through walls. Hostile factions now ignore paralysed Pandorans, and the AI gives stunned or heavily paralysed targets lower priority. It fixes an enemy turn that waited 45 s on a path error, slow decisions by distant melee units, ambushers waiting by loot crates, and the research bonus of the Bionics Lab and of assigned personnel. The game now pauses the moment a research completes, and two texts are corrected. The pillar, Acheron and Bionics Lab fixes have been playtested.
 
 ## Installing over v1.1.4.29
 
