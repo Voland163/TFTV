@@ -347,6 +347,7 @@
     <Compile Include="TFTVVanillaFixes\Tactical\DeadPoseOnLoadTacticalVanillaFixes.cs" />
     <Compile Include="TFTVVanillaFixes\Tactical\FleeTacticalVanillaFixes.cs" />
     <Compile Include="TFTVVanillaFixes\Tactical\StairRampShotFix.cs" />
+    <Compile Include="TFTVVanillaFixes\Tactical\ColliderSeamFillers.cs" />
     <Compile Include="TFTVVanillaFixes\Tactical\FreeAimStepoutTacticalVanillaFixes.cs" />
     <Compile Include="TFTVVanillaFixes\Tactical\AbilityIconGuard.cs" />
     <Compile Include="TFTVTacticalTempo\AIEvaluationGuard.cs" />
@@ -483,6 +484,7 @@
     <Compile Include="TFTVAIBottleTest.cs" />
     <Compile Include="TFTVAIClosestPath.cs" />
     <Compile Include="TFTVAIVehicleTargets.cs" />
+    <Compile Include="TFTVAILowThreatTargets.cs" />
     <Compile Include="TFTVAINestAndAmbush.cs" />
     <Compile Include="TFTVAIRescuees.cs" />
     <Compile Include="TFTVAIAlert.cs" />

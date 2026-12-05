@@ -100,6 +100,7 @@ namespace TFTV.TFTVBaseRework
         internal const string SelectLevel = "KEY_TFTV_PERSONNEL_SELECT_LEVEL";
         internal const string NoFacilitySlot = "KEY_TFTV_PERSONNEL_NO_FACILITY_SLOT";
         internal const string ClassUnknown = "KEY_TFTV_PERSONNEL_CLASS_UNKNOWN";
+        internal const string ClassNotResearched = "KEY_TFTV_PERSONNEL_CLASS_NOT_RESEARCHED";
 
         internal const string EarlyDeploy = "KEY_TFTV_PERSONNEL_EARLY_DEPLOY";
         internal const string EarlyDeployRedeployCost = "KEY_TFTV_PERSONNEL_EARLY_DEPLOY_REDEPLOY_COST";

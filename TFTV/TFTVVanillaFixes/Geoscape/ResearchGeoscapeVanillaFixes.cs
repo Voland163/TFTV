@@ -6,6 +6,7 @@ using PhoenixPoint.Geoscape.Entities.Research;
 using PhoenixPoint.Geoscape.Entities.Research.Requirement;
 using PhoenixPoint.Geoscape.Levels;
 using PhoenixPoint.Geoscape.Levels.Factions;
+using PhoenixPoint.Geoscape.View;
 using PhoenixPoint.Tactical.Entities;
 using PhoenixPoint.Tactical.Entities.Equipments;
 using System;
@@ -225,6 +226,49 @@ namespace TFTV.TFTVVanillaFixes.Geoscape
                 {
                 progressToApply
                 });
+            }
+        }
+
+        /// <summary>
+        /// Vanilla bug: at higher game speeds a finished research is announced, and the game paused, late - at 13:12 on
+        /// speed 2 and 14:18 on speed 3 for a project that finished at 13:00 (Blathergut, 2026-12-05).
+        ///
+        /// Research only advances on the hourly update, and it does finish on time. GeoscapeView.OnFactionResearchCompleted
+        /// then opens the "research complete" modal through the state-switch queue, and the game pauses only once that
+        /// queue gets to it, while the clock keeps running at the chosen speed. If the next hour starts before then, its
+        /// research points are lost: GeoFaction.UpdateResearch empties the research wallet every hour even when nothing
+        /// is being researched.
+        ///
+        /// The game is now paused right when a Phoenix research completes, so the clock stops at the hour the project
+        /// finished, at any speed. The modal still opens through the queue as before.
+        /// </summary>
+        [HarmonyPatch(typeof(GeoscapeView), "OnFactionResearchCompleted")]
+        public static class GeoscapeView_OnFactionResearchCompleted_PauseNow_Patch
+        {
+            public static void Postfix(GeoscapeView __instance, GeoFaction faction, ResearchElement research)
+            {
+                try
+                {
+                    if (__instance == null || __instance.SuppressEvents || !(faction is GeoPhoenixFaction))
+                    {
+                        return;
+                    }
+
+                    Base.Core.Timing timing = faction.GeoLevel?.Timing;
+
+                    if (timing == null || timing.Paused)
+                    {
+                        return;
+                    }
+
+                    __instance.SetGamePauseState(true);
+                    __instance.GeoscapeModules?.TimeControlModule?.SetTimeState(timing.Paused);
+                    TFTVLogger.Always($"[ResearchPause] {research?.ResearchDef?.name} completed, game paused at {timing.Now.DateTime:yyyy-MM-dd HH:mm}");
+                }
+                catch (Exception e)
+                {
+                    TFTVLogger.Error(e);
+                }
             }
         }
 

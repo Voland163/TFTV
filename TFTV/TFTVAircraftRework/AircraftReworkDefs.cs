@@ -1249,7 +1249,13 @@ namespace TFTV
                         // which the rework replaces wholesale; swap in the rework wording.
                         { "KEY_GEO_HINT_MORE_AIRCRAFT_TITLE", TFTVCommonMethods.ConvertKeyToString("KEY_GEO_HINT_MORE_AIRCRAFT_TITLE_AIRCRAFT_REWORK") },
                         { "KEY_GEO_HINT_MORE_AIRCRAFT_DESC", TFTVCommonMethods.ConvertKeyToString("KEY_GEO_HINT_MORE_AIRCRAFT_DESC_AIRCRAFT_REWORK") },
-                        { "KEY_TUTORIAL_RESOURCES_DESCRIPTION", TFTVCommonMethods.ConvertKeyToString("KEY_TUTORIAL_RESOURCES_DESCRIPTION_AIRCRAFT_REWORK") }
+                        { "KEY_TUTORIAL_RESOURCES_DESCRIPTION", TFTVCommonMethods.ConvertKeyToString("KEY_TUTORIAL_RESOURCES_DESCRIPTION_AIRCRAFT_REWORK") },
+
+                        // Outside the rework the Scylla capture module also counts as a passenger module
+                        // (TFTVPassengerModules), hence "+4 passenger slots"; in the rework only the basic
+                        // passenger module adds seats, so the rework text drops that claim (tester report
+                        // 2026-12-02).
+                        { "KEY_TFTV_CAPTURE_MODULE_DESCRIPTION", TFTVCommonMethods.ConvertKeyToString("KEY_TFTV_CAPTURE_MODULE_DESCRIPTION_AIRCRAFT_REWORK") }
                     };
 
                 foreach (string key in _researchKeysWithReworkVariant)

@@ -371,8 +371,10 @@ namespace TFTV
                 {
                     try
                     {
+                        long started = System.Diagnostics.Stopwatch.GetTimestamp();
                         length = AIUtil.GetPathLength(tacticalActor, from, enemy.Pos, true, radius);
                         _paths++;
+                        BudgetFor(tacticalActor).WalkSeconds += (float)(System.Diagnostics.Stopwatch.GetTimestamp() - started) / System.Diagnostics.Stopwatch.Frequency;
                         RecordWalk(tacticalActor, enemy, entry.Key + radius, radius, length);
                     }
                     catch (InvalidOperationException e)
@@ -421,6 +423,13 @@ namespace TFTV
         /// </summary>
         private const int MaxWalksPerDecision = 300;
 
+        /// <summary>
+        /// Seconds of walks one decision may spend before the rest are estimated. Walks to a far enemy cost about 12 ms
+        /// each, so 300 of them took 3.8 s of one 12 s decision of a melee-only Triton 28 m from anyone (playtest
+        /// 2026-12-02); near enemies make walks cheap and this never comes into play.
+        /// </summary>
+        private const float MaxWalkSecondsPerDecision = 1f;
+
         /// <summary>Detour (walk / straight line) assumed for an enemy before any walk to it was measured.</summary>
         private const float DefaultDetour = 1.3f;
 
@@ -430,6 +439,7 @@ namespace TFTV
             internal float ActionPoints;
             internal int Walks;
             internal int Estimates;
+            internal float WalkSeconds;
             internal readonly Dictionary<TacticalActorBase, KeyValuePair<float, int>> Detours = new Dictionary<TacticalActorBase, KeyValuePair<float, int>>();
             internal readonly Dictionary<AIClosestEnemyConsiderationDef, float> HereLengths = new Dictionary<AIClosestEnemyConsiderationDef, float>();
             internal readonly Dictionary<TacticalActorBase, int> NoPaths = new Dictionary<TacticalActorBase, int>();
@@ -447,7 +457,7 @@ namespace TFTV
             {
                 if (budget != null && budget.Estimates > 0)
                 {
-                    TFTVLogger.Always($"TFTV AI closest path: {actor.DisplayName} hit the cap of {MaxWalksPerDecision} walks in one decision; {budget.Estimates} estimated from measured detours");
+                    TFTVLogger.Always($"TFTV AI closest path: {actor.DisplayName} hit the cap ({budget.Walks} walks, {budget.WalkSeconds:0.00} s of walking) in one decision; {budget.Estimates} estimated from measured detours");
                 }
 
                 budget = new WalkBudget { Pos = actor.Pos, ActionPoints = ap };
@@ -463,7 +473,7 @@ namespace TFTV
             length = 0f;
             WalkBudget budget = BudgetFor(actor);
 
-            if (budget.Walks < MaxWalksPerDecision)
+            if (budget.Walks < MaxWalksPerDecision && budget.WalkSeconds < MaxWalkSecondsPerDecision)
             {
                 return false;
             }
@@ -525,7 +535,7 @@ namespace TFTV
             {
                 if (entry.Value.Estimates > 0 && entry.Key != null)
                 {
-                    TFTVLogger.Always($"TFTV AI closest path: {entry.Key.DisplayName} hit the cap of {MaxWalksPerDecision} walks in one decision; {entry.Value.Estimates} estimated from measured detours");
+                    TFTVLogger.Always($"TFTV AI closest path: {entry.Key.DisplayName} hit the cap ({entry.Value.Walks} walks, {entry.Value.WalkSeconds:0.00} s of walking) in one decision; {entry.Value.Estimates} estimated from measured detours");
                 }
             }
 

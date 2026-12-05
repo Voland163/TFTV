@@ -188,7 +188,7 @@ namespace TFTV.TFTVBaseRework
                         }
                         else
                         {
-                            ShowMessage(PersonnelText.Format(PersonnelText.ClassUnknown, person.Character?.DisplayName));
+                            ShowMessage(ClassNotTrainableMessage(person.Character));
                         }
                     }
                     else
@@ -203,6 +203,33 @@ namespace TFTV.TFTVBaseRework
             }
 
             AddModalCloseButton();
+        }
+
+        /// <summary>
+        /// The notice for someone who keeps their class in training when that class is not one Phoenix can train
+        /// yet: training only offers researched classes, so their class is named and said to need research.
+        /// </summary>
+        private static string ClassNotTrainableMessage(GeoCharacter character)
+        {
+            string name = character?.DisplayName ?? string.Empty;
+            string className = null;
+
+            try
+            {
+                if (character?.ClassTag != null)
+                {
+                    foreach (var view in character.GetClassViewElementDefs())
+                    {
+                        className = view?.DisplayName1?.Localize();
+                        break;
+                    }
+                }
+            }
+            catch (Exception e) { TFTVLogger.Error(e); }
+
+            return string.IsNullOrEmpty(className)
+                ? PersonnelText.Format(PersonnelText.ClassUnknown, name)
+                : PersonnelText.Format(PersonnelText.ClassNotResearched, name, className);
         }
 
         private static SpecializationDef ResolveExistingSpecialization(GeoCharacter character)

@@ -336,7 +336,9 @@ namespace TFTV
                     Faction = faction,
                     Actors = sortedActors,
                     Enemies = faction.Vision.GetKnownActors(KnownState.Revealed, FactionRelation.Enemy, false)
-                        .OfType<TacticalActor>().Where(a => a.IsAlive).ToList(),
+                        .OfType<TacticalActor>()
+                        .Where(a => a.IsAlive && !TFTVArtOfCrab.TargetCulling.BadTargets.ParalysedCaptureTargets.IgnoresParalysed(faction, a))
+                        .ToList(),
                     Commander = FindSmartActors(sortedActors)
                 };
 

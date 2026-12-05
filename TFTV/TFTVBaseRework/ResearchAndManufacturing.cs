@@ -239,6 +239,12 @@ namespace TFTV.TFTVBaseRework
         /// Gives idle slots the facility upgrades that Workers.GeoFactionFacilityBuffCollection_GetValue_Patch
         /// strips from every research and manufacturing facility. Without this, researched upgrades would do
         /// nothing at all; an occupied slot does not get them because the personnel in it is the upgrade.
+        ///
+        /// Each slot is worth its own facility's upgrade, and personnel fill the slots worth least first. Until
+        /// 2026-12-02 the upgrades were averaged over every slot: a Bionics Lab gives a research slot but Sentient AI
+        /// only names Research Labs, so with 8 labs and 1 Bionics Lab every slot was worth 8/9 and each person
+        /// assigned brought 0.9 less than their output, with odd decimals (tester Simpleheizer). Since then a Bionics
+        /// Lab counts as a Research Lab for research upgrades (BuffCounts), so every research slot is worth the same.
         /// </summary>
         private static float GetIdleSlotBonus(GeoPhoenixFaction faction, int capacity, int assigned, ResourceType resourceType)
         {
@@ -248,30 +254,33 @@ namespace TFTV.TFTVBaseRework
                 return 0f;
             }
 
-            float strippedTotal = GetStrippedBuffTotal(faction, resourceType);
-            if (strippedTotal <= 0f)
+            List<float> slotValues = GetSlotUpgradeValues(faction, resourceType);
+            if (slotValues.Count == 0)
             {
                 return 0f;
             }
 
-            // strippedTotal covers every providing facility; hand out only the idle share of it.
-            return strippedTotal * idleSlots / capacity;
+            // The idle slots are the ones worth most: personnel took the cheapest first.
+            return slotValues.OrderByDescending(v => v).Take(idleSlots).Sum();
         }
 
         /// <summary>
-        /// Sum, over every working research/manufacturing facility, of the buff value our GetValue patch
-        /// discards: vanilla would return baseValue * (multiplier + buffs + global) + added, the patch
-        /// returns baseValue * multiplier + added, so the difference is what researched upgrades are worth.
+        /// What researched upgrades are worth in each slot: for every working research/manufacturing facility outside
+        /// outposts (the ones Workers.ResearchManufacturingSlotsManager counts for slots), the buff value our GetValue
+        /// patch discards, split over the slots it provides. Vanilla would return baseValue * (multiplier + buffs +
+        /// global) + added, the patch returns baseValue * multiplier + added, so the difference is the upgrades' worth.
         /// </summary>
-        private static float GetStrippedBuffTotal(GeoPhoenixFaction faction, ResourceType resourceType)
+        private static List<float> GetSlotUpgradeValues(GeoPhoenixFaction faction, ResourceType resourceType)
         {
+            List<float> values = new List<float>();
+            List<string> described = new List<string>();
             GeoFactionFacilityBuffCollection buffs = faction?.FacilityBuffs;
-            if (buffs?.FacilityBuffs == null || faction.Bases == null)
+            if (faction?.Bases == null)
             {
-                return 0f;
+                return values;
             }
 
-            float total = 0f;
+            int slotsPerFacility = Math.Max(1, Workers.ResearchManufacturingSlotsManager.SlotsPerFacility);
 
             foreach (GeoPhoenixBase geoBase in faction.Bases)
             {
@@ -281,17 +290,31 @@ namespace TFTV.TFTVBaseRework
                 }
 
                 // Outposts provide no slots, so they get no make-up bonus either.
-                if (geoBase.Site != null && geoBase.Site.SiteTags.Contains(PhoenixBaseReworkState.OutpostTag))
-                {
-                    continue;
-                }
+                bool outpost = geoBase.Site != null && geoBase.Site.SiteTags.Contains(PhoenixBaseReworkState.OutpostTag);
+                string baseName = geoBase.Site?.LocalizedSiteName ?? geoBase.name;
 
                 foreach (GeoPhoenixFacility facility in geoBase.Layout.Facilities)
                 {
-                    if (facility == null || !facility.IsWorking || facility.Def?.GeoFacilityComponentDefs == null)
+                    if (facility?.Def?.GeoFacilityComponentDefs == null)
                     {
                         continue;
                     }
+
+                    bool makesIt = facility.Def.GeoFacilityComponentDefs.OfType<ResourceGeneratorFacilityComponentDef>()
+                        .Any(g => g.BaseResourcesOutput.ByResourceType(resourceType).Value > 0f);
+
+                    if (makesIt && (outpost || !facility.IsWorking))
+                    {
+                        described.Add($"{baseName}: {facility.Def.name} not counted ({(outpost ? "outpost" : "not working")})");
+                    }
+
+                    if (outpost || !facility.IsWorking)
+                    {
+                        continue;
+                    }
+
+                    bool provides = false;
+                    float worth = 0f;
 
                     foreach (GeoFacilityComponentDef component in facility.Def.GeoFacilityComponentDefs)
                     {
@@ -306,18 +329,71 @@ namespace TFTV.TFTVBaseRework
                             continue;
                         }
 
-                        total += GetStrippedBuffValue(buffs, facility.Def, baseValue);
+                        provides = true;
+
+                        if (buffs?.FacilityBuffs != null)
+                        {
+                            worth += GetStrippedBuffValue(buffs, facility.Def, baseValue, resourceType);
+                        }
                     }
+
+                    if (!provides)
+                    {
+                        continue;
+                    }
+
+                    for (int i = 0; i < slotsPerFacility; i++)
+                    {
+                        values.Add(worth / slotsPerFacility);
+                    }
+
+                    described.Add($"{baseName}: {facility.Def.name} slot, upgrades worth {worth:0.##}");
                 }
             }
 
-            return total;
+            string summary = $"{resourceType}: {values.Count} slot(s), upgrades {values.Sum():0.##} in all; " + string.Join("; ", described);
+
+            if (!LastSlotSummaries.TryGetValue(resourceType, out string last) || last != summary)
+            {
+                LastSlotSummaries[resourceType] = summary;
+                TFTVLogger.Always($"[WorkSlots] {summary}");
+            }
+
+            return values;
         }
 
-        private static float GetStrippedBuffValue(GeoFactionFacilityBuffCollection buffs, PhoenixFacilityDef facilityDef, float baseValue)
+        /// <summary>Last [WorkSlots] line per resource, so the breakdown is logged only when it changes.</summary>
+        private static readonly Dictionary<ResourceType, string> LastSlotSummaries = new Dictionary<ResourceType, string>();
+
+        private const string ResearchLabDefName = "ResearchLab_PhoenixFacilityDef";
+        private const string BionicsLabDefName = "BionicsLab_PhoenixFacilityDef";
+
+        /// <summary>
+        /// Upgrades that count for a facility's research or production. A Bionics Lab counts as a Research Lab for
+        /// research (user decision 2026-12-02): vanilla research upgrades such as Sentient AI only name
+        /// ResearchLab_PhoenixFacilityDef, so without this its research slot was worth nothing when idle.
+        /// </summary>
+        private static bool BuffCounts(GeoFactionFacilityBuff buff, PhoenixFacilityDef facilityDef, ResourceType resourceType)
+        {
+            if (buff?.FacilityDef == null)
+            {
+                return false;
+            }
+
+            if (buff.FacilityDef == facilityDef)
+            {
+                return true;
+            }
+
+            return resourceType == ResourceType.Research
+                && facilityDef.name == BionicsLabDefName
+                && buff.FacilityDef.name == ResearchLabDefName;
+        }
+
+        private static float GetStrippedBuffValue(GeoFactionFacilityBuffCollection buffs, PhoenixFacilityDef facilityDef, float baseValue, ResourceType resourceType)
         {
             List<GeoFactionFacilityBuff> forFacility = buffs.FacilityBuffs
-                .Where(buff => buff != null && buff.FacilityDef == facilityDef)
+                .Where(buff => BuffCounts(buff, facilityDef, resourceType))
                 .ToList();
 
             // A Set buff overrides everything in vanilla, including the base value.

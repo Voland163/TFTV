@@ -1471,6 +1471,7 @@ namespace TFTV
                 ScyllaGunsAI.ClearTurn();
                 TFTVAIClosestPath.ClearTurn();
                 TFTVAIVehicleTargets.ClearTurn();
+                TFTVAILowThreatTargets.ClearTurn();
             }
         }
 

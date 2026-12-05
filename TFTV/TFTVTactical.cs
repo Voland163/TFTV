@@ -270,6 +270,7 @@ namespace TFTV
             TFTVLimbHitMalus.RefreshAll(Controller);
             TFTVHarshAttrition.PandoranVariance.RefreshKillScyllaObjectiveText();
             TFTVVanillaFixes.Tactical.StairRampShotFix.RecordRamps();
+            TFTVVanillaFixes.Tactical.ColliderSeamFillers.AddFillers();
             TFTVVanillaFixes.Tactical.DeadPoseOnLoadTacticalVanillaFixes.CheckCorpsesLater(Controller);
 
             TFTVLogger.Always("Tactical start completed");

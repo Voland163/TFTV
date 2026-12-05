@@ -225,15 +225,20 @@ namespace TFTV
         /// and things break, and the throw from a nested AI step (a waypoint target generator) broke the whole enemy turn
         /// for good (tester log 2026-11-29: a fence exploded, the Pandoran turn froze). Such a request now just has no
         /// path (Status Invalid): every caller handles that, and the unit decides as if the spot were out of reach.
+        /// Since 2026-12-02 any other error in the search is treated the same way and logged as [PathError].
         /// </summary>
         private static Exception MapUpdatingIsNoPath(TacticalPathRequest request, Exception exception)
         {
-            if (exception is InvalidOperationException && request != null && exception.Message != null
-                && exception.Message.StartsWith("Map is updating"))
+            if (exception == null || request == null)
             {
-                request.Status = PathStatus.Invalid;
-                _noPathForMapUpdate = true;
+                return exception;
+            }
 
+            request.Status = PathStatus.Invalid;
+            _noPathForMapUpdate = true;
+
+            if (exception is InvalidOperationException && exception.Message != null && exception.Message.StartsWith("Map is updating"))
+            {
                 if (_mapUpdatingLogged < 5)
                 {
                     _mapUpdatingLogged++;
@@ -243,8 +248,26 @@ namespace TFTV
                 return null;
             }
 
-            return exception;
+            // Any other error in the path search is also treated as no path. Vanilla threw a NullReferenceException here
+            // for an Acheron's move (playtest 2026-12-02): the throw broke the move ability's coroutine, the move never
+            // started or ended, and the whole enemy turn waited 45 s for the AI watchdog. With no path, the ability ends
+            // at once and the unit decides again. The first few are logged with what was asked, to find the cause.
+            if (_pathErrorsLogged < 10)
+            {
+                _pathErrorsLogged++;
+                string where = string.Join(" <- ", (exception.StackTrace ?? "")
+                    .Split(new[] { '\n' }, StringSplitOptions.RemoveEmptyEntries)
+                    .Take(4)
+                    .Select(l => l.Trim()));
+                TFTVLogger.Always($"[PathError] path for {request.Actor?.name ?? "no actor"} from {request.Src} to {request.Dst} " +
+                    $"(obstacle {(request.Obstacle != null ? request.Obstacle.GetType().Name : "none")}, override path {request.NavigationSettings?.OverridePath != null}) " +
+                    $"threw {exception.GetType().Name}: {exception.Message}; treated as no path. At: {where}");
+            }
+
+            return null;
         }
+
+        private static int _pathErrorsLogged;
 
         [ThreadStatic] private static bool _noPathForMapUpdate;
 

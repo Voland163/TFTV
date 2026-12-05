@@ -230,7 +230,7 @@ namespace TFTV.TFTVBaseRework
             SpecializationDef existingSpec = ResolveExistingSpecialization(person.Character);
             if (existingSpec == null)
             {
-                ShowMessage(PersonnelText.Format(PersonnelText.ClassUnknown, person.Character?.DisplayName));
+                ShowMessage(ClassNotTrainableMessage(person.Character));
                 return;
             }
 

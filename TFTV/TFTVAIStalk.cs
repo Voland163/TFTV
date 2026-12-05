@@ -29,12 +29,25 @@ namespace TFTV
             /// <summary>Distance from the target at which a strike lands.</summary>
             internal const float StrikeReach = 1.5f;
 
-            /// <summary>Nearest targets checked by path per actor and frame; the rest are further by straight line.</summary>
+            /// <summary>Nearest targets checked by path per actor; the rest are further by straight line.</summary>
             private const int MaxPathChecks = 4;
 
             private static GameTagDef _meleeTag;
-            private static readonly Dictionary<KeyValuePair<TacticalActor, TacticalActorBase>, KeyValuePair<int, float>> PathByFrame =
-                new Dictionary<KeyValuePair<TacticalActor, TacticalActorBase>, KeyValuePair<int, float>>();
+
+            /// <summary>
+            /// Walk costs by unit and target, kept while neither has moved. Until 2026-12-02 they were kept for one frame
+            /// only, and a decision spread over 264 frames (the AI thinks 10 ms a frame while others walk) worked out the
+            /// same 33 AP walk 264 times (playtest 2026-12-02, a melee-only Triton 28 m from anyone: a 12 s decision).
+            /// </summary>
+            private static readonly Dictionary<KeyValuePair<TacticalActor, TacticalActorBase>, PathMemo> Paths =
+                new Dictionary<KeyValuePair<TacticalActor, TacticalActorBase>, PathMemo>();
+
+            private struct PathMemo
+            {
+                internal Vector3 From;
+                internal Vector3 To;
+                internal float Cost;
+            }
 
             internal static bool IsMelee(Weapon weapon)
             {
@@ -74,11 +87,11 @@ namespace TFTV
                 }
 
                 KeyValuePair<TacticalActor, TacticalActorBase> key = new KeyValuePair<TacticalActor, TacticalActorBase>(actor, target);
-                int frame = Time.frameCount;
 
-                if (PathByFrame.TryGetValue(key, out KeyValuePair<int, float> cached) && cached.Key == frame)
+                if (Paths.TryGetValue(key, out PathMemo cached)
+                    && (cached.From - actor.Pos).sqrMagnitude < 0.01f && (cached.To - target.Pos).sqrMagnitude < 0.01f)
                 {
-                    return cached.Value;
+                    return cached.Cost;
                 }
 
                 float cost;
@@ -98,7 +111,7 @@ namespace TFTV
                     cost = float.PositiveInfinity;
                 }
 
-                PathByFrame[key] = new KeyValuePair<int, float>(frame, cost);
+                Paths[key] = new PathMemo { From = actor.Pos, To = target.Pos, Cost = cost };
                 return cost;
             }
 
@@ -168,7 +181,7 @@ namespace TFTV
 
             internal static void ClearTurn()
             {
-                PathByFrame.Clear();
+                Paths.Clear();
             }
         }
 
@@ -362,7 +375,18 @@ namespace TFTV
 
             private static AIRoofAboveConsiderationDef _hiddenDef;
 
-            private static readonly Dictionary<TacticalActor, KeyValuePair<int, bool>> StalkerByFrame = new Dictionary<TacticalActor, KeyValuePair<int, bool>>();
+            /// <summary>Kept while the unit hasn't moved or spent AP (re-checked every couple of seconds for newly seen enemies).</summary>
+            private static readonly Dictionary<TacticalActor, StalkerMemo> Stalkers = new Dictionary<TacticalActor, StalkerMemo>();
+
+            private const double StalkerMemoSeconds = 2.0;
+
+            private struct StalkerMemo
+            {
+                internal Vector3 Pos;
+                internal float ActionPoints;
+                internal long Stamp;
+                internal bool Value;
+            }
             private static readonly HashSet<TacticalActor> LoggedThisTurn = new HashSet<TacticalActor>();
 
             internal static void CreateDefs()
@@ -421,12 +445,15 @@ namespace TFTV
                 return true;
             }
 
-            /// <summary>Melee only, and nobody in reach this turn. Cached per frame.</summary>
+            /// <summary>Melee only, and nobody in reach this turn. Cached while the unit stays put (see <see cref="Stalkers"/>).</summary>
             private static bool IsStalker(TacticalActor actor)
             {
-                int frame = Time.frameCount;
+                long now = System.Diagnostics.Stopwatch.GetTimestamp();
+                float ap = actor.CharacterStats?.ActionPoints ?? 0f;
 
-                if (StalkerByFrame.TryGetValue(actor, out KeyValuePair<int, bool> cached) && cached.Key == frame)
+                if (Stalkers.TryGetValue(actor, out StalkerMemo cached)
+                    && (cached.Pos - actor.Pos).sqrMagnitude < 0.01f && Mathf.Abs(cached.ActionPoints - ap) < 0.01f
+                    && (now - cached.Stamp) < StalkerMemoSeconds * System.Diagnostics.Stopwatch.Frequency)
                 {
                     return cached.Value;
                 }
@@ -447,13 +474,13 @@ namespace TFTV
                     TFTVLogger.Always($"TFTV AI stalk: {actor.DisplayName} can't strike anyone this turn ({why}); it closes in by hidden spots");
                 }
 
-                StalkerByFrame[actor] = new KeyValuePair<int, bool>(frame, stalker);
+                Stalkers[actor] = new StalkerMemo { Pos = actor.Pos, ActionPoints = ap, Stamp = now, Value = stalker };
                 return stalker;
             }
 
             internal static void ClearTurn()
             {
-                StalkerByFrame.Clear();
+                Stalkers.Clear();
                 LoggedThisTurn.Clear();
                 MeleeReach.ClearTurn();
             }

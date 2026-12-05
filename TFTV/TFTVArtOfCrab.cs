@@ -2049,6 +2049,11 @@ namespace TFTV
                             return false;
                         }
 
+                        if (IsUnhittablePart(target.TacticalItem))
+                        {
+                            return false;
+                        }
+
 
                         CachedDefs.Ensure();
 
@@ -2081,6 +2086,34 @@ namespace TFTV
                         TFTVLogger.Error(e);
                         throw;
                     }
+                }
+
+                /// <summary>
+                /// Acheron arm weapons (the spray and spit emitters, Acheron*_Arms_WeaponDef) are listed among the
+                /// body parts a gun can aim at, but their aim point is the Acheron's own position lifted 0.6 m: empty
+                /// air under its belly, with no collider. The shot check traces a line to that point, hits nothing,
+                /// and calls it clear, so an Acheron hidden behind a pillar could be targeted and every bullet went
+                /// into the pillar or under the Acheron (playtest 2026-12-05, lair, Deimos at an Achlys). Nothing
+                /// can ever hit these parts with a bullet, so they are not shot targets.
+                /// </summary>
+                private static readonly Dictionary<TacticalItemDef, bool> UnhittablePartDefs = new Dictionary<TacticalItemDef, bool>();
+
+                internal static bool IsUnhittablePart(TacticalItem item)
+                {
+                    TacticalItemDef def = item?.TacticalItemDef;
+                    if (def == null)
+                    {
+                        return false;
+                    }
+
+                    if (!UnhittablePartDefs.TryGetValue(def, out bool unhittable))
+                    {
+                        string name = def.name ?? "";
+                        unhittable = def is WeaponDef && name.StartsWith("Acheron") && name.EndsWith("_Arms_WeaponDef");
+                        UnhittablePartDefs[def] = unhittable;
+                    }
+
+                    return unhittable;
                 }
 
                 private static bool IsDroneOrTurret(TacticalActor targetActor)
@@ -2223,7 +2256,7 @@ namespace TFTV
                                     var defaultSlot = (ItemSlot)testedTarget.Actor.AddonsManager.RootAddon
                                         .FindAddonSlot(targetPerception.TacticalPerceptionDef.DefaultAimSlot);
                                     var defaultItem = defaultSlot.GetAllDirectItems().FirstOrDefault();
-                                    if (defaultItem != null && defaultItem.BodyPartAspect != null)
+                                    if (defaultItem != null && defaultItem.BodyPartAspect != null && !IsUnhittablePart(defaultItem))
                                     {
                                         defaultTargetPart = defaultItem.BodyPartAspect;
                                         testedTarget.TacticalItem = defaultItem;
@@ -2237,9 +2270,9 @@ namespace TFTV
                                 var targetBodyParts = __instance.GetTargetBodyParts(testedTarget.Actor);
                                 foreach (BodyPartAspect part in targetBodyParts)
                                 {
-                                    if (part == defaultTargetPart)
+                                    if (part == defaultTargetPart || IsUnhittablePart(part.OwnerItem))
                                     {
-                                        // We already returned it above
+                                        // Already returned above, or a part no bullet can hit (IsUnhittablePart)
                                         continue;
                                     }
 
@@ -2293,6 +2326,14 @@ namespace TFTV
                             return false;
                         }
 
+                        // Hostile and neutral humans (haven defenders hostile to Phoenix, raiders...) leave fully
+                        // paralysed Pandorans alone too: it can't act, and killing it can spawn an Umbra next to the
+                        // player's squad (tester voda 2026-12-02, hostile defenders blasted a paralysed Arthron).
+                        if (target.HasStatus(paralysedStatusDef) && ParalysedCaptureTargets.IsPandoran(target) && !ParalysedCaptureTargets.IsPandoran(actor))
+                        {
+                            return false;
+                        }
+
                         return true;
 
                     }
@@ -2339,6 +2380,35 @@ namespace TFTV
                         return phoenix != null && (faction == phoenix || faction.GetRelationTo(phoenix) == FactionRelation.Friend);
                     }
 
+                    internal static bool IsPandoran(TacticalActorBase actor)
+                    {
+                        return actor?.TacticalFaction?.Faction?.FactionDef?.MatchesShortName("aln") == true;
+                    }
+
+                    private static bool IsPandoran(TacticalFaction faction)
+                    {
+                        return faction?.Faction?.FactionDef?.MatchesShortName("aln") == true;
+                    }
+
+                    /// <summary>
+                    /// The AI of this faction leaves this enemy alone: it is fully paralysed and either the faction is
+                    /// Phoenix's or a friend of it, or the enemy is a Pandoran and the faction isn't. Same rule as
+                    /// GetEnemies below; TFTV's squad planner uses it for its own target list.
+                    /// </summary>
+                    internal static bool IgnoresParalysed(TacticalFaction faction, TacticalActor target)
+                    {
+                        if (faction == null || target == null || IsPandoran(faction) || !target.HasStatus(ParalysedStatus))
+                        {
+                            return false;
+                        }
+
+                        return SparesParalysedEnemies(faction) || IsPandoran(target);
+                    }
+
+                    /// <summary>
+                    /// Phoenix and its friends ignore every fully paralysed enemy. Every other faction except the
+                    /// Pandorans ignores fully paralysed Pandorans (a paralysed soldier can still be finished off).
+                    /// </summary>
                     [HarmonyPatch(typeof(AIBlackboard), nameof(AIBlackboard.GetEnemies), new Type[] { typeof(ActorType), typeof(bool) })]
                     public static class AIBlackboard_GetEnemies_patch
                     {
@@ -2346,13 +2416,13 @@ namespace TFTV
                         {
                             try
                             {
-                                if (!SparesParalysedEnemies(____faction))
+                                if (____faction == null || IsPandoran(____faction))
                                 {
                                     return;
                                 }
 
-                                ParalysedStatusDef paralysed = ParalysedStatus;
-                                __result = __result.Where(enemy => !(enemy is TacticalActor actor && actor.HasStatus(paralysed)));
+                                TacticalFaction faction = ____faction;
+                                __result = __result.Where(enemy => !(enemy is TacticalActor actor && IgnoresParalysed(faction, actor)));
                             }
                             catch (Exception e)
                             {
