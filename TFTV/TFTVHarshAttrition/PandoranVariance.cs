@@ -662,6 +662,9 @@ namespace TFTV
                     + $" Perception {perceptionRoll:+0;-0;0}, Speed {speedRoll:+0;-0;0}, Willpower {willpowerRoll:+0;-0;0}, weapons {weaponRolls};"
                     + $" now HP {Describe(health)} (template max {healthMaxBefore:0}), WP {Describe(willPoints)};"
                     + $" parts {string.Join(", ", bodyParts.Select(DescribePart))}");
+
+                // A Mindfragger already riding someone: its Hit Points follow its newly rolled head.
+                TFTVMindfraggerHeadHealth.Sync(actor);
             }
 
             /// <summary>"Torso 102 HP/12 armour (template 90/10)": what the part ended up with, not the dice.</summary>

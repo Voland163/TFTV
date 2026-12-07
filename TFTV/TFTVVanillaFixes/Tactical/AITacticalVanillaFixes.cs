@@ -151,7 +151,7 @@ namespace TFTV.TFTVVanillaFixes.Tactical
 
                             if (tacActor.RelationTo(item2) == FactionRelation.Enemy)
                             {
-                                if (item2.Status != null && item2.Status.HasStatus<MindControlStatus>() && item2.Status.GetStatus<MindControlStatus>().OriginalFaction == tacActor.TacticalFaction.TacticalFactionDef)
+                                if (MindControlTacticalVanillaFixes.IsOwnUnitUnderControl(item2, tacActor.TacticalFaction.TacticalFactionDef))
                                 {
                                 }
                                 else
@@ -269,8 +269,7 @@ namespace TFTV.TFTVVanillaFixes.Tactical
                         return null;
                     }
 
-                    if (relation == FactionRelation.Enemy && hitActor.Status != null && hitActor.Status.HasStatus<MindControlStatus>()
-                        && hitActor.Status.GetStatus<MindControlStatus>().OriginalFaction == user.TacticalFaction.TacticalFactionDef)
+                    if (relation == FactionRelation.Enemy && MindControlTacticalVanillaFixes.IsOwnUnitUnderControl(hitActor, user.TacticalFaction.TacticalFactionDef))
                     {
                         return null;
                     }

@@ -33,6 +33,32 @@ namespace TFTV.TFTVVanillaFixes.Tactical
             return _mindfraggerTag != null && actor.HasGameTag(_mindfraggerTag);
         }
 
+        private static MindControlStatusDef _underPhoenixControlDef;
+
+        /// <summary>
+        /// Whether <paramref name="unit"/> belongs to <paramref name="side"/> and is only held by someone else's mind
+        /// control for now. Not so for units that joined another side for good: haven defenders, civilians and freed
+        /// mindfragged soldiers carry an UnderPhoenixControl status whose "original" side is the one they left.
+        /// A freed Synedrion sniper still counted as a Pandoran this way, and acidworms next to it held their
+        /// explosions (playtest 2026-12-08).
+        /// </summary>
+        internal static bool IsOwnUnitUnderControl(TacticalActorBase unit, TacticalFactionDef side)
+        {
+            MindControlStatus status = unit?.Status?.GetStatus<MindControlStatus>();
+
+            if (status == null || side == null || status.OriginalFaction != side)
+            {
+                return false;
+            }
+
+            if (_underPhoenixControlDef == null)
+            {
+                _underPhoenixControlDef = TFTVMain.Main.DefCache.GetDef<MindControlStatusDef>("UnderPhoenixControl_StatusDef");
+            }
+
+            return status.MindControlStatusDef != _underPhoenixControlDef;
+        }
+
         /// <summary>
         /// A Mindfragger's death acid (TFTV's BC_SwarmerAcidExplosion, 2 m) skips other Mindfraggers. They ride the heads
         /// of soldiers standing side by side, so one dying used to kill the next and free its soldier, in a chain.
