@@ -50,15 +50,42 @@ namespace TFTV.TFTVTacticalTempo
             }
         }
 
-        /// <summary>Spots a walking AI unit is heading for are taken out of other units' move candidates.</summary>
-        [HarmonyPatch(typeof(AIFaction), nameof(AIFaction.EvaluateTargets))]
-        internal static class EvaluateTargetsPatch
+        /// <summary>
+        /// Spots a walking AI unit is heading for are taken out of other units' move candidates.
+        ///
+        /// AIFaction.EvaluateTargets builds one action's candidates, scores them, and hands the whole scored list to
+        /// FilterTargets, which keeps the best few for SelectTarget. The filter runs on that list. It used to run as an
+        /// EvaluateTargets prefix, on the list EvaluateTargets *adds its result to* - empty, or holding other actions'
+        /// picks - so the unit's own candidates were never filtered: two Arthrons that decided a second apart both
+        /// walked to (-8.5, 0, -0.5) and shared that tile for the rest of the mission (tester log 2026-12-06), and
+        /// two Mindfraggers did the same.
+        /// </summary>
+        [HarmonyPatch(typeof(AIFaction), "FilterTargets")]
+        internal static class FilterTargetsPatch
         {
-            private static void Prefix(AIAction action, IAIActor actor, IList<AIScoredTarget> actionTargets)
+            private static void Prefix(IList<AIScoredTarget> __0)
             {
                 try
                 {
-                    AIMoves.FilterReservedTargets(action, actor, actionTargets);
+                    if (__0 == null || __0.Count == 0)
+                    {
+                        return;
+                    }
+
+                    AIScoredTarget first = null;
+                    foreach (AIScoredTarget scored in __0)
+                    {
+                        if (scored?.Action != null)
+                        {
+                            first = scored;
+                            break;
+                        }
+                    }
+
+                    if (first != null)
+                    {
+                        AIMoves.FilterReservedTargets(first.Action, first.Actor, __0);
+                    }
                 }
                 catch (Exception e)
                 {

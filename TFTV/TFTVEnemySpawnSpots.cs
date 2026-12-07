@@ -81,6 +81,7 @@ namespace TFTV
             public static void Prefix(TacParticipantSpawn __instance, int turnNumber, ActorDeployData deploymentData, TacticalDeployZone zone, ref Vector3 pos)
             {
                 _estimatedStealth = null;
+                _gameSpot = null;
 
                 try
                 {
@@ -88,6 +89,7 @@ namespace TFTV
 
                     if (better.HasValue)
                     {
+                        _gameSpot = pos;
                         pos = better.Value;
                     }
                 }
@@ -101,6 +103,22 @@ namespace TFTV
             /// <summary>Checks the stealth estimate against the unit's real one, so a wrong guess shows up in the log.</summary>
             public static void Postfix(TacticalActorBase __result)
             {
+                try
+                {
+                    if (_gameSpot.HasValue && __result is TacticalActor moved)
+                    {
+                        KeepAWayOut(moved, _gameSpot.Value);
+                    }
+                }
+                catch (Exception e)
+                {
+                    TFTVLogger.Error(e);
+                }
+                finally
+                {
+                    _gameSpot = null;
+                }
+
                 try
                 {
                     if (_estimatedStealth.HasValue && __result is TacticalActor actor && actor.CharacterStats != null)
@@ -126,6 +144,49 @@ namespace TFTV
 
         /// <summary>Stealth worked out for the unit being spawned, for the postfix to compare.</summary>
         private static float? _estimatedStealth;
+
+        /// <summary>The spot the game picked, when the unit is being spawned somewhere else.</summary>
+        private static Vector3? _gameSpot;
+
+        /// <summary>How far from the game's spot a path may end and still count as reaching it.</summary>
+        private const float ReachTolerance = 0.75f;
+
+        /// <summary>
+        /// A deploy zone can reach into a pocket the unit can't walk out of: an Arthron moved 2 m to get out of sight
+        /// stood among Pandoran growth at an Anu haven for the whole mission, never offered a single move, and only
+        /// threw grenades once a soldier came within 6 m (tester log 2026-12-06). The game's own spot is where it would
+        /// have stood anyway, so a unit that has no walk from the new spot back to it is put back there.
+        /// </summary>
+        private static void KeepAWayOut(TacticalActor actor, Vector3 gameSpot)
+        {
+            if (actor == null || !actor.IsAlive || (actor.Pos - gameSpot).sqrMagnitude < 0.01f)
+            {
+                return;
+            }
+
+            if (!(actor.TacticalNav?.CreatePathRequest() is TacticalPathRequest request))
+            {
+                return;
+            }
+
+            Vector3 from = actor.Pos;
+            request.Src = from;
+            request.Dst = gameSpot;
+            request.Calculate();
+
+            bool reaches = request.Status == Base.Levels.PathStatus.Complete
+                && request.Path != null && request.Path.Count > 0
+                && (request.Path[request.Path.Count - 1].Position - gameSpot).sqrMagnitude <= ReachTolerance * ReachTolerance;
+
+            if (reaches)
+            {
+                return;
+            }
+
+            actor.SetPosition(gameSpot);
+            TFTVLogger.Always($"[SpawnSpots] {actor.DisplayName} at {from} has no walk to the game's spot {gameSpot} " +
+                $"(path {request.Status}, {request.Path?.Count ?? 0} steps); put back on the game's spot");
+        }
 
         /// <summary>
         /// The unit's stealth before it exists: the sum of its armour's (and any other equipped item's) stealth. The

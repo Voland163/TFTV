@@ -24,7 +24,7 @@ namespace TFTV.TFTVVanillaFixes.Tactical
     {
         private static int GeometryMask => UnityLayers.BlockingAll.value;
 
-        private static bool BlockedByGeometry(Vector3 from, Vector3 to)
+        internal static bool BlockedByGeometry(Vector3 from, Vector3 to)
         {
             Vector3 delta = to - from;
             float length = delta.magnitude;

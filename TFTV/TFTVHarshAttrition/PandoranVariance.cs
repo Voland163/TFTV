@@ -1256,13 +1256,23 @@ namespace TFTV
 
             /// <summary>
             /// Whether a bar shows the creature (its Hit Points, known through its template) or one body part (known
-            /// through that part), and whether it may show the real values.
+            /// through that part), and whether it may show the real values. A bar for something with Hit Points of its own
+            /// and no body slot, like a human gun a Triton carries, shows it as it is: only body parts are rolled (playtest
+            /// 2026-12-06: a Deimos read "?" for HP and armour in free aim).
             /// </summary>
             private static void ReadBar(HealthbarUIActorElement bar, Insight insight, out bool creatureBar, out bool known, out bool real)
             {
                 TacticalActor actor = bar?.Actor as TacticalActor;
                 StatusStat health = bar == null ? null : HealthStatField(bar);
                 creatureBar = actor == null || health == null || health == actor.CharacterStats?.Health;
+
+                if (!creatureBar && FindSlot(actor, health) == null)
+                {
+                    known = true;
+                    real = true;
+                    return;
+                }
+
                 known = creatureBar ? insight.Health : insight.KnowsPartWithHealth(health);
                 real = known && insight.Studied;
             }

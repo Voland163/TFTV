@@ -153,7 +153,7 @@ namespace TFTV.TFTVVanillaFixes.Tactical
                     string frames = string.Join(" < ", new System.Diagnostics.StackTrace(2, false).GetFrames()
                         .Select(f => f.GetMethod())
                         .Where(m => m != null && m.DeclaringType != null && !m.DeclaringType.FullName.StartsWith("System."))
-                        .Take(10)
+                        .Take(40)
                         .Select(m => m.DeclaringType.Name + "." + m.Name));
 
                     TFTVLogger.Always($"[MCDBG] mind control on {target.DisplayName} ({target.name}, now {target.TacticalFaction?.Faction?.FactionDef?.name}, " +

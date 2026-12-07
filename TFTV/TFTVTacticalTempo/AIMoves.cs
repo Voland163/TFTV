@@ -692,7 +692,7 @@ namespace TFTV.TFTVTacticalTempo
         }
 
         /// <summary>
-        /// AIFaction.EvaluateTargets prefix: for actions that move the unit somewhere, drop candidate spots that a
+        /// AIFaction.FilterTargets prefix (the scored candidates of one action): for actions that move the unit, drop spots that a
         /// walking unit is heading for.
         /// </summary>
         internal static void FilterReservedTargets(AIAction action, IAIActor evaluated, IList<AIScoredTarget> targets)
