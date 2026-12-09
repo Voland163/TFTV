@@ -88,49 +88,55 @@ namespace TFTV
 
             string before = $"{(float)health:0}/{(float)health.Max:0}";
 
-            // Start from the creature's own maximum, then take it down to the head's (never up).
-            endurance.RemoveStatModificationsWithSource(source, false);
-            endurance.ReapplyModifications();
-            fragger.UpdateStats();
-
-            float ownMax = health.Max;
+            // Max HP is Health's minimum + Toughness + Endurance's current value (not its maximum) x the multiplier
+            // (CharacterStats.SetCompositePointStatsBounds). So Endurance's value is set to what gives the head's
+            // maximum, and its maximum keeps the distance it had above the value.
+            //
+            // Mounting swaps the Mindfragger's torso for a lighter one (Facehugger_DroppedTorso), which takes about
+            // 7 Endurance off the value: 110 -> 40 HP in the base game, the same as its head. Harsh Attrition's roll
+            // is a flat Endurance change made before that, so a low roll left nothing: a 70 HP Mindfragger mounted at
+            // 0, and died with no damage at the next UpdateStats (turn start, or here; playtests 2026-12-06 and
+            // 2026-12-09). Measuring the creature's own maximum through UpdateStats first would kill it the same way,
+            // so the target is worked out from the formula and UpdateStats only ever sees it.
+            float gap = Mathf.Max(0f, (float)endurance.Max - (float)endurance);
+            float offset = (float)health.Min + (fragger.TacticalActorDef?.Toughness ?? 0);
+            float enduranceTarget = Mathf.Max(0.1f, (headMax - offset) / multiplier);
 
             int tries = 0;
 
-            if (headMax < ownMax)
+            while (tries < 3)
             {
-                // Max HP is not always Endurance x the multiplier: other modifications on the creature scale the change
-                // (playtest 2026-12-08: -24 asked for, -10 came out). So measure what the change did and correct it.
-                float wanted = headMax - ownMax;
-                float delta = wanted / multiplier;
+                tries++;
+                endurance.RemoveStatModificationsWithSource(source, false);
+                endurance.ReapplyModifications();
+                float delta = enduranceTarget + gap - (float)endurance.Max;
+                endurance.AddStatModification(new StatModification(StatModificationType.AddMax, endurance.Name, delta, source, delta), false);
+                endurance.ReapplyModifications();
+                endurance.Set(enduranceTarget);
+                fragger.UpdateStats();
 
-                while (tries < 4)
+                float off = headMax - (float)health.Max;
+
+                if (Mathf.Abs(off) < 0.5f || (float)health.Max <= 0f)
                 {
-                    tries++;
-                    endurance.RemoveStatModificationsWithSource(source, false);
-                    endurance.AddStatModification(new StatModification(StatModificationType.AddMax, endurance.Name, delta, source, delta), false);
-                    endurance.ReapplyModifications();
-                    fragger.UpdateStats();
-
-                    float achieved = health.Max - ownMax;
-
-                    if (Mathf.Abs(health.Max - headMax) < 0.5f || Mathf.Abs(achieved) < 0.01f)
-                    {
-                        break;
-                    }
-
-                    delta *= wanted / achieved;
+                    break;
                 }
+
+                // Something else scales the result: correct by what is missing.
+                enduranceTarget = Mathf.Max(0.1f, enduranceTarget + off / multiplier);
             }
 
-            float target = Mathf.Min((float)health, (float)headHealth, (float)health.Max);
+            // Its Hit Points are its head's, up or down: a mounted Mindfragger below its maximum looked wounded and
+            // allies healed it.
+            health.Set(Mathf.Min((float)headHealth, (float)health.Max));
 
-            if (target < (float)health)
-            {
-                health.Set(target);
-            }
+            TFTVLogger.Always($"[FraggerHead] {fragger.name} rides {mounted.VehicleActorBase?.name}: HP {before} -> {(float)health:0}/{(float)health.Max:0} (head {(float)headHealth:0}/{headMax:0}, {tries} tries, Endurance {(float)endurance:0.#}/{(float)endurance.Max:0.#})");
+        }
 
-            TFTVLogger.Always($"[FraggerHead] {fragger.name} rides {mounted.VehicleActorBase?.name}: HP {before} -> {(float)health:0}/{(float)health.Max:0} (head {(float)headHealth:0}/{headMax:0}, {tries} tries)");
+        /// <summary>Puts Endurance's value <paramref name="gap"/> below its maximum (never below 0).</summary>
+        private static void SetBelowMax(StatusStat endurance, float gap)
+        {
+            endurance.Set(Mathf.Max(0f, (float)endurance.Max - gap));
         }
 
         private static void Remove(TacticalActor fragger, MountedStatus mounted)
@@ -143,8 +149,10 @@ namespace TFTV
                 return;
             }
 
+            float gap = Mathf.Max(0f, (float)endurance.Max - (float)endurance);
             endurance.RemoveStatModificationsWithSource(source, false);
             endurance.ReapplyModifications();
+            SetBelowMax(endurance, gap);
             fragger.UpdateStats();
 
             TFTVLogger.Always($"[FraggerHead] {fragger.name} let go of {mounted.VehicleActorBase?.name}: max HP back to {(float)fragger.CharacterStats.Health.Max:0}");

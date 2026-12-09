@@ -318,6 +318,7 @@
     <Compile Include="TFTVUI\Tactical\BaseDefense.cs" />
     <Compile Include="TFTVUI\Tactical\CaptureTacticalWidget.cs" />
     <Compile Include="TFTVUI\Tactical\DamagePrediction.cs" />
+    <Compile Include="TFTVUI\Tactical\HiddenEnemyOutline.cs" />
     <Compile Include="TFTVUI\Tactical\AcidReadout.cs" />
     <Compile Include="TFTVUI\Tactical\InfoViewBodyParts.cs" />
     <Compile Include="TFTVUI\Tactical\StatusForecast.cs" />

@@ -329,6 +329,16 @@ namespace TFTV
 
                 if (def == _shootFromNestDef)
                 {
+                    // An ambusher still lying in wait doesn't shoot: its ambush springs as soon as it has a shot from
+                    // where it stands or an enemy within reach (CanAttack), so any shot left is a long one that gives
+                    // it away. Only plain moves were gated, and after "staying hidden" its next decision moved 12 AP
+                    // and fired at 38 m, revealing it (playtest 2026-12-09, Triton Footpad).
+                    if (IsAmbushing(actor))
+                    {
+                        score = 0f;
+                        return true;
+                    }
+
                     score = !Stances.IsOwnTile(actor, target.Pos) && IsNested(actor) ? LeaveNestShotFactor : 1f;
                     return true;
                 }
