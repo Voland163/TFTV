@@ -2,7 +2,7 @@
 
 Changes since the last internal beta, **v1.1.4.34** (Internal Beta 20261211).
 
-This internal test build fixes the clumping at the start of missions that v1.1.4.34 introduced. Enemies moved away from the squad now go to the nearest spot out of range and stay apart from each other. An enemy whose floor is blown away under it now drops to solid ground instead of hanging in place. Bullets fired at an enemy right next to the shooter can no longer pass through it without a hit.
+This internal test build fixes the clumping at the start of missions that v1.1.4.34 introduced. Enemies moved away from the squad now go to the nearest spot out of range and stay apart from each other. An enemy whose floor is blown away under it now drops to solid ground instead of hanging in place. Bullets fired at an enemy right next to the shooter should no longer pass through it without a hit.
 
 ## Installing over v1.1.4.34
 
