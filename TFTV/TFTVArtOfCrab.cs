@@ -54,12 +54,35 @@ namespace TFTV
             return def != null && ((_explosiveWeaponTag != null && def.Tags.Contains(_explosiveWeaponTag)) || TFTVAITargetSelection.BlastRadius(def) > 0f);
         }
 
-        public static void GetBestWeaponForOWRF(TacticalActor tacticalActor)
+        /// <summary>
+        /// Puts the best gun for overwatch and return fire in an AI soldier's hand.
+        ///
+        /// Runs after each ability the soldier finishes outside its own turn (OnAbilityExecuteFinished postfix) and
+        /// for every other side's AI soldiers when a side starts its turn (PlayTurnCrt prefix below). Not during the
+        /// soldier's own turn: there it landed between the parts of an AI action. A move-and-throw moved with the
+        /// grenade in hand, the switch put the machine gun back, the throw took the grenade again, and the turn to the
+        /// target waited 3.7 s for a machine-gun animation that never played (playtest 2026-12-11).
+        ///
+        /// Not while a shield is deployed: the shield is in hand, which is what keeps vanilla return fire from firing.
+        /// Putting the gun back after the AI raised its shield let a Juggernaut return fire with the shield up
+        /// (playtest 2026-12-11). Firing from behind a shield is the player's Shielded Riposte drill.
+        /// </summary>
+        public static void GetBestWeaponForOWRF(TacticalActor tacticalActor, bool turnStart = false)
         {
             try
             {
-                if (!tacticalActor.IsControlledByAI || !tacticalActor.TacticalActorDef.name.Equals("Soldier_ActorDef") || tacticalActor.IsDead || tacticalActor.IsDisabled || tacticalActor.IsEvacuated
+                if (tacticalActor == null || !tacticalActor.IsControlledByAI || !tacticalActor.TacticalActorDef.name.Equals("Soldier_ActorDef") || tacticalActor.IsDead || tacticalActor.IsDisabled || tacticalActor.IsEvacuated
                     || tacticalActor.Equipments == null || tacticalActor.Equipments.GetWeapons() == null)
+                {
+                    return;
+                }
+
+                if (!turnStart && tacticalActor.TacticalFaction != null && tacticalActor.TacticalFaction.IsPlayingTurn)
+                {
+                    return;
+                }
+
+                if (tacticalActor.Status != null && tacticalActor.Status.HasStatus<ShieldDeployedStatus>())
                 {
                     return;
                 }
@@ -101,6 +124,44 @@ namespace TFTV
             catch (Exception e)
             {
                 TFTVLogger.Error(e);
+            }
+        }
+
+        /// <summary>
+        /// When a side starts its turn, the AI soldiers of every other side get their overwatch / return fire gun:
+        /// their own turn is over, and this is when reactions can happen.
+        /// </summary>
+        [HarmonyPatch(typeof(TacticalFaction), nameof(TacticalFaction.PlayTurnCrt))]
+        internal static class TacticalFaction_PlayTurnCrt_OWRFWeapon_Patch
+        {
+            private static void Prefix(TacticalFaction __instance)
+            {
+                try
+                {
+                    List<TacticalFaction> factions = __instance?.TacticalLevel?.Factions;
+
+                    if (factions == null)
+                    {
+                        return;
+                    }
+
+                    foreach (TacticalFaction faction in factions)
+                    {
+                        if (faction == null || faction == __instance || faction.TacticalActors == null)
+                        {
+                            continue;
+                        }
+
+                        foreach (TacticalActor actor in faction.TacticalActors.ToList())
+                        {
+                            GetBestWeaponForOWRF(actor, turnStart: true);
+                        }
+                    }
+                }
+                catch (Exception e)
+                {
+                    TFTVLogger.Error(e);
+                }
             }
         }
 

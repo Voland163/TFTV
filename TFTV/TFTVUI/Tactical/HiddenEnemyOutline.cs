@@ -1,7 +1,9 @@
 using HarmonyLib;
 using PhoenixPoint.Common.Core;
+using PhoenixPoint.Common.Entities;
 using PhoenixPoint.Tactical.Entities;
 using PhoenixPoint.Tactical.Entities.Abilities;
+using PhoenixPoint.Tactical.Levels.Mist;
 using PhoenixPoint.Tactical.View;
 using PhoenixPoint.Tactical.View.ViewStates;
 using System;
@@ -20,8 +22,13 @@ namespace TFTV.TFTVUI.Tactical
     ///
     /// "No line of fire" is the game's own test: the enemy is not among the shot's targets from where the shooter
     /// stands (ShootAbility.GetTargetsAt, which allows for stepping out of cover). Only enemies the player's side has
-    /// revealed are drawn, so nothing is given away that the squad doesn't already see. Weapons that aim at a spot
-    /// rather than a unit (grenade launchers, mortars) need no line of sight and get no silhouettes.
+    /// revealed are drawn, so nothing is given away that the squad doesn't already see.
+    ///
+    /// Enemies that can be shot but are hard to see are drawn too: the line from the shooter to them crosses Mist or
+    /// burning tiles (whose smoke hides them), or they stand in either. Weapons that aim at a spot rather than a unit
+    /// (grenade launchers, mortars) only get the second kind, enemies standing in Mist or fire: their target search
+    /// covers every spot in range and is far too slow to run while aiming (aiming the Armadillo's Purgatory fell
+    /// from about 60 to 15-29 fps when it ran, playtest 2026-12-12).
     ///
     /// The game has an X-ray hook for units hidden from the camera (XRayComponent), but its renderer side
     /// (HighlightControllerComponent.EnableXRay) is empty. So the silhouette is drawn here: a command buffer on the
@@ -112,35 +119,133 @@ namespace TFTV.TFTVUI.Tactical
             return state is UIStateShoot shoot ? ShootAbilityGetter.Invoke(shoot, null) as ShootAbility : null;
         }
 
+        /// <summary>A target search slower than this is logged, so a playtest shows what aiming costs.</summary>
+        private const double SlowSearchMs = 20.0;
+
+        /// <summary>Step and heights of the shooter-to-enemy line checked for Mist and fire.</summary>
+        private const float ObscuredStep = 0.5f;
+        private const float ShooterEyeHeight = 1.2f;
+        private const float TargetChestHeight = 0.9f;
+
+        private static readonly TacticalVoxelType[] ObscuringVoxels = { TacticalVoxelType.Mist, TacticalVoxelType.Fire };
+
         private static void FindHidden(TacticalView view, ShootAbility ability, TacticalActor shooter)
         {
             Hidden.Clear();
 
-            List<TacticalAbilityTarget> targets = ability.GetTargetsAt(shooter.Pos)?.ToList() ?? new List<TacticalAbilityTarget>();
+            List<TacticalActor> revealed = (view.TacticalLevel?.Map?.GetActors<TacticalActor>() ?? Enumerable.Empty<TacticalActor>())
+                .Where(enemy => enemy != null && enemy != shooter && enemy.IsAlive && enemy.InPlay
+                    && enemy.RelationTo(shooter) == FactionRelation.Enemy
+                    && shooter.TacticalFaction.Vision.IsRevealed(enemy))
+                .ToList();
 
-            // A weapon that aims at a spot (its targets are positions) doesn't need a line of sight.
-            if (targets.Any(t => t != null && t.GetTargetActor() == null))
+            // A weapon that aims at a spot needs no line of sight, and its target search is far too slow to run here.
+            if (AimsAtSpots(ability))
             {
-                LogChange(shooter, ability, "aims at spots, no silhouettes");
+                foreach (TacticalActor enemy in revealed)
+                {
+                    if (StandsInObscuringVoxel(enemy))
+                    {
+                        Hidden.Add(enemy);
+                    }
+                }
+
+                LogChange(shooter, ability, Hidden.Count == 0
+                    ? "aims at spots, nobody in Mist or fire"
+                    : "aims at spots; in Mist or fire: " + string.Join(", ", Hidden.Select(h => h.DisplayName)));
                 return;
             }
 
-            HashSet<TacticalActorBase> inSight = new HashSet<TacticalActorBase>(targets.Select(t => t?.GetTargetActor()).Where(a => a != null));
+            System.Diagnostics.Stopwatch watch = System.Diagnostics.Stopwatch.StartNew();
+            List<TacticalAbilityTarget> targets = ability.GetTargetsAt(shooter.Pos)?.ToList() ?? new List<TacticalAbilityTarget>();
+            watch.Stop();
 
-            foreach (TacticalActor enemy in view.TacticalLevel?.Map?.GetActors<TacticalActor>() ?? Enumerable.Empty<TacticalActor>())
+            if (watch.Elapsed.TotalMilliseconds > SlowSearchMs)
             {
-                if (enemy == null || enemy == shooter || !enemy.IsAlive || !enemy.InPlay
-                    || enemy.RelationTo(shooter) != FactionRelation.Enemy
-                    || !shooter.TacticalFaction.Vision.IsRevealed(enemy)
-                    || inSight.Contains(enemy))
+                TFTVLogger.Always($"[HiddenOutline] target search for {ability.Weapon?.WeaponDef?.name ?? ability.TacticalAbilityDef?.name} " +
+                    $"took {watch.Elapsed.TotalMilliseconds:0} ms ({targets.Count} targets)");
+            }
+
+            HashSet<TacticalActorBase> inSight = new HashSet<TacticalActorBase>(targets.Select(t => t?.GetTargetActor()).Where(a => a != null));
+            List<string> obscured = new List<string>();
+
+            foreach (TacticalActor enemy in revealed)
+            {
+                if (!inSight.Contains(enemy))
+                {
+                    Hidden.Add(enemy);
+                }
+                else if (StandsInObscuringVoxel(enemy) || LineCrossesObscuringVoxel(shooter, enemy))
+                {
+                    Hidden.Add(enemy);
+                    obscured.Add(enemy.DisplayName);
+                }
+            }
+
+            LogChange(shooter, ability, Hidden.Count == 0 ? "none hidden"
+                : string.Join(", ", Hidden.Select(h => h.DisplayName)) + (obscured.Count > 0 ? $" (in or behind Mist or fire: {string.Join(", ", obscured)})" : ""));
+        }
+
+        /// <summary>The ability targets positions (grenade launchers, mortars, thrown grenades), read from its def.</summary>
+        private static bool AimsAtSpots(ShootAbility ability)
+        {
+            TargetResult? result = ability.TacticalAbilityDef?.TargetingDataDef?.Target?.TargetResult;
+            return result == TargetResult.Position || result == TargetResult.ActorAndPosition;
+        }
+
+        private static bool StandsInObscuringVoxel(TacticalActor enemy)
+        {
+            try
+            {
+                foreach (TacticalVoxelType type in ObscuringVoxels)
+                {
+                    if (enemy.TacticalPerceptionBase != null && enemy.TacticalPerceptionBase.IsTouchingVoxel(type, null, null))
+                    {
+                        return true;
+                    }
+                }
+            }
+            catch (Exception e)
+            {
+                TFTVLogger.Error(e);
+            }
+
+            return false;
+        }
+
+        /// <summary>The line from the shooter's eyes to the enemy's chest passes a Mist or burning tile.</summary>
+        private static bool LineCrossesObscuringVoxel(TacticalActor shooter, TacticalActor enemy)
+        {
+            TacticalVoxelMatrix matrix = shooter.TacticalLevel?.VoxelMatrix;
+
+            if (matrix == null)
+            {
+                return false;
+            }
+
+            Vector3 from = shooter.Pos + Vector3.up * ShooterEyeHeight;
+            Vector3 to = enemy.Pos + Vector3.up * TargetChestHeight;
+            float length = Vector3.Distance(from, to);
+
+            // Skip the shooter's own spot; the enemy's own tile is covered by StandsInObscuringVoxel.
+            for (float d = ObscuredStep; d < length - ObscuredStep; d += ObscuredStep)
+            {
+                TacticalVoxel voxel = matrix.GetVoxel(Vector3.Lerp(from, to, d / length));
+
+                if (voxel == null)
                 {
                     continue;
                 }
 
-                Hidden.Add(enemy);
+                TacticalVoxelType type = voxel.GetVoxelType();
+
+                if (type == TacticalVoxelType.Mist || type == TacticalVoxelType.Fire)
+                {
+                    return true;
+                }
             }
 
-            LogChange(shooter, ability, Hidden.Count == 0 ? "none hidden" : string.Join(", ", Hidden.Select(h => h.DisplayName)));
+            return false;
         }
 
         private static void LogChange(TacticalActor shooter, ShootAbility ability, string what)
