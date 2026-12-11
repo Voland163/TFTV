@@ -83,6 +83,8 @@ namespace TFTV
         public Dictionary<int, string> OperativesPortraits;
         public List<string> AvailableSecondaryObjectives;
         public int AccumulatedRevenantPoints;
+        /// <summary>Charges of mutation weapons (actor name|weapon def guid): they aren't in the game's own save.</summary>
+        public Dictionary<string, int> AdaptiveWeaponCharges;
         public List<string> HumanEnemiesGangNames;
         public string RevenantResistanceDamageTypeGuid;
         public int[] AircraftModulesInTactical;
@@ -202,6 +204,9 @@ namespace TFTV
 
             /// Tactical level controller is accessible at any time.
             TacticalLevelController tacController = Controller;
+
+            // Mutation weapons rebuilt by a load get the charges they had when saved.
+            TFTVVanillaFixes.Tactical.AdaptiveWeaponChargesOnLoad.ApplyPending(tacController);
 
             // Runs again from the deployment phase's release, once the held-back factions have spawned.
             if (TFTVPlayerDeploymentPhase.TryDeferTacticalStart(this, tacController))
@@ -329,6 +334,7 @@ namespace TFTV
                 TFTVRevenant.TFTVRevenantResearch.ProjectOsirisStats = data.ProjectOsirisStatsTacticalSaveData;
                 TFTVRevenant.TFTVRevenantResearch.ProjectOsiris = data.ProjectOrisisCompletedSaveData;
                 TFTVRevenant.TFTVRevenantResearch.PreviousRevenantPoints = data.AccumulatedRevenantPoints;
+                TFTVVanillaFixes.Tactical.AdaptiveWeaponChargesOnLoad.Load(data.AdaptiveWeaponCharges);
                 TFTVRevenant.Resistance.RevenantResistanceDamageTypeGuid = data.RevenantResistanceDamageTypeGuid;
 
                 TFTVHumanEnemies.HumanEnemiesAndTactics = data.humanEnemiesLeaderTacticsSaveData;
@@ -528,6 +534,7 @@ namespace TFTV
                 OperativesPortraits = TFTVCustomPortraits.CharacterPortrait.characterPics,
                 AvailableSecondaryObjectives = TFTVUI.Tactical.SecondaryObjectivesTactical.AvailableSecondaryObjectivesTactical,
                 AccumulatedRevenantPoints = TFTVRevenant.TFTVRevenantResearch.PreviousRevenantPoints,
+                AdaptiveWeaponCharges = TFTVVanillaFixes.Tactical.AdaptiveWeaponChargesOnLoad.Record(Controller),
                 AircraftModulesInTactical = TFTVAircraftReworkMain.InternalData.ModulesInTactical,
 
                 internalDifficultyCheck = Controller.Difficulty.Order,

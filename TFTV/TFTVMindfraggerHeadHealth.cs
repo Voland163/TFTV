@@ -52,7 +52,10 @@ namespace TFTV
                 return null;
             }
 
-            return actor.Status?.GetStatus<MountedStatus>();
+            // Leaving the map also boards: a routing Mindfragger got a MountedStatus on the exit zone it left by, and was
+            // cut to its head's HP (tester log 2026-12-11, "rides IntruderExitZone 2"). A host is always a TacticalActor.
+            MountedStatus mounted = actor.Status?.GetStatus<MountedStatus>();
+            return mounted?.VehicleActorBase is TacticalActor ? mounted : null;
         }
 
         /// <summary>Puts the rule on a Mindfragger riding someone, or refreshes it. Safe to call again.</summary>
@@ -224,7 +227,8 @@ namespace TFTV
                 {
                     TacticalActor fragger = __instance.TacticalActor;
 
-                    if (fragger == null || !fragger.IsAlive || !MindControlTacticalVanillaFixes.IsMindfragger(fragger) || IsDeserializing(__instance))
+                    if (fragger == null || !fragger.IsAlive || !MindControlTacticalVanillaFixes.IsMindfragger(fragger) || IsDeserializing(__instance)
+                        || !(__instance.VehicleActorBase is TacticalActor))
                     {
                         return;
                     }

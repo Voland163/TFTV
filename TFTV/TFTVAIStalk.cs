@@ -389,6 +389,60 @@ namespace TFTV
             }
             private static readonly HashSet<TacticalActor> LoggedThisTurn = new HashSet<TacticalActor>();
 
+            /// <summary>
+            /// Turns in a row a unit may start out of reach and keep to hidden spots; after that it advances like any
+            /// other melee unit. A bandit boss with an axe spent four turns behind a rock 13-15 AP of walking from the
+            /// squad, needing 10 AP left for a strike: every spot that brought it in reach was in view, so it moved a
+            /// tile and ended its turns with 17-18 of 20 AP (tester log 2026-12-09, "bubbling" behind the rock).
+            /// </summary>
+            private const int PatienceTurns = 2;
+
+            /// <summary>Unit => (faction turn it last started out of reach, turns in a row it has). Kept across turns.</summary>
+            private static readonly Dictionary<TacticalActor, KeyValuePair<int, int>> StalkStreaks = new Dictionary<TacticalActor, KeyValuePair<int, int>>();
+
+            /// <summary>Units whose first check of the turn has been counted.</summary>
+            private static readonly HashSet<TacticalActor> CountedThisTurn = new HashSet<TacticalActor>();
+
+            /// <summary>
+            /// Counts the turns in a row the unit started out of reach (only its first check of a turn counts, so a unit
+            /// that struck and then ran out of reach doesn't count as waiting) and says whether its patience is spent.
+            /// </summary>
+            private static bool PatienceSpent(TacticalActor actor, bool outOfReach, out int streak)
+            {
+                int turn = actor.TacticalFaction?.TurnNumber ?? 0;
+                streak = 0;
+
+                if (CountedThisTurn.Add(actor))
+                {
+                    if (!outOfReach)
+                    {
+                        StalkStreaks.Remove(actor);
+                        return false;
+                    }
+
+                    streak = 1;
+
+                    if (StalkStreaks.TryGetValue(actor, out KeyValuePair<int, int> last) && last.Key == turn - 1)
+                    {
+                        streak = last.Value + 1;
+                    }
+
+                    // Units from earlier missions are destroyed objects by now.
+                    foreach (TacticalActor gone in StalkStreaks.Keys.Where(a => a == null).ToList())
+                    {
+                        StalkStreaks.Remove(gone);
+                    }
+
+                    StalkStreaks[actor] = new KeyValuePair<int, int>(turn, streak);
+                }
+                else if (StalkStreaks.TryGetValue(actor, out KeyValuePair<int, int> now) && now.Key == turn)
+                {
+                    streak = now.Value;
+                }
+
+                return streak > PatienceTurns;
+            }
+
             internal static void CreateDefs()
             {
                 try
@@ -467,6 +521,17 @@ namespace TFTV
                     && (actor.Status == null || !actor.Status.HasStatus<PhoenixPoint.Tactical.Entities.Statuses.PanicStatus>()))
                 {
                     stalker = !MeleeReach.CanStrikeThisTurn(actor, out why);
+
+                    if (PatienceSpent(actor, stalker, out int streak))
+                    {
+                        stalker = false;
+
+                        if (LoggedThisTurn.Add(actor))
+                        {
+                            TFTVLogger.Always($"TFTV AI stalk: {actor.DisplayName} can't strike anyone this turn ({why}), turn {streak} in a row; " +
+                                "it stops hiding and advances in the open");
+                        }
+                    }
                 }
 
                 if (stalker && LoggedThisTurn.Add(actor))
@@ -482,6 +547,7 @@ namespace TFTV
             {
                 Stalkers.Clear();
                 LoggedThisTurn.Clear();
+                CountedThisTurn.Clear();
                 MeleeReach.ClearTurn();
             }
         }

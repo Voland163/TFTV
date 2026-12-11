@@ -22,6 +22,13 @@ namespace TFTV.TFTVIncidents
         private const string IncidentNextRollHourVariable = "TFTV_Incident_NextRollHour";
         private const int MinRollHours = 4 * 24;
         private const int MaxRollHours = 6 * 24;
+
+        /// <summary>
+        /// Wait before trying again when a roll finds nothing to roll (no visited haven free of missions, nothing
+        /// eligible). Until 2026-12-11 an empty roll waited the full 4-6 days, so a campaign whose first roll came
+        /// before any haven qualified saw its first incident around day 10 or later (tester report 2026-12-11).
+        /// </summary>
+        private const int EmptyRollRetryHours = 24;
         private const string FirstIncidentAppearedVariable = "TFTV_FirstIncidentAppeared";
 
         internal static void TryRollIncidentOnSchedule(GeoLevelController geoLevelController)
@@ -47,8 +54,15 @@ namespace TFTV.TFTVIncidents
                     return;
                 }
 
-                TryRollIncident(geoLevelController);
-                ScheduleNextRoll(geoLevelController, currentHour);
+                if (TryRollIncident(geoLevelController))
+                {
+                    ScheduleNextRoll(geoLevelController, currentHour);
+                }
+                else
+                {
+                    geoLevelController.EventSystem.SetVariable(IncidentNextRollHourVariable, currentHour + EmptyRollRetryHours);
+                    TFTVLogger.Always($"[Incidents] Nothing rolled; trying again in {EmptyRollRetryHours} hours.");
+                }
             }
             catch (Exception e)
             {

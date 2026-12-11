@@ -1443,12 +1443,45 @@ namespace TFTV
                             return false;
                         }
 
+                        _vanillaScored = true;
                         return true;
                     }
                     catch (Exception e)
                     {
                         TFTVLogger.Error(e);
                         throw;
+                    }
+                }
+
+                /// <summary>Set when the prefix leaves the score to vanilla. Per thread: the AI scores on worker threads too.</summary>
+                [ThreadStatic]
+                private static bool _vanillaScored;
+
+                /// <summary>
+                /// Vanilla gives 0 to a spot with every known enemy past MaxDistance (32 m); give it a small score that
+                /// falls with distance instead, so far units still close in (see TFTVAIClosestPath.TryFarScore).
+                /// </summary>
+                public static void Postfix(AIClosestEnemyConsideration __instance, IAIActor actor, IAITarget target, ref float __result)
+                {
+                    if (!_vanillaScored)
+                    {
+                        return;
+                    }
+
+                    _vanillaScored = false;
+
+                    try
+                    {
+                        if (__result <= 0f && actor is TacticalActor tacticalActor && target is TacAITarget tacAITarget
+                            && TFTVAIClosestPath.TryFarScore(__instance.BaseDef as AIClosestEnemyConsiderationDef, tacticalActor, tacAITarget.Pos, out float far))
+                        {
+                            __result = far;
+                        }
+                    }
+                    catch (Exception e)
+                    {
+                        // No popup: this runs on AI worker threads.
+                        TFTVLogger.Always($"[AI far score] {e.GetType().Name}: {e.Message}");
                     }
                 }
             }

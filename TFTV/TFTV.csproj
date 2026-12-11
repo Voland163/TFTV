@@ -373,6 +373,7 @@
     <Compile Include="TFTVVanillaFixes\Tactical\StealthTacticalVanillaFixes.cs" />
     <Compile Include="TFTVVanillaFixes\Tactical\ToBeSortedOutTactical.cs" />
     <Compile Include="TFTVVanillaFixes\Tactical\TurretAmmoRefillTacticalVanillaFixes.cs" />
+    <Compile Include="TFTVVanillaFixes\Tactical\AdaptiveWeaponChargesOnLoad.cs" />
     <Compile Include="TFTVVanillaFixes\Tactical\UICharacterSelectedVanillaFixes.cs" />
     <Compile Include="TFTVVanillaFixes\Tactical\UITacticalVanillaFixes.cs" />
     <Compile Include="TFTVVanillaFixes\Tactical\VehicleHulkCrateTacticalVanillaFixes.cs" />

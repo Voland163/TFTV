@@ -40,6 +40,17 @@ namespace TFTV
         /// <summary>Centre to centre distance to any other unit that counts as not bunched up.</summary>
         private const float MinSpacing = 2f;
 
+        /// <summary>
+        /// At the start of a mission, a unit the game puts closer than this to a soldier is moved to the spot in its zone
+        /// farthest from the squad. With the deployment phase the squad is placed first, and a haven attack's Pandorans
+        /// landed 11-14 m from it (the mission's clearance is 8 m), one already in view: grenades killed all three in
+        /// the squad's first turn before they had acted (tester log 2026-12-11).
+        /// </summary>
+        private const float TooCloseAtStart = 20f;
+
+        /// <summary>A farther spot has to gain at least this much distance from the squad to be worth the move.</summary>
+        private const float MinDistanceGain = 3f;
+
         /// <summary>Sight checks (a line test against every player unit) allowed per spawn.</summary>
         private const int MaxSightChecks = 60;
 
@@ -291,6 +302,35 @@ namespace TFTV
             string hereSeenBy = hereSeen ? seenBy : null;
             bool hereSpaced = Spaced(pos);
             string unit = deploymentData.InstanceDef?.name ?? setDef.name;
+
+            float SquadDistance(Vector3 p) => watchers.Count == 0 ? float.PositiveInfinity : watchers.Min(w => Vector3.Distance(w.Pos, p));
+
+            float hereDistance = SquadDistance(pos);
+
+            if (turnNumber == 0 && hereDistance < TooCloseAtStart)
+            {
+                List<Vector3> zoneSpots = Candidates(spawn, turnNumber, deploymentData, zone, pos);
+
+                foreach (Vector3 p in zoneSpots.Where(Spaced).OrderByDescending(SquadDistance))
+                {
+                    float distance = SquadDistance(p);
+
+                    if (distance < hereDistance + MinDistanceGain || sightChecks >= MaxSightChecks)
+                    {
+                        break;
+                    }
+
+                    if (mayHide && Seen(p))
+                    {
+                        continue;
+                    }
+
+                    TFTVLogger.Always($"[SpawnSpots] {unit} ({faction.TacticalFactionDef.name}, turn {turnNumber}, stealth {stealth:+0%;-0%;0%}) {pos} -> {p} in {zone.name}: " +
+                        $"too close to the squad at the start ({hereDistance:0.0}m, now {distance:0.0}m){(hereSeen ? $" (was seen by {hereSeenBy})" : "")}; " +
+                        $"{zoneSpots.Count} spots, {sightChecks} sight checks");
+                    return p;
+                }
+            }
 
             if (!hereSeen && hereSpaced)
             {

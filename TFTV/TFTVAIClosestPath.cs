@@ -169,6 +169,63 @@ namespace TFTV
             return meleeOnly;
         }
 
+        /// <summary>Highest far score: under the 0.1 floor vanilla gives any spot with an enemy inside MaxDistance.</summary>
+        private const float FarScoreTop = 0.09f;
+
+        /// <summary>
+        /// Score for a spot when every known enemy is past the check's MaxDistance. Vanilla scores such a spot 0
+        /// (NoEnemiesValue, 0 in every stock def; MaxDistance is 32 m in all of them but the Guardian's 28 m), so a unit
+        /// that can't get within 32 m of anyone this turn has no move worth making and ends its turn on the spot.
+        /// Scavenging reinforcements arriving 45-60 m from the squad stood still with full AP turn after turn (tester
+        /// log 2026-12-08: a Triton for two turns, two Mindfraggers). Here the score falls with the straight-line
+        /// distance to the nearest known enemy, from just under 0.1 at MaxDistance, so any spot in range still beats
+        /// any spot out of range. False if no enemy is known (vanilla's NoEnemiesValue stands) or one is in range.
+        /// Walking checks pass outOfRangeOnFoot: their walks found nobody in range, whatever the straight line says.
+        /// </summary>
+        internal static bool TryFarScore(AIClosestEnemyConsiderationDef def, TacticalActor actor, Vector3 pos, out float score, bool outOfRangeOnFoot = false)
+        {
+            score = 0f;
+
+            if (def == null || def.MaxDistance <= 0f || def.NoEnemiesValue > 0f || actor?.TacticalFaction?.AIBlackboard == null || actor.AIActor == null)
+            {
+                return false;
+            }
+
+            float nearest = NearestByLine(def, actor, pos);
+
+            if (float.IsInfinity(nearest) || (nearest <= def.MaxDistance && !outOfRangeOnFoot))
+            {
+                return false;
+            }
+
+            // Walking checks: nobody in range on foot, though someone may be nearer in a straight line.
+            nearest = Mathf.Max(nearest, def.MaxDistance + 0.1f);
+
+            // A second move in a turn has to bring it closer, as for the walking advances.
+            if (MovedThisTurn(actor) && nearest > NearestByLine(def, actor, actor.Pos) - MinAdvanceGain)
+            {
+                return true;
+            }
+
+            score = FarScoreTop * def.MaxDistance / nearest;
+            return true;
+        }
+
+        private static float NearestByLine(AIClosestEnemyConsiderationDef def, TacticalActor actor, Vector3 pos)
+        {
+            float nearest = float.PositiveInfinity;
+
+            foreach (TacticalActorBase enemy in actor.TacticalFaction.AIBlackboard.GetEnemies(actor.AIActor.GetEnemyMask(def.EnemyMask), true))
+            {
+                if (enemy != null)
+                {
+                    nearest = Mathf.Min(nearest, (pos - enemy.Pos).magnitude);
+                }
+            }
+
+            return nearest;
+        }
+
         /// <summary>Vanilla's straight-line score, with the replaced check's numbers.</summary>
         private static float ScoreByLine(AIClosestEnemyConsiderationDef def, TacticalActor actor, TacAITarget target)
         {
@@ -194,7 +251,7 @@ namespace TFTV
 
             if (!found)
             {
-                return def.NoEnemiesValue;
+                return TryFarScore(def, actor, target.Pos, out float far) ? far : def.NoEnemiesValue;
             }
 
             best = Mathf.Clamp(best, 0f, 1f);
@@ -237,7 +294,7 @@ namespace TFTV
 
             if (!found)
             {
-                result = def.NoEnemiesValue;
+                result = TryFarScore(def, tacticalActor, from, out float far, true) ? far : def.NoEnemiesValue;
                 return true;
             }
 
