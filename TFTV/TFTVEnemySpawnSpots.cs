@@ -42,14 +42,20 @@ namespace TFTV
 
         /// <summary>
         /// At the start of a mission, a unit the game puts closer than this to a soldier is moved to the spot in its zone
-        /// farthest from the squad. With the deployment phase the squad is placed first, and a haven attack's Pandorans
-        /// landed 11-14 m from it (the mission's clearance is 8 m), one already in view: grenades killed all three in
-        /// the squad's first turn before they had acted (tester log 2026-12-11).
+        /// nearest the game's spot that is this far from the squad (the farthest spot only when none is). With the
+        /// deployment phase the squad is placed first, and a haven attack's Pandorans landed 11-14 m from it (the
+        /// mission's clearance is 8 m), one already in view: grenades killed all three in the squad's first turn before
+        /// they had acted (tester log 2026-12-11). Moving them to the farthest spot instead put three units from the
+        /// south end of a long zone into the far corner with the other two, five Pandorans in a 2 x 4 m clump
+        /// (tester log 2026-12-11, v1.1.4.34).
         /// </summary>
         private const float TooCloseAtStart = 20f;
 
         /// <summary>A farther spot has to gain at least this much distance from the squad to be worth the move.</summary>
         private const float MinDistanceGain = 3f;
+
+        /// <summary>Gap to every other unit wanted for a unit moved away from the squad at the start; 2 m if there's no room.</summary>
+        private const float SpreadAtStart = 5f;
 
         /// <summary>Sight checks (a line test against every player unit) allowed per spawn.</summary>
         private const int MaxSightChecks = 60;
@@ -309,26 +315,39 @@ namespace TFTV
 
             if (turnNumber == 0 && hereDistance < TooCloseAtStart)
             {
+                // Candidates come nearest to the game's spot first.
                 List<Vector3> zoneSpots = Candidates(spawn, turnNumber, deploymentData, zone, pos);
+                List<Vector3> farEnough = zoneSpots.Where(p => SquadDistance(p) >= TooCloseAtStart).ToList();
+                bool reachesRange = farEnough.Count > 0;
+                List<Vector3> order = reachesRange
+                    ? farEnough
+                    : zoneSpots.Where(p => SquadDistance(p) >= hereDistance + MinDistanceGain).OrderByDescending(SquadDistance).ToList();
 
-                foreach (Vector3 p in zoneSpots.Where(Spaced).OrderByDescending(SquadDistance))
+                foreach (float spacing in new[] { SpreadAtStart, MinSpacing })
                 {
-                    float distance = SquadDistance(p);
-
-                    if (distance < hereDistance + MinDistanceGain || sightChecks >= MaxSightChecks)
+                    foreach (Vector3 p in order)
                     {
-                        break;
-                    }
+                        if (sightChecks >= MaxSightChecks)
+                        {
+                            break;
+                        }
 
-                    if (mayHide && Seen(p))
-                    {
-                        continue;
-                    }
+                        if (!others.All(o => (o - p).sqrMagnitude >= spacing * spacing))
+                        {
+                            continue;
+                        }
 
-                    TFTVLogger.Always($"[SpawnSpots] {unit} ({faction.TacticalFactionDef.name}, turn {turnNumber}, stealth {stealth:+0%;-0%;0%}) {pos} -> {p} in {zone.name}: " +
-                        $"too close to the squad at the start ({hereDistance:0.0}m, now {distance:0.0}m){(hereSeen ? $" (was seen by {hereSeenBy})" : "")}; " +
-                        $"{zoneSpots.Count} spots, {sightChecks} sight checks");
-                    return p;
+                        if (mayHide && Seen(p))
+                        {
+                            continue;
+                        }
+
+                        TFTVLogger.Always($"[SpawnSpots] {unit} ({faction.TacticalFactionDef.name}, turn {turnNumber}, stealth {stealth:+0%;-0%;0%}) {pos} -> {p} " +
+                            $"({Vector3.Distance(pos, p):0.0}m) in {zone.name}: too close to the squad at the start ({hereDistance:0.0}m, now {SquadDistance(p):0.0}m, " +
+                            $"{(reachesRange ? "nearest spot out of range" : "no spot out of range, farthest instead")}, {spacing:0}m from other units)" +
+                            $"{(hereSeen ? $" (was seen by {hereSeenBy})" : "")}; {zoneSpots.Count} spots, {farEnough.Count} out of range, {sightChecks} sight checks");
+                        return p;
+                    }
                 }
             }
 

@@ -348,6 +348,7 @@
     <Compile Include="TFTVVanillaFixes\Tactical\DeadPoseOnLoadTacticalVanillaFixes.cs" />
     <Compile Include="TFTVVanillaFixes\Tactical\FleeTacticalVanillaFixes.cs" />
     <Compile Include="TFTVVanillaFixes\Tactical\StairRampShotFix.cs" />
+    <Compile Include="TFTVVanillaFixes\Tactical\PointBlankShotFix.cs" />
     <Compile Include="TFTVVanillaFixes\Tactical\ColliderSeamFillers.cs" />
     <Compile Include="TFTVVanillaFixes\Tactical\IglooDoorwayColliderTrim.cs" />
     <Compile Include="TFTVVanillaFixes\Tactical\TurnStartStatusOnLoadTacticalVanillaFixes.cs" />
