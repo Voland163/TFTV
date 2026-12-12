@@ -346,6 +346,7 @@
     <Compile Include="TFTVVanillaFixes\Tactical\ReachAndBlastTacticalVanillaFixes.cs" />
     <Compile Include="TFTVVanillaFixes\Tactical\DeadTargetColliderTacticalVanillaFixes.cs" />
     <Compile Include="TFTVVanillaFixes\Tactical\DeadPoseOnLoadTacticalVanillaFixes.cs" />
+    <Compile Include="TFTVVanillaFixes\Tactical\MeshHitboxesTacticalVanillaFixes.cs" />
     <Compile Include="TFTVVanillaFixes\Tactical\FleeTacticalVanillaFixes.cs" />
     <Compile Include="TFTVVanillaFixes\Tactical\StairRampShotFix.cs" />
     <Compile Include="TFTVVanillaFixes\Tactical\PointBlankShotFix.cs" />

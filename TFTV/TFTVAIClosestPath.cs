@@ -289,6 +289,7 @@ namespace TFTV
             }
 
             float bestLength = BestWalk(def, tacticalActor, from, out float best, out bool found);
+            bool spotEstimated = _bestWasEstimate;
 
             _tiles++;
 
@@ -307,6 +308,18 @@ namespace TFTV
                 return true;
             }
 
+            // Its first plain advance may go sideways but never further away on foot. The closeness score is nearly
+            // flat this near (full within MinDistance, then 2-3% a metre), so cover-seeking checks won over it: a
+            // melee-only scavenger 8.5 AP of walking from the soldier it was after stepped 3.8 AP away to a hidden
+            // spot, about 2 m further from her (Zig Zig Zog's log, 2026-12-12). Only where both walks were measured: past
+            // the walk cap they are estimated from straight lines, which can misjudge a detour round a wall.
+            if (plainAdvance && !spotEstimated && !MovedThisTurn(tacticalActor)
+                && bestLength > HereWalk(def, tacticalActor, out bool hereEstimated) + MaxFirstStepLoss && !hereEstimated)
+            {
+                result = 0f;
+                return true;
+            }
+
             best = Mathf.Clamp(best, 0f, 1f);
             result = Utl.Equals(best, 0f, 0.01f) ? 0.1f : best;
             return true;
@@ -314,6 +327,9 @@ namespace TFTV
 
         /// <summary>A second plain advance in a turn must shorten the walk to the nearest enemy by at least this much.</summary>
         private const float MinAdvanceGain = 1f;
+
+        /// <summary>How much longer the walk to the nearest enemy a first plain advance in a turn may leave.</summary>
+        private const float MaxFirstStepLoss = 0.5f;
 
         /// <summary>Within this of a spot the unit already stood on this turn counts as going back there.</summary>
         private const float RevisitRadius = 0.6f;
@@ -373,6 +389,12 @@ namespace TFTV
         /// <summary>The walk to the nearest enemy from where the unit stands, worked out once per decision.</summary>
         private static float HereWalk(AIClosestEnemyConsiderationDef def, TacticalActor actor)
         {
+            return HereWalk(def, actor, out _);
+        }
+
+        /// <summary>As above; <paramref name="estimated"/> when that walk was estimated rather than measured.</summary>
+        private static float HereWalk(AIClosestEnemyConsiderationDef def, TacticalActor actor, out bool estimated)
+        {
             WalkBudget budget = BudgetFor(actor);
 
             if (!budget.HereLengths.TryGetValue(def, out float length))
@@ -380,10 +402,16 @@ namespace TFTV
                 length = BestWalk(def, actor, actor.Pos, out _, out bool found);
                 length = found ? length : float.MaxValue;
                 budget.HereLengths[def] = length;
+                budget.HereEstimated[def] = _bestWasEstimate;
             }
 
+            estimated = budget.HereEstimated.TryGetValue(def, out bool wasEstimated) && wasEstimated;
             return length;
         }
+
+        /// <summary>Whether the best walk the last <see cref="BestWalk"/> call returned was estimated (or a straight line) rather than measured.</summary>
+        [ThreadStatic]
+        private static bool _bestWasEstimate;
 
         /// <summary>
         /// The shortest walk to a known enemy from <paramref name="from"/> (float.MaxValue with none found) and its score.
@@ -405,6 +433,7 @@ namespace TFTV
             best = 0f;
             float bestLength = float.MaxValue;
             found = false;
+            _bestWasEstimate = false;
 
             foreach (KeyValuePair<float, TacticalActorBase> entry in Enemies)
             {
@@ -419,10 +448,12 @@ namespace TFTV
                 TacticalActorBase enemy = entry.Value;
                 float radius = ownRadius + TacticalNavigationComponent.ExtendRangeWithNavAgentRadius(0f, enemy) + def.DestinationRadius;
                 float length;
+                bool estimated = false;
 
                 if (TryEstimate(tacticalActor, enemy, entry.Key + radius, radius, out float estimate))
                 {
                     length = estimate;
+                    estimated = true;
                 }
                 else
                 {
@@ -440,6 +471,7 @@ namespace TFTV
                         // walk, and a walker breaking a window starts a navmesh update mid-decision (playtest
                         // 2026-11-28, Bcr5: the exception ended the whole Anu turn). Straight-line distance this time.
                         length = entry.Key + radius;
+                        estimated = true;
                         if (_mapBusy++ == 0)
                         {
                             TFTVLogger.Always($"TFTV AI closest path: no path for {tacticalActor.DisplayName} to {enemy.DisplayName} ({e.Message.Split('!')[0]}); using straight distances while it lasts (counted in the turn summary)");
@@ -459,6 +491,7 @@ namespace TFTV
                     best = score;
                     bestLength = length;
                     found = true;
+                    _bestWasEstimate = estimated;
 
                     // Already at the top score: nothing can beat it.
                     if (length <= def.MinDistance)
@@ -499,6 +532,7 @@ namespace TFTV
             internal float WalkSeconds;
             internal readonly Dictionary<TacticalActorBase, KeyValuePair<float, int>> Detours = new Dictionary<TacticalActorBase, KeyValuePair<float, int>>();
             internal readonly Dictionary<AIClosestEnemyConsiderationDef, float> HereLengths = new Dictionary<AIClosestEnemyConsiderationDef, float>();
+            internal readonly Dictionary<AIClosestEnemyConsiderationDef, bool> HereEstimated = new Dictionary<AIClosestEnemyConsiderationDef, bool>();
             internal readonly Dictionary<TacticalActorBase, int> NoPaths = new Dictionary<TacticalActorBase, int>();
         }
 

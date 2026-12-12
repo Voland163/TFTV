@@ -92,6 +92,186 @@ namespace TFTV.TFTVVanillaFixes.Tactical
             return best >= 0f;
         }
 
+        /// <summary>Gap left between a pulled-back muzzle and the nearest collider of the unit it reached into.</summary>
+        private const float BodyMargin = 0.15f;
+
+        /// <summary>Targets farther than this from the shooter are never close enough for the barrel to reach them.</summary>
+        private const float PullBackRange = 3f;
+
+        /// <summary>How far past the muzzle a body surface still counts as reached (a muzzle right on the surface).</summary>
+        private const float SurfaceSlack = 0.3f;
+
+        /// <summary>How far around the centre line -> muzzle stretch other units' colliders are looked for.</summary>
+        private const float FootprintSearch = 1f;
+
+        private static readonly HashSet<string> PulledLogged = new HashSet<string>();
+
+        /// <summary>
+        /// The muzzle pulled back out of an adjacent unit. At 1 m a mind-controlled Forsaken's hand cannon had its
+        /// muzzle 0.96 m in front of it, 0.09 m from the target's centre, inside its torso (playtest 2026-12-12). Free
+        /// aim's camera looks along muzzle -> target, so it started out facing away; the damage prediction started
+        /// inside the torso and showed nothing on the arm under the reticle; and both bullets, aimed at the arm, hit
+        /// the torso the muzzle was in. The camera (UIStateFreeCam.GetCameraPosByCameraTarget), the prediction
+        /// (DamagePredictor.Simulate), the bullet (Weapon.FireProjectile) and the line-of-fire checks all take this
+        /// point.
+        ///
+        /// Now, when the target stands within <see cref="PullBackRange"/>, a line is cast from the shooter's centre
+        /// line (at muzzle height) through the muzzle. If it meets a collider of another unit before the muzzle (or
+        /// just past it), the muzzle is moved back along that line to <see cref="BodyMargin"/> short of it, never behind
+        /// the centre line. A first try used the target's movement radius as its size; that radius read 0 for a
+        /// Forsaken, so the muzzle stopped on the edge of its torso and the shot still hit the torso.
+        /// </summary>
+        [HarmonyPatch(typeof(TacticalPerception), "GetShotOrigin")]
+        internal static class TacticalPerception_GetShotOrigin_PointBlank_Patch
+        {
+            private static void Postfix(TacticalPerception __instance, Vector3 position, PhoenixPoint.Tactical.Entities.Abilities.TacticalAbilityTarget target, ref Vector3 __result)
+            {
+                try
+                {
+                    if (target == null || float.IsNaN(__result.x) || float.IsInfinity(__result.x))
+                    {
+                        return;
+                    }
+
+                    TacticalActor shooter = __instance.TacActor;
+                    TacticalActorBase aimed = target.Actor ?? target.DamageReceiver?.GetActor();
+
+                    if (shooter == null || aimed == shooter)
+                    {
+                        return;
+                    }
+
+                    if (aimed != null)
+                    {
+                        Vector3 flat = aimed.Pos - position;
+                        flat.y = 0f;
+
+                        if (flat.magnitude > PullBackRange)
+                        {
+                            return;
+                        }
+                    }
+                    else if (shooter.TacticalFaction == null || !shooter.TacticalFaction.IsControlledByPlayer)
+                    {
+                        // Free aim asks with a position-only target (UIStateFreeCam.GetAbilityTarget(Vector3)) for its
+                        // camera and damage prediction; the first version skipped those and only the bullet moved
+                        // (retest 2026-12-12). Units the player controls are checked whatever the target; AI calls,
+                        // which come by the thousand, only with an actor in reach.
+                        return;
+                    }
+
+                    Vector3 centreLine = new Vector3(position.x, __result.y, position.z);
+                    Vector3 delta = __result - centreLine;
+                    float length = delta.magnitude;
+
+                    if (length < 0.05f)
+                    {
+                        return;
+                    }
+
+                    Vector3 direction = delta / length;
+                    Vector3 flatDirection = new Vector3(direction.x, 0f, direction.z);
+                    float flatShare = flatDirection.magnitude;
+
+                    if (flatShare < 0.1f)
+                    {
+                        return;
+                    }
+
+                    flatDirection /= flatShare;
+                    float flatMuzzle = length * flatShare;
+
+                    // Each other unit's footprint: the box around its body-part colliders, at any height. A raycast at
+                    // muzzle height missed a crouched Forsaken whose colliders top out at the muzzle's height: the
+                    // muzzle sat right above its back, free aim looked down from inside the body (no prediction) and
+                    // the bullet flew over it (retest 2026-12-12).
+                    Dictionary<TacticalActorBase, Bounds> footprints = new Dictionary<TacticalActorBase, Bounds>();
+                    Vector3 middle = (centreLine + __result) * 0.5f;
+
+                    foreach (Collider collider in Physics.OverlapSphere(middle, length * 0.5f + FootprintSearch, PhoenixPoint.Common.Utils.UnityLayers.Characters.Mask, QueryTriggerInteraction.Ignore))
+                    {
+                        TacticalActorBase owner = collider != null ? collider.GetComponentInParent<TacticalActorBase>() : null;
+
+                        if (owner == null || owner == shooter)
+                        {
+                            continue;
+                        }
+
+                        if (footprints.TryGetValue(owner, out Bounds bounds))
+                        {
+                            bounds.Encapsulate(collider.bounds);
+                            footprints[owner] = bounds;
+                        }
+                        else
+                        {
+                            footprints[owner] = collider.bounds;
+                        }
+                    }
+
+                    float first = float.MaxValue;
+                    TacticalActorBase reached = null;
+                    string part = null;
+                    Ray flatRay = new Ray(centreLine, flatDirection);
+
+                    foreach (KeyValuePair<TacticalActorBase, Bounds> footprint in footprints)
+                    {
+                        Bounds column = footprint.Value;
+                        column.center = new Vector3(column.center.x, centreLine.y, column.center.z);
+                        column.size = new Vector3(column.size.x, 100f, column.size.z);
+
+                        float entry;
+
+                        if (column.Contains(centreLine))
+                        {
+                            entry = 0f;
+                        }
+                        else if (!column.IntersectRay(flatRay, out entry))
+                        {
+                            continue;
+                        }
+
+                        if (entry < first && entry < flatMuzzle + SurfaceSlack)
+                        {
+                            first = entry;
+                            reached = footprint.Key;
+                            part = $"footprint {footprint.Value.min}-{footprint.Value.max}";
+                        }
+                    }
+
+                    if (reached == null)
+                    {
+                        return;
+                    }
+
+                    // Distances so far are along the ground; the muzzle moves along its own (maybe sloped) line.
+                    float keep = Mathf.Max(0f, first - BodyMargin) / flatShare;
+
+                    if (keep >= length)
+                    {
+                        return;
+                    }
+
+                    Vector3 before = __result;
+                    __result = centreLine + direction * keep;
+
+                    if (PulledLogged.Count > 200)
+                    {
+                        PulledLogged.Clear();
+                    }
+
+                    if (PulledLogged.Add($"{shooter.name}>{reached.name}@{Mathf.RoundToInt(position.x)},{Mathf.RoundToInt(position.z)} h{Mathf.RoundToInt(before.y * 10f)}{(aimed == null ? " position" : "")}"))
+                    {
+                        TFTVLogger.Always($"[PointBlank] {shooter.DisplayName}'s muzzle reached into {reached.DisplayName} ({part} {first:0.00} m from its centre line, muzzle at {length:0.00} m, {(aimed == null ? "position target: free aim camera or prediction" : "aimed at " + aimed.DisplayName)}): " +
+                            $"shot origin pulled back {length - keep:0.00} m, {before} -> {__result}");
+                    }
+                }
+                catch (Exception e)
+                {
+                    TFTVLogger.Error(e);
+                }
+            }
+        }
+
         [HarmonyPatch(typeof(ProjectileLogic), "InitialPositionOverlapCheck")]
         internal static class ProjectileLogic_InitialPositionOverlapCheck_PointBlank_Patch
         {
