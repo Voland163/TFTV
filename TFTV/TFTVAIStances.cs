@@ -2900,6 +2900,7 @@ namespace TFTV
                         || FiringLine.TryScorePosition(__instance.BaseDef, actor as TacticalActor, target as TacAITarget, out score)
                         || ClassSkillsAI.TryScorePosition(__instance.BaseDef, actor as TacticalActor, target as TacAITarget, out score)
                         || Rescuees.TryScorePosition(__instance.BaseDef, actor as TacticalActor, target as TacAITarget, out score)
+                        || EmptyGunRetreat.TryScorePosition(__instance.BaseDef, actor as TacticalActor, target as TacAITarget, out score)
                         || TFTVAIMindfraggerMove.TryScorePosition(__instance.BaseDef, actor as TacticalActor, target as TacAITarget, out score))
                     {
                         __result = score;

@@ -12,7 +12,7 @@ namespace TFTV.Tactical.Entities.Statuses
     [SerializeType(InheritCustomCreateFrom = typeof(TacStatus))]
     public class VoidOmenStatus : TacStatus
     {
-        /// <summary>VO36: this operative already gained its perk this mission.</summary>
+        /// <summary>Unused since VO36 moved to the end of the mission; kept so saves made mid-mission still load.</summary>
         [SerializeMember]
         private bool _injuryPerkGranted;
 

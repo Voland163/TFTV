@@ -69,6 +69,7 @@ namespace TFTV
             Stalking.CreateDefs();
             FiringLine.CreateDefs();
             Rescuees.CreateDefs();
+            EmptyGunRetreat.CreateDefs();
             ClassSkillsAI.CreateDefs();
             Scavenging.CreatePickUpDefs();
             TFTVAIMindfraggerMove.CreateDefs();
@@ -1513,7 +1514,8 @@ namespace TFTV
                         || BottleTest.TryScoreGate(__instance.BaseDef, actor as TacticalActor, out score)
                         || NestAndAmbush.TryScoreGate(__instance.BaseDef, actor as TacticalActor, out score)
                         || ClassSkillsAI.TryScoreGate(__instance.BaseDef, actor as TacticalActor, out score)
-                        || Rescuees.TryScoreGate(__instance.BaseDef, actor as TacticalActor, out score))
+                        || Rescuees.TryScoreGate(__instance.BaseDef, actor as TacticalActor, out score)
+                        || EmptyGunRetreat.TryScoreGate(__instance.BaseDef, actor as TacticalActor, out score))
                     {
                         __result = score;
                         return false;

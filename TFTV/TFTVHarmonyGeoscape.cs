@@ -193,6 +193,7 @@ namespace TFTV
 
                     TFTVChangesToDLC5.TFTVMercenaries.Tactical.AdjustMercItemsToBeRecoverable(true);
                     TFTVDelirium.RemoveDeliriumPerksGeoMissionApplyMissionResults(__instance, result, squad);
+                    TFTVVoidOmensExpansion.GeoscapeOmens.GrantInjuryPerks(__instance, result, squad);
                     AircraftReworkMaintenance.AfterLosingAmbushGeoMissionApplyMissionResults(__instance, result, squad);
                     TFTVIncidents.AffinityGeoscapeEffects.ApplyPostMissionRecovery(__instance, result, squad);
                     TFTV.TFTVIncidents.AffinityInheritance.ProcessMissionResults(__instance, result, squad);

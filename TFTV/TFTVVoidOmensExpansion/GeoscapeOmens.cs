@@ -8,6 +8,8 @@ using PhoenixPoint.Geoscape.Levels;
 using PhoenixPoint.Geoscape.Levels.Factions;
 using PhoenixPoint.Geoscape.View.ViewControllers.AugmentationScreen;
 using PhoenixPoint.Geoscape.View.ViewModules;
+using PhoenixPoint.Common.View.ViewModules;
+using PhoenixPoint.Tactical.Entities;
 using PhoenixPoint.Tactical.Entities.Abilities;
 using Base.Core;
 using Base.Defs;
@@ -23,7 +25,8 @@ namespace TFTV.TFTVVoidOmensExpansion
 {
     /// <summary>
     /// The Void Omens that change what Phoenix runs on the geoscape: aircraft in Mist (VO22), facility building against
-    /// base attacks (VO23), captives (VO24), a third augment (VO33) and incidents (VO34).
+    /// base attacks (VO23), captives (VO24), a third augment (VO33), Delirium perks for operatives who come back from a
+    /// mission badly injured (VO36) and incidents (VO34).
     /// </summary>
     internal static class GeoscapeOmens
     {
@@ -62,6 +65,158 @@ namespace TFTV.TFTVVoidOmensExpansion
                 return null;
             }
         }
+        #region VO36
+
+        /// <summary>The perk VO36 just gave this character, as TFTVDelirium's perk index + 1, until the soldier screen shows it.</summary>
+        private const string VO36PromptVariable = "VO36_InjuryPerkPrompt_";
+
+        /// <summary>VO36: no chance below this much Delirium; at it, the base chance.</summary>
+        private const float VO36MinDelirium = 4f;
+        private const float VO36BaseChance = 0.10f;
+        private const float VO36ChancePerDeliriumPoint = 0.05f;
+
+        /// <summary>VO36: an operative with enough Delirium to roll makes the omen possible.</summary>
+        internal static bool DeliriumPerkGate(GeoLevelController controller)
+        {
+            return controller.PhoenixFaction.Soldiers.Any(s => (float)s.CharacterStats.Corruption >= VO36MinDelirium);
+        }
+
+        /// <summary>VO36: 10% at 4 Delirium, 5% more for each point above (8 Delirium: 30%), 0 below 4.</summary>
+        internal static float InjuryPerkChance(float delirium)
+        {
+            return delirium < VO36MinDelirium ? 0f : Mathf.Clamp01(VO36BaseChance + VO36ChancePerDeliriumPoint * (delirium - VO36MinDelirium));
+        }
+
+        /// <summary>
+        /// VO36, after a mission: every operative who comes back with a disabled body part rolls for a Delirium perk,
+        /// with the chance from <see cref="InjuryPerkChance"/>. The perk is
+        /// entered for the usual recovery rolls after later missions (TFTVDelirium.RemoveDeliriumPerks), which ran just
+        /// before this for the mission that ended, so a new perk starts counting from the next one.
+        /// </summary>
+        internal static void GrantInjuryPerks(GeoMission mission, TacMissionResult result, GeoSquad squad)
+        {
+            try
+            {
+                GeoLevelController controller = mission?.Site?.GeoLevel;
+
+                if (controller == null || result == null || squad?.Soldiers == null
+                    || !TFTVVoidOmens.CheckFordVoidOmensInPlay(controller).Contains(36))
+                {
+                    return;
+                }
+
+                FactionResult phoenix = result.GetResultByFacionDef(controller.PhoenixFaction.Def.PPFactionDef);
+
+                if (phoenix == null)
+                {
+                    return;
+                }
+
+                foreach (TacActorUnitResult unit in phoenix.GetUnitResultsData<TacActorUnitResult>())
+                {
+                    if (unit == null || !unit.IsAlive || unit.GeoUnitId == GeoTacUnitId.None)
+                    {
+                        continue;
+                    }
+
+                    List<string> disabled = unit.BodypartsHealth?
+                        .Where(part => part != null && part.Max > 0f && part.Value <= 0f)
+                        .Select(part => part.Name)
+                        .ToList() ?? new List<string>();
+
+                    if (disabled.Count == 0)
+                    {
+                        continue;
+                    }
+
+                    GeoCharacter character = squad.Soldiers.FirstOrDefault(s => s.Id == unit.GeoUnitId);
+
+                    if (character?.Progression == null || character.CharacterStats == null)
+                    {
+                        continue;
+                    }
+
+                    float delirium = character.CharacterStats.Corruption;
+                    float chance = InjuryPerkChance(delirium);
+
+                    if (chance <= 0f)
+                    {
+                        TFTVLogger.Always($"VO36: {character.GetName()} came back with {string.Join(", ", disabled)} disabled but has Delirium {delirium:0}, under {VO36MinDelirium:0}");
+                        continue;
+                    }
+
+                    UnityEngine.Random.InitState((int)System.Diagnostics.Stopwatch.GetTimestamp() + character.Id);
+                    float roll = UnityEngine.Random.value;
+
+                    TFTVLogger.Always($"VO36: {character.GetName()} came back with {string.Join(", ", disabled)} disabled; " +
+                        $"Delirium {delirium:0} gives {chance:P0}, rolled {roll:P0}");
+
+                    if (roll >= chance)
+                    {
+                        continue;
+                    }
+
+                    TacticalAbilityDef perk = TFTVDelirium.RollDeliriumPerk(character);
+
+                    if (perk == null)
+                    {
+                        TFTVLogger.Always($"VO36: {character.GetName()} already has every Delirium perk they can get");
+                        continue;
+                    }
+
+                    character.Progression.AddAbility(perk);
+
+                    if (TFTVDelirium.CharactersDeliriumPerksAndMissions == null)
+                    {
+                        TFTVDelirium.CharactersDeliriumPerksAndMissions = new Dictionary<int, int>();
+                    }
+
+                    TFTVDelirium.CharactersDeliriumPerksAndMissions[character.Id] = 0;
+                    controller.EventSystem.SetVariable(VO36PromptVariable + character.Id, TFTVDelirium.DeliriumPerkIndex(perk) + 1);
+
+                    TFTVLogger.Always($"VO36: {character.GetName()} gained {perk.name}");
+                }
+            }
+            catch (Exception e)
+            {
+                TFTVLogger.Error(e);
+            }
+        }
+
+        /// <summary>VO36: tells the player about the perk the first time the soldier's screen is opened after the mission.</summary>
+        internal static void InjuryPerkPrompt(UIModuleActorCycle actorCycle)
+        {
+            try
+            {
+                GeoCharacter character = actorCycle?.CurrentCharacter;
+                GeoLevelController controller = GameUtl.CurrentLevel()?.GetComponent<GeoLevelController>();
+
+                if (character == null || controller?.EventSystem == null)
+                {
+                    return;
+                }
+
+                TacticalAbilityDef perk = TFTVDelirium.DeliriumPerkAt(controller.EventSystem.GetVariable(VO36PromptVariable + character.Id) - 1);
+
+                if (perk == null)
+                {
+                    return;
+                }
+
+                controller.EventSystem.SetVariable(VO36PromptVariable + character.Id, 0);
+
+                GameUtl.GetMessageBox().ShowSimplePrompt(
+                    TFTVCommonMethods.FormatKey("KEY_DELIRIUM_PERK_PROMPT", character.GetName(), perk.ViewElementDef.DisplayName1.Localize(), perk.ViewElementDef.Description.Localize()),
+                    MessageBoxIcon.None, MessageBoxButtons.OK, null);
+            }
+            catch (Exception e)
+            {
+                TFTVLogger.Error(e);
+            }
+        }
+
+        #endregion
+
         internal const int VO34IncidentFrequency = 2;
         private const float VO34RewardMultiplier = 0.5f;
 
@@ -211,7 +366,7 @@ namespace TFTV.TFTVVoidOmensExpansion
                     return;
                 }
 
-                TacticalAbilityDef perk = TFTVDelirium.RollDeliriumPerk(character.GetTacticalAbilities());
+                TacticalAbilityDef perk = TFTVDelirium.RollDeliriumPerk(character);
 
                 if (perk == null)
                 {

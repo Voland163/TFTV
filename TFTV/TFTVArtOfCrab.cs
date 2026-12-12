@@ -268,7 +268,8 @@ namespace TFTV
                             || TFTVAICombatAbilities.MistSeeking.RecordMove(__instance.ActionDef, actor, target)
                             || TFTVAICombatAbilities.Scavenging.RecordMove(__instance.ActionDef, actor, target)
                             || TFTVAICombatAbilities.NestAndAmbush.RecordMove(__instance.ActionDef, actor, target)
-                            || TFTVAICombatAbilities.Rescuees.RecordMove(__instance.ActionDef, actor, target))
+                            || TFTVAICombatAbilities.Rescuees.RecordMove(__instance.ActionDef, actor, target)
+                            || TFTVAICombatAbilities.EmptyGunRetreat.RecordMove(__instance.ActionDef, actor, target))
                         {
                             return;
                         }

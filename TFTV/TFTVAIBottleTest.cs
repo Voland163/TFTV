@@ -306,11 +306,17 @@ namespace TFTV
 
             #region running
 
+            /// <summary>
+            /// Its faction broke, or (Harsh Attrition) it is an Arthron with an empty gun and no other attack, which
+            /// leaves to come back with it full (<see cref="EmptyGunRetreat"/>).
+            /// </summary>
             private static bool Runs(TacticalActor actor)
             {
-                return actor.TacticalFaction != null
+                bool routing = actor.TacticalFaction != null
                     && States.TryGetValue(actor.TacticalFaction, out FactionState state)
-                    && state.Routing
+                    && state.Routing;
+
+                return (routing || EmptyGunRetreat.Leaves(actor))
                     && actor.IsAlive
                     && !actor.IsEvacuated
                     && !IsBorrowed(actor)
@@ -376,6 +382,30 @@ namespace TFTV
                 string exit = EnsureExitZone(faction);
 
                 TFTVLogger.Always($"[Bottle] {why}: {runners} unit(s) run, {granted} given the exit ability; {exit}");
+            }
+
+            /// <summary>One unit leaving on its own (an empty-gunned Arthron): the exit ability, and an exit for its side.</summary>
+            internal static void PrepareOneToRun(TacticalActor actor)
+            {
+                if (actor?.TacticalFaction == null || _exitMissionDef == null || IsBorrowed(actor) || NeverRuns(actor) || IsObjectiveTarget(actor))
+                {
+                    return;
+                }
+
+                bool granted = false;
+
+                if (actor.GetAbility<MoveAbility>() != null && actor.GetAbility<ExitMissionAbility>() == null && actor.GetAbility<EvacuateMountedActorsAbility>() == null)
+                {
+                    actor.AddAbility(_exitMissionDef, actor);
+                    granted = true;
+                }
+
+                string exit = EnsureExitZone(actor.TacticalFaction);
+
+                if (granted || !exit.StartsWith("exit zone"))
+                {
+                    TFTVLogger.Always($"[Bottle] {actor.DisplayName} leaves on its own{(granted ? ", given the exit ability" : "")}; {exit}");
+                }
             }
 
             private static string EnsureExitZone(TacticalFaction faction)

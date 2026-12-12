@@ -3,6 +3,7 @@ using HarmonyLib;
 using PhoenixPoint.Common.Entities.GameTagsTypes;
 using PhoenixPoint.Common.Levels.Missions;
 using PhoenixPoint.Tactical.AI;
+using PhoenixPoint.Tactical.AI.Actions;
 using PhoenixPoint.Tactical.Entities;
 using PhoenixPoint.Tactical.Levels;
 using PhoenixPoint.Tactical.Levels.Missions;
@@ -21,7 +22,7 @@ namespace TFTV
     ///    when the attacker has nothing to attack on a player unit or a haven defender. Scores are left alone: each
     ///    action's targets lose their structures and civilians before its best few are kept for the final pick
     ///    (AIFaction.GetTopTargets) if any of them is a person, and at the pick (AIFaction.SelectTarget) the structure
-    ///    and civilian options are dropped if any option targets a person. With nobody to attack, the haven itself
+    ///    and civilian options are dropped if any option attacks a person (an Overwatch toward one doesn't count). With nobody to attack, the haven itself
     ///    is fair game as in vanilla.
     ///
     /// 2. A clear best is taken. Vanilla keeps every option scoring at least 75% of the best (AISettingsDef
@@ -54,7 +55,10 @@ namespace TFTV
             }
 
             TacticalActorBase from = attacker;
-            onPerson = targets.FirstOrDefault(t => t != null && t.Score > 0f && IsCombatantTarget(from, TargetActor(t)));
+            // Only an attack counts: an Overwatch (or the watch from cover) toward a soldier made an Arthron drop its
+            // structure shot (6.19) for an advance (0.62), and it fired at nothing that turn (tester 2026-12-12).
+            onPerson = targets.FirstOrDefault(t => t != null && t.Score > 0f && !(t.Action?.ActionDef is AIActionOverwatchDef)
+                && IsCombatantTarget(from, TargetActor(t)));
             if (onPerson == null)
             {
                 return false;

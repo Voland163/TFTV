@@ -87,6 +87,31 @@ namespace TFTV
             return perks.Count == 0 ? null : perks.GetRandomElement(new Random((int)Stopwatch.GetTimestamp()));
         }
 
+        /// <summary>
+        /// VO33 and VO36: a random Delirium perk this character can take, by the same rules as the treatment roll
+        /// (no Wolverine once cured of it or with a bionic torso), or null.
+        /// </summary>
+        internal static TacticalAbilityDef RollDeliriumPerk(GeoCharacter character)
+        {
+            if (character == null)
+            {
+                return null;
+            }
+
+            List<TacticalAbilityDef> owned = character.GetTacticalAbilities().ToList();
+
+            bool bionicTorso = character.GetBodyParts()
+                .Where(bp => bp?.RequiredSlotBinds.Count() > 0 && bp.RequiredSlotBinds[0].RequiredSlot == DefCache.GetDef<ItemSlotDef>("Human_Torso_SlotDef"))
+                .Any(bp => bp.Tags.Contains(Shared.SharedGameTags.BionicalTag));
+
+            if (bionicTorso)
+            {
+                owned.Add(wolverineDef);
+            }
+
+            return RollDeliriumPerk(owned);
+        }
+
 
 
         [HarmonyPatch(typeof(CorruptionStatus), nameof(CorruptionStatus.GetMultiplier))]
