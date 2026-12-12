@@ -48,6 +48,27 @@ namespace TFTV.TFTVVanillaFixes.Tactical
         private static int _logsThisFrame;
         private static int _logFrame = -1;
 
+        /// <summary>
+        /// A unit's name for the log. DisplayName throws for some units (47 times in one haven defence, every one from
+        /// the pull-back's log line, Blathergut 2026-12-12), so fall back to the object's name.
+        /// </summary>
+        private static string NameOf(TacticalActorBase actor)
+        {
+            if (actor == null)
+            {
+                return "nobody";
+            }
+
+            try
+            {
+                return actor.DisplayName;
+            }
+            catch
+            {
+                return actor.name;
+            }
+        }
+
         private static int ShotMask()
         {
             return PhoenixPoint.Common.Utils.UnityLayers.Characters.Mask | PhoenixPoint.Common.Utils.UnityLayers.BlockingAll.value;
@@ -192,7 +213,9 @@ namespace TFTV.TFTVVanillaFixes.Tactical
                     {
                         TacticalActorBase owner = collider != null ? collider.GetComponentInParent<TacticalActorBase>() : null;
 
-                        if (owner == null || owner == shooter)
+                        // Units only: a building or other object is no body the barrel can reach into, and its box
+                        // would pull the muzzle back to the shooter's centre.
+                        if (owner == null || owner == shooter || !(owner is TacticalActor))
                         {
                             continue;
                         }
@@ -261,7 +284,7 @@ namespace TFTV.TFTVVanillaFixes.Tactical
 
                     if (PulledLogged.Add($"{shooter.name}>{reached.name}@{Mathf.RoundToInt(position.x)},{Mathf.RoundToInt(position.z)} h{Mathf.RoundToInt(before.y * 10f)}{(aimed == null ? " position" : "")}"))
                     {
-                        TFTVLogger.Always($"[PointBlank] {shooter.DisplayName}'s muzzle reached into {reached.DisplayName} ({part} {first:0.00} m from its centre line, muzzle at {length:0.00} m, {(aimed == null ? "position target: free aim camera or prediction" : "aimed at " + aimed.DisplayName)}): " +
+                        TFTVLogger.Always($"[PointBlank] {NameOf(shooter)}'s muzzle reached into {NameOf(reached)} ({part} {first:0.00} m from its centre line, muzzle at {length:0.00} m, {(aimed == null ? "position target: free aim camera or prediction" : "aimed at " + NameOf(aimed))}): " +
                             $"shot origin pulled back {length - keep:0.00} m, {before} -> {__result}");
                     }
                 }
@@ -300,7 +323,7 @@ namespace TFTV.TFTVVanillaFixes.Tactical
                         Counted.Clear();
                     }
 
-                    Counted[__instance] = $"{owner.DisplayName} {found.collider.name} at {found.point}, {Vector3.Distance(found.point, pos):0.00} m behind the muzzle (stops: {__result})";
+                    Counted[__instance] = $"{NameOf(owner)} {found.collider.name} at {found.point}, {Vector3.Distance(found.point, pos):0.00} m behind the muzzle (stops: {__result})";
                 }
                 catch (Exception e)
                 {
@@ -369,10 +392,10 @@ namespace TFTV.TFTVVanillaFixes.Tactical
                     }
 
                     StringBuilder sb = new StringBuilder();
-                    sb.Append($"[PointBlank] {shooter.DisplayName} {__instance.Weapon?.WeaponDef?.name}: muzzle {muzzle} ({Vector2.Distance(new Vector2(shooter.Pos.x, shooter.Pos.z), new Vector2(muzzle.x, muzzle.z)):0.00} m from its centre line), ");
+                    sb.Append($"[PointBlank] {NameOf(shooter)} {__instance.Weapon?.WeaponDef?.name}: muzzle {muzzle} ({Vector2.Distance(new Vector2(shooter.Pos.x, shooter.Pos.z), new Vector2(muzzle.x, muzzle.z)):0.00} m from its centre line), ");
                     sb.Append($"ends {end} ({Vector3.Distance(muzzle, end):0.0} m on), last hit ");
                     sb.Append(lastHit.Collider != null
-                        ? $"{lastHit.Collider.GetComponentInParent<TacticalActorBase>()?.DisplayName ?? "level"} {lastHit.Collider.name}"
+                        ? $"{(lastHit.Collider.GetComponentInParent<TacticalActorBase>() is TacticalActorBase hitActor ? NameOf(hitActor) : "level")} {lastHit.Collider.name}"
                         : "nothing");
 
                     if (counted != null)
@@ -385,7 +408,7 @@ namespace TFTV.TFTVVanillaFixes.Tactical
 
                     foreach (TacticalActor enemy in near)
                     {
-                        sb.Append($"\n   {enemy.DisplayName} at {enemy.Pos}, {Vector2.Distance(new Vector2(enemy.Pos.x, enemy.Pos.z), new Vector2(muzzle.x, muzzle.z)):0.00} m from the muzzle; path crosses: ");
+                        sb.Append($"\n   {NameOf(enemy)} at {enemy.Pos}, {Vector2.Distance(new Vector2(enemy.Pos.x, enemy.Pos.z), new Vector2(muzzle.x, muzzle.z)):0.00} m from the muzzle; path crosses: ");
 
                         List<string> parts = new List<string>();
 

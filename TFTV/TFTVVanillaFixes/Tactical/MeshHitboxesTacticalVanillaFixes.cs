@@ -185,6 +185,24 @@ namespace TFTV.TFTVVanillaFixes.Tactical
 
         private static int CharactersLayer => PhoenixPoint.Common.Utils.UnityLayers.Characters.Mask;
 
+        /// <summary>A unit's name for the log; DisplayName throws for some units (Blathergut's haven defence, 2026-12-12).</summary>
+        private static string NameOf(TacticalActorBase actor)
+        {
+            if (actor == null)
+            {
+                return "nobody";
+            }
+
+            try
+            {
+                return actor.DisplayName;
+            }
+            catch
+            {
+                return actor.name;
+            }
+        }
+
         private static void Problem(string key, string message)
         {
             if (Reported.Count < MaxProblemLogs && Reported.Add(key))
@@ -210,11 +228,23 @@ namespace TFTV.TFTVVanillaFixes.Tactical
             float bestSize = -1f;
             Collider fallback = null;
 
-            IEnumerable<Transform> owned = item.OwnedTransforms ?? Enumerable.Empty<Transform>();
+            // A part's hit colliders sit on objects named "#<bone>_Addon => <its def>" under the unit's bones (seen in
+            // the heavy berserker dump); those are taken first. Failing that, colliders on the part's own transforms.
+            string defName = item.ItemDef?.name;
+            IEnumerable<Collider> candidates = item.TacticalActor != null && !string.IsNullOrEmpty(defName)
+                ? item.TacticalActor.GetComponentsInChildren<Collider>(true)
+                    .Where(c => c != null && c.transform.parent != null && c.transform.parent.name.EndsWith("=> " + defName))
+                : Enumerable.Empty<Collider>();
 
-            foreach (Transform t in owned.Where(t => t != null))
+            if (!candidates.Any(c => c.name == HitColliderName))
             {
-                foreach (Collider c in t.GetComponentsInChildren<Collider>(true))
+                candidates = (item.OwnedTransforms ?? Enumerable.Empty<Transform>())
+                    .Where(t => t != null)
+                    .SelectMany(t => t.GetComponents<Collider>());
+            }
+
+            {
+                foreach (Collider c in candidates)
                 {
                     if (c == null || c.name != HitColliderName || ((1 << c.gameObject.layer) & CharactersLayer) == 0
                         || c.GetComponent<Marker>() != null)
@@ -257,7 +287,20 @@ namespace TFTV.TFTVVanillaFixes.Tactical
 
             Hitbox hitbox = new Hitbox { Actor = actor };
 
-            foreach (TacticalItem item in ((IEnumerable)actor.BodyState.GetAllBodyparts()).OfType<TacticalItem>())
+            // GetAllBodyparts lists BodyPartAspects, not items. The first general build cast them to items, found
+            // none, and never made a hit box (v1.1.4.38, Blathergut's log had no [MeshHitbox] line at all).
+            List<TacticalItem> items = actor.BodyState.GetAllBodyparts()
+                .Where(a => a?.OwnerItem != null)
+                .Select(a => a.OwnerItem)
+                .Distinct()
+                .ToList();
+
+            if (items.Count == 0 && !Reported.Contains("noparts"))
+            {
+                Problem("noparts", $"{NameOf(actor)}: no body parts listed, no mesh hit box");
+            }
+
+            foreach (TacticalItem item in items)
             {
                 if (item?.VisualRoot == null || item.ItemDef == null)
                 {
@@ -300,7 +343,7 @@ namespace TFTV.TFTVVanillaFixes.Tactical
 
             if (host == null)
             {
-                Problem("nohost " + item.ItemDef.name, $"{hitbox.Actor.DisplayName} {item.ItemDef.name}: no hit collider of its own, its meshes keep the vanilla hit box");
+                Problem("nohost " + item.ItemDef.name, $"{NameOf(hitbox.Actor)} {item.ItemDef.name}: no hit collider of its own, its meshes keep the vanilla hit box");
                 return;
             }
 
@@ -319,7 +362,7 @@ namespace TFTV.TFTVVanillaFixes.Tactical
 
                     if (!mesh.isReadable)
                     {
-                        Problem("unreadable " + mesh.name, $"{hitbox.Actor.DisplayName} {item.ItemDef.name}: mesh {mesh.name} can't be read, it keeps the vanilla hit box");
+                        Problem("unreadable " + mesh.name, $"{NameOf(hitbox.Actor)} {item.ItemDef.name}: mesh {mesh.name} can't be read, it keeps the vanilla hit box");
                         continue;
                     }
                 }
@@ -431,8 +474,8 @@ namespace TFTV.TFTVVanillaFixes.Tactical
 
             float share = (float)outside / total;
             bool needed = share > OutsideShare;
-            Record(candidate.Item.ItemDef.name, needed, share, Mathf.Sqrt(worst), actor.DisplayName);
-            TFTVLogger.Always($"[MeshHitbox] {candidate.Item.ItemDef.name} (on {actor.DisplayName}): {share:P0} of {total} drawn points more than " +
+            Record(candidate.Item.ItemDef.name, needed, share, Mathf.Sqrt(worst), NameOf(actor));
+            TFTVLogger.Always($"[MeshHitbox] {candidate.Item.ItemDef.name} (on {NameOf(actor)}): {share:P0} of {total} drawn points more than " +
                 $"{OutsideTolerance * 100:0} cm outside the vanilla hit box (farthest {Mathf.Sqrt(worst):0.00} m) -> " +
                 $"{(needed ? "mesh hit box" : "vanilla hit box kept")} ({watch.Elapsed.TotalMilliseconds:0} ms)");
             return needed;
@@ -471,7 +514,7 @@ namespace TFTV.TFTVVanillaFixes.Tactical
                 if (needed)
                 {
                     AddPieces(hitbox, candidate.Item, candidate.Renderers);
-                    TFTVLogger.Always($"[MeshHitbox] {hitbox.Actor.DisplayName}: mesh hit box on {def} ({candidate.Renderers.Count} meshes)");
+                    TFTVLogger.Always($"[MeshHitbox] {NameOf(hitbox.Actor)}: mesh hit box on {def} ({candidate.Renderers.Count} meshes)");
                 }
             }
         }
@@ -618,7 +661,7 @@ namespace TFTV.TFTVVanillaFixes.Tactical
                 catch (Exception e)
                 {
                     piece.Collider.enabled = false;
-                    Problem("bake " + piece.Renderer.name, $"{hitbox.Actor.DisplayName} {piece.Renderer.name}: can't make a hit box ({e.GetType().Name}: {e.Message}), it keeps the vanilla one");
+                    Problem("bake " + piece.Renderer.name, $"{NameOf(hitbox.Actor)} {piece.Renderer.name}: can't make a hit box ({e.GetType().Name}: {e.Message}), it keeps the vanilla one");
                     continue;
                 }
 
@@ -640,7 +683,7 @@ namespace TFTV.TFTVVanillaFixes.Tactical
                 if (baked > 0 && _fitLogs < MaxFitLogs && Reported.Add("fit " + piece.Renderer.name))
                 {
                     _fitLogs++;
-                    TFTVLogger.Always($"[MeshHitbox] {hitbox.Actor.DisplayName} {piece.Item.ItemDef?.name} {piece.Renderer.name}: hit box {b.min}-{b.max}, drawn {piece.Renderer.bounds.min}-{piece.Renderer.bounds.max}");
+                    TFTVLogger.Always($"[MeshHitbox] {NameOf(hitbox.Actor)} {piece.Item.ItemDef?.name} {piece.Renderer.name}: hit box {b.min}-{b.max}, drawn {piece.Renderer.bounds.min}-{piece.Renderer.bounds.max}");
                 }
             }
 
@@ -654,13 +697,13 @@ namespace TFTV.TFTVVanillaFixes.Tactical
             if (off.Count > 0 && on == 0 && alive && !hitbox.ReportedOff)
             {
                 hitbox.ReportedOff = true;
-                TFTVLogger.Always($"[MeshHitbox] {hitbox.Actor.DisplayName}: no mesh hit box on, off: {string.Join(", ", off.Take(8))}");
+                TFTVLogger.Always($"[MeshHitbox] {NameOf(hitbox.Actor)}: no mesh hit box on, off: {string.Join(", ", off.Take(8))}");
             }
 
             if (watch.Elapsed.TotalMilliseconds > SlowBakeMs && _slowBakeLogs < MaxSlowBakeLogs)
             {
                 _slowBakeLogs++;
-                TFTVLogger.Always($"[MeshHitbox] baking {baked} of {hitbox.Pieces.Count} meshes of {hitbox.Actor.DisplayName} took {watch.Elapsed.TotalMilliseconds:0.0} ms");
+                TFTVLogger.Always($"[MeshHitbox] baking {baked} of {hitbox.Pieces.Count} meshes of {NameOf(hitbox.Actor)} took {watch.Elapsed.TotalMilliseconds:0.0} ms");
             }
         }
 
