@@ -57,6 +57,7 @@ namespace TFTV.TFTVVanillaFixes.Tactical
             public SkinnedMeshRenderer Skinned;
             public TacticalItem Item;
             public Collider Host;
+            public List<Collider> Hosts;
             public MeshCollider Collider;
             public Mesh Mesh;
             public Quaternion[] LastRotations;
@@ -221,13 +222,13 @@ namespace TFTV.TFTVVanillaFixes.Tactical
             return c is Collider col ? col.enabled : !(c is Renderer r) || r.enabled;
         }
 
-        /// <summary>The part's own vanilla hit collider that is on (largest if several), else any of them.</summary>
-        private static Collider FindHost(TacticalItem item)
+        /// <summary>
+        /// The part's own vanilla hit colliders, all sets of them (on or off). Gathered once per part: looking them up at
+        /// every bake walked the whole unit and cost 10-28 ms a bake on a Siren whose colliders were off (v1.1.4.39,
+        /// Blathergut 2026-12-13).
+        /// </summary>
+        private static List<Collider> HostCandidates(TacticalItem item)
         {
-            Collider best = null;
-            float bestSize = -1f;
-            Collider fallback = null;
-
             // A part's hit colliders sit on objects named "#<bone>_Addon => <its def>" under the unit's bones (seen in
             // the heavy berserker dump); those are taken first. Failing that, colliders on the part's own transforms.
             string defName = item.ItemDef?.name;
@@ -243,11 +244,24 @@ namespace TFTV.TFTVVanillaFixes.Tactical
                     .SelectMany(t => t.GetComponents<Collider>());
             }
 
+            return candidates
+                .Where(c => c != null && c.name == HitColliderName && ((1 << c.gameObject.layer) & CharactersLayer) != 0
+                    && c.GetComponent<Marker>() == null)
+                .ToList();
+        }
+
+        /// <summary>The part's own vanilla hit collider that is on (largest if several), else any of them.</summary>
+        private static Collider PickHost(List<Collider> hosts)
+        {
+            Collider best = null;
+            float bestSize = -1f;
+            Collider fallback = null;
+
+            if (hosts != null)
             {
-                foreach (Collider c in candidates)
+                foreach (Collider c in hosts)
                 {
-                    if (c == null || c.name != HitColliderName || ((1 << c.gameObject.layer) & CharactersLayer) == 0
-                        || c.GetComponent<Marker>() != null)
+                    if (c == null)
                     {
                         continue;
                     }
@@ -339,7 +353,8 @@ namespace TFTV.TFTVVanillaFixes.Tactical
 
         private static void AddPieces(Hitbox hitbox, TacticalItem item, List<Renderer> renderers)
         {
-            Collider host = FindHost(item);
+            List<Collider> hosts = HostCandidates(item);
+            Collider host = PickHost(hosts);
 
             if (host == null)
             {
@@ -375,7 +390,7 @@ namespace TFTV.TFTVVanillaFixes.Tactical
                 collider.cookingOptions = Cooking;
                 collider.enabled = false;
 
-                hitbox.Pieces.Add(new Piece { Renderer = renderer, Skinned = skinned, Item = item, Host = host, Collider = collider, Mesh = mesh });
+                hitbox.Pieces.Add(new Piece { Renderer = renderer, Skinned = skinned, Item = item, Host = host, Hosts = hosts, Collider = collider, Mesh = mesh });
             }
         }
 
@@ -611,7 +626,7 @@ namespace TFTV.TFTVVanillaFixes.Tactical
                 // the mesh collider follows whichever is on.
                 if (!IsOn(piece.Host))
                 {
-                    Collider host = FindHost(piece.Item);
+                    Collider host = PickHost(piece.Hosts);
 
                     if (host != null && host != piece.Host)
                     {
@@ -872,6 +887,53 @@ namespace TFTV.TFTVVanillaFixes.Tactical
                 try
                 {
                     BakeAlong(__instance.ShooterPosition + Vector3.up, __instance.Target, 0.25f, __instance.Shooter);
+                }
+                catch (Exception e)
+                {
+                    TFTVLogger.Error(e);
+                }
+            }
+        }
+
+        private static int _projectileLogs;
+        private const int MaxProjectileLogs = 60;
+
+        /// <summary>
+        /// Diagnostic. Blathergut (v1.1.4.39, Synedrion haven defence): a Chiron fired six worm volleys and few worms
+        /// landed; two volleys after its body got mesh hit boxes produced no worm at all. The log can't tell where they
+        /// went, so for arcing projectiles (worms, grenades, mortars) this logs what each one hits, and for any
+        /// projectile it logs a hit on a mesh hit box. Real shots only, not the AI's simulated ones.
+        /// </summary>
+        [HarmonyPatch(typeof(ProjectileLogic), "OnProjectileHit")]
+        internal static class ProjectileLogic_OnProjectileHit_MeshHitbox_Patch
+        {
+            private static void Prefix(ProjectileLogic __instance, Base.Levels.CastHit __0)
+            {
+                try
+                {
+                    if (_projectileLogs >= MaxProjectileLogs || __instance == null || __instance.IsSimulation)
+                    {
+                        return;
+                    }
+
+                    Collider collider = __0.Collider;
+                    bool mesh = collider != null && collider.GetComponent<Marker>() != null;
+
+                    if (!mesh && (__instance.IsLine || __instance.IsInstant))
+                    {
+                        return;
+                    }
+
+                    _projectileLogs++;
+                    TacticalActor shooter = __instance.TacticalActor;
+                    TacticalActorBase hitActor = collider != null ? collider.GetComponentInParent<TacticalActorBase>() : null;
+                    string what = collider == null ? "nothing"
+                        : hitActor != null ? $"{(hitActor == shooter ? "ITSELF " : "")}{NameOf(hitActor)} {collider.name}{(mesh ? " (mesh hit box)" : "")}"
+                        : $"level {collider.name}";
+                    float from = shooter != null ? Vector3.Distance(shooter.Pos, __0.Point) : -1f;
+
+                    TFTVLogger.Always($"[MeshHitbox] {NameOf(shooter)}'s {__instance.Weapon?.WeaponDef?.name} " +
+                        $"{(__instance.IsLine ? "shot" : "arcing projectile")} hit {what} at {__0.Point}, {from:0.0} m from it");
                 }
                 catch (Exception e)
                 {
