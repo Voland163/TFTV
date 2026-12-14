@@ -93,6 +93,12 @@ namespace TFTV.TFTVVanillaFixes.Tactical
         /// </summary>
         private static readonly HashSet<string> KnownBad = new HashSet<string>
         {
+            // Bulky regenerator armour over thin capsules (2026-12-12 dump). The check called them good on a Fallen One
+            // (Valyndor, 2026-12-13: 0 % outside, farthest 0.00 m, not credible), and on 2026-12-14 the user again could
+            // not hit or get a prediction on the armour.
+            "AN_Berserker_Heavy_Torso_BodyPartDef",
+            "AN_Berserker_Heavy_LeftArm_BodyPartDef",
+            "AN_Berserker_Heavy_RightArm_BodyPartDef",
         };
 
         private const bool ClosedListFinal = false;
@@ -872,6 +878,138 @@ namespace TFTV.TFTVVanillaFixes.Tactical
                     TFTVLogger.Error(e);
                 }
             }
+
+            private static void Postfix(PhoenixPoint.Tactical.View.ViewStates.UIStateFreeCam __instance, Ray __0,
+                PhoenixPoint.Tactical.Entities.IDamageReceiver __result, ref Vector3 __1)
+            {
+                try
+                {
+                    LogAimMiss(__0, __result, __1, ControlledActor(__instance));
+                }
+                catch (Exception e)
+                {
+                    TFTVLogger.Error(e);
+                }
+            }
+        }
+
+        private const int MaxAimMissLogs = 30;
+        private static int _aimMissLogs;
+        private static float _lastAimMissSearch = -10f;
+        private static readonly Dictionary<TacticalActor, float> LastAimMissLog = new Dictionary<TacticalActor, float>();
+
+        /// <summary>
+        /// Diagnostic (2026-12-14, user: aiming at a heavy berserker's armour gave no prediction and no hit). When the
+        /// free-aim ray picks no unit but passes close to one, logs that unit's hit colliders near the ray (on/off, which
+        /// part, size, distance) and the state of its mesh hit boxes, at most once per unit every 3 s.
+        /// </summary>
+        private static void LogAimMiss(Ray ray, PhoenixPoint.Tactical.Entities.IDamageReceiver picked, Vector3 hitPoint, TacticalActor shooter)
+        {
+            if (_aimMissLogs >= MaxAimMissLogs || picked?.GetActor() is TacticalActor || Time.realtimeSinceStartup - _lastAimMissSearch < 0.5f)
+            {
+                return;
+            }
+
+            _lastAimMissSearch = Time.realtimeSinceStartup;
+            TacticalActor nearest = null;
+            float nearestDistance = 0.9f;
+            float along = 0f;
+            PhoenixPoint.Tactical.Levels.TacticalLevelController level =
+                Base.Core.GameUtl.CurrentLevel()?.GetComponent<PhoenixPoint.Tactical.Levels.TacticalLevelController>();
+
+            if (level?.Map == null)
+            {
+                return;
+            }
+
+            foreach (TacticalActor actor in level.Map.GetActors<TacticalActor>(null))
+            {
+                if (actor == null || actor == shooter || !actor.IsAlive)
+                {
+                    continue;
+                }
+
+                Vector3 centre = actor.Pos + Vector3.up;
+                float t = Vector3.Dot(centre - ray.origin, ray.direction);
+
+                if (t <= 0f)
+                {
+                    continue;
+                }
+
+                float distance = (centre - (ray.origin + ray.direction * t)).magnitude;
+
+                if (distance < nearestDistance)
+                {
+                    nearestDistance = distance;
+                    nearest = actor;
+                    along = t;
+                }
+            }
+
+            if (nearest == null)
+            {
+                return;
+            }
+
+            float now = Time.realtimeSinceStartup;
+
+            if (LastAimMissLog.TryGetValue(nearest, out float last) && now - last < 3f)
+            {
+                return;
+            }
+
+            LastAimMissLog[nearest] = now;
+            _aimMissLogs++;
+
+            List<Collider> hits = nearest.GetComponentsInChildren<Collider>(true)
+                .Where(c => c != null && c.name == HitColliderName)
+                .ToList();
+            Vector3 point = ray.origin + ray.direction * along;
+            IEnumerable<string> close = hits
+                .Select(c => new { c, d = (c.ClosestPointOnBounds(point) - point).magnitude, r = DistanceFromRay(ray, c.bounds.center) })
+                .Where(x => x.r < 0.8f)
+                .OrderBy(x => x.r)
+                .Take(10)
+                .Select(x => $"{(x.c.transform.parent != null ? x.c.transform.parent.name : "?")}/{x.c.GetType().Name}" +
+                    $"{(x.c.GetComponent<Marker>() != null ? " (mesh box)" : "")} {(IsOn(x.c) ? "ON" : "off")} layer {x.c.gameObject.layer} " +
+                    $"size {x.c.bounds.size.x:0.00}x{x.c.bounds.size.y:0.00}x{x.c.bounds.size.z:0.00}, centre {x.r:0.00} m from the ray");
+
+            string pieces = Hitboxes.TryGetValue(nearest, out Hitbox hitbox)
+                ? $"mesh hit boxes {hitbox.Pieces.Count(p => p.Collider != null && p.Collider.enabled)} on / {hitbox.Pieces.Count} " +
+                  $"({string.Join(", ", hitbox.Pieces.Where(p => p.Collider != null).Select(p => $"{p.Item?.ItemDef?.name} host {(IsOn(p.Host) ? "on" : "off")}").Distinct())}), " +
+                  $"{hitbox.Pending.Count} parts not judged yet"
+                : "no mesh hit box record for this unit";
+
+            object pickedName = picked?.GetActor() != null ? (object)NameOf(picked.GetActor()) : "nothing";
+
+            // What the vanilla cast (Characters + BlockingAll, nearest first) stopped on, against where the unit is along the ray.
+            string stoppedAt = float.IsNaN(hitPoint.x)
+                ? "the game's cast hit nothing"
+                : $"the game's cast stopped {Vector3.Dot(hitPoint - ray.origin, ray.direction):0.0} m along the ray (unit centre at {along:0.0} m)";
+            int mask = PhoenixPoint.Common.Utils.UnityLayers.Characters | PhoenixPoint.Common.Utils.UnityLayers.BlockingAll.value;
+            IEnumerable<string> firstHits = Physics.RaycastAll(ray, along + 5f, mask)
+                .Where(h => h.collider != null)
+                .OrderBy(h => h.distance)
+                .Take(5)
+                .Select(h =>
+                {
+                    TacticalActorBase owner = h.collider.GetComponentInParent<TacticalActorBase>();
+                    IDamageable damageable = h.collider.GetComponentInParent<IDamageable>();
+                    return $"{h.distance:0.0} m {h.collider.name}<{(h.collider.transform.parent != null ? h.collider.transform.parent.name : "-")}> " +
+                        $"{h.collider.GetType().Name} layer {h.collider.gameObject.layer}{(h.collider.isTrigger ? " trigger" : "")}" +
+                        $"{(h.collider.CompareTag("WindowPane") ? " WindowPane" : "")} " +
+                        $"{(owner != null ? NameOf(owner) + (owner == shooter ? " (shooter)" : "") : "scenery")}, damageable {(damageable != null ? damageable.GetType().Name : "none")}";
+                });
+
+            TFTVLogger.Always($"[AimMiss] free-aim ray picked {pickedName}, passing {nearestDistance:0.00} m from {NameOf(nearest)}'s centre; {stoppedAt}; " +
+                $"first hits: {string.Join(" | ", firstHits)}; ({hits.Count(IsOn)} of {hits.Count} hit colliders on); {pieces}; near the ray: {string.Join(" | ", close)}");
+        }
+
+        private static float DistanceFromRay(Ray ray, Vector3 p)
+        {
+            float t = Mathf.Max(0f, Vector3.Dot(p - ray.origin, ray.direction));
+            return (p - (ray.origin + ray.direction * t)).magnitude;
         }
 
         [HarmonyPatch]

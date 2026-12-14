@@ -259,9 +259,15 @@ namespace TFTV
                     .Split(new[] { '\n' }, StringSplitOptions.RemoveEmptyEntries)
                     .Take(4)
                     .Select(l => l.Trim()));
+                // Who asked for the path (2026-12-14: a path to (NaN, NaN, NaN) for Sablefang, caller unknown).
+                string askedBy = string.Join(" < ", new System.Diagnostics.StackTrace(1, false).GetFrames()
+                    ?.Select(f => f.GetMethod())
+                    .Where(m => m != null && m.DeclaringType != null && !m.DeclaringType.FullName.StartsWith("HarmonyLib"))
+                    .Select(m => $"{m.DeclaringType.Name}.{m.Name}")
+                    .Take(10) ?? Enumerable.Empty<string>());
                 TFTVLogger.Always($"[PathError] path for {request.Actor?.name ?? "no actor"} from {request.Src} to {request.Dst} " +
                     $"(obstacle {(request.Obstacle != null ? request.Obstacle.GetType().Name : "none")}, override path {request.NavigationSettings?.OverridePath != null}) " +
-                    $"threw {exception.GetType().Name}: {exception.Message}; treated as no path. At: {where}");
+                    $"threw {exception.GetType().Name}: {exception.Message}; treated as no path. At: {where}. Asked by: {askedBy}");
             }
 
             return null;

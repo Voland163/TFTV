@@ -3,6 +3,7 @@ using PhoenixPoint.Common.Core;
 using PhoenixPoint.Common.Entities;
 using PhoenixPoint.Tactical.Entities;
 using PhoenixPoint.Tactical.Entities.Abilities;
+using PhoenixPoint.Tactical.Levels;
 using PhoenixPoint.Tactical.Levels.Mist;
 using PhoenixPoint.Tactical.View;
 using PhoenixPoint.Tactical.View.ViewStates;
@@ -28,7 +29,9 @@ namespace TFTV.TFTVUI.Tactical
     /// burning tiles (whose smoke hides them), or they stand in either. Weapons that aim at a spot rather than a unit
     /// (grenade launchers, mortars) only get the second kind, enemies standing in Mist or fire: their target search
     /// covers every spot in range and is far too slow to run while aiming (aiming the Armadillo's Purgatory fell
-    /// from about 60 to 15-29 fps when it ran, playtest 2026-12-12).
+    /// from about 60 to 15-29 fps when it ran, playtest 2026-12-12). An enemy right next to the shooter is plain to
+    /// see through the smoke, so it gets no Mist or fire silhouette (Blathergut, 2026-12-13: an Arthron in Mist on
+    /// the next tile was painted solid red over the sniper's view); no line of fire still draws it at any range.
     ///
     /// The game has an X-ray hook for units hidden from the camera (XRayComponent), but its renderer side
     /// (HighlightControllerComponent.EnableXRay) is empty. So the silhouette is drawn here: a command buffer on the
@@ -144,7 +147,7 @@ namespace TFTV.TFTVUI.Tactical
             {
                 foreach (TacticalActor enemy in revealed)
                 {
-                    if (StandsInObscuringVoxel(enemy))
+                    if (!IsAdjacent(shooter, enemy) && StandsInObscuringVoxel(enemy))
                     {
                         Hidden.Add(enemy);
                     }
@@ -175,7 +178,7 @@ namespace TFTV.TFTVUI.Tactical
                 {
                     Hidden.Add(enemy);
                 }
-                else if (StandsInObscuringVoxel(enemy) || LineCrossesObscuringVoxel(shooter, enemy))
+                else if (!IsAdjacent(shooter, enemy) && (StandsInObscuringVoxel(enemy) || LineCrossesObscuringVoxel(shooter, enemy)))
                 {
                     Hidden.Add(enemy);
                     obscured.Add(enemy.DisplayName);
@@ -184,6 +187,33 @@ namespace TFTV.TFTVUI.Tactical
 
             LogChange(shooter, ability, Hidden.Count == 0 ? "none hidden"
                 : string.Join(", ", Hidden.Select(h => h.DisplayName)) + (obscured.Count > 0 ? $" (in or behind Mist or fire: {string.Join(", ", obscured)})" : ""));
+        }
+
+        /// <summary>Largest height gap for two units to count as side by side (one storey is 2.4 m).</summary>
+        private const float AdjacentHeightGap = 1.5f;
+
+        /// <summary>
+        /// The two units' tile footprints touch, diagonals included, on about the same floor. A footprint is the
+        /// unit's nav radius rounded up to whole tiles: 1x1 for soldiers, 3x3 for Chirons, Scylla and the like.
+        /// </summary>
+        private static bool IsAdjacent(TacticalActor shooter, TacticalActor enemy)
+        {
+            Vector3 d = enemy.Pos - shooter.Pos;
+
+            if (Mathf.Abs(d.y) > AdjacentHeightGap)
+            {
+                return false;
+            }
+
+            float gap = Mathf.Max(Mathf.Abs(d.x), Mathf.Abs(d.z)) - HalfFootprint(shooter) - HalfFootprint(enemy);
+            return gap < TacticalMap.HalfTileSize;
+        }
+
+        private static float HalfFootprint(TacticalActor actor)
+        {
+            float radius = actor.NavigationComponent?.AgentNavSettings.AgentRadius ?? TacticalMap.HalfTileSize;
+            float tiles = Mathf.Max(1f, Mathf.Ceil(radius * 2f / (TacticalMap.HalfTileSize * 2f) - 0.01f));
+            return tiles * TacticalMap.HalfTileSize;
         }
 
         /// <summary>The ability targets positions (grenade launchers, mortars, thrown grenades), read from its def.</summary>

@@ -300,6 +300,16 @@ namespace TFTV
 
                         if (actor.CharacterStats.ActionPoints <= weapon.ApToUse)
                         {
+                            // Leaving a burning tile beats staying put for cover: the fire burns the unit again at
+                            // the start of its next turn (playtest 2026-12-13: a legless Forsaken low on AP was held
+                            // in the flames).
+                            if (TFTVFireRework.GetGroundFireDamageAt(actor, actor.Pos) > 0f
+                                && TFTVFireRework.GetGroundFireDamageAt(actor, target.Pos) <= 0f)
+                            {
+                                TFTVLogger.Always($"[FireAI] {actor.DisplayName} low on AP leaves a burning tile for {target.Pos} without cover");
+                                return;
+                            }
+
                             //    TFTVLogger.Always($"{actor.name} has {actor.CharacterStats.ActionPoints} AP is at POS {actor.Pos}, current target POS {target.Pos}");
 
                             if (!Cover(actor, target))

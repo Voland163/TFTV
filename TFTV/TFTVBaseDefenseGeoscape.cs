@@ -2926,8 +2926,6 @@ namespace TFTV
 
                         List<GeoPhoenixFacility> facilitiesUnderConstruction = new List<GeoPhoenixFacility>();
 
-                        PropertyInfo stateProperty = typeof(GeoPhoenixFacility).GetProperty("State", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
-
                         if (geoPhoenixFacilities.Count > 0)
                         {
                             TFTVLogger.Always($"Facilities under construction at base under attack detected; setting to damaged");
@@ -2937,7 +2935,7 @@ namespace TFTV
 
                                 if (facility.State == GeoPhoenixFacility.FacilityState.UnderContstruction)
                                 {
-                                    stateProperty.SetValue(facility, GeoPhoenixFacility.FacilityState.Damaged);
+                                    SetStateSilently(facility, GeoPhoenixFacility.FacilityState.Damaged);
                                     facilitiesUnderConstruction.Add(facility);
                                 }
 
@@ -2962,20 +2960,27 @@ namespace TFTV
                     }
                 }
 
+                // The State setter raises OnFacilityStateUpdated, and the geoscape log writes
+                // "Facility damaged" for every facility switched to Damaged. The switch is only
+                // there for the mission map, so set the field and raise nothing.
+                private static readonly FieldInfo FacilityStateField = AccessTools.Field(typeof(GeoPhoenixFacility), "_state");
+
+                private static void SetStateSilently(GeoPhoenixFacility facility, GeoPhoenixFacility.FacilityState state)
+                {
+                    FacilityStateField.SetValue(facility, state);
+                }
+
                 private static void RestoreFacilityState(List<GeoPhoenixFacility> geoPhoenixFacilities)
                 {
                     try
                     {
-
-                        PropertyInfo stateProperty = typeof(GeoPhoenixFacility).GetProperty("State", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
-
                         if (geoPhoenixFacilities.Count > 0)
                         {
                             TFTVLogger.Always($"Restoring faciliites");
 
                             foreach (GeoPhoenixFacility facility in geoPhoenixFacilities)
                             {
-                                stateProperty.SetValue(facility, GeoPhoenixFacility.FacilityState.UnderContstruction);
+                                SetStateSilently(facility, GeoPhoenixFacility.FacilityState.UnderContstruction);
                             }
                         }
                     }

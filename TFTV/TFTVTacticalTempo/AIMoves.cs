@@ -131,6 +131,7 @@ namespace TFTV.TFTVTacticalTempo
             TacticalView view = level.View;
             Timing timing = level.Timing;
             Reset("AI turn start");
+            StaySteppedOut.TurnStarted(faction);
             ClearTurnMemory();
             TurnProgress.Clear();
             Benched.Clear();
@@ -192,12 +193,14 @@ namespace TFTV.TFTVTacticalTempo
 
                 if (!StillActing(actor))
                 {
+                    yield return timing.Call(StaySteppedOut.ReturnIfPending(timing, actor, null), null);
                     FinishActor(faction, actor);
                     continue;
                 }
 
                 if (GivingUp(actor))
                 {
+                    yield return timing.Call(StaySteppedOut.ReturnIfPending(timing, actor, null), null);
                     FinishActor(faction, actor);
                     continue;
                 }
@@ -260,6 +263,10 @@ namespace TFTV.TFTVTacticalTempo
 
                     redecideStartedAt = probe?.WaitEnded() ?? Time.realtimeSinceStartup;
                 }
+
+                // A unit left stepped out after its last shot (StaySteppedOut) goes back behind cover first,
+                // unless it is about to fire again from where it stands.
+                yield return timing.Call(StaySteppedOut.ReturnIfPending(timing, actor, level.IsGameOver ? null : result), null);
 
                 if (result == null || level.IsGameOver)
                 {
@@ -374,6 +381,11 @@ namespace TFTV.TFTVTacticalTempo
 
             waitedOnWalkers += Time.realtimeSinceStartup - waitStart;
             LogTimeSaved(faction, Time.realtimeSinceStartup - turnStartedAt, waitedOnWalkers);
+
+            foreach (TacticalActor actor in StaySteppedOut.OutActors)
+            {
+                yield return timing.Call(StaySteppedOut.ReturnIfPending(timing, actor, null), null);
+            }
 
             foreach (TacticalActor actor in resume)
             {
@@ -638,6 +650,7 @@ namespace TFTV.TFTVTacticalTempo
             _cameraOwner = null;
             _starting = null;
             IgnoringWalkers = false;
+            StaySteppedOut.TurnEnded();
         }
 
         private static float _turnWalkSeconds;

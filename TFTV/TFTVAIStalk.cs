@@ -8,6 +8,7 @@ using PhoenixPoint.Tactical.AI.Actions;
 using PhoenixPoint.Tactical.AI.Considerations;
 using PhoenixPoint.Tactical.AI.TargetGenerators;
 using PhoenixPoint.Tactical.Entities;
+using PhoenixPoint.Tactical.Entities.Equipments;
 using PhoenixPoint.Tactical.Entities.Statuses;
 using PhoenixPoint.Tactical.Entities.Weapons;
 using PhoenixPoint.Tactical.Levels;
@@ -297,14 +298,18 @@ namespace TFTV
                 return false;
             }
 
-            /// <summary>What one shot of the weapon does to the target's health, after its best armour.</summary>
+            /// <summary>
+            /// What one shot of the weapon does to the target's health on the body part it hurts most, which is how the AI
+            /// picks the part it shoots at (AIUtil.GetShootTarget). Passing the actor itself as the receiver would take its
+            /// thickest armour: on 2026-12-14 that read 0 per shot for Gauss and laser rifles against an Armadillo (front
+            /// armour 60), so the gunners sought no firing line, while the same rifles hit its sides and turret for 20-26.
+            /// Parts with no health left (the Armadillo's front lights, which the AI can't target) don't count.
+            /// </summary>
             private static float ShotDamage(Weapon weapon, TacticalActorBase target)
             {
-                DamageResult perRound = default(DamageResult);
-                weapon.GetDamagePayload().CalculateDamageResultForAiTarget(target, target, ref perRound);
-
-                DamagePayload payload = weapon.WeaponDef.DamagePayload;
-                return perRound.HealthDamage * Mathf.Max(1, payload.AutoFireShotCount) * Mathf.Max(1, payload.ProjectilesPerShot);
+                float best = TFTVAIVehicleTargets.BestPartDamagePerRound(weapon.GetDamagePayload(), target);
+                DamagePayload defPayload = weapon.WeaponDef.DamagePayload;
+                return best * Mathf.Max(1, defPayload.AutoFireShotCount) * Mathf.Max(1, defPayload.ProjectilesPerShot);
             }
 
             /// <summary>

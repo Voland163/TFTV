@@ -5,6 +5,7 @@ using PhoenixPoint.Common.Entities.GameTags;
 using PhoenixPoint.Tactical.AI;
 using PhoenixPoint.Tactical.AI.Considerations;
 using PhoenixPoint.Tactical.Entities;
+using PhoenixPoint.Tactical.Entities.Equipments;
 using PhoenixPoint.Tactical.Levels;
 using System;
 using System.Collections.Generic;
@@ -90,6 +91,59 @@ namespace TFTV
             health = healths.Count > 0 ? healths[healths.Count / 2] : FallbackSoldierHealth;
             SoldierHealthByFaction[faction] = health;
             return health;
+        }
+
+        /// <summary>
+        /// The health a shot's worth is measured against: the target's own, but for a vehicle at most its side's typical
+        /// soldier's. Against a 1000 HP Armadillo "a fifth of its health" is out of any gun's reach, yet a shotgun burst
+        /// for 50-100 is worth firing (user, 2026-12-14: the shotgun assault should have used Quick Aim on it).
+        /// </summary>
+        internal static float WorthItHealth(TacticalActorBase target)
+        {
+            float health = target is TacticalActor actor && actor.CharacterStats?.Health != null ? (float)actor.CharacterStats.Health : 0f;
+
+            if (health > 0f && target.TacticalFaction != null && IsVehicle(target))
+            {
+                health = Mathf.Min(health, SoldierHealth(target.TacticalFaction));
+            }
+
+            return health;
+        }
+
+        /// <summary>
+        /// Health damage of one round of the payload on the body part it hurts most, as the AI picks the part it shoots
+        /// (AIUtil.GetShootTarget). The actor itself as the receiver would take its thickest armour (Armadillo front 60).
+        /// Parts with no health left (the Armadillo's front lights, which the AI can't target) don't count.
+        /// </summary>
+        internal static float BestPartDamagePerRound(DamagePayload payload, TacticalActorBase target)
+        {
+            float best = 0f;
+            bool anyPart = false;
+
+            if (target is TacticalActor actor && actor.BodyState != null)
+            {
+                foreach (ItemSlot slot in actor.BodyState.GetHealthSlots())
+                {
+                    if (slot == null || !slot.Enabled || slot.GetHealth() <= 0f)
+                    {
+                        continue;
+                    }
+
+                    anyPart = true;
+                    DamageResult onPart = default(DamageResult);
+                    payload.CalculateDamageResultForAiTarget(target, slot, ref onPart);
+                    best = Mathf.Max(best, onPart.HealthDamage);
+                }
+            }
+
+            if (!anyPart)
+            {
+                DamageResult whole = default(DamageResult);
+                payload.CalculateDamageResultForAiTarget(target, target, ref whole);
+                best = whole.HealthDamage;
+            }
+
+            return best;
         }
 
         /// <summary>The multiplier for a shot at <paramref name="vehicle"/>: 1 for anything that isn't a vehicle.</summary>

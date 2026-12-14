@@ -21,6 +21,9 @@ namespace TFTV
     /// mission def gives the defenders a fixed 360 points (DeploymentRuleType.PresetDeployment), and the
     /// haven's geoscape defense strength (GeoHavenDefenseMission.DefenderDeployment) never reaches tactical.
     /// 360 buys one Synedrion soldier (170-340 each); civilians cost nothing.
+    ///
+    /// In haven defences the attackers are logged too (2026-12-14, a tester found Scylla attacks too easy): their
+    /// points, what is held back for reinforcements (stock haven defence defs hold back none), candidates and spend.
     /// </summary>
     internal static class TFTVHavenDefenseDiagnostics
     {
@@ -29,6 +32,9 @@ namespace TFTV
         [HarmonyPatch(typeof(TacParticipantSpawn), nameof(TacParticipantSpawn.DeployForTurn))]
         internal static class TacParticipantSpawn_DeployForTurn_Patch
         {
+            private static readonly AccessTools.FieldRef<TacParticipantSpawn, ActorDeployData> NextRef =
+                AccessTools.FieldRefAccess<TacParticipantSpawn, ActorDeployData>("_nextDeployment");
+
             private static readonly AccessTools.FieldRef<TacParticipantSpawn, List<ActorDeployLimit>> DeployLimitsRef =
                 AccessTools.FieldRefAccess<TacParticipantSpawn, List<ActorDeployLimit>>("_actorDeployLimit");
 
@@ -38,7 +44,7 @@ namespace TFTV
 
                 try
                 {
-                    if (turnNumber == 0 && __instance?.MissionFactionData != null && __instance.ParticipantKind == TacMissionParticipant.Residents)
+                    if (turnNumber == 0 && __instance?.MissionFactionData != null && Logged(__instance))
                     {
                         LogCandidates(__instance);
                     }
@@ -53,12 +59,26 @@ namespace TFTV
             /// Every template this participant can draw from, with what it costs, and the class limits that cap
             /// how many of each it may field.
             /// </summary>
+            /// <summary>The Residents side of any mission, and every side of a haven defence.</summary>
+            private static bool Logged(TacParticipantSpawn spawn)
+            {
+                return spawn.ParticipantKind == TacMissionParticipant.Residents
+                    || (spawn.TacMission?.MissionData?.MissionType?.name ?? "").StartsWith("HavenDef");
+            }
+
+            private static string Side(TacParticipantSpawn spawn)
+            {
+                return spawn.ParticipantKind == TacMissionParticipant.Residents ? "DEFENDER" : $"{spawn.ParticipantKind} SIDE".ToUpperInvariant();
+            }
+
             private static void LogCandidates(TacParticipantSpawn spawn)
             {
                 string missionType = spawn.TacMission?.MissionData?.MissionType?.name ?? "?";
                 List<ActorDeployData> candidates = spawn.ActorDeployData?.Where(c => c != null).ToList() ?? new List<ActorDeployData>();
+                PhoenixPoint.Common.Levels.Missions.TacMissionFactionData data = spawn.MissionFactionData;
 
-                TFTVLogger.Always($"{Tag} DEFENDER CANDIDATES {missionType}: {spawn.MissionFactionData.FactionDef?.name} has {spawn.MissionFactionData.InitialDeploymentPoints} points, " +
+                TFTVLogger.Always($"{Tag} {Side(spawn)} CANDIDATES {missionType}: {data.FactionDef?.name} has {data.InitialDeploymentPoints} points, " +
+                    $"held back for reinforcements {data.ReinforcementDeploymentPoints} ({data.ReinforcementDeltaPerTurn} a turn), " +
                     $"points used so far {spawn.DeploymentPointsUsed}, {candidates.Count} candidate templates (cheapest first):");
 
                 foreach (ActorDeployData candidate in candidates.OrderBy(c => c.DeployCost))
@@ -90,13 +110,14 @@ namespace TFTV
             {
                 try
                 {
-                    if (__instance?.MissionFactionData == null || __instance.ParticipantKind != TacMissionParticipant.Residents)
+                    if (__instance?.MissionFactionData == null || !Logged(__instance))
                     {
                         return;
                     }
 
-                    TFTVLogger.Always($"{Tag} DEFENDERS SPAWNED turn {turnNumber}: {__instance.MissionFactionData.FactionDef?.name} " +
-                        $"initial points {__instance.MissionFactionData.InitialDeploymentPoints}, points used {__state} -> {__instance.DeploymentPointsUsed}");
+                    TFTVLogger.Always($"{Tag} {Side(__instance)} SPAWNED turn {turnNumber}: {__instance.MissionFactionData.FactionDef?.name} " +
+                        $"initial points {__instance.MissionFactionData.InitialDeploymentPoints}, points used {__state} -> {__instance.DeploymentPointsUsed}" +
+                        $"{(__instance.ParticipantKind == TacMissionParticipant.Residents ? "" : $", next pick waiting {NextRef(__instance)?.GetName() ?? "none"}")}");
                 }
                 catch (Exception e)
                 {

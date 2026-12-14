@@ -285,6 +285,7 @@
     <Compile Include="TFTVNJQuestline.cs" />
     <Compile Include="TFTVRevertSGPatchBalance.cs" />
     <Compile Include="TFTVTacticalTempo\AIMoves.cs" />
+    <Compile Include="TFTVTacticalTempo\StaySteppedOut.cs" />
     <Compile Include="TFTVTacticalTempo\AIMovesPatches.cs" />
     <Compile Include="TFTVTacticalTempo\ActionCam.cs" />
     <Compile Include="TFTVTacticalTempo\ActionCamPatches.cs" />
@@ -346,10 +347,13 @@
     <Compile Include="TFTVVanillaFixes\Tactical\ReachAndBlastTacticalVanillaFixes.cs" />
     <Compile Include="TFTVVanillaFixes\Tactical\DeadTargetColliderTacticalVanillaFixes.cs" />
     <Compile Include="TFTVVanillaFixes\Tactical\DeadPoseOnLoadTacticalVanillaFixes.cs" />
+    <Compile Include="TFTVVanillaFixes\Tactical\CorpseSupportCheckTacticalVanillaFixes.cs" />
     <Compile Include="TFTVVanillaFixes\Tactical\MeshHitboxesTacticalVanillaFixes.cs" />
     <Compile Include="TFTVVanillaFixes\Tactical\FleeTacticalVanillaFixes.cs" />
     <Compile Include="TFTVVanillaFixes\Tactical\StairRampShotFix.cs" />
     <Compile Include="TFTVVanillaFixes\Tactical\PointBlankShotFix.cs" />
+    <Compile Include="TFTVVanillaFixes\Tactical\ShotTimingLog.cs" />
+    <Compile Include="TFTVVanillaFixes\Tactical\StepOutAimFastForward.cs" />
     <Compile Include="TFTVVanillaFixes\Tactical\ColliderSeamFillers.cs" />
     <Compile Include="TFTVVanillaFixes\Tactical\IglooDoorwayColliderTrim.cs" />
     <Compile Include="TFTVVanillaFixes\Tactical\TurnStartStatusOnLoadTacticalVanillaFixes.cs" />
@@ -471,6 +475,7 @@
     <Compile Include="TFTVHavenDefenseDiagnostics.cs" />
     <Compile Include="TFTVMinimumMovement.cs" />
     <Compile Include="TFTVPandoranColonyRange.cs" />
+    <Compile Include="TFTVColonyUnitsOneAttack.cs" />
     <Compile Include="TFTVPandoranProgress.cs" />
     <Compile Include="TFTVPassengerModules.cs" />
     <Compile Include="TFTVProjectOsiris.cs" />
