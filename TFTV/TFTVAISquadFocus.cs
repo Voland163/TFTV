@@ -34,6 +34,21 @@ namespace TFTV
             {
                 TFTVAICombatAbilities.MindControlReservations.PredictMindControlTargets(context.Actors);
                 AddHoldWeights(plan);
+
+                // A controller with a target goes first (user, 2026-12-16: "the priest should have moved to MC the heavy
+                // first"): the soldier changes sides before anyone else acts, and the rest of the side then plays around
+                // it instead of holding fire on it. Suppression's "act before" pairs, added later, still put a gunner
+                // ahead of a controller that must walk past an overwatcher.
+                List<TacticalActor> controllers = TFTVAICombatAbilities.MindControlReservations.Pending().Select(r => r.Key).ToList();
+                TacticalActor firstOther = context.Actors.FirstOrDefault(a => a != null && !controllers.Contains(a));
+
+                if (firstOther != null)
+                {
+                    foreach (TacticalActor controller in controllers)
+                    {
+                        plan.ActBefore.Add(new KeyValuePair<TacticalActor, TacticalActor>(controller, firstOther));
+                    }
+                }
             }
 
             /// <summary>

@@ -135,6 +135,7 @@ namespace TFTV.TFTVTacticalTempo
             ClearTurnMemory();
             TurnProgress.Clear();
             Benched.Clear();
+            TFTVVanillaFixes.Tactical.PhysicsCastCost.AITurnStarted(faction);
             float turnStartedAt = Time.realtimeSinceStartup;
             _turnWalkSeconds = 0f;
             _turnParallelMoves = 0;
@@ -678,6 +679,7 @@ namespace TFTV.TFTVTacticalTempo
             // panicked first used to leave no turn summary at all).
             AIRedecideProbe.LogTurn(faction.TacticalFactionDef.name);
             TFTVAIProfiler.LogTurn(faction.TacticalFactionDef.name, turnSeconds);
+            TFTVVanillaFixes.Tactical.PhysicsCastCost.AITurnEnded(faction, turnSeconds);
         }
 
         // ------------------------------------------------------------------ hooks used by patches

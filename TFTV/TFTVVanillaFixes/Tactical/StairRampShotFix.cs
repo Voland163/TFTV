@@ -105,6 +105,12 @@ namespace TFTV.TFTVVanillaFixes.Tactical
                     return false;
                 }
 
+                // Holes in cut-out props (wire fences): see CutoutShots.
+                if (CutoutShots.IsHole(r))
+                {
+                    return false;
+                }
+
                 return filter(r);
             };
         }
@@ -116,7 +122,7 @@ namespace TFTV.TFTVVanillaFixes.Tactical
             {
                 try
                 {
-                    if (Ramps.Count == 0 || __result == null || !(__instance is TacticalPerception))
+                    if (Ramps.Count == 0 && !CutoutShots.Any || __result == null || !(__instance is TacticalPerception))
                     {
                         return;
                     }
@@ -148,6 +154,11 @@ namespace TFTV.TFTVVanillaFixes.Tactical
             private static void Postfix(CastResult r, ref bool __result)
             {
                 if (__result && Ramps.Count > 0 && r.Transform != null && Ramps.Contains(r.Transform.GetInstanceID()))
+                {
+                    __result = false;
+                }
+
+                if (__result && CutoutShots.Any && CutoutShots.IsHole(r))
                 {
                     __result = false;
                 }

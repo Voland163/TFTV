@@ -1010,14 +1010,19 @@ namespace TFTV
             private static TacticalActorBase PredictTarget(TacticalActor controller, MindControlAbility mindControl,
                 AIBlackboard blackboard, HashSet<TacticalActorBase> alreadyReserved, out string why)
             {
-                float reach = controller.GetMaxMoveAndActRange(mindControl);
+                // Walk, then cast from up to the ability's range: the walk alone (GetMaxMoveAndActRange) left a priest 13 m
+                // from a soldier it then took from 9 m after a 4 m walk unreserved, so two allies shot that soldier first
+                // (2026-12-16 A/B log, 5 of 6 runs).
+                float move = controller.GetMaxMoveAndActRange(mindControl);
+                float range = mindControl.OriginTargetData?.Range ?? 0f;
+                float reach = move + range;
                 float bestScore = 0f;
                 TacticalActorBase bestTarget = null;
 
                 int candidates = 0, outOfReach = 0, noWalk = 0, lowWill = 0, noScore = 0;
                 float nearest = float.MaxValue;
 
-                foreach (TacticalActorBase enemyBase in blackboard.GetEnemies(controller.AIActor.GetEnemyMask(ActorType.All)))
+                foreach (TacticalActorBase enemyBase in KnownEnemies(controller, blackboard))
                 {
                     if (!(enemyBase is TacticalActor enemy) || !enemy.IsAlive || enemy.IsDisabled || alreadyReserved.Contains(enemy))
                     {
@@ -1046,9 +1051,9 @@ namespace TFTV
 
                     // In reach by straight line isn't enough: a Mindfragger reserved a soldier it had no walk to, the
                     // rest of its side left that soldier alone, and its turn offered no mind control at all (2026-11-19).
-                    float walk = WalkTo(controller, enemy);
+                    float walk = WalkTo(controller, enemy, range, distance);
 
-                    if (walk < 0f || walk > reach)
+                    if (walk < 0f || walk > move)
                     {
                         noWalk++;
                         nearest = Mathf.Min(nearest, walk < 0f ? distance : walk);
@@ -1080,26 +1085,56 @@ namespace TFTV
                 }
 
                 why = candidates == 0 ? "no enemy it could take"
-                    : $"reach {reach:0.#}m ({(float)controller.CharacterStats.ActionPoints:0.#} AP); of {candidates} enemies {outOfReach} out of reach" +
+                    : $"reach {reach:0.#}m ({move:0.#}m walk on {(float)controller.CharacterStats.ActionPoints:0.#} AP + {range:0.#}m range); of {candidates} enemies {outOfReach} out of reach" +
                       $"{(outOfReach + noWalk > 0 ? $" (nearest {nearest:0.#}m)" : "")}, {noWalk} with no walk in reach, {lowWill} with too many will points " +
                       $"(its WP {(float)controller.CharacterStats.WillPoints:0.#}), {noScore} scored 0";
 
                 return bestTarget;
             }
 
+            /// <summary>
+            /// The enemies the side knows of: its revealed enemies, as the squad planner sees them, plus the blackboard's.
+            /// At the top of the turn the blackboard can still be empty: the turn-start prediction found "no enemy it could
+            /// take" for both priests while the planner saw 4 enemies (2026-12-16 A/B log).
+            /// </summary>
+            private static IEnumerable<TacticalActorBase> KnownEnemies(TacticalActor controller, AIBlackboard blackboard)
+            {
+                HashSet<TacticalActorBase> enemies = new HashSet<TacticalActorBase>(
+                    blackboard.GetEnemies(controller.AIActor.GetEnemyMask(ActorType.All)) ?? Enumerable.Empty<TacticalActorBase>());
+
+                try
+                {
+                    foreach (TacticalActorBase known in controller.TacticalFaction.Vision.GetKnownActors(KnownState.Revealed, FactionRelation.Enemy, false))
+                    {
+                        enemies.Add(known);
+                    }
+                }
+                catch (Exception e)
+                {
+                    TFTVLogger.Error(e);
+                }
+
+                return enemies;
+            }
+
             /// <summary>Distance to the enemy along the AI's walk (to within a step of it), or -1 when there is no complete path.</summary>
-            private static float WalkTo(TacticalActor controller, TacticalActor enemy)
+            private static float WalkTo(TacticalActor controller, TacticalActor enemy, float range, float distance)
             {
                 if (controller.AIActor == null || controller.TacticalLevel == null)
                 {
                     return -1f;
                 }
 
-                TacticalPathRequest request = controller.TacticalLevel.GetAiPathRequest(controller, controller.AIActor.MaxPathLength);
+                // The walk to a cast spot (within the mind control's range of the soldier), not to the soldier: with only a
+                // 1.5 m stop radius and the AI's path cap (which can still be last turn's when the turn starts), every
+                // walk came back incomplete, "3 with no walk in reach", while the priest then walked 4 m and took the
+                // heavy from 9 m (2026-12-16 log).
+                float cap = Mathf.Max(controller.AIActor.MaxPathLength, distance * 1.5f + 2f);
+                TacticalPathRequest request = controller.TacticalLevel.GetAiPathRequest(controller, cap);
                 request.Src = controller.Pos;
                 request.Dst = enemy.Pos;
                 request.UseAStar = true;
-                request.DestinationRadius = MindControlStepRadius;
+                request.DestinationRadius = Mathf.Max(MindControlStepRadius, range - 0.5f);
                 request.Calculate();
 
                 return request.Status == Base.Levels.PathStatus.Complete ? request.Length : -1f;
@@ -1135,6 +1170,20 @@ namespace TFTV
             /// A reservation only lasts until the controller has taken its turn - or has been killed,
             /// disabled, or has spent its mind control on something else.
             /// </summary>
+            /// <summary>Whether <paramref name="controller"/> still has a mind control target reserved this turn.</summary>
+            internal static bool IsPendingController(TacticalActor controller)
+            {
+                foreach (Reservation reservation in _reservations)
+                {
+                    if (reservation.Controller == controller && IsStillPending(reservation))
+                    {
+                        return true;
+                    }
+                }
+
+                return false;
+            }
+
             private static bool IsStillPending(Reservation reservation)
             {
                 TacticalActor controller = reservation.Controller;

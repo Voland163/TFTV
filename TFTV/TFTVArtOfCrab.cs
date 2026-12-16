@@ -328,6 +328,41 @@ namespace TFTV
 
             }
 
+            /// <summary>
+            /// Whether the Execute prefix above would hold a plain move to <paramref name="target"/> in place: a gunner
+            /// (not big, not panicked) with no more AP than its cheapest shot, going to a spot an enemy would see it on,
+            /// and not stepping out of fire. Used by Advance_Normal's position score so the AI doesn't pick such a spot,
+            /// get its move cancelled and decide again (10 such moves in 6 AI turns, 2026-12-16 A/B log).
+            /// </summary>
+            internal static bool WouldHoldInPlace(TacticalActor actor, TacAITarget target)
+            {
+                if (actor == null || target == null || actor.CharacterStats == null
+                    || actor.NavigationComponent.AgentNavSettings.AgentRadius >= TacticalMap.HalfTileSize
+                    || actor.Status != null && actor.Status.HasStatus<PanicStatus>())
+                {
+                    return false;
+                }
+
+                GameTagDef gun = DefCache.GetDef<GameTagDef>("GunWeapon_TagDef");
+                GameTagDef spitter = DefCache.GetDef<GameTagDef>("SpitterWeapon_TagDef");
+                Weapon cheapest = actor.Equipments.GetWeapons()
+                    .Where(w => w.IsUsable && w.WeaponDef.Tags.Contains(gun) && !w.WeaponDef.Tags.Contains(spitter))
+                    .OrderBy(w => w.ApToUse)
+                    .FirstOrDefault();
+
+                if (cheapest == null || actor.CharacterStats.ActionPoints > cheapest.ApToUse)
+                {
+                    return false;
+                }
+
+                if (TFTVFireRework.GetGroundFireDamageAt(actor, actor.Pos) > 0f && TFTVFireRework.GetGroundFireDamageAt(actor, target.Pos) <= 0f)
+                {
+                    return false;
+                }
+
+                return (target.Pos - actor.Pos).sqrMagnitude > 0.01f && !Cover(actor, target);
+            }
+
             private static bool Cover(TacticalActor tacticalActor, TacAITarget tacAITarget)
             {
                 try

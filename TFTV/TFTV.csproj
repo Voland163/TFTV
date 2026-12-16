@@ -352,6 +352,8 @@
     <Compile Include="TFTVVanillaFixes\Tactical\MeshHitboxMarks.cs" />
     <Compile Include="TFTVVanillaFixes\Tactical\PropColliderOverlay.cs" />
     <Compile Include="TFTVVanillaFixes\Tactical\PropDrawnColliders.cs" />
+    <Compile Include="TFTVVanillaFixes\Tactical\CutoutShots.cs" />
+    <Compile Include="TFTVVanillaFixes\Tactical\PhysicsCastCost.cs" />
     <Compile Include="TFTVVanillaFixes\Tactical\FleeTacticalVanillaFixes.cs" />
     <Compile Include="TFTVVanillaFixes\Tactical\StairRampShotFix.cs" />
     <Compile Include="TFTVVanillaFixes\Tactical\PointBlankShotFix.cs" />

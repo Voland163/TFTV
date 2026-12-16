@@ -18,6 +18,8 @@ namespace TFTV.TFTVVanillaFixes.Tactical
     ///                   next to Player.log (a deploy wipes TFTV.log, not that file). Screenshots go to TFTV_HitboxMarks\.
     ///   Ctrl+Shift+F11  draw every mesh hit box in see-through magenta on top of everything, and again to stop.
     ///   Ctrl+Shift+F8   draw the scenery colliders in cyan (see PropColliderOverlay).
+    ///   Ctrl+Shift+F7   switch the drawn-shape prop colliders off or on, live and for later missions this session (see
+    ///                   PropDrawnColliders; [PhysicsCost] logs the game's physics cost per turn either way).
     /// Not F9: the game quick-loads on F9 whatever the modifiers.
     /// </summary>
     internal static partial class MeshHitboxesTacticalVanillaFixes
@@ -61,6 +63,10 @@ namespace TFTV.TFTVVanillaFixes.Tactical
                     else if (Input.GetKeyDown(KeyCode.F11))
                     {
                         ToggleBoxes();
+                    }
+                    else if (Input.GetKeyDown(KeyCode.F7))
+                    {
+                        PropDrawnColliders.Toggle();
                     }
                     else if (Input.GetKeyDown(KeyCode.F8))
                     {
@@ -147,7 +153,9 @@ namespace TFTV.TFTVVanillaFixes.Tactical
                 .Select(h =>
                 {
                     TacticalActorBase owner = h.collider.GetComponentInParent<TacticalActorBase>();
-                    return $"{h.distance:0.0} m {(owner != null ? NameOf(owner) : "scenery")} {DescribeCollider(h.collider)}";
+                    return $"{h.distance:0.0} m {(owner != null ? NameOf(owner) : "scenery")} {DescribeCollider(h.collider)}" +
+                        $" layer {LayerMask.LayerToName(h.collider.gameObject.layer)} ({h.collider.gameObject.layer}){(h.collider.isTrigger ? " trigger" : "")}" +
+                        CutoutShots.Describe(h.collider, h) + PropColliderOverlay.WhyNotDrawn(h.collider);
                 });
 
             List<string> drawn = new List<string>();

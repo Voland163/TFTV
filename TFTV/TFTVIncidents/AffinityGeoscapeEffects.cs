@@ -580,6 +580,13 @@ namespace TFTV.TFTVIncidents
             return rank <= 0 ? 1f : Mathf.Max(0f, 1f - (0.25f * rank));
         }
 
+        /// <summary>
+        /// Stamina each operative got from PsychoSociology after the last mission, by character id. The broken-limb rule
+        /// (TFTVStamina.CheckBrokenLimbs) sets Stamina to zero later in the same Geoscape load (ApplyMissionResults runs first),
+        /// which wiped the recovery; it gives this back after zeroing (Blathergut report, 2026-12-17).
+        /// </summary>
+        internal static readonly Dictionary<int, float> PsychoSociologyStaminaGiven = new Dictionary<int, float>();
+
         internal static void ApplyPostMissionRecovery(GeoMission mission, TacMissionResult result, GeoSquad squad)
         {
             try
@@ -606,9 +613,17 @@ namespace TFTV.TFTVIncidents
                 if (psychoSociologyRank > 0 && squad.Soldiers != null)
                 {
                     float staminaAmount = Affinities.AffinityBenefitsChoices.PsychoSociologyStaminaPerRank * psychoSociologyRank;
+                    PsychoSociologyStaminaGiven.Clear();
+
                     foreach (GeoCharacter soldier in squad.Soldiers)
                     {
-                        soldier.Fatigue?.Stamina?.AddRestrictedToMax(staminaAmount);
+                        if (soldier?.Fatigue?.Stamina == null)
+                        {
+                            continue;
+                        }
+
+                        soldier.Fatigue.Stamina.AddRestrictedToMax(staminaAmount);
+                        PsychoSociologyStaminaGiven[soldier.Id] = staminaAmount;
                     }
                 }
 

@@ -247,12 +247,27 @@ namespace TFTV
 
                 if (enemy != null)
                 {
-                    score = Stances.HasLineOfFire(actor, target.Pos, enemy.Pos) ? 1f : NoLineScore;
+                    score = Stances.HasLineOfFire(actor, target.Pos, enemy.Pos) && CanStillShoot(actor, target) ? 1f : NoLineScore;
                 }
 
                 if (IsTooClose(actor, target.Pos))
                 {
                     score *= TooCloseScore;
+                }
+
+                // Advancing to where it stands is no advance: once the spots in the open were scored 0, a unit low on AP
+                // picked its own tile, "moved" nowhere and decided again (2026-12-16 log).
+                if ((target.Pos - actor.Pos).sqrMagnitude < 0.01f)
+                {
+                    score = 0f;
+                }
+
+                // A spot the Art of Crab would refuse at the last moment (low AP, no cover): the unit picked it, stood
+                // still and had to decide again. Scored 0, so a covered spot or another action wins instead.
+                if (score > 0f && TFTVArtOfCrab.StepOutOfCoverFix.WouldHoldInPlace(actor, target))
+                {
+                    score = 0f;
+                    HeldSpots++;
                 }
 
                 return true;
@@ -360,8 +375,52 @@ namespace TFTV
                 return enemy;
             }
 
+            /// <summary>
+            /// A firing line only counts if the shot is still affordable once there: a shotgun Assault with no shot from
+            /// where it stood spent all 21 AP running to a spot 3-4 m from the enemy with a line of fire, and had no AP
+            /// left to fire (2026-12-16 log; its best move-and-shoot spot was taken by an ally that turn).
+            /// </summary>
+            private static bool CanStillShoot(TacticalActor actor, TacAITarget target)
+            {
+                Weapon weapon = actor.Equipments?.SelectedWeapon;
+                PhoenixPoint.Tactical.Entities.Abilities.ShootAbility shoot = weapon?.DefaultShootAbility;
+
+                if (shoot == null)
+                {
+                    return true;
+                }
+
+                float walk = target.IsPathLengthValid ? target.PathLength : Vector3.Distance(actor.Pos, target.Pos);
+                bool affordable = walk <= actor.GetMaxMoveAndActRange(shoot) + 0.1f;
+
+                if (!affordable)
+                {
+                    TooFarForShot++;
+                }
+
+                return affordable;
+            }
+
+            /// <summary>Advance spots with a line of fire but no AP left for the shot once there, this turn.</summary>
+            internal static int TooFarForShot;
+
+            /// <summary>Advance spots scored 0 this turn because the Art of Crab would hold the move in place.</summary>
+            internal static int HeldSpots;
+
             internal static void ClearTurn()
             {
+                if (HeldSpots > 0)
+                {
+                    TFTVLogger.Always($"TFTV AI advance: {HeldSpots} spots in the open skipped for units low on AP (the move would have been cancelled)");
+                }
+
+                if (TooFarForShot > 0)
+                {
+                    TFTV.TFTVLogger.Always($"TFTV AI advance: {TooFarForShot} spots with a line of fire not counted as one, no AP left there for the shot");
+                }
+
+                HeldSpots = 0;
+                TooFarForShot = 0;
                 TargetByFrame.Clear();
                 LoggedThisTurn.Clear();
                 GunnerEnemiesByFrame.Clear();
