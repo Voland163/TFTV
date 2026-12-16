@@ -464,9 +464,14 @@ namespace TFTV.TFTVVanillaFixes.Tactical
             {
                 key.Append(drawn[f].sharedMesh.GetInstanceID()).Append(':');
 
-                for (int e = 0; e < 12; e++)
+                // Rows 0-2 by row and column: the whole affine placement, translation included (the flat indexer is
+                // column-major, so its first 12 entries leave the translation out; Codex review of PR #124).
+                for (int row = 0; row < 3; row++)
                 {
-                    key.Append(Mathf.RoundToInt(placed[f][e] * 1000f)).Append(',');
+                    for (int column = 0; column < 4; column++)
+                    {
+                        key.Append(Mathf.RoundToInt(placed[f][row, column] * 1000f)).Append(',');
+                    }
                 }
 
                 key.Append('|');
