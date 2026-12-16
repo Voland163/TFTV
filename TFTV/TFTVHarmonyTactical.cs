@@ -479,6 +479,7 @@ namespace TFTV
                     TFTVAICombatAbilities.PeekAndFallBackAI.Clear();
                     TFTVAICombatAbilities.Stances.OnFactionStartTurn(__instance.Faction);
                     TFTVAICombatAbilities.BottleTest.OnFactionStartTurn(__instance.Faction);
+                    TFTVAICombatAbilities.EmptyGunRetreat.OnFactionStartTurn();
                     TFTVAICombatAbilities.NestAndAmbush.OnFactionStartTurn(__instance.Faction);
                     TFTVAncients.AncientsNewTurn.AncientsNewTurnCheck(__instance.Faction);
                     TFTVPalaceMission.PalaceTacticalNewTurn(__instance.Faction);

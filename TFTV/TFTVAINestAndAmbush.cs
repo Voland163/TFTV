@@ -329,6 +329,16 @@ namespace TFTV
 
                 if (def == _shootFromNestDef)
                 {
+                    // An ambusher still lying in wait doesn't shoot: its ambush springs as soon as it has a shot from
+                    // where it stands or an enemy within reach (CanAttack), so any shot left is a long one that gives
+                    // it away. Only plain moves were gated, and after "staying hidden" its next decision moved 12 AP
+                    // and fired at 38 m, revealing it (playtest 2026-12-09, Triton Footpad).
+                    if (IsAmbushing(actor))
+                    {
+                        score = 0f;
+                        return true;
+                    }
+
                     score = !Stances.IsOwnTile(actor, target.Pos) && IsNested(actor) ? LeaveNestShotFactor : 1f;
                     return true;
                 }
@@ -899,8 +909,8 @@ namespace TFTV
             /// <summary>
             /// Where the player has to go for its objectives still in progress, worked out once per AI faction turn:
             /// open exit zones of its side for an evacuation, consoles not yet activated, and the
-            /// units or structures any other objective is about (to rescue, kill or destroy; not the ones to protect),
-            /// and unopened loot crates.
+            /// units or structures any other objective is about (to rescue, kill or destroy; not the ones to protect).
+            /// Not loot crates (since 2026-12-02).
             /// </summary>
             private static List<KeyValuePair<Vector3, string>> ObjectivePoints(TacticalFaction faction)
             {
@@ -991,17 +1001,9 @@ namespace TFTV
                     }
                 }
 
-                // Loot crates (scavenging, ambushes, haven defences under the hostile defenders omen): the player
-                // walks up to them to open them.
-                foreach (CrateItemContainer crate in level.Map.GetActors<CrateItemContainer>())
-                {
-                    CrateComponent lid = crate?.GetComponent<CrateComponent>();
-
-                    if (crate != null && lid != null && !lid.IsOpen() && crate.Inventory?.Items != null && crate.Inventory.Items.Count > 0)
-                    {
-                        _points.Add(new KeyValuePair<Vector3, string>(crate.Pos, "crate"));
-                    }
-                }
+                // Loot crates are left out: they are optional, so the player has no reason to go there. On a Lair mission
+                // four defenders in a row waited by one crate for 8 turns, away from the fight around the Spawnery
+                // (playtest 2026-12-02; user: ambushers ignore crates entirely).
 
                 // Map zone objectives (TacticalObjective) are left out: in havens they are the optional willpower
                 // pickups (BoostWill_ZoneObjectiveDef), not somewhere the player has to go.

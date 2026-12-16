@@ -1790,6 +1790,28 @@ namespace TFTV
 
                         }
 
+                        // Items a soldier dropped lie in a container of the soldier's own faction, and the game only
+                        // recovers ground items from the environment's containers, so the drones never took them - even
+                        // loot an enemy dropped, once a soldier had picked it up and put it down again (tester report
+                        // 2026-12-01). Those containers go to the environment too.
+                        TacticalFaction groundFaction = __instance.GetTacticalFaction(TacMissionParticipant.Environment) ?? __instance.GetTacticalFaction(TacMissionParticipant.Residents);
+                        int droppedContainers = 0;
+                        int droppedItems = 0;
+
+                        foreach (ItemContainer dropped in __instance.Map.GetActors<ItemContainer>()
+                            .Where(c => c != null && !(c is CrateItemContainer) && c.TacticalFaction == playerFaction && c.Inventory?.Items != null && c.Inventory.Items.Count > 0)
+                            .ToList())
+                        {
+                            droppedItems += dropped.Inventory.Items.Count;
+                            dropped.SetFaction(groundFaction, TacMissionParticipant.Environment);
+                            droppedContainers++;
+                        }
+
+                        if (droppedContainers > 0)
+                        {
+                            TFTVLogger.Always($"[SalvageDrones] {droppedItems} item(s) soldiers dropped in {droppedContainers} container(s) go to the drones");
+                        }
+
 
                     }
                     catch (Exception e)

@@ -38,6 +38,7 @@ namespace TFTV
                 try
                 {
                     TFTVDelirium.DeliriumPerkRecoveryPrompt(____parentModule);
+                    TFTVVoidOmensExpansion.GeoscapeOmens.InjuryPerkPrompt(____parentModule);
                    // TFTVUI.Personnel.Loadouts.ShowAndHideHelmetAndLoadoutButtons(____parentModule);
 
                 }

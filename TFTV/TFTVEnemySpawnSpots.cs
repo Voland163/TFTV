@@ -40,6 +40,23 @@ namespace TFTV
         /// <summary>Centre to centre distance to any other unit that counts as not bunched up.</summary>
         private const float MinSpacing = 2f;
 
+        /// <summary>
+        /// At the start of a mission, a unit the game puts closer than this to a soldier is moved to the spot in its zone
+        /// nearest the game's spot that is this far from the squad (the farthest spot only when none is). With the
+        /// deployment phase the squad is placed first, and a haven attack's Pandorans landed 11-14 m from it (the
+        /// mission's clearance is 8 m), one already in view: grenades killed all three in the squad's first turn before
+        /// they had acted (tester log 2026-12-11). Moving them to the farthest spot instead put three units from the
+        /// south end of a long zone into the far corner with the other two, five Pandorans in a 2 x 4 m clump
+        /// (tester log 2026-12-11, v1.1.4.34).
+        /// </summary>
+        private const float TooCloseAtStart = 20f;
+
+        /// <summary>A farther spot has to gain at least this much distance from the squad to be worth the move.</summary>
+        private const float MinDistanceGain = 3f;
+
+        /// <summary>Gap to every other unit wanted for a unit moved away from the squad at the start; 2 m if there's no room.</summary>
+        private const float SpreadAtStart = 5f;
+
         /// <summary>Sight checks (a line test against every player unit) allowed per spawn.</summary>
         private const int MaxSightChecks = 60;
 
@@ -81,6 +98,7 @@ namespace TFTV
             public static void Prefix(TacParticipantSpawn __instance, int turnNumber, ActorDeployData deploymentData, TacticalDeployZone zone, ref Vector3 pos)
             {
                 _estimatedStealth = null;
+                _gameSpot = null;
 
                 try
                 {
@@ -88,6 +106,7 @@ namespace TFTV
 
                     if (better.HasValue)
                     {
+                        _gameSpot = pos;
                         pos = better.Value;
                     }
                 }
@@ -101,6 +120,22 @@ namespace TFTV
             /// <summary>Checks the stealth estimate against the unit's real one, so a wrong guess shows up in the log.</summary>
             public static void Postfix(TacticalActorBase __result)
             {
+                try
+                {
+                    if (_gameSpot.HasValue && __result is TacticalActor moved)
+                    {
+                        KeepAWayOut(moved, _gameSpot.Value);
+                    }
+                }
+                catch (Exception e)
+                {
+                    TFTVLogger.Error(e);
+                }
+                finally
+                {
+                    _gameSpot = null;
+                }
+
                 try
                 {
                     if (_estimatedStealth.HasValue && __result is TacticalActor actor && actor.CharacterStats != null)
@@ -126,6 +161,49 @@ namespace TFTV
 
         /// <summary>Stealth worked out for the unit being spawned, for the postfix to compare.</summary>
         private static float? _estimatedStealth;
+
+        /// <summary>The spot the game picked, when the unit is being spawned somewhere else.</summary>
+        private static Vector3? _gameSpot;
+
+        /// <summary>How far from the game's spot a path may end and still count as reaching it.</summary>
+        private const float ReachTolerance = 0.75f;
+
+        /// <summary>
+        /// A deploy zone can reach into a pocket the unit can't walk out of: an Arthron moved 2 m to get out of sight
+        /// stood among Pandoran growth at an Anu haven for the whole mission, never offered a single move, and only
+        /// threw grenades once a soldier came within 6 m (tester log 2026-12-06). The game's own spot is where it would
+        /// have stood anyway, so a unit that has no walk from the new spot back to it is put back there.
+        /// </summary>
+        private static void KeepAWayOut(TacticalActor actor, Vector3 gameSpot)
+        {
+            if (actor == null || !actor.IsAlive || (actor.Pos - gameSpot).sqrMagnitude < 0.01f)
+            {
+                return;
+            }
+
+            if (!(actor.TacticalNav?.CreatePathRequest() is TacticalPathRequest request))
+            {
+                return;
+            }
+
+            Vector3 from = actor.Pos;
+            request.Src = from;
+            request.Dst = gameSpot;
+            request.Calculate();
+
+            bool reaches = request.Status == Base.Levels.PathStatus.Complete
+                && request.Path != null && request.Path.Count > 0
+                && (request.Path[request.Path.Count - 1].Position - gameSpot).sqrMagnitude <= ReachTolerance * ReachTolerance;
+
+            if (reaches)
+            {
+                return;
+            }
+
+            actor.SetPosition(gameSpot);
+            TFTVLogger.Always($"[SpawnSpots] {actor.DisplayName} at {from} has no walk to the game's spot {gameSpot} " +
+                $"(path {request.Status}, {request.Path?.Count ?? 0} steps); put back on the game's spot");
+        }
 
         /// <summary>
         /// The unit's stealth before it exists: the sum of its armour's (and any other equipped item's) stealth. The
@@ -230,6 +308,48 @@ namespace TFTV
             string hereSeenBy = hereSeen ? seenBy : null;
             bool hereSpaced = Spaced(pos);
             string unit = deploymentData.InstanceDef?.name ?? setDef.name;
+
+            float SquadDistance(Vector3 p) => watchers.Count == 0 ? float.PositiveInfinity : watchers.Min(w => Vector3.Distance(w.Pos, p));
+
+            float hereDistance = SquadDistance(pos);
+
+            if (turnNumber == 0 && hereDistance < TooCloseAtStart)
+            {
+                // Candidates come nearest to the game's spot first.
+                List<Vector3> zoneSpots = Candidates(spawn, turnNumber, deploymentData, zone, pos);
+                List<Vector3> farEnough = zoneSpots.Where(p => SquadDistance(p) >= TooCloseAtStart).ToList();
+                bool reachesRange = farEnough.Count > 0;
+                List<Vector3> order = reachesRange
+                    ? farEnough
+                    : zoneSpots.Where(p => SquadDistance(p) >= hereDistance + MinDistanceGain).OrderByDescending(SquadDistance).ToList();
+
+                foreach (float spacing in new[] { SpreadAtStart, MinSpacing })
+                {
+                    foreach (Vector3 p in order)
+                    {
+                        if (sightChecks >= MaxSightChecks)
+                        {
+                            break;
+                        }
+
+                        if (!others.All(o => (o - p).sqrMagnitude >= spacing * spacing))
+                        {
+                            continue;
+                        }
+
+                        if (mayHide && Seen(p))
+                        {
+                            continue;
+                        }
+
+                        TFTVLogger.Always($"[SpawnSpots] {unit} ({faction.TacticalFactionDef.name}, turn {turnNumber}, stealth {stealth:+0%;-0%;0%}) {pos} -> {p} " +
+                            $"({Vector3.Distance(pos, p):0.0}m) in {zone.name}: too close to the squad at the start ({hereDistance:0.0}m, now {SquadDistance(p):0.0}m, " +
+                            $"{(reachesRange ? "nearest spot out of range" : "no spot out of range, farthest instead")}, {spacing:0}m from other units)" +
+                            $"{(hereSeen ? $" (was seen by {hereSeenBy})" : "")}; {zoneSpots.Count} spots, {farEnough.Count} out of range, {sightChecks} sight checks");
+                        return p;
+                    }
+                }
+            }
 
             if (!hereSeen && hereSpaced)
             {

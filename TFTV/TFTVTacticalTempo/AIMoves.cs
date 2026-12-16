@@ -131,6 +131,7 @@ namespace TFTV.TFTVTacticalTempo
             TacticalView view = level.View;
             Timing timing = level.Timing;
             Reset("AI turn start");
+            StaySteppedOut.TurnStarted(faction);
             ClearTurnMemory();
             TurnProgress.Clear();
             Benched.Clear();
@@ -192,12 +193,14 @@ namespace TFTV.TFTVTacticalTempo
 
                 if (!StillActing(actor))
                 {
+                    yield return timing.Call(StaySteppedOut.ReturnIfPending(timing, actor, null), null);
                     FinishActor(faction, actor);
                     continue;
                 }
 
                 if (GivingUp(actor))
                 {
+                    yield return timing.Call(StaySteppedOut.ReturnIfPending(timing, actor, null), null);
                     FinishActor(faction, actor);
                     continue;
                 }
@@ -261,6 +264,10 @@ namespace TFTV.TFTVTacticalTempo
                     redecideStartedAt = probe?.WaitEnded() ?? Time.realtimeSinceStartup;
                 }
 
+                // A unit left stepped out after its last shot (StaySteppedOut) goes back behind cover first,
+                // unless it is about to fire again from where it stands.
+                yield return timing.Call(StaySteppedOut.ReturnIfPending(timing, actor, level.IsGameOver ? null : result), null);
+
                 if (result == null || level.IsGameOver)
                 {
                     FinishActor(faction, actor);
@@ -270,7 +277,7 @@ namespace TFTV.TFTVTacticalTempo
                 Debug.Log("[EXECUTE AI ACTION] '" + actor.name + "': " + ActionName(result) + " (Tactical Tempo loop)");
                 RaiseActivatedOnce(actor, result);
 
-                if (IsPlainMove(result) && TacticalTempoMain.Settings.AISimultaneousMoves && level.OverwatchTarget == null)
+                if (IsPlainMove(result) && TacticalTempoMain.Settings.AISimultaneousMoves && !OverwatchHold.Holding(level, out _))
                 {
                     Vector3 from = actor.Pos;
                     Walker walker = StartWalker(timing, actor, result);
@@ -375,6 +382,11 @@ namespace TFTV.TFTVTacticalTempo
             waitedOnWalkers += Time.realtimeSinceStartup - waitStart;
             LogTimeSaved(faction, Time.realtimeSinceStartup - turnStartedAt, waitedOnWalkers);
 
+            foreach (TacticalActor actor in StaySteppedOut.OutActors)
+            {
+                yield return timing.Call(StaySteppedOut.ReturnIfPending(timing, actor, null), null);
+            }
+
             foreach (TacticalActor actor in resume)
             {
                 SafeKillIfOffNav(faction, actor);
@@ -453,7 +465,7 @@ namespace TFTV.TFTVTacticalTempo
         /// <summary>Vanilla's settle check, with walking units treated as idle.</summary>
         private static bool BusyIgnoringWalkers(TacticalView view, TacticalLevelController level)
         {
-            if (level.OverwatchTarget != null)
+            if (OverwatchHold.Holding(level, out _))
             {
                 return true;
             }
@@ -586,7 +598,10 @@ namespace TFTV.TFTVTacticalTempo
             }
         }
 
-        /// <summary>Per frame (TacticalView.Update): hold every other AI walker while an overwatch shot resolves.</summary>
+        /// <summary>
+        /// Per frame (TacticalView.Update): hold every other AI walker while overwatch resolves and until its shots have
+        /// played (see <see cref="OverwatchHold"/>).
+        /// </summary>
         internal static void Tick(TacticalView view)
         {
             if (Walkers.Count == 0)
@@ -594,10 +609,10 @@ namespace TFTV.TFTVTacticalTempo
                 return;
             }
 
-            TacticalActor overwatchTarget = view?.TacticalLevel?.OverwatchTarget;
+            bool holding = OverwatchHold.Holding(view?.TacticalLevel, out TacticalActor overwatchTarget);
             foreach (Walker walker in Walkers)
             {
-                bool hold = overwatchTarget != null && walker.Actor != overwatchTarget;
+                bool hold = holding && walker.Actor != overwatchTarget;
                 if (hold && !walker.Frozen)
                 {
                     walker.Actor?.TimingScale?.AddScale(FreezeScale, walker);
@@ -635,6 +650,7 @@ namespace TFTV.TFTVTacticalTempo
             _cameraOwner = null;
             _starting = null;
             IgnoringWalkers = false;
+            StaySteppedOut.TurnEnded();
         }
 
         private static float _turnWalkSeconds;
@@ -689,7 +705,7 @@ namespace TFTV.TFTVTacticalTempo
         }
 
         /// <summary>
-        /// AIFaction.EvaluateTargets prefix: for actions that move the unit somewhere, drop candidate spots that a
+        /// AIFaction.FilterTargets prefix (the scored candidates of one action): for actions that move the unit, drop spots that a
         /// walking unit is heading for.
         /// </summary>
         internal static void FilterReservedTargets(AIAction action, IAIActor evaluated, IList<AIScoredTarget> targets)

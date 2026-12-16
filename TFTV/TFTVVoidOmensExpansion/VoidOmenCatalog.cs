@@ -115,7 +115,7 @@ namespace TFTV.TFTVVoidOmensExpansion
                 new VoidOmenEntry { Id = 33, Gate = GeoscapeOmens.AugmentGate },
                 new VoidOmenEntry { Id = 34, Gate = _ => TFTVAircraftReworkMain.AircraftReworkOn },
                 new VoidOmenEntry { Id = 35 },
-                new VoidOmenEntry { Id = 36, Gate = TacticalOmens.DeliriumPerkGate, TacticalScope = VoidOmenTacticalScope.Always },
+                new VoidOmenEntry { Id = 36, Gate = GeoscapeOmens.DeliriumPerkGate },
                 new VoidOmenEntry { Id = 37, TacticalScope = VoidOmenTacticalScope.PandoransPresent },
             };
         }

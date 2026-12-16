@@ -56,6 +56,14 @@ namespace TFTV.TFTVVanillaFixes.Tactical
                     yield break;
                 }
 
+                // The routine starts a frame after TriggerOverwatch, so two triggers in one frame (simultaneous walkers)
+                // both got here and the same soldier's overwatch fired twice (the second was refused: "trying to play
+                // action while another one is running", playtest 2026-11-30). One resolution at a time.
+                if (controller.OverwatchTarget != null)
+                {
+                    yield break;
+                }
+
                 MarkedWatchOverwatchData markedWatchData = BuildMarkedWatchOverwatchData(controller, target);
 
                 SetOverwatchTarget(controller, target);
@@ -81,7 +89,9 @@ namespace TFTV.TFTVVanillaFixes.Tactical
                                 break;
                             }
 
-                            if (overwatch == null)
+                            // Already spent by an earlier resolution, or its shot is still queued or playing.
+                            if (overwatch == null || !overwatch.Applied
+                                || TFTVTacticalTempo.OverwatchHold.ShotInFlight(overwatch.TacticalActor))
                             {
                                 continue;
                             }
@@ -161,6 +171,9 @@ namespace TFTV.TFTVVanillaFixes.Tactical
 
                                 overwatch.SetConeVisualsMode(false, false);
                                 InvokeOverwatchEvent(controller, OverwatchExecutedEventField, overwatchTarget, shooterActor.gameObject);
+
+                                // Simultaneous walkers hold until this shot has played, not just until it is queued.
+                                TFTVTacticalTempo.OverwatchHold.OnOverwatchShot(shooterActor, target);
 
                                 if (controller.Timing != null)
                                 {

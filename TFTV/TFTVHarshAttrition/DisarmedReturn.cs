@@ -20,7 +20,8 @@ namespace TFTV
     {
         /// <summary>
         /// A humanoid enemy (a human soldier or a Triton) whose weapon was destroyed and who escapes the map comes
-        /// back at the start of its side's next turn with a fresh copy of that weapon, if it still has more than
+        /// back at the start of its side's next turn with a fresh copy of that weapon (an Arthron that left with an
+        /// empty arm gun, see TFTVAICombatAbilities.EmptyGunRetreat, comes back with it filled), if it still has more than
         /// half its HP, the mission is still on and its side still has someone on the map. Once per mission.
         ///
         /// Escaping only applies EvacuatedStatus (hidden, forgotten by every side), so the same actor returns, with
@@ -63,9 +64,31 @@ namespace TFTV
                 return actor.TacticalActorDef?.name == SoldierActorDefName || (FishmanTag != null && actor.GameTags.Contains(FishmanTag));
             }
 
+            /// <summary>An Arthron's head spitter doesn't count: it is short-ranged and its empty arm gun is what it leaves for.</summary>
             private static bool HasUsableWeapon(TacticalActor actor)
             {
-                return actor.Equipments?.GetWeapons()?.Any(weapon => weapon != null && weapon.IsUsable && weapon.HasCharges) == true;
+                return actor.Equipments?.GetWeapons()?.Any(weapon => weapon != null && weapon.IsUsable && weapon.HasCharges
+                    && !TFTVAICombatAbilities.EmptyGunRetreat.IsSpitter(weapon)) == true;
+            }
+
+            /// <summary>
+            /// An Arthron whose arm gun ran dry (<see cref="TFTVAICombatAbilities.EmptyGunRetreat"/>): the same record as
+            /// a destroyed weapon, so once it has left it comes back with that gun, refilled.
+            /// </summary>
+            internal static void MarkEmptyGun(TacticalActor actor, Weapon gun)
+            {
+                if (!IsEnabled || StatusDef == null || actor?.Status == null || gun?.WeaponDef == null)
+                {
+                    return;
+                }
+
+                DisarmedStatus status = actor.Status.GetStatus<DisarmedStatus>() ?? actor.Status.ApplyStatus(StatusDef) as DisarmedStatus;
+
+                if (status != null && string.IsNullOrEmpty(status.WeaponDefName))
+                {
+                    status.WeaponDefName = gun.WeaponDef.name;
+                    TFTVLogger.Always($"[HarshAttrition] {actor.name}'s {gun.WeaponDef.name} is empty");
+                }
             }
 
             #region disarmed and escaping
@@ -221,16 +244,36 @@ namespace TFTV
                 TFTVPlayerDeploymentPhase.MoveActor(level, actor, spot);
                 level.SituationCache.Invalidate();
 
-                // The destroyed copy out, a fresh one in.
-                foreach (Weapon old in actor.Equipments.GetWeapons().Where(weapon => weapon.WeaponDef == weaponDef && !weapon.IsUsable).ToList())
-                {
-                    actor.Equipments.RemoveItem(old);
-                    old.Destroy();
-                }
+                // An empty arm gun (an Arthron's) is still there: filled. Otherwise the destroyed copy out, a fresh one in.
+                Weapon emptyGun = actor.Equipments.GetWeapons().FirstOrDefault(weapon => weapon.WeaponDef == weaponDef && weapon.IsUsable && !weapon.InfiniteCharges);
 
-                if (actor.Equipments.AddItem(weaponDef, null) is Equipment newWeapon)
+                if (emptyGun != null)
                 {
-                    actor.Equipments.SetSelectedEquipment(newWeapon);
+                    int before = emptyGun.CommonItemData.CurrentCharges;
+                    emptyGun.ReloadForFree();
+
+                    int missing = emptyGun.ChargesMax - emptyGun.CommonItemData.CurrentCharges;
+
+                    if (missing > 0)
+                    {
+                        emptyGun.CommonItemData.ModifyCharges(missing, false);
+                    }
+
+                    actor.Equipments.SetSelectedEquipment(emptyGun);
+                    TFTVLogger.Always($"[HarshAttrition] {actor.name}'s {weaponDef.name} refilled {before} -> {emptyGun.CommonItemData.CurrentCharges} of {emptyGun.ChargesMax}");
+                }
+                else
+                {
+                    foreach (Weapon old in actor.Equipments.GetWeapons().Where(weapon => weapon.WeaponDef == weaponDef && !weapon.IsUsable).ToList())
+                    {
+                        actor.Equipments.RemoveItem(old);
+                        old.Destroy();
+                    }
+
+                    if (actor.Equipments.AddItem(weaponDef, null) is Equipment newWeapon)
+                    {
+                        actor.Equipments.SetSelectedEquipment(newWeapon);
+                    }
                 }
 
                 status.Returned = true;

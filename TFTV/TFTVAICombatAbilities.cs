@@ -67,8 +67,10 @@ namespace TFTV
             BottleTest.CreateDefs();
             NestAndAmbush.CreateDefs();
             Stalking.CreateDefs();
+            DashUse.CreateDefs();
             FiringLine.CreateDefs();
             Rescuees.CreateDefs();
+            EmptyGunRetreat.CreateDefs();
             ClassSkillsAI.CreateDefs();
             Scavenging.CreatePickUpDefs();
             TFTVAIMindfraggerMove.CreateDefs();
@@ -1170,10 +1172,16 @@ namespace TFTV
         /// Peek is MoveAndShoot limited to a short step, and only to spots from which the actor still
         /// has the AP to walk the same distance back after firing.
         ///
-        /// Fall back fires after any shot from a long-range gun if an enemy can see the actor. It
-        /// outranks a second shot, so an actor with a hiding spot in reach always takes it; one without
-        /// keeps shooting. Afterwards every other plain move is off for the turn, or the leftover AP
-        /// would walk the actor straight back out through Advance or Dash.
+        /// Fall back fires after a shot from a long-range gun if an enemy can see the actor and it can't
+        /// fire that gun again from where it stands (not enough AP, or nothing in its sights worth a shot:
+        /// ClassSkillsAI.ShotWorthIt, a fifth of the target's health after armour). It outranks
+        /// any other action, so an actor with a hiding spot in reach always takes it; one without stays.
+        /// Afterwards every other plain move is off for the turn, or the leftover AP would walk the actor
+        /// straight back out through Advance or Dash.
+        ///
+        /// Until 2026-12-14 it fired after the first shot: a Forsaken berserker whose poison spike costs a
+        /// quarter of its AP shot once and ran, two shots unfired. It also ran 13 m: among hidden, covered
+        /// spots the one farthest from the enemy won. Now the shortest walk wins.
         ///
         /// Pistols are left out of the peek: AIActionMoveAndAttack spends all of a 1 AP weapon's AP on
         /// one burst (TFTVArtOfCrab.SingleAPWeaponsMultipleShots), so nothing would be left to step back.
@@ -1201,15 +1209,20 @@ namespace TFTV
             private static AINumberOfAttacksConsiderationDef _canStepBackConsiderationDef;
             private static AIHasEquipmentConsiderationDef _shouldFallBackConsiderationDef;
             private static AIHasEquipmentConsiderationDef _hasNotFallenBackConsiderationDef;
+            private static AINumberOfAttacksConsiderationDef _shortWalkConsiderationDef;
             private static GameTagDef _gunTag;
+
+            /// <summary>Fall back's score at a spot a full move away, against 1 for a spot next to the actor.</summary>
+            private const float FarthestSpotScore = 0.85f;
 
             internal static AIHasEquipmentConsiderationDef HasNotFallenBackConsiderationDef => _hasNotFallenBackConsiderationDef;
 
             internal static AIActionMoveAndAttackDef PeekActionDef => _peekActionDef;
 
-            private static readonly HashSet<TacticalActor> ShotThisTurn = new HashSet<TacticalActor>();
+            /// <summary>The long-range gun each actor last fired this turn.</summary>
+            private static readonly Dictionary<TacticalActor, Weapon> ShotThisTurn = new Dictionary<TacticalActor, Weapon>();
             private static readonly HashSet<TacticalActor> FellBackThisTurn = new HashSet<TacticalActor>();
-            private static readonly HashSet<TacticalActor> FallBackLogged = new HashSet<TacticalActor>();
+            private static readonly HashSet<string> FallBackLogged = new HashSet<string>();
 
             internal static void CreateDefs()
             {
@@ -1226,6 +1239,11 @@ namespace TFTV
                         DefCache.GetDef<AINumberOfAttacksConsiderationDef>("NumberOfAttacks_AIConsiderationDef"),
                         "270bfc4d-760b-4082-8635-6f2232062474",
                         "TFTV_CanStepBack_AIConsiderationDef");
+
+                    _shortWalkConsiderationDef = Helper.CreateDefFromClone(
+                        DefCache.GetDef<AINumberOfAttacksConsiderationDef>("NumberOfAttacks_AIConsiderationDef"),
+                        "6349c8d7-f742-4341-8357-eec4430f0120",
+                        "TFTV_FallBackShortWalk_AIConsiderationDef");
 
                     CreatePeek();
                     CreateFallBack();
@@ -1300,7 +1318,9 @@ namespace TFTV
 
                 // MoveToSafePosition's strategic position reads the true enemy positions, so it goes.
                 // Spots mostly in view score nothing; among the rest, Stances adds cover toward the
-                // enemy, and distance only breaks ties: get behind something, don't just run back.
+                // enemy, and the walk breaks ties: get behind the nearest thing, don't run back.
+                // (Distance from the enemy did that job until 2026-12-14, and sent units to the far
+                // edge of their move: every hidden, covered spot tied, so the farthest won.)
                 positions.Considerations = new AIAdjustedConsideration[]
                 {
                     new AIAdjustedConsideration
@@ -1310,8 +1330,8 @@ namespace TFTV
                     },
                     new AIAdjustedConsideration
                     {
-                        Consideration = DefCache.GetDef<AIClosestEnemyConsiderationDef>("ClosestLineToEnemy_AIConsiderationDef"),
-                        ScoreCurve = AnimationCurve.Linear(0f, 1f, 1f, 0.85f)
+                        Consideration = _shortWalkConsiderationDef,
+                        ScoreCurve = AnimationCurve.Linear(0f, 0f, 1f, 1f)
                     },
                     positions.Considerations.First(c => c.Consideration is AISpreadConsiderationDef)
                 };
@@ -1348,6 +1368,18 @@ namespace TFTV
             internal static bool IsCanStepBackConsideration(BaseDef def)
             {
                 return _canStepBackConsiderationDef != null && def == _canStepBackConsiderationDef;
+            }
+
+            internal static bool IsShortWalkConsideration(BaseDef def)
+            {
+                return _shortWalkConsiderationDef != null && def == _shortWalkConsiderationDef;
+            }
+
+            /// <summary>1 for a spot next to the actor, down to FarthestSpotScore for one its whole AP away.</summary>
+            internal static float ShortWalk(TacticalActor actor, TacAITarget target)
+            {
+                float ap = Mathf.Max(1f, (float)actor.CharacterStats.ActionPoints);
+                return Mathf.Lerp(1f, FarthestSpotScore, Mathf.Clamp01(target.PathLength / ap));
             }
 
             /// <summary>Whether, after walking to the target and firing, there is AP left to walk back.</summary>
@@ -1393,23 +1425,57 @@ namespace TFTV
 
                 if (_shouldFallBackConsiderationDef != null && def == _shouldFallBackConsiderationDef)
                 {
-                    bool shot = ShotThisTurn.Contains(actor);
+                    bool shot = ShotThisTurn.TryGetValue(actor, out Weapon weapon);
                     bool regular = IsRegularSoldier(actor);
                     bool seen = shot && regular && IsSeen(actor);
+                    string again = shot && regular && seen && !FellBackThisTurn.Contains(actor) ? CanShootAgain(actor, weapon) : null;
 
-                    score = shot && !FellBackThisTurn.Contains(actor) && regular && seen ? 1f : 0f;
+                    score = shot && !FellBackThisTurn.Contains(actor) && regular && seen && again == null ? 1f : 0f;
 
-                    // Once per shooter and turn: why it will or won't look for a hiding spot.
-                    if (shot && FallBackLogged.Add(actor))
+                    // Once per shooter, turn and reason: why it will or won't look for a hiding spot.
+                    if (shot && FallBackLogged.Add($"{actor.GetHashCode()}|{again}"))
                     {
                         TFTVLogger.Always($"TFTV AI fall back: {actor.DisplayName} shot this turn; regular {regular}, seen by an enemy {seen}, " +
-                            $"AP left {(float)actor.CharacterStats.ActionPoints:0.##} of {actor.CharacterStats.ActionPoints.Max:0.##}");
+                            $"AP left {(float)actor.CharacterStats.ActionPoints:0.##} of {actor.CharacterStats.ActionPoints.Max:0.##}" +
+                            (again != null ? $"; holds off: {again}" : ""));
                     }
 
                     return true;
                 }
 
                 return false;
+            }
+
+            /// <summary>Why the actor can fire the gun it last used again from where it stands, or null.</summary>
+            private static string CanShootAgain(TacticalActor actor, Weapon weapon)
+            {
+                try
+                {
+                    if (weapon == null || weapon.TacticalActor != actor)
+                    {
+                        return null;
+                    }
+
+                    ShootAbility shoot = weapon.DefaultShootAbility;
+                    float cost = shoot != null ? Mathf.Min(shoot.ActionPointCost, actor.Equipments.GetAPToUseEquipment(weapon))
+                        : actor.Equipments.GetAPToUseEquipment(weapon);
+
+                    if (shoot == null || cost <= 0f || actor.CharacterStats.ActionPoints < cost - 0.01f
+                        || !shoot.IsEnabled(IgnoredAbilityDisabledStatesFilter.IgnoreNoValidTargetsFilter))
+                    {
+                        return null;
+                    }
+
+                    // Only for a shot worth taking: one at an Armadillo it barely scratches kept a berserker from falling
+                    // back, and it walked into the open to shoot someone else instead (playtest 2026-12-14).
+                    TacticalActorBase target = Stances.ShotTargetsFromHere(actor, weapon).FirstOrDefault(t => ClassSkillsAI.ShotWorthIt(weapon, t));
+                    return target != null ? $"another {weapon.WeaponDef.name.Replace("_WeaponDef", "")} shot ({cost:0.#} AP) at {target.DisplayName}" : null;
+                }
+                catch (Exception e)
+                {
+                    TFTVLogger.Error(e);
+                    return null;
+                }
             }
 
             internal static bool IsSeen(TacticalActor actor)
@@ -1436,11 +1502,11 @@ namespace TFTV
                 // Overwatch shots land on the enemy's turn and don't count.
                 if (actor?.TacticalFaction != null && actor.TacticalFaction.IsPlayingTurn && ability.Weapon != null && IsLongRangeGun(ability.Weapon))
                 {
-                    ShotThisTurn.Add(actor);
+                    ShotThisTurn[actor] = ability.Weapon;
                 }
             }
 
-            internal static bool HasShotThisTurn(TacticalActor actor) => ShotThisTurn.Contains(actor);
+            internal static bool HasShotThisTurn(TacticalActor actor) => ShotThisTurn.ContainsKey(actor);
 
             internal static bool HasFallenBackThisTurn(TacticalActor actor) => FellBackThisTurn.Contains(actor);
 
@@ -1471,6 +1537,7 @@ namespace TFTV
                 ScyllaGunsAI.ClearTurn();
                 TFTVAIClosestPath.ClearTurn();
                 TFTVAIVehicleTargets.ClearTurn();
+                TFTVAILowThreatTargets.ClearTurn();
             }
         }
 
@@ -1512,7 +1579,9 @@ namespace TFTV
                         || BottleTest.TryScoreGate(__instance.BaseDef, actor as TacticalActor, out score)
                         || NestAndAmbush.TryScoreGate(__instance.BaseDef, actor as TacticalActor, out score)
                         || ClassSkillsAI.TryScoreGate(__instance.BaseDef, actor as TacticalActor, out score)
-                        || Rescuees.TryScoreGate(__instance.BaseDef, actor as TacticalActor, out score))
+                        || Rescuees.TryScoreGate(__instance.BaseDef, actor as TacticalActor, out score)
+                        || EmptyGunRetreat.TryScoreGate(__instance.BaseDef, actor as TacticalActor, out score)
+                        || DashUse.TryScoreGate(__instance.BaseDef, actor as TacticalActor, out score))
                     {
                         __result = score;
                         return false;
@@ -1595,6 +1664,12 @@ namespace TFTV
                     if (PeekAndFallBackAI.IsCanStepBackConsideration(__instance.BaseDef))
                     {
                         __result = PeekAndFallBackAI.CanStepBack((TacticalActor)actor, (TacAITarget)target) ? 1f : 0f;
+                        return false;
+                    }
+
+                    if (PeekAndFallBackAI.IsShortWalkConsideration(__instance.BaseDef))
+                    {
+                        __result = PeekAndFallBackAI.ShortWalk((TacticalActor)actor, (TacAITarget)target);
                         return false;
                     }
 

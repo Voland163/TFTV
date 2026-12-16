@@ -1344,6 +1344,60 @@ namespace TFTV
 
 
 
+        /// <summary>Whether this aircraft can take the module: the class filter's rule, also enforced when fitting.</summary>
+        internal static bool IsModuleCompatible(GeoVehicleModuleDef moduleDef, GeoVehicleDef vehicleDef)
+        {
+            if (vehicleDef == manticore)
+            {
+                return true;
+            }
+            else if (vehicleDef == blimp)
+            {
+                if (moduleDef == _vehicleHarnessModule)
+                {
+                    return false;
+                }
+
+                if (_blimpModules.Contains(moduleDef) || _basicModules.Contains(moduleDef))
+                {
+                    return true;
+                }
+            }
+            else if (vehicleDef == helios)
+            {
+                if (_heliosModules.Contains(moduleDef) || _basicModules.Contains(moduleDef))
+                {
+                    return true;
+                }
+            }
+            else if (vehicleDef == thunderbird)
+            {
+                if (_thunderbirdModules.Contains(moduleDef) || _basicModules.Contains(moduleDef))
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        /// <summary>
+        /// The aircraft selected in the air force screen can't take this module. With the class filter off, modules
+        /// meant for other aircraft were listed and could be fitted by dragging or double-clicking (a Helios took two
+        /// of them, tester report 2026-12-01).
+        /// </summary>
+        private static bool IncompatibleWithSelectedAircraft(GeoVehicleEquipmentUIData equipment)
+        {
+            if (!(equipment?.AircraftEquipmentDef is GeoVehicleModuleDef moduleDef))
+            {
+                return false;
+            }
+
+            GeoVehicle selected = GameUtl.CurrentLevel()?.GetComponent<GeoLevelController>()?.View?.GeoscapeModules?.VehicleRoster?
+                .SelectedSlot?.Vehicle?.GetBaseObject<GeoVehicle>();
+
+            return selected?.VehicleDef != null && !IsModuleCompatible(moduleDef, selected.VehicleDef);
+        }
+
         [HarmonyPatch(typeof(UIModuleVehicleEquip), "UpdateData")]
         public static class UIModuleVehicleEquip_UpdateData_Patch
         {
@@ -1379,43 +1433,6 @@ namespace TFTV
                         __instance.ModuleList.Init(modules);
                     }
 
-
-                    bool IsModuleCompatible(GeoVehicleModuleDef moduleDef, GeoVehicleDef vehicleDef)
-                    {
-
-                        if (vehicleDef == manticore)
-                        {
-                            return true;
-                        }
-                        else if (vehicleDef == blimp)
-                        {
-                            if (moduleDef == _vehicleHarnessModule)
-                            {
-                                return false;
-                            }
-
-                            if (_blimpModules.Contains(moduleDef) || _basicModules.Contains(moduleDef))
-                            {
-                                return true;
-                            }
-                        }
-                        else if (vehicleDef == helios)
-                        {
-                            if (_heliosModules.Contains(moduleDef) || _basicModules.Contains(moduleDef))
-                            {
-                                return true;
-                            }
-                        }
-                        else if (vehicleDef == thunderbird)
-                        {
-                            if (_thunderbirdModules.Contains(moduleDef) || _basicModules.Contains(moduleDef))
-                            {
-                                return true;
-                            }
-                        }
-                        return false;
-
-                    }
 
                     // Now, set the filter on the storage list:
                     __instance.StorageList.SetFilter((GeoVehicleEquipmentDef def) =>
@@ -1457,6 +1474,13 @@ namespace TFTV
                     // AND if the source is not already in the module list (i.e. we're equipping from storage).
                     if (sourceSlot.ParentList != __instance.ModuleList && destinationSlot.ParentList == __instance.ModuleList)
                     {
+                        if (IncompatibleWithSelectedAircraft(sourceSlot.Equipment))
+                        {
+                            __instance.DeselectSlot();
+                            __result = false;
+                            return false;
+                        }
+
                         // If any module slot already has a module with the same definition as the one we're trying to add,
                         // then cancel the swap.
                         if (__instance.ModuleList.Slots.Any(s => !s.Empty && s.Equipment != null &&
@@ -1505,7 +1529,7 @@ namespace TFTV
                     {
                         // Save the new module (from storage) that we want to equip.
                         GeoVehicleEquipmentUIData newModule = clickedSlot.Equipment;
-                        if (newModule == null)
+                        if (newModule == null || IncompatibleWithSelectedAircraft(newModule))
                         {
                             __result = false;
                             return false;

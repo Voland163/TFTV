@@ -169,6 +169,63 @@ namespace TFTV
             return meleeOnly;
         }
 
+        /// <summary>Highest far score: under the 0.1 floor vanilla gives any spot with an enemy inside MaxDistance.</summary>
+        private const float FarScoreTop = 0.09f;
+
+        /// <summary>
+        /// Score for a spot when every known enemy is past the check's MaxDistance. Vanilla scores such a spot 0
+        /// (NoEnemiesValue, 0 in every stock def; MaxDistance is 32 m in all of them but the Guardian's 28 m), so a unit
+        /// that can't get within 32 m of anyone this turn has no move worth making and ends its turn on the spot.
+        /// Scavenging reinforcements arriving 45-60 m from the squad stood still with full AP turn after turn (tester
+        /// log 2026-12-08: a Triton for two turns, two Mindfraggers). Here the score falls with the straight-line
+        /// distance to the nearest known enemy, from just under 0.1 at MaxDistance, so any spot in range still beats
+        /// any spot out of range. False if no enemy is known (vanilla's NoEnemiesValue stands) or one is in range.
+        /// Walking checks pass outOfRangeOnFoot: their walks found nobody in range, whatever the straight line says.
+        /// </summary>
+        internal static bool TryFarScore(AIClosestEnemyConsiderationDef def, TacticalActor actor, Vector3 pos, out float score, bool outOfRangeOnFoot = false)
+        {
+            score = 0f;
+
+            if (def == null || def.MaxDistance <= 0f || def.NoEnemiesValue > 0f || actor?.TacticalFaction?.AIBlackboard == null || actor.AIActor == null)
+            {
+                return false;
+            }
+
+            float nearest = NearestByLine(def, actor, pos);
+
+            if (float.IsInfinity(nearest) || (nearest <= def.MaxDistance && !outOfRangeOnFoot))
+            {
+                return false;
+            }
+
+            // Walking checks: nobody in range on foot, though someone may be nearer in a straight line.
+            nearest = Mathf.Max(nearest, def.MaxDistance + 0.1f);
+
+            // A second move in a turn has to bring it closer, as for the walking advances.
+            if (MovedThisTurn(actor) && nearest > NearestByLine(def, actor, actor.Pos) - MinAdvanceGain)
+            {
+                return true;
+            }
+
+            score = FarScoreTop * def.MaxDistance / nearest;
+            return true;
+        }
+
+        private static float NearestByLine(AIClosestEnemyConsiderationDef def, TacticalActor actor, Vector3 pos)
+        {
+            float nearest = float.PositiveInfinity;
+
+            foreach (TacticalActorBase enemy in actor.TacticalFaction.AIBlackboard.GetEnemies(actor.AIActor.GetEnemyMask(def.EnemyMask), true))
+            {
+                if (enemy != null)
+                {
+                    nearest = Mathf.Min(nearest, (pos - enemy.Pos).magnitude);
+                }
+            }
+
+            return nearest;
+        }
+
         /// <summary>Vanilla's straight-line score, with the replaced check's numbers.</summary>
         private static float ScoreByLine(AIClosestEnemyConsiderationDef def, TacticalActor actor, TacAITarget target)
         {
@@ -194,7 +251,7 @@ namespace TFTV
 
             if (!found)
             {
-                return def.NoEnemiesValue;
+                return TryFarScore(def, actor, target.Pos, out float far) ? far : def.NoEnemiesValue;
             }
 
             best = Mathf.Clamp(best, 0f, 1f);
@@ -232,12 +289,13 @@ namespace TFTV
             }
 
             float bestLength = BestWalk(def, tacticalActor, from, out float best, out bool found);
+            bool spotEstimated = _bestWasEstimate;
 
             _tiles++;
 
             if (!found)
             {
-                result = def.NoEnemiesValue;
+                result = TryFarScore(def, tacticalActor, from, out float far, true) ? far : def.NoEnemiesValue;
                 return true;
             }
 
@@ -250,6 +308,18 @@ namespace TFTV
                 return true;
             }
 
+            // Its first plain advance may go sideways but never further away on foot. The closeness score is nearly
+            // flat this near (full within MinDistance, then 2-3% a metre), so cover-seeking checks won over it: a
+            // melee-only scavenger 8.5 AP of walking from the soldier it was after stepped 3.8 AP away to a hidden
+            // spot, about 2 m further from her (Zig Zig Zog's log, 2026-12-12). Only where both walks were measured: past
+            // the walk cap they are estimated from straight lines, which can misjudge a detour round a wall.
+            if (plainAdvance && !spotEstimated && !MovedThisTurn(tacticalActor)
+                && bestLength > HereWalk(def, tacticalActor, out bool hereEstimated) + MaxFirstStepLoss && !hereEstimated)
+            {
+                result = 0f;
+                return true;
+            }
+
             best = Mathf.Clamp(best, 0f, 1f);
             result = Utl.Equals(best, 0f, 0.01f) ? 0.1f : best;
             return true;
@@ -257,6 +327,9 @@ namespace TFTV
 
         /// <summary>A second plain advance in a turn must shorten the walk to the nearest enemy by at least this much.</summary>
         private const float MinAdvanceGain = 1f;
+
+        /// <summary>How much longer the walk to the nearest enemy a first plain advance in a turn may leave.</summary>
+        private const float MaxFirstStepLoss = 0.5f;
 
         /// <summary>Within this of a spot the unit already stood on this turn counts as going back there.</summary>
         private const float RevisitRadius = 0.6f;
@@ -316,6 +389,12 @@ namespace TFTV
         /// <summary>The walk to the nearest enemy from where the unit stands, worked out once per decision.</summary>
         private static float HereWalk(AIClosestEnemyConsiderationDef def, TacticalActor actor)
         {
+            return HereWalk(def, actor, out _);
+        }
+
+        /// <summary>As above; <paramref name="estimated"/> when that walk was estimated rather than measured.</summary>
+        private static float HereWalk(AIClosestEnemyConsiderationDef def, TacticalActor actor, out bool estimated)
+        {
             WalkBudget budget = BudgetFor(actor);
 
             if (!budget.HereLengths.TryGetValue(def, out float length))
@@ -323,10 +402,16 @@ namespace TFTV
                 length = BestWalk(def, actor, actor.Pos, out _, out bool found);
                 length = found ? length : float.MaxValue;
                 budget.HereLengths[def] = length;
+                budget.HereEstimated[def] = _bestWasEstimate;
             }
 
+            estimated = budget.HereEstimated.TryGetValue(def, out bool wasEstimated) && wasEstimated;
             return length;
         }
+
+        /// <summary>Whether the best walk the last <see cref="BestWalk"/> call returned was estimated (or a straight line) rather than measured.</summary>
+        [ThreadStatic]
+        private static bool _bestWasEstimate;
 
         /// <summary>
         /// The shortest walk to a known enemy from <paramref name="from"/> (float.MaxValue with none found) and its score.
@@ -348,6 +433,7 @@ namespace TFTV
             best = 0f;
             float bestLength = float.MaxValue;
             found = false;
+            _bestWasEstimate = false;
 
             foreach (KeyValuePair<float, TacticalActorBase> entry in Enemies)
             {
@@ -362,18 +448,23 @@ namespace TFTV
                 TacticalActorBase enemy = entry.Value;
                 float radius = ownRadius + TacticalNavigationComponent.ExtendRangeWithNavAgentRadius(0f, enemy) + def.DestinationRadius;
                 float length;
+                bool estimated = false;
 
                 if (TryEstimate(tacticalActor, enemy, entry.Key + radius, radius, out float estimate))
                 {
                     length = estimate;
+                    estimated = true;
                 }
                 else
                 {
                     try
                     {
+                        long started = System.Diagnostics.Stopwatch.GetTimestamp();
                         length = AIUtil.GetPathLength(tacticalActor, from, enemy.Pos, true, radius);
                         _paths++;
+                        BudgetFor(tacticalActor).WalkSeconds += (float)(System.Diagnostics.Stopwatch.GetTimestamp() - started) / System.Diagnostics.Stopwatch.Frequency;
                         RecordWalk(tacticalActor, enemy, entry.Key + radius, radius, length);
+                        length = Unphantom(length, entry.Key);
                     }
                     catch (InvalidOperationException e)
                     {
@@ -381,6 +472,7 @@ namespace TFTV
                         // walk, and a walker breaking a window starts a navmesh update mid-decision (playtest
                         // 2026-11-28, Bcr5: the exception ended the whole Anu turn). Straight-line distance this time.
                         length = entry.Key + radius;
+                        estimated = true;
                         if (_mapBusy++ == 0)
                         {
                             TFTVLogger.Always($"TFTV AI closest path: no path for {tacticalActor.DisplayName} to {enemy.DisplayName} ({e.Message.Split('!')[0]}); using straight distances while it lasts (counted in the turn summary)");
@@ -400,6 +492,7 @@ namespace TFTV
                     best = score;
                     bestLength = length;
                     found = true;
+                    _bestWasEstimate = estimated;
 
                     // Already at the top score: nothing can beat it.
                     if (length <= def.MinDistance)
@@ -421,6 +514,13 @@ namespace TFTV
         /// </summary>
         private const int MaxWalksPerDecision = 300;
 
+        /// <summary>
+        /// Seconds of walks one decision may spend before the rest are estimated. Walks to a far enemy cost about 12 ms
+        /// each, so 300 of them took 3.8 s of one 12 s decision of a melee-only Triton 28 m from anyone (playtest
+        /// 2026-12-02); near enemies make walks cheap and this never comes into play.
+        /// </summary>
+        private const float MaxWalkSecondsPerDecision = 1f;
+
         /// <summary>Detour (walk / straight line) assumed for an enemy before any walk to it was measured.</summary>
         private const float DefaultDetour = 1.3f;
 
@@ -430,8 +530,10 @@ namespace TFTV
             internal float ActionPoints;
             internal int Walks;
             internal int Estimates;
+            internal float WalkSeconds;
             internal readonly Dictionary<TacticalActorBase, KeyValuePair<float, int>> Detours = new Dictionary<TacticalActorBase, KeyValuePair<float, int>>();
             internal readonly Dictionary<AIClosestEnemyConsiderationDef, float> HereLengths = new Dictionary<AIClosestEnemyConsiderationDef, float>();
+            internal readonly Dictionary<AIClosestEnemyConsiderationDef, bool> HereEstimated = new Dictionary<AIClosestEnemyConsiderationDef, bool>();
             internal readonly Dictionary<TacticalActorBase, int> NoPaths = new Dictionary<TacticalActorBase, int>();
         }
 
@@ -447,7 +549,7 @@ namespace TFTV
             {
                 if (budget != null && budget.Estimates > 0)
                 {
-                    TFTVLogger.Always($"TFTV AI closest path: {actor.DisplayName} hit the cap of {MaxWalksPerDecision} walks in one decision; {budget.Estimates} estimated from measured detours");
+                    TFTVLogger.Always($"TFTV AI closest path: {actor.DisplayName} hit the cap ({budget.Walks} walks, {budget.WalkSeconds:0.00} s of walking) in one decision; {budget.Estimates} estimated from measured detours");
                 }
 
                 budget = new WalkBudget { Pos = actor.Pos, ActionPoints = ap };
@@ -463,7 +565,7 @@ namespace TFTV
             length = 0f;
             WalkBudget budget = BudgetFor(actor);
 
-            if (budget.Walks < MaxWalksPerDecision)
+            if (budget.Walks < MaxWalksPerDecision && budget.WalkSeconds < MaxWalkSecondsPerDecision)
             {
                 return false;
             }
@@ -471,11 +573,12 @@ namespace TFTV
             bool measured = budget.Detours.TryGetValue(enemy, out KeyValuePair<float, int> d) && d.Value > 0;
             budget.NoPaths.TryGetValue(enemy, out int noPaths);
 
-            // Mostly no way through to this enemy: estimating from the straight line would make every spot nearer it in
-            // a straight line look reachable (the Arthron that stepped between the same tiles all turn).
+            // Mostly no way through to this enemy: no measured detour to go by, so the same value a measured walk with no
+            // path gets (vanilla's 8 m where that could be real, else the straight line times the default detour), and
+            // estimated spots score like measured ones.
             if (noPaths > (measured ? d.Value : 0))
             {
-                length = NoPathLength;
+                length = Unphantom(NoPathLength, straight - radius);
             }
             else
             {
@@ -510,6 +613,40 @@ namespace TFTV
             budget.Detours[enemy] = new KeyValuePair<float, int>(d.Key + detour, d.Value + 1);
         }
 
+        private static int _phantomWalks;
+
+        /// <summary>
+        /// AIUtil.GetPathLength for checks that score every spot by its walk to a target, without vanilla's phantom
+        /// 8 m. Vanilla caps an AI path at about the straight line to the farthest actor the unit knows of (at least
+        /// its move range) and returns 8 m for any path that doesn't complete, so from a spot further away the walk runs
+        /// over the cap and the spot reads as 8 m from the target: better than a nearer spot that measures its real
+        /// 17 m. An Umbra walked away from the only soldier it could attack and back again, then ended its turn with
+        /// 21 AP (tester log 2026-12-16, Synedrion haven defence). Where the straight line alone is longer than 8 m,
+        /// the 8 m can't be a real walk, and the straight line times the usual detour stands in for it.
+        /// </summary>
+        internal static float WalkLength(TacticalActor actor, Vector3 from, Vector3 to, float radius)
+        {
+            return Unphantom(AIUtil.GetPathLength(actor, from, to, true, radius), Vector3.Distance(from, to) - radius);
+        }
+
+        /// <summary>
+        /// A walk vanilla gave as 8 m with <paramref name="straight"/> (the straight line less the reach radius) too long
+        /// for that: the straight line times the usual detour instead. Also used for Dash and the walking advances (BestWalk)
+        /// and for walks estimated over the cap: a Triton Umbra and the walking checks alike preferred far spots whose walks
+        /// overflowed the cap. A target there is no way through to at all also gets the straight-line estimate, so spots
+        /// nearer it in a straight line score better; the 1 m gain rule for second moves keeps that from becoming a shuffle.
+        /// </summary>
+        private static float Unphantom(float length, float straight)
+        {
+            if (length != NoPathLength || straight <= NoPathLength + Slack)
+            {
+                return length;
+            }
+
+            _phantomWalks++;
+            return straight * DefaultDetour;
+        }
+
         /// <summary>Logs what the last turn saved and starts counting afresh. Called at the start of every faction's turn.</summary>
         internal static void ClearTurn()
         {
@@ -525,8 +662,14 @@ namespace TFTV
             {
                 if (entry.Value.Estimates > 0 && entry.Key != null)
                 {
-                    TFTVLogger.Always($"TFTV AI closest path: {entry.Key.DisplayName} hit the cap of {MaxWalksPerDecision} walks in one decision; {entry.Value.Estimates} estimated from measured detours");
+                    TFTVLogger.Always($"TFTV AI closest path: {entry.Key.DisplayName} hit the cap ({entry.Value.Walks} walks, {entry.Value.WalkSeconds:0.00} s of walking) in one decision; {entry.Value.Estimates} estimated from measured detours");
                 }
+            }
+
+            if (_phantomWalks > 0)
+            {
+                TFTVLogger.Always($"TFTV AI closest path: {_phantomWalks} walks over the AI's path cap (or with no way through) estimated from straight lines instead of vanilla's 8 m");
+                _phantomWalks = 0;
             }
 
             Budgets.Clear();

@@ -153,6 +153,15 @@ namespace TFTV
 
                 frenzy.EarlyExitConsiderations = (frenzy.EarlyExitConsiderations ?? new AIAdjustedConsideration[0])
                     .Append(Linear(gate)).ToArray();
+
+                // The Scylla has its own copy of the action (seen casting it 2026-12-01); same rule.
+                Base.AI.Defs.AIActionDef queenFrenzy = DefCache.GetDef<Base.AI.Defs.AIActionDef>("Queen_InstilFrenzy_AIActionDef");
+
+                if (queenFrenzy != null)
+                {
+                    queenFrenzy.EarlyExitConsiderations = (queenFrenzy.EarlyExitConsiderations ?? new AIAdjustedConsideration[0])
+                        .Append(Linear(gate)).ToArray();
+                }
             }
 
             /// <summary>
@@ -843,21 +852,125 @@ namespace TFTV
 
                     // Only the next shot is cheaper. The target check must not ask for a full-price shot's AP:
                     // that is exactly the case Quick Aim is for (it missed a 4.75 AP shot with 6.1 AP left).
-                    if (cheapShot <= 0.01f || ap < cheapShot - 0.01f || !Stances.ShotTargetsFromHere(actor, weapon).Any())
+                    if (cheapShot <= 0.01f || ap < cheapShot - 0.01f)
                     {
                         continue;
                     }
 
-                    int withoutIt = Mathf.FloorToInt((AP(actor) + 0.01f) / cost);
-                    int withIt = 1 + Mathf.FloorToInt((ap - cheapShot + 0.01f) / cost);
+                    List<TacticalActorBase> targets = Stances.ShotTargetsFromHere(actor, weapon).ToList();
 
-                    if (withIt > withoutIt)
+                    if (targets.Count == 0)
+                    {
+                        continue;
+                    }
+
+                    // It can be cast again before the next shot while uses are left this turn (2 per turn): with 9 AP
+                    // and a 9 AP shotgun, two Quick Aims make two 4.5 AP shots of one (playtest 2026-12-14, Gloomfang).
+                    TacticalAbility skill = SkillOf(actor, quickAim);
+                    int usesLeft = skill == null || skill.UsesPerTurn <= 0 ? 1 : Mathf.Max(1, skill.UsesPerTurn - skill.UsesThisTurn);
+                    int withoutIt = Mathf.FloorToInt((AP(actor) + 0.01f) / cost);
+                    int withIt = ShotsWithQuickAim(ap, cost, cheapShot, AbilityCost(actor, quickAim), usesLeft);
+
+                    if (withIt <= withoutIt)
+                    {
+                        continue;
+                    }
+
+                    // The extra shot must be worth firing: a Scourge spent it on a shotgun burst at an Armadillo
+                    // 11 m away, 4 pellets of 30 against armour 20 for 40 HP of 1063 (playtest 2026-12-14).
+                    if (targets.Any(t => ShotWorthIt(weapon, t)))
                     {
                         return true;
                     }
+
+                    Explain(actor, quickAim, $"no target worth the extra {weapon.WeaponDef.name.Replace("_WeaponDef", "")} shot " +
+                        $"({string.Join(", ", targets.Select(t => $"{t.DisplayName} {QuickAimShotDamage(weapon, t):0} of {HealthOf(t):0} HP"))})");
                 }
 
                 return false;
+            }
+
+            /// <summary>
+            /// Shots affordable from <paramref name="ap"/> (already paid for this Quick Aim) when it is cast again before
+            /// each later shot while uses and AP allow.
+            /// </summary>
+            private static int ShotsWithQuickAim(float ap, float cost, float cheapShot, float quickAimCost, int usesLeft)
+            {
+                int shots = 0;
+                bool buffed = true;
+                usesLeft--;
+
+                for (int i = 0; i < 20; i++)
+                {
+                    if (buffed && ap >= cheapShot - 0.01f)
+                    {
+                        ap -= cheapShot;
+                        shots++;
+                        buffed = false;
+                    }
+                    else if (!buffed && usesLeft > 0 && ap - quickAimCost >= cheapShot - 0.01f)
+                    {
+                        ap -= quickAimCost;
+                        usesLeft--;
+                        buffed = true;
+                    }
+                    else if (!buffed && ap >= cost - 0.01f)
+                    {
+                        ap -= cost;
+                        shots++;
+                    }
+                    else
+                    {
+                        break;
+                    }
+                }
+
+                return shots;
+            }
+
+            /// <summary>A shot's share of the target's health that makes Quick Aim's extra shot worth taking.</summary>
+            private const float QuickAimMinHealthShare = 0.2f;
+
+            /// <summary>
+            /// Every round of the burst hitting the body part it hurts most, after armour, takes at least a fifth of the
+            /// target's health, or kills it. For a vehicle the health is capped at its side's typical soldier's
+            /// (TFTVAIVehicleTargets.WorthItHealth): a shotgun burst for 50-100 on an Armadillo is worth firing.
+            /// </summary>
+            internal static bool ShotWorthIt(Weapon weapon, TacticalActorBase target)
+            {
+                float health = TFTVAIVehicleTargets.WorthItHealth(target);
+                return health <= 0f || QuickAimShotDamage(weapon, target) >= Mathf.Min(health, health * QuickAimMinHealthShare);
+            }
+
+            private static float QuickAimShotDamage(Weapon weapon, TacticalActorBase target)
+            {
+                try
+                {
+                    float perRound = TFTVAIVehicleTargets.BestPartDamagePerRound(weapon.GetDamagePayload(), target);
+
+                    DamagePayload payload = weapon.WeaponDef.DamagePayload;
+                    float rounds = Mathf.Max(1, payload.AutoFireShotCount) * Mathf.Max(1, payload.ProjectilesPerShot);
+                    return perRound * rounds;
+                }
+                catch (Exception e)
+                {
+                    TFTVLogger.Error(e);
+                    return float.MaxValue;
+                }
+            }
+
+            private static float HealthOf(TacticalActorBase target)
+            {
+                try
+                {
+                    return target is TacticalActor tacticalActor && tacticalActor.CharacterStats?.Health != null
+                        ? (float)tacticalActor.CharacterStats.Health
+                        : 0f;
+                }
+                catch
+                {
+                    return 0f;
+                }
             }
 
             /// <summary>An armoured enemy in the line of fire from here, and the AP to shoot it after the skill.</summary>
@@ -1404,6 +1517,51 @@ namespace TFTV
                 {
                     _healActor = scoredTarget?.Actor as TacticalActor;
                     _healTarget = scoredTarget?.Target as TacAITarget;
+                }
+
+                public static void Postfix(AIScoredTarget scoredTarget, ref IEnumerator<NextUpdate> __result)
+                {
+                    try
+                    {
+                        if (scoredTarget?.Actor is TacticalActor actor && scoredTarget.Target is TacAITarget target
+                            && target.Actor == actor && target.IsPosValid && (target.Pos - actor.Pos).sqrMagnitude > 0.25f)
+                        {
+                            __result = WalkThenSelfHeal(__result, actor, target);
+                        }
+                    }
+                    catch (Exception e)
+                    {
+                        TFTVLogger.Error(e);
+                    }
+                }
+            }
+
+            /// <summary>
+            /// Vanilla's heal coroutine never moves when the patient is the healer: it heals where the unit stands.
+            /// Its stock spots were all next to the patient, so that cost nothing; the heal-from-cover spots
+            /// (Stances.CreateHealFromCover) cover the whole move range, and a unit that picked cover, or a burning
+            /// one that picked a spot out of the fire, healed in the open or in the flames instead (playtest
+            /// 2026-12-13). So walk to the spot first, then let the vanilla coroutine heal.
+            /// </summary>
+            private static IEnumerator<NextUpdate> WalkThenSelfHeal(IEnumerator<NextUpdate> heal, TacticalActor actor, TacAITarget target)
+            {
+                MoveAbility move = target.MoveAbility as MoveAbility ?? actor.GetAbility<MoveAbility>();
+
+                if (move != null && move.IsEnabled(IgnoredAbilityDisabledStatesFilter.IgnoreNoValidTargetsAndEquipmentNotSelected))
+                {
+                    TFTVLogger.Always($"[ClassSkills AI] {actor.DisplayName} walks from {actor.Pos} to {target.Pos} before healing itself" +
+                        (TFTVFireRework.GetGroundFireDamageAt(actor, actor.Pos) > 0f ? " (leaving a burning tile)" : ""));
+                    yield return move.ExecuteAndWait(new TacticalAbilityTarget(target.Pos));
+
+                    if (!actor.IsAlive)
+                    {
+                        yield break;
+                    }
+                }
+
+                while (heal.MoveNext())
+                {
+                    yield return heal.Current;
                 }
             }
 

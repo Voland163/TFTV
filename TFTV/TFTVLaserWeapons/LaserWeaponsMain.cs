@@ -5,6 +5,7 @@ using PhoenixPoint.Common.Entities.Items;
 using PhoenixPoint.Common.View.ViewControllers.Inventory;
 using PhoenixPoint.Tactical.Entities;
 using PhoenixPoint.Tactical.Entities.Abilities;
+using PhoenixPoint.Tactical.Entities.ActorsInstance;
 using PhoenixPoint.Tactical.Entities.Equipments;
 using PhoenixPoint.Tactical.Entities.Weapons;
 using System;
@@ -355,6 +356,52 @@ namespace TFTV.LaserWeapons
                 }
 
                 return true;
+            }
+        }
+
+        /// <summary>
+        /// Characters spawned from a template (enemies, haven defenders, rescuees) get their weapons loaded here: vanilla
+        /// fills each weapon with ChargesMax / ammo ChargesMax full magazines of its first compatible ammunition, the
+        /// 6-charge battery. Integer division left the Deimos sniper rifle (9) and the laser pistol (10) with one battery,
+        /// 6 shots. The rest goes in as one part-filled battery.
+        /// </summary>
+        [HarmonyPatch(typeof(TacCharacterData), "FromItemDefs")]
+        private static class TacCharacterData_FromItemDefs_Patch
+        {
+            private static void Postfix(List<ItemData> __result)
+            {
+                try
+                {
+                    TacticalItemDef battery = LaserAmmoShareHelper.BatteryPackDef;
+
+                    if (battery == null || battery.ChargesMax <= 0 || __result == null)
+                    {
+                        return;
+                    }
+
+                    foreach (ItemData item in __result)
+                    {
+                        if (!(item?.ItemDef is WeaponDef weaponDef) || item.Ammo == null || !LaserAmmoShareHelper.TryGetEntry(weaponDef, out _)
+                            || weaponDef.CompatibleAmmunition == null || weaponDef.CompatibleAmmunition.Length == 0 || weaponDef.CompatibleAmmunition[0] != battery)
+                        {
+                            continue;
+                        }
+
+                        int loaded = item.Ammo.Sum(a => a == null ? 0 : Math.Max(0, a.Charges));
+                        int missing = weaponDef.ChargesMax - loaded;
+
+                        while (missing > 0)
+                        {
+                            int chunk = Math.Min(missing, battery.ChargesMax);
+                            item.Ammo.Add(new ItemData { ItemDef = battery, Charges = chunk, Health = battery.HitPoints, Armor = battery.Armor });
+                            missing -= chunk;
+                        }
+                    }
+                }
+                catch (Exception e)
+                {
+                    TFTVLogger.Error(e);
+                }
             }
         }
 

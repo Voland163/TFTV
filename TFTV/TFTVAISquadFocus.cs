@@ -222,10 +222,15 @@ namespace TFTV
                 Dictionary<TacticalActor, float> load = targets.ToDictionary(t => t, t => 0f);
                 Dictionary<TacticalActor, KeyValuePair<TacticalActor, float>> chosen = new Dictionary<TacticalActor, KeyValuePair<TacticalActor, float>>();
 
+                // Stunned or heavily paralysed targets: health taken off counts half, a kill counts in full
+                // (TFTVAILowThreatTargets, same rule as the AI's own attack scores).
+                Dictionary<TacticalActor, float> harmFactor = targets.ToDictionary(t => t,
+                    t => TFTVAILowThreatTargets.IsLowThreat(t, out _) ? TFTVAILowThreatTargets.ScoreFactor : 1f);
+
                 float Value(TacticalActor target, float damage)
                 {
                     float hp = health[target];
-                    return worth[target] * (Mathf.Min(damage, hp) / hp + (damage >= hp * KillMargin ? KillBonus : 0f));
+                    return worth[target] * (Mathf.Min(damage, hp) / hp * harmFactor[target] + (damage >= hp * KillMargin ? KillBonus : 0f));
                 }
 
                 // Fewest options first, then the hardest hitters.

@@ -187,6 +187,13 @@ namespace TFTV.TFTVUI.Tactical
                     background.color = new Color(0, 0, 0, 0.95f);
                     tooltip.AddComponent<RectMask2D>();
 
+                    // The panel must not take the pointer: over the widget it would send the widget a pointer exit
+                    // (closing it) and then an enter again.
+                    background.raycastTarget = false;
+                    CanvasGroup group = tooltip.AddComponent<CanvasGroup>();
+                    group.blocksRaycasts = false;
+                    group.interactable = false;
+
                     VerticalLayoutGroup layout = tooltip.AddComponent<VerticalLayoutGroup>();
                     layout.padding = new RectOffset(80, 80, 80, 80);
                     layout.spacing = 80f;
@@ -422,6 +429,10 @@ namespace TFTV.TFTVUI.Tactical
             {
                 try
                 {
+                    // Two enters without an exit between them (the tooltip key and the mouse, playtest 2026-12-06)
+                    // used to leave the first panel on screen with nothing left to close it.
+                    HideTooltip();
+
                     tooltipInstance = CreateTooltipPanel();
                     RectTransform tooltipRect = tooltipInstance.GetComponent<RectTransform>();
                     tooltipRect.position = position;
@@ -466,6 +477,8 @@ namespace TFTV.TFTVUI.Tactical
                     {
                         Destroy(tooltipInstance);
                     }
+
+                    tooltipInstance = null;
                 }
                 catch (Exception e)
                 {

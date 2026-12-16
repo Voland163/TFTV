@@ -355,7 +355,43 @@ namespace TFTV
 
         }
 
+        /// <summary>
+        /// A name for a new enemy that no unit on the map already has. The name pools are refilled on every load, so
+        /// after loading a tactical save, reinforcements could draw the names of units named before the save
+        /// (2026-12-14: two "Xy'zan" and two "Zephyrial" among the Fallen Ones).
+        /// </summary>
         public static string GetName(string faction, GameTagDef rankTag = null, GenderTagDef genderTagDef = null)
+        {
+            string name = DrawName(faction, rankTag, genderTagDef);
+
+            try
+            {
+                PhoenixPoint.Tactical.Levels.TacticalLevelController level =
+                    Base.Core.GameUtl.CurrentLevel()?.GetComponent<PhoenixPoint.Tactical.Levels.TacticalLevelController>();
+
+                if (level?.Map == null)
+                {
+                    return name;
+                }
+
+                HashSet<string> inUse = new HashSet<string>(level.Map.GetActors<TacticalActorBase>(null)
+                    .Where(a => a != null).Select(a => a.name));
+
+                for (int i = 0; i < 10 && inUse.Contains(name); i++)
+                {
+                    TFTVLogger.Always($"[EnemyNames] {name} is already on the map; drawing another name");
+                    name = DrawName(faction, rankTag, genderTagDef);
+                }
+            }
+            catch (Exception e)
+            {
+                TFTVLogger.Error(e);
+            }
+
+            return name;
+        }
+
+        private static string DrawName(string faction, GameTagDef rankTag = null, GenderTagDef genderTagDef = null)
         {
             try
             {

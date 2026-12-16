@@ -881,7 +881,7 @@ namespace TFTV.TFTVUI.Tactical
         /// assumed - the def picks it, and Limit is only populated when the def opts into displaying
         /// it on the healthbar.
         /// </summary>
-        private static float GetParalysisThreshold(ParalysisDamageOverTimeStatus paralysis)
+        internal static float GetParalysisThreshold(ParalysisDamageOverTimeStatus paralysis)
         {
             ParalysisDamageEffectDef effectDef = paralysis.DamageEffect?.DamageEffectDef as ParalysisDamageEffectDef;
 

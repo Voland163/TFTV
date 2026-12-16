@@ -52,6 +52,9 @@ namespace TFTV.TFTVTacticalTempo
 
         private static bool _freezing;
 
+        /// <summary>Units already reported as not frozen during this aiming (diagnostic, see <see cref="ReportSkip"/>).</summary>
+        private static readonly HashSet<TacticalActor> ReportedSkips = new HashSet<TacticalActor>();
+
         /// <summary>The unit that was aiming; while its attack plays out the others stay frozen.</summary>
         private static TacticalActor _attacker;
         private static bool _holdingAttack;
@@ -261,8 +264,14 @@ namespace TFTV.TFTVTacticalTempo
             int count = 0;
             foreach (TacticalActor actor in map.GetActors<TacticalActor>(null))
             {
-                if (actor == null || actor == aiming || FrozenActors.ContainsKey(actor) || actor.IsDead || IsMoving(actor) || WaitForReaction(actor))
+                if (actor == null || actor == aiming || FrozenActors.ContainsKey(actor) || actor.IsDead || IsMoving(actor))
                 {
+                    continue;
+                }
+
+                if (WaitForReaction(actor))
+                {
+                    ReportSkip(actor, "playing a hurt reaction");
                     continue;
                 }
 
@@ -270,9 +279,17 @@ namespace TFTV.TFTVTacticalTempo
                 {
                     Animator animator = actor.Animator;
                     // Speed 0 already means the game paused this unit (a status, a cutscene): leave it as it is.
-                    if (animator == null || !animator.isActiveAndEnabled || animator.runtimeAnimatorController == null
-                        || animator.speed == 0f || !IsIdling(actor, animator))
+                    if (animator == null || !animator.isActiveAndEnabled || animator.runtimeAnimatorController == null || animator.speed == 0f)
                     {
+                        ReportSkip(actor, animator == null ? "no animator" : !animator.isActiveAndEnabled ? "animator off"
+                            : animator.runtimeAnimatorController == null ? "no animator controller" : "animator already paused (speed 0)");
+                        continue;
+                    }
+
+                    string notIdling = IdleProblem(actor, animator);
+                    if (notIdling != null)
+                    {
+                        ReportSkip(actor, notIdling);
                         continue;
                     }
 
@@ -297,10 +314,18 @@ namespace TFTV.TFTVTacticalTempo
         /// </summary>
         private static bool IsIdling(TacticalActor actor, Animator animator)
         {
+            return IdleProblem(actor, animator) == null;
+        }
+
+        /// <summary>Why the unit is not settled in an idle, or null if it is.</summary>
+        private static string IdleProblem(TacticalActor actor, Animator animator)
+        {
+            // Hovering Myrmidons idle with their idle ability not running (playtest 2026-12-01: never frozen). A unit
+            // running no other ability counts as idling too, as long as its animation layers loop (checked below).
             IdleAbility idle = actor.IdleAbility;
-            if (idle != null && !idle.IsExecuting)
+            if (idle != null && !idle.IsExecuting && IsActing(actor))
             {
-                return false;
+                return "it is running another ability";
             }
 
             for (int layer = 0; layer < animator.layerCount; layer++)
@@ -310,13 +335,32 @@ namespace TFTV.TFTVTacticalTempo
                     continue;
                 }
 
-                if (animator.IsInTransition(layer) || !animator.GetCurrentAnimatorStateInfo(layer).loop)
+                if (animator.IsInTransition(layer))
                 {
-                    return false;
+                    return "layer " + layer + " (" + animator.GetLayerName(layer) + ") is in a transition";
+                }
+
+                AnimatorStateInfo state = animator.GetCurrentAnimatorStateInfo(layer);
+                if (!state.loop)
+                {
+                    return "layer " + layer + " (" + animator.GetLayerName(layer) + ", weight " + animator.GetLayerWeight(layer).ToString("0.##")
+                        + ") plays a non-looping state " + state.fullPathHash + " at " + state.normalizedTime.ToString("0.##");
                 }
             }
 
-            return true;
+            return null;
+        }
+
+        /// <summary>
+        /// Diagnostic, once per unit per aiming: why an idling-looking unit was not frozen (playtest 2026-12-01: a Scylla
+        /// kept moving while a sniper aimed at it).
+        /// </summary>
+        private static void ReportSkip(TacticalActor actor, string why)
+        {
+            if (ReportedSkips.Add(actor))
+            {
+                Log.Info("idle freeze skipped " + ConcurrentMoves.Name(actor) + ": " + why);
+            }
         }
 
         /// <summary>Every layer back to the first frame of the state it is in (or heading into).</summary>
@@ -349,6 +393,7 @@ namespace TFTV.TFTVTacticalTempo
 
         internal static void Release(string reason)
         {
+            ReportedSkips.Clear();
             _freezing = false;
             _holdingAttack = false;
             _attacker = null;

@@ -54,12 +54,35 @@ namespace TFTV
             return def != null && ((_explosiveWeaponTag != null && def.Tags.Contains(_explosiveWeaponTag)) || TFTVAITargetSelection.BlastRadius(def) > 0f);
         }
 
-        public static void GetBestWeaponForOWRF(TacticalActor tacticalActor)
+        /// <summary>
+        /// Puts the best gun for overwatch and return fire in an AI soldier's hand.
+        ///
+        /// Runs after each ability the soldier finishes outside its own turn (OnAbilityExecuteFinished postfix) and
+        /// for every other side's AI soldiers when a side starts its turn (PlayTurnCrt prefix below). Not during the
+        /// soldier's own turn: there it landed between the parts of an AI action. A move-and-throw moved with the
+        /// grenade in hand, the switch put the machine gun back, the throw took the grenade again, and the turn to the
+        /// target waited 3.7 s for a machine-gun animation that never played (playtest 2026-12-11).
+        ///
+        /// Not while a shield is deployed: the shield is in hand, which is what keeps vanilla return fire from firing.
+        /// Putting the gun back after the AI raised its shield let a Juggernaut return fire with the shield up
+        /// (playtest 2026-12-11). Firing from behind a shield is the player's Shielded Riposte drill.
+        /// </summary>
+        public static void GetBestWeaponForOWRF(TacticalActor tacticalActor, bool turnStart = false)
         {
             try
             {
-                if (!tacticalActor.IsControlledByAI || !tacticalActor.TacticalActorDef.name.Equals("Soldier_ActorDef") || tacticalActor.IsDead || tacticalActor.IsDisabled || tacticalActor.IsEvacuated
+                if (tacticalActor == null || !tacticalActor.IsControlledByAI || !tacticalActor.TacticalActorDef.name.Equals("Soldier_ActorDef") || tacticalActor.IsDead || tacticalActor.IsDisabled || tacticalActor.IsEvacuated
                     || tacticalActor.Equipments == null || tacticalActor.Equipments.GetWeapons() == null)
+                {
+                    return;
+                }
+
+                if (!turnStart && tacticalActor.TacticalFaction != null && tacticalActor.TacticalFaction.IsPlayingTurn)
+                {
+                    return;
+                }
+
+                if (tacticalActor.Status != null && tacticalActor.Status.HasStatus<ShieldDeployedStatus>())
                 {
                     return;
                 }
@@ -101,6 +124,44 @@ namespace TFTV
             catch (Exception e)
             {
                 TFTVLogger.Error(e);
+            }
+        }
+
+        /// <summary>
+        /// When a side starts its turn, the AI soldiers of every other side get their overwatch / return fire gun:
+        /// their own turn is over, and this is when reactions can happen.
+        /// </summary>
+        [HarmonyPatch(typeof(TacticalFaction), nameof(TacticalFaction.PlayTurnCrt))]
+        internal static class TacticalFaction_PlayTurnCrt_OWRFWeapon_Patch
+        {
+            private static void Prefix(TacticalFaction __instance)
+            {
+                try
+                {
+                    List<TacticalFaction> factions = __instance?.TacticalLevel?.Factions;
+
+                    if (factions == null)
+                    {
+                        return;
+                    }
+
+                    foreach (TacticalFaction faction in factions)
+                    {
+                        if (faction == null || faction == __instance || faction.TacticalActors == null)
+                        {
+                            continue;
+                        }
+
+                        foreach (TacticalActor actor in faction.TacticalActors.ToList())
+                        {
+                            GetBestWeaponForOWRF(actor, turnStart: true);
+                        }
+                    }
+                }
+                catch (Exception e)
+                {
+                    TFTVLogger.Error(e);
+                }
             }
         }
 
@@ -207,7 +268,8 @@ namespace TFTV
                             || TFTVAICombatAbilities.MistSeeking.RecordMove(__instance.ActionDef, actor, target)
                             || TFTVAICombatAbilities.Scavenging.RecordMove(__instance.ActionDef, actor, target)
                             || TFTVAICombatAbilities.NestAndAmbush.RecordMove(__instance.ActionDef, actor, target)
-                            || TFTVAICombatAbilities.Rescuees.RecordMove(__instance.ActionDef, actor, target))
+                            || TFTVAICombatAbilities.Rescuees.RecordMove(__instance.ActionDef, actor, target)
+                            || TFTVAICombatAbilities.EmptyGunRetreat.RecordMove(__instance.ActionDef, actor, target))
                         {
                             return;
                         }
@@ -238,6 +300,16 @@ namespace TFTV
 
                         if (actor.CharacterStats.ActionPoints <= weapon.ApToUse)
                         {
+                            // Leaving a burning tile beats staying put for cover: the fire burns the unit again at
+                            // the start of its next turn (playtest 2026-12-13: a legless Forsaken low on AP was held
+                            // in the flames).
+                            if (TFTVFireRework.GetGroundFireDamageAt(actor, actor.Pos) > 0f
+                                && TFTVFireRework.GetGroundFireDamageAt(actor, target.Pos) <= 0f)
+                            {
+                                TFTVLogger.Always($"[FireAI] {actor.DisplayName} low on AP leaves a burning tile for {target.Pos} without cover");
+                                return;
+                            }
+
                             //    TFTVLogger.Always($"{actor.name} has {actor.CharacterStats.ActionPoints} AP is at POS {actor.Pos}, current target POS {target.Pos}");
 
                             if (!Cover(actor, target))
@@ -1443,12 +1515,45 @@ namespace TFTV
                             return false;
                         }
 
+                        _vanillaScored = true;
                         return true;
                     }
                     catch (Exception e)
                     {
                         TFTVLogger.Error(e);
                         throw;
+                    }
+                }
+
+                /// <summary>Set when the prefix leaves the score to vanilla. Per thread: the AI scores on worker threads too.</summary>
+                [ThreadStatic]
+                private static bool _vanillaScored;
+
+                /// <summary>
+                /// Vanilla gives 0 to a spot with every known enemy past MaxDistance (32 m); give it a small score that
+                /// falls with distance instead, so far units still close in (see TFTVAIClosestPath.TryFarScore).
+                /// </summary>
+                public static void Postfix(AIClosestEnemyConsideration __instance, IAIActor actor, IAITarget target, ref float __result)
+                {
+                    if (!_vanillaScored)
+                    {
+                        return;
+                    }
+
+                    _vanillaScored = false;
+
+                    try
+                    {
+                        if (__result <= 0f && actor is TacticalActor tacticalActor && target is TacAITarget tacAITarget
+                            && TFTVAIClosestPath.TryFarScore(__instance.BaseDef as AIClosestEnemyConsiderationDef, tacticalActor, tacAITarget.Pos, out float far))
+                        {
+                            __result = far;
+                        }
+                    }
+                    catch (Exception e)
+                    {
+                        // No popup: this runs on AI worker threads.
+                        TFTVLogger.Always($"[AI far score] {e.GetType().Name}: {e.Message}");
                     }
                 }
             }
@@ -1490,7 +1595,7 @@ namespace TFTV
                                 float num3 = TacticalNavigationComponent.ExtendRangeWithNavAgentRadius(0f, tacticalActor);
                                 float num4 = TacticalNavigationComponent.ExtendRangeWithNavAgentRadius(0f, enemy);
                                 float destinationRadius = num3 + num4 + aIClosestEnemyConsiderationDef.DestinationRadius;
-                                num2 = AIUtil.GetPathLength(tacticalActor, tacAITarget.Pos, enemy.Pos, useAStar: true, destinationRadius);
+                                num2 = TFTVAIClosestPath.WalkLength(tacticalActor, tacAITarget.Pos, enemy.Pos, destinationRadius);
 
                                 float num5 = num2.Clamp(aIClosestEnemyConsiderationDef.MinDistance, aIClosestEnemyConsiderationDef.MaxDistance);
                                 float num6 = 1f - (num5 - aIClosestEnemyConsiderationDef.MinDistance) / (aIClosestEnemyConsiderationDef.MaxDistance - aIClosestEnemyConsiderationDef.MinDistance);
@@ -1920,7 +2025,7 @@ namespace TFTV
                                     float num4 = TacticalNavigationComponent.ExtendRangeWithNavAgentRadius(0f, enemy);
                                     float destinationRadius = num3 + num4 + closestEnemyConsiderationDef.DestinationRadius;
                                                                    
-                                    num2 = AIUtil.GetPathLength(tacticalActor, tacAITarget.Pos, enemy.Pos, useAStar: true, destinationRadius);
+                                    num2 = TFTVAIClosestPath.WalkLength(tacticalActor, tacAITarget.Pos, enemy.Pos, destinationRadius);
                                 }
 
                                 float num5 = num2.Clamp(closestEnemyConsiderationDef.MinDistance, closestEnemyConsiderationDef.MaxDistance);
@@ -2049,6 +2154,11 @@ namespace TFTV
                             return false;
                         }
 
+                        if (IsUnhittablePart(target.TacticalItem))
+                        {
+                            return false;
+                        }
+
 
                         CachedDefs.Ensure();
 
@@ -2081,6 +2191,34 @@ namespace TFTV
                         TFTVLogger.Error(e);
                         throw;
                     }
+                }
+
+                /// <summary>
+                /// Acheron arm weapons (the spray and spit emitters, Acheron*_Arms_WeaponDef) are listed among the
+                /// body parts a gun can aim at, but their aim point is the Acheron's own position lifted 0.6 m: empty
+                /// air under its belly, with no collider. The shot check traces a line to that point, hits nothing,
+                /// and calls it clear, so an Acheron hidden behind a pillar could be targeted and every bullet went
+                /// into the pillar or under the Acheron (playtest 2026-12-05, lair, Deimos at an Achlys). Nothing
+                /// can ever hit these parts with a bullet, so they are not shot targets.
+                /// </summary>
+                private static readonly Dictionary<TacticalItemDef, bool> UnhittablePartDefs = new Dictionary<TacticalItemDef, bool>();
+
+                internal static bool IsUnhittablePart(TacticalItem item)
+                {
+                    TacticalItemDef def = item?.TacticalItemDef;
+                    if (def == null)
+                    {
+                        return false;
+                    }
+
+                    if (!UnhittablePartDefs.TryGetValue(def, out bool unhittable))
+                    {
+                        string name = def.name ?? "";
+                        unhittable = def is WeaponDef && name.StartsWith("Acheron") && name.EndsWith("_Arms_WeaponDef");
+                        UnhittablePartDefs[def] = unhittable;
+                    }
+
+                    return unhittable;
                 }
 
                 private static bool IsDroneOrTurret(TacticalActor targetActor)
@@ -2223,7 +2361,7 @@ namespace TFTV
                                     var defaultSlot = (ItemSlot)testedTarget.Actor.AddonsManager.RootAddon
                                         .FindAddonSlot(targetPerception.TacticalPerceptionDef.DefaultAimSlot);
                                     var defaultItem = defaultSlot.GetAllDirectItems().FirstOrDefault();
-                                    if (defaultItem != null && defaultItem.BodyPartAspect != null)
+                                    if (defaultItem != null && defaultItem.BodyPartAspect != null && !IsUnhittablePart(defaultItem))
                                     {
                                         defaultTargetPart = defaultItem.BodyPartAspect;
                                         testedTarget.TacticalItem = defaultItem;
@@ -2237,9 +2375,9 @@ namespace TFTV
                                 var targetBodyParts = __instance.GetTargetBodyParts(testedTarget.Actor);
                                 foreach (BodyPartAspect part in targetBodyParts)
                                 {
-                                    if (part == defaultTargetPart)
+                                    if (part == defaultTargetPart || IsUnhittablePart(part.OwnerItem))
                                     {
-                                        // We already returned it above
+                                        // Already returned above, or a part no bullet can hit (IsUnhittablePart)
                                         continue;
                                     }
 
@@ -2293,6 +2431,14 @@ namespace TFTV
                             return false;
                         }
 
+                        // Hostile and neutral humans (haven defenders hostile to Phoenix, raiders...) leave fully
+                        // paralysed Pandorans alone too: it can't act, and killing it can spawn an Umbra next to the
+                        // player's squad (tester voda 2026-12-02, hostile defenders blasted a paralysed Arthron).
+                        if (target.HasStatus(paralysedStatusDef) && ParalysedCaptureTargets.IsPandoran(target) && !ParalysedCaptureTargets.IsPandoran(actor))
+                        {
+                            return false;
+                        }
+
                         return true;
 
                     }
@@ -2339,6 +2485,35 @@ namespace TFTV
                         return phoenix != null && (faction == phoenix || faction.GetRelationTo(phoenix) == FactionRelation.Friend);
                     }
 
+                    internal static bool IsPandoran(TacticalActorBase actor)
+                    {
+                        return actor?.TacticalFaction?.Faction?.FactionDef?.MatchesShortName("aln") == true;
+                    }
+
+                    private static bool IsPandoran(TacticalFaction faction)
+                    {
+                        return faction?.Faction?.FactionDef?.MatchesShortName("aln") == true;
+                    }
+
+                    /// <summary>
+                    /// The AI of this faction leaves this enemy alone: it is fully paralysed and either the faction is
+                    /// Phoenix's or a friend of it, or the enemy is a Pandoran and the faction isn't. Same rule as
+                    /// GetEnemies below; TFTV's squad planner uses it for its own target list.
+                    /// </summary>
+                    internal static bool IgnoresParalysed(TacticalFaction faction, TacticalActor target)
+                    {
+                        if (faction == null || target == null || IsPandoran(faction) || !target.HasStatus(ParalysedStatus))
+                        {
+                            return false;
+                        }
+
+                        return SparesParalysedEnemies(faction) || IsPandoran(target);
+                    }
+
+                    /// <summary>
+                    /// Phoenix and its friends ignore every fully paralysed enemy. Every other faction except the
+                    /// Pandorans ignores fully paralysed Pandorans (a paralysed soldier can still be finished off).
+                    /// </summary>
                     [HarmonyPatch(typeof(AIBlackboard), nameof(AIBlackboard.GetEnemies), new Type[] { typeof(ActorType), typeof(bool) })]
                     public static class AIBlackboard_GetEnemies_patch
                     {
@@ -2346,13 +2521,13 @@ namespace TFTV
                         {
                             try
                             {
-                                if (!SparesParalysedEnemies(____faction))
+                                if (____faction == null || IsPandoran(____faction))
                                 {
                                     return;
                                 }
 
-                                ParalysedStatusDef paralysed = ParalysedStatus;
-                                __result = __result.Where(enemy => !(enemy is TacticalActor actor && actor.HasStatus(paralysed)));
+                                TacticalFaction faction = ____faction;
+                                __result = __result.Where(enemy => !(enemy is TacticalActor actor && IgnoresParalysed(faction, actor)));
                             }
                             catch (Exception e)
                             {

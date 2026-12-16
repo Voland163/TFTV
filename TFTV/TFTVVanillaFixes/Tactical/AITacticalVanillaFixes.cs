@@ -87,6 +87,7 @@ namespace TFTV.TFTVVanillaFixes.Tactical
                     // made where it would catch a friendly. Stomp's targeting doesn't target self, so the
                     // loop below would centre it on the enemy: it gets the hits around the user instead.
                     List<TacticalActorBase> stompHits = null;
+                    Vector3? selfBlastCentre = null;
                     if (SelfCentredBlastAI.IsSelfCentredBlast(abilityWithDef))
                     {
                         List<TacticalActorBase> hits = SelfCentredBlastAI.HitsUnlessFriendly(tacActor, tacAITarget.Pos, abilityWithDef);
@@ -95,6 +96,8 @@ namespace TFTV.TFTVVanillaFixes.Tactical
                             __result = 0f;
                             return false;
                         }
+
+                        selfBlastCentre = tacAITarget.Pos + ((ApplyDamageEffectAbility)abilityWithDef).ApplyDamageEffectAbilityDef.EffectPositionOffset;
 
                         if (!abilityWithDef.OriginTargetData.TargetSelf)
                         {
@@ -123,6 +126,14 @@ namespace TFTV.TFTVVanillaFixes.Tactical
 
                         list.RemoveWhere(t => tacActor.RelationTo(t) == FactionRelation.Enemy && !tacActor.TacticalFaction.Vision.IsLocated(t) && !tacActor.TacticalFaction.Vision.IsRevealed(t));
 
+                        // A blast around the user only counts enemies it can reach: walls and cover between them take it.
+                        if (selfBlastCentre.HasValue)
+                        {
+                            Vector3 centre = selfBlastCentre.Value;
+                            list.RemoveWhere(t => tacActor.RelationTo(t) == FactionRelation.Enemy && t is TacticalActor enemy
+                                && !SelfCentredBlastAI.BlastReaches(tacActor, abilityWithDef, centre, enemy));
+                        }
+
                         int num3 = 0;
                         foreach (TacticalActorBase item2 in list)
                         {
@@ -140,7 +151,7 @@ namespace TFTV.TFTVVanillaFixes.Tactical
 
                             if (tacActor.RelationTo(item2) == FactionRelation.Enemy)
                             {
-                                if (item2.Status != null && item2.Status.HasStatus<MindControlStatus>() && item2.Status.GetStatus<MindControlStatus>().OriginalFaction == tacActor.TacticalFaction.TacticalFactionDef)
+                                if (MindControlTacticalVanillaFixes.IsOwnUnitUnderControl(item2, tacActor.TacticalFaction.TacticalFactionDef))
                                 {
                                 }
                                 else
@@ -258,8 +269,7 @@ namespace TFTV.TFTVVanillaFixes.Tactical
                         return null;
                     }
 
-                    if (relation == FactionRelation.Enemy && hitActor.Status != null && hitActor.Status.HasStatus<MindControlStatus>()
-                        && hitActor.Status.GetStatus<MindControlStatus>().OriginalFaction == user.TacticalFaction.TacticalFactionDef)
+                    if (relation == FactionRelation.Enemy && MindControlTacticalVanillaFixes.IsOwnUnitUnderControl(hitActor, user.TacticalFaction.TacticalFactionDef))
                     {
                         return null;
                     }
@@ -268,6 +278,64 @@ namespace TFTV.TFTVVanillaFixes.Tactical
                 }
 
                 return hits;
+            }
+
+            /// <summary>
+            /// Whether a blast set off at <paramref name="centre"/> reaches <paramref name="target"/>. The real blast
+            /// (ExplosionEffect.ApplyToSingleTarget) damages each body part along one line from the centre, lifted off
+            /// the floor (ReachAndBlastTacticalVanillaFixes.LiftedBlastOrigin), to the part's aim point, and whatever
+            /// is first on that line takes it. The target counts when one such line is free of level geometry.
+            ///
+            /// Who is in the blast is otherwise worked out by distance alone (AIUtil.GetAffectedTargetsByDamageAbility).
+            /// A Chiron walked to a spot with three soldiers 7-9 m away, inside its 10 m area stun but behind cover,
+            /// and stunned only props and a crate (playtest 2026-12-05).
+            /// </summary>
+            internal static bool BlastReaches(TacticalActor user, TacticalAbility ability, Vector3 centre, TacticalActor target)
+            {
+                try
+                {
+                    Vector3 origin = ReachAndBlastTacticalVanillaFixes.LiftedBlastOrigin(centre);
+
+                    foreach (Transform aim in target.GetAimPoints())
+                    {
+                        if (aim != null && !ReachAndBlastTacticalVanillaFixes.BlockedByGeometry(origin, aim.position))
+                        {
+                            return true;
+                        }
+                    }
+
+                    LogBlocked(user, ability, centre, target);
+                    return false;
+                }
+                catch (Exception e)
+                {
+                    TFTVLogger.Error(e);
+                    return true;
+                }
+            }
+
+            private static readonly HashSet<string> LoggedBlocked = new HashSet<string>();
+            private static int _blockedTurn = -1;
+            private static int _blockedLogs;
+
+            /// <summary>Once per user and target each turn, at most 20 a turn: the AI scores many spots.</summary>
+            private static void LogBlocked(TacticalActor user, TacticalAbility ability, Vector3 centre, TacticalActor target)
+            {
+                int turn = user.TacticalFaction?.TurnNumber ?? -1;
+
+                if (turn != _blockedTurn)
+                {
+                    _blockedTurn = turn;
+                    _blockedLogs = 0;
+                    LoggedBlocked.Clear();
+                }
+
+                if (_blockedLogs < 20 && LoggedBlocked.Add(user.name + "|" + target.name))
+                {
+                    _blockedLogs++;
+                    TFTVLogger.Always($"[SelfBlast] {user.DisplayName} {ability.AbilityDef?.name} from {centre} would not reach {target.DisplayName} " +
+                        $"({Vector3.Distance(centre, target.Pos):0.0} m, every line to its body parts blocked): not counted");
+                }
             }
         }
 

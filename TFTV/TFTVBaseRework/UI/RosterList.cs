@@ -887,7 +887,7 @@ namespace TFTV.TFTVBaseRework
             SpecializationDef spec = ResolveExistingSpecialization(character);
             if (spec == null)
             {
-                ShowMessage(PersonnelText.Format(PersonnelText.ClassUnknown, character.DisplayName));
+                ShowMessage(ClassNotTrainableMessage(character));
                 return;
             }
 

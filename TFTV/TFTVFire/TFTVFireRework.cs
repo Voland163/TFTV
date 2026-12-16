@@ -431,6 +431,10 @@ namespace TFTV
             float averageArmour = slots.Count == 0 ? 0f : slots.Average(slot => (float)slot.GetArmor().Value);
             float damage = Mathf.Round(Mathf.Max(0f, value - averageArmour) * GetFireMultiplier(actor));
 
+            // Armour often stops it all, and then nothing else in the logs shows the unit walked through fire.
+            TFTVLogger.Always($"[FireAI] {actor.DisplayName} ({(actor.TacticalFaction?.IsControlledByPlayer == true ? "player" : "AI")}) " +
+                $"enters a burning tile at {actor.Pos}: fire {value:0}, armour {averageArmour:0.#} -> {damage:0} damage");
+
             ApplyGroundFireDamage(actor, damage, voxel);
             return true;
         }
@@ -709,40 +713,58 @@ namespace TFTV
                 return Mathf.Max(LethalPositionScore, BurningPositionScore * (1f - damage / Mathf.Max(1f, health)));
             }
 
-            private static IEnumerator<NextUpdate> PenaliseBurningPositions(IEnumerator<NextUpdate> original, IAIActor aiActor, IList<AIScoredTarget> output)
+            /// <summary>
+            /// Every action's scored options, just before its best few are kept (AIFaction.GetTopTargets): each
+            /// is scaled by the fire on the spot the unit would end on, its move destination or, for an action
+            /// taken where it stands, its own tile. Until 2026-12-13 only the spots of the move-range generator
+            /// were scaled, so advances (FarthestPointOnPathToEnemy), peeks and anything done in place ignored
+            /// fire: burning Forsaken stayed in the flames or walked back into them (playtest 2026-12-13).
+            /// </summary>
+            [HarmonyPatch(typeof(AIFaction), nameof(AIFaction.GetTopTargets))]
+            internal static class AIFaction_GetTopTargets_Fire_Patch
             {
-                while (original.MoveNext())
+                private static void Prefix(IList<AIScoredTarget> scoredTargets)
                 {
-                    yield return original.Current;
-                }
-
-                if (!(aiActor is TacticalActor actor) || output == null)
-                {
-                    yield break;
-                }
-
-                try
-                {
-                    foreach (AIScoredTarget scored in output)
+                    try
                     {
-                        if (scored?.Target is TacAITarget target && target.IsPosValid)
+                        if (scoredTargets == null || scoredTargets.Count == 0)
                         {
-                            scored.Score *= GetPositionFactor(actor, target.Pos);
+                            return;
+                        }
+
+                        Dictionary<TacticalActor, float> standing = null;
+
+                        foreach (AIScoredTarget scored in scoredTargets)
+                        {
+                            if (scored == null || scored.Score <= 0f || !(scored.Actor is TacticalActor actor))
+                            {
+                                continue;
+                            }
+
+                            float factor;
+
+                            if (scored.Target is TacAITarget target && target.IsPosValid && (target.Pos - actor.Pos).sqrMagnitude > 0.25f)
+                            {
+                                factor = GetPositionFactor(actor, target.Pos);
+                            }
+                            else
+                            {
+                                standing = standing ?? new Dictionary<TacticalActor, float>();
+
+                                if (!standing.TryGetValue(actor, out factor))
+                                {
+                                    factor = GetPositionFactor(actor, actor.Pos);
+                                    standing[actor] = factor;
+                                }
+                            }
+
+                            scored.Score *= factor;
                         }
                     }
-                }
-                catch (Exception e)
-                {
-                    TFTVLogger.Error(e);
-                }
-            }
-
-            [HarmonyPatch(typeof(AIActorMovementZoneTargetGenerator), nameof(AIActorMovementZoneTargetGenerator.FillTargets))]
-            internal static class AIActorMovementZoneTargetGenerator_FillTargets_Patch
-            {
-                private static void Postfix(IAIActor actor, IList<AIScoredTarget> targets, ref IEnumerator<NextUpdate> __result)
-                {
-                    __result = PenaliseBurningPositions(__result, actor, targets);
+                    catch (Exception e)
+                    {
+                        TFTVLogger.Error(e);
+                    }
                 }
             }
 

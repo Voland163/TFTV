@@ -87,7 +87,11 @@ namespace TFTV
             private const float DefendRadius = 8f;
             private const float CloseInMargin = 1.5f;
 
-            /// <summary>Like Stances' hold: above Overwatch and the watch, below any shot.</summary>
+            /// <summary>
+            /// Above Overwatch, the watch and the shots: the action only runs when there is no shot from where it stands, and
+            /// with an enemy known the spots it picks are those with a shot left this turn (<see cref="NoShotFactor"/>), so
+            /// the move leads to the shot.
+            /// </summary>
             private const float TakePositionWeight = 20f;
             /// <summary>
             /// The whole move. Spots beyond <see cref="NearShare"/> of the AP left only count for a haven defender, and only
@@ -116,6 +120,20 @@ namespace TFTV
 
             /// <summary>Cover toward the enemy a spot needs to be worth moving to without a line of fire: low cover or better.</summary>
             private const float MinCoverToMoveTo = 0.5f;
+
+            /// <summary>
+            /// With an enemy known, a spot from which the defender can't shoot this turn (no line of fire to a known enemy
+            /// in range, or not the AP left for the shot) counts this much. "Post 1.00" only meant a clear lane a few metres
+            /// long: Synedrion defenders moved between such posts every turn, the sniper ended each one with no shot, and
+            /// none of them fired in five turns (tester 2026-12-11).
+            /// </summary>
+            private const float NoShotFactor = 0.7f;
+
+            /// <summary>How many of the nearest known enemies in range a spot's line of fire is checked against.</summary>
+            private const int ShotEnemiesChecked = 3;
+
+            private static readonly Dictionary<KeyValuePair<TacticalActor, Vector3>, KeyValuePair<int, bool>> LineOfFireByFrame =
+                new Dictionary<KeyValuePair<TacticalActor, Vector3>, KeyValuePair<int, bool>>();
 
             /// <summary>Below the fall back (1500), so a spot out of sight wins when there is one.</summary>
             private const float ReturnWeight = 1000f;
@@ -600,13 +618,13 @@ namespace TFTV
                     }
 
                     float farPost = Post(actor, pos);
-                    return farPost >= MinPost ? farPost * MoveAwayFactor * FarPostFactor : 0f;
+                    return farPost >= MinPost ? farPost * MoveAwayFactor * FarPostFactor * ShotFactor(actor, pos, pathLength) : 0f;
                 }
 
                 if (Stances.IsOwnTile(actor, pos))
                 {
                     // Closing in, staying put is the last choice.
-                    return closingIn ? StayFloor : Mathf.Max(StayFloor, Mathf.Max(Post(actor, pos), CoverOnlyShare * DefenderCover(actor, pos)));
+                    return closingIn ? StayFloor : Mathf.Max(StayFloor, Mathf.Max(Post(actor, pos) * ShotFactor(actor, pos, 0f), CoverOnlyShare * DefenderCover(actor, pos)));
                 }
 
                 if (Stances.CrossesOverwatch(actor, pos))
@@ -623,7 +641,7 @@ namespace TFTV
 
                 if (post >= MinPost)
                 {
-                    return post * MoveAwayFactor;
+                    return post * MoveAwayFactor * ShotFactor(actor, pos, pathLength);
                 }
 
                 // A spot with cover but no line of fire: for a haven defender, only to get out of the open. Defenders
@@ -635,6 +653,62 @@ namespace TFTV
 
                 float cover = DefenderCover(actor, pos);
                 return cover >= MinCoverToMoveTo ? CoverOnlyShare * cover * MoveAwayFactor : 0f;
+            }
+
+            /// <summary>1 with no enemy known (nothing to shoot at yet); otherwise 1 for a spot with a shot this turn, <see cref="NoShotFactor"/> for one without.</summary>
+            private static float ShotFactor(TacticalActor actor, Vector3 pos, float pathLength)
+            {
+                if (!Stances.KnownEnemies(actor).Any())
+                {
+                    return 1f;
+                }
+
+                return HasShotFromSpot(actor, pos, pathLength) ? 1f : NoShotFactor;
+            }
+
+            /// <summary>
+            /// After getting to pos, the AP for a shot with the selected gun, and a line of fire (from the spot or a step-out
+            /// of the high cover in front of it) to one of the nearest known enemies within its guns' effective range. The
+            /// line of fire is cached per frame and spot.
+            /// </summary>
+            private static bool HasShotFromSpot(TacticalActor actor, Vector3 pos, float pathLength)
+            {
+                Weapon weapon = actor.Equipments?.SelectedWeapon;
+
+                if (weapon == null || !PeekAndFallBackAI.IsGun(weapon))
+                {
+                    return false;
+                }
+
+                float apLeft = (float)actor.CharacterStats.ActionPoints - (Stances.IsOwnTile(actor, pos) ? 0f : pathLength);
+
+                if (apLeft + 0.01f < actor.Equipments.GetAPToUseEquipment(weapon))
+                {
+                    return false;
+                }
+
+                KeyValuePair<TacticalActor, Vector3> key = new KeyValuePair<TacticalActor, Vector3>(actor, pos);
+                int frame = Time.frameCount;
+
+                if (!LineOfFireByFrame.TryGetValue(key, out KeyValuePair<int, bool> cached) || cached.Key != frame)
+                {
+                    if (LineOfFireByFrame.Count > 512)
+                    {
+                        LineOfFireByFrame.Clear();
+                    }
+
+                    float range = EffectiveRange(actor);
+                    bool line = Stances.KnownEnemies(actor)
+                        .Where(e => Stances.FlatDistance(pos, e.Pos) <= range)
+                        .OrderBy(e => (e.Pos - pos).sqrMagnitude)
+                        .Take(ShotEnemiesChecked)
+                        .Any(e => Stances.HasLineOfFire(actor, pos, e.Pos));
+
+                    cached = new KeyValuePair<int, bool>(frame, line);
+                    LineOfFireByFrame[key] = cached;
+                }
+
+                return cached.Value;
             }
 
             private static bool IsStartSpot(TacticalActor actor, Vector3 pos)
@@ -866,10 +940,21 @@ namespace TFTV
                 return Post(actor, actor.Pos) < MinPost && DefenderCover(actor, actor.Pos) < DefenderCover(actor, Anchor(actor)) - 0.01f;
             }
 
-            /// <summary>The watch from cover (Stances): a rescuee with no shot sets it once it has taken its position.</summary>
+            /// <summary>
+            /// The watch from cover (Stances): a rescuee with no shot sets it once it has taken its position. A shot it can
+            /// afford from here always comes first: a Synedrion Assault with 8.6 AP and an 8 AP shot at a Forsaken 26 m
+            /// away picked the watch (5.07) over the peek shot (5.28) by the random pick, nobody walked into it, and the
+            /// haven's defenders never fired in five turns (tester 2026-12-11).
+            /// </summary>
             internal static bool ShouldWatch(TacticalActor actor)
             {
-                return IsDefending(actor) && !CanTakePosition(actor) && !Stances.ShouldShootFirst(actor);
+                if (!IsDefending(actor) || CanTakePosition(actor) || Stances.ShouldShootFirst(actor))
+                {
+                    return false;
+                }
+
+                Weapon weapon = actor.Equipments?.SelectedWeapon;
+                return weapon == null || !Stances.HasShotFromHere(actor, weapon);
             }
 
             internal static bool RecordMove(AIActionDef actionDef, TacticalActor actor, TacAITarget target)
@@ -889,8 +974,10 @@ namespace TFTV
                 }
 
                 TookPositionThisTurn.Add(actor);
+                bool enemyKnown = Stances.KnownEnemies(actor).Any();
                 TFTVLogger.Always($"TFTV AI defender: {actor.DisplayName} takes position, moving {Vector3.Distance(actor.Pos, target.Pos):0.0}m to {target.Pos}, " +
-                    $"post {Post(actor, target.Pos):0.00} ({(Stances.KnownEnemies(actor).Any() ? "toward the nearest enemy" : "no known enemy: cover toward their deploy zones")}), cover {DefenderCover(actor, target.Pos):0.00}");
+                    $"post {Post(actor, target.Pos):0.00} ({(enemyKnown ? "toward the nearest enemy" : "no known enemy: cover toward their deploy zones")}), cover {DefenderCover(actor, target.Pos):0.00}" +
+                    (enemyKnown ? $", shot from there this turn {HasShotFromSpot(actor, target.Pos, target.PathLength)}" : ""));
 
                 return true;
             }
@@ -919,6 +1006,7 @@ namespace TFTV
                 ReturnedThisTurn.Clear();
                 ClosingInByFrame.Clear();
                 ClosingInLogged.Clear();
+                LineOfFireByFrame.Clear();
             }
 
             #endregion

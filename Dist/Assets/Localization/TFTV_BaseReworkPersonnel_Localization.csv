@@ -59,6 +59,7 @@ KEY_TFTV_PERSONNEL_SELECT_CLASS,Text,,Select class,,,,,,,,
 KEY_TFTV_PERSONNEL_SELECT_LEVEL,Text,,Select training level,,,,,,,,
 KEY_TFTV_PERSONNEL_NO_FACILITY_SLOT,Text,,No training facility slot available,,,,,,,,
 KEY_TFTV_PERSONNEL_CLASS_UNKNOWN,Text,,Could not determine class for {0}.,,,,,,,,
+KEY_TFTV_PERSONNEL_CLASS_NOT_RESEARCHED,Text,,"{0} is a {1}, a class Phoenix has not researched yet. {0} can train once it is.",,,,,,,,
 KEY_TFTV_PERSONNEL_EARLY_DEPLOY,Text,,"Training incomplete for {0}.
 Current level: {1}
 SP refund: {2}",,,,,,,,

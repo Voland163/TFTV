@@ -30,8 +30,8 @@ namespace TFTV.TFTVVoidOmensExpansion
 {
     /// <summary>
     /// The Void Omens that play out on the tactical map: Pandoran perception by day and night (VO20), healing in Mist
-    /// (VO21), worms exploding on death (VO28), mind control that sticks (VO32), injured and delirious operatives gaining
-    /// perks (VO36) and Pandoran stealth from Willpower (VO37).
+    /// (VO21), worms exploding on death (VO28), mind control that sticks (VO32) and Pandoran stealth from Willpower (VO37).
+    /// VO36 (Delirium perks for badly injured operatives) is rolled after the mission, in GeoscapeOmens.
     /// </summary>
     internal static class TacticalOmens
     {
@@ -57,8 +57,6 @@ namespace TFTV.TFTVVoidOmensExpansion
         /// <summary>The pincer clone an Arthron regrows in the Mist.</summary>
         private static WeaponDef WeakClawDef { get; set; }
         private const int VO32TurnsToSwitchSides = 2;
-        private const float VO36HealthShare = 0.5f;
-        private const float VO36DeliriumShareOfWillpower = 0.5f;
         private const float VO37StealthPerWillPoint = 0.02f;
         private const float VO37MaxStealthBonus = 0.5f;
         private const int VO37WillPointsLostPerTurn = 2;
@@ -650,56 +648,5 @@ namespace TFTV.TFTVVoidOmensExpansion
             }
         }
 
-        /// <summary>VO36: any operative with Delirium makes the perks possible.</summary>
-        internal static bool DeliriumPerkGate(GeoLevelController controller)
-        {
-            return controller.PhoenixFaction.Soldiers.Any(s => (float)s.CharacterStats.Corruption > 0f);
-        }
-
-        /// <summary>VO36: one perk per operative, for the rest of the mission.</summary>
-        internal static void OnActorHurt(TacticalActor actor, DamageResult damageResult)
-        {
-            try
-            {
-                if (!TFTVVoidOmens.VoidOmensCheck[36] || !actor.IsAlive || damageResult.HealthDamage < 1
-                    || actor.TacticalFaction?.Faction?.BaseDef != Shared.PhoenixFactionDef || actor.CharacterStats == null)
-                {
-                    return;
-                }
-
-                float delirium = actor.CharacterStats.Corruption;
-                StatusStat health = actor.CharacterStats.Health;
-
-                if (delirium <= 0f || (float)health > (float)health.Max * VO36HealthShare
-                    || delirium < (float)actor.CharacterStats.WillPoints.Max * VO36DeliriumShareOfWillpower)
-                {
-                    return;
-                }
-
-                VoidOmenStatus status = actor.Status.GetStatus<VoidOmenStatus>() ?? actor.Status.ApplyStatus(StatusDef) as VoidOmenStatus;
-
-                if (status == null || status.InjuryPerkGranted)
-                {
-                    return;
-                }
-
-                status.InjuryPerkGranted = true;
-
-                TacticalAbilityDef perk = TFTVDelirium.RollDeliriumPerk(actor.GetAbilities<TacticalAbility>().Select(a => a.TacticalAbilityDef));
-
-                if (perk == null)
-                {
-                    return;
-                }
-
-                actor.AddAbility(perk, actor);
-                TFTVDeliriumPerks.ApplyPerkGainedInMission(actor, perk);
-                TFTVLogger.Always($"VO36: {actor.DisplayName} gains {perk.name} for the rest of the mission");
-            }
-            catch (Exception e)
-            {
-                TFTVLogger.Error(e);
-            }
-        }
     }
 }

@@ -32,6 +32,34 @@ namespace PRMBetterClasses
 
         private static Dictionary<TacticalActor, int> returnFireCounter = new Dictionary<TacticalActor, int>();
 
+        private static readonly HashSet<TacticalActor> returnFireErrorsLogged = new HashSet<TacticalActor>();
+
+        /// <summary>
+        /// Whether this return fire can answer the shooter; false if the check throws. A Triton holding an Arthron arm gun
+        /// (no muzzle to fire from) threw here: the shooting screen errored every time it opened, and after a soldier's
+        /// shot the return-fire routine broke the shot's coroutine chain and the game waited forever (playtest 2026-11-30).
+        /// Such a unit now just doesn't return fire.
+        /// </summary>
+        private static bool IsValidTargetSafely(ReturnFireAbility ability, TacticalActor shooter)
+        {
+            try
+            {
+                return ability.IsValidTarget(shooter);
+            }
+            catch (System.Exception e)
+            {
+                TacticalActor actor = ability?.TacticalActor;
+
+                if (actor != null && returnFireErrorsLogged.Add(actor))
+                {
+                    TFTVLogger.Always($"[ReturnFire] {actor.DisplayName} can't return fire with {ability.Weapon?.TacticalItemDef?.name ?? "its weapon"} " +
+                        $"({e.GetType().Name}); left out of return fire");
+                }
+
+                return false;
+            }
+        }
+
         // ******************************************************************************************************************
         // ******************************************************************************************************************
         // Patched methods
@@ -92,7 +120,7 @@ namespace PRMBetterClasses
                         // Check if shooter is a valid target for each actor/ability
                         .Where((actorAbilities) =>
                             actorAbilities.ability.IsEnabled(IgnoredAbilityDisabledStatesFilter.IgnoreNoValidTargetsFilter)
-                                && actorAbilities.ability.IsValidTarget(shooter)
+                                && IsValidTargetSafely(actorAbilities.ability, shooter)
                                // && !HasDisablingStatus(actorAbilities.actor, actorAbilities.ability)
                         )
                         // Group by actor and keep only first valid ability

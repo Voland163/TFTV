@@ -184,9 +184,24 @@ namespace TFTV
                 return guns.Count > 0 && !guns.Any(w => CanAttackWith(actor, w));
             }
 
-            /// <summary>A loaded weapon its hands can hold, or a magazine for a gun it holds and can use.</summary>
+            /// <summary>
+            /// A loaded weapon its hands can hold, or a magazine for a gun it holds and can use. Never a body part: an
+            /// Arthron's arm gun or grenade launcher left on the ground can't be attached to a Triton or a human. A Triton
+            /// with a dry laser rifle picked up both and dropped its rifle for the arm gun; its shots then had no muzzle,
+            /// and working out return fire against it threw and froze the game after a soldier's shot (playtest 2026-11-30).
+            /// An arm gun without a body-part aspect (Crabman_RightHand_Gun_WeaponDef) still got through that test: a Triton
+            /// took it, and every shot check for it threw, with the mod's error popup each time and a 45 s stalled move
+            /// (tester log 2026-12-10). Only what a soldier could take from the ground counts: the player's inventory screen
+            /// lists only IsPickable items, and nothing mounted to a body.
+            /// </summary>
             private static bool IsUseful(TacticalActor actor, TacticalItem item)
             {
+                TacticalItemDef def = item.TacticalItemDef;
+                if (def == null || !def.IsPickable || def.IsMountedToBody || item.IsBodyPart || def.BodyPartAspectDef != null)
+                {
+                    return false;
+                }
+
                 if (item is Weapon weapon)
                 {
                     return item.TacticalItemDef != null && item.TacticalItemDef.HandsToUse <= actor.GetUsableHands() && HasLoadedCharges(weapon);

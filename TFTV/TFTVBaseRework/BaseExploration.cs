@@ -288,6 +288,73 @@ namespace TFTV.TFTVBaseRework
         }
     }
 
+    /// <summary>
+    /// The ambush briefing (GeoAmbushBrief, see GeoscapeView_BaseInfestationCheck_DisableVanilla_Patch) shown for an
+    /// abandoned base's infestation mission. Vanilla AmbushDataBind.ModalShowHandler casts the modal's data to
+    /// GeoAmbushMission and threw InvalidCastException on it every time, before filling in the mission details and
+    /// playing the sound (tester logs since 2026-11-28). For any other mission this does what vanilla does, without
+    /// the cast.
+    /// </summary>
+    [HarmonyPatch(typeof(AmbushDataBind), "ModalShowHandler")]
+    internal static class AmbushDataBind_ModalShowHandler_NotAnAmbush_Patch
+    {
+        private static void HookHide(AmbushDataBind bind, UIModal modal)
+        {
+            System.Reflection.EventInfo hide = typeof(UIModal).GetEvent("OnModalHide");
+            Delegate handler = Delegate.CreateDelegate(hide.EventHandlerType, bind, "ModalHideHandler");
+            hide.AddEventHandler(modal, handler);
+        }
+
+        private static bool Prefix(AmbushDataBind __instance, UIModal modal, ref bool ____shown, ref UIModal ____modal)
+        {
+            try
+            {
+                if (modal == null || modal.Data is GeoAmbushMission || !(modal.Data is GeoMission mission))
+                {
+                    return true;
+                }
+
+                if (____shown)
+                {
+                    return false;
+                }
+
+                ____shown = true;
+
+                if (____modal == null)
+                {
+                    ____modal = modal;
+                    HookHide(__instance, modal);
+                }
+
+                if (__instance.BackgroundImages != null && __instance.BackgroundImages.Length > 0 && __instance.Background != null)
+                {
+                    UnityEngine.Sprite sprite = __instance.BackgroundImages[UnityEngine.Random.Range(0, __instance.BackgroundImages.Length)];
+
+                    if (sprite != null)
+                    {
+                        __instance.Background.sprite = sprite;
+                    }
+                }
+
+                __instance.CommonMissionData?.SetData(__instance.CommonResources, mission);
+
+                if (__instance.ShowSound != null && __instance.ShowSound.IsValid())
+                {
+                    __instance.ShowSound.Post(__instance.gameObject);
+                }
+
+                TFTVLogger.Always($"[AmbushBrief] ambush briefing shown for {mission.GetType().Name} {mission.MissionDef?.name}");
+                return false;
+            }
+            catch (Exception e)
+            {
+                TFTVLogger.Error(e);
+                return false;
+            }
+        }
+    }
+
     [HarmonyPatch(typeof(MissionModalDataBind), nameof(MissionModalDataBind.ModalShowHandler))]
     internal static class MissionModalDataBind_ModalShowHandler_Patch
     {

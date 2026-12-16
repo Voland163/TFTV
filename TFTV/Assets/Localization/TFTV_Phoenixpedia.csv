@@ -390,11 +390,11 @@ Hostil: (postura -25 - -49) Sin efectos especiales.
 Agresivo: (postura -50 - -74) Sin efectos especiales.
 En guerra: (postura -75) La facción intentará atacar tus bases. Las relaciones no pueden mejorar llegado este punto.",
 KEY_PHOENIXPEDIA_GUIDE_FACTIONS_NAME,Text,,Factions and Diplomacy,高级：派系和外交,Avancé : factions et diplomatie,Fraktionen und Diplomatie,Avanzato: Fazioni e diplomazia,Zaawansowane: frakcje i dyplomacja,Дополнительно: фракции и дипломатия,Avanzado: Facciones y diplomacia,Fortgeschritten: Fraktionen und Diplomatie
-KEY_PHOENIXPEDIA_GUIDE_FIRE_DESC,Text,,"A weapon with Fire Damage adds 40 fire intensity to the target. At the start of the victim's turn, fire damage is applied to each body part, minus the armor value. The fire value then reduces by 10. The duration of the effect depends on the intensity (e.g., 40 fire corresponds to a duration of 4 turns).
+KEY_PHOENIXPEDIA_GUIDE_FIRE_DESC,Text,,"Incendiary weapons set every body part of the character they hit on fire, with a fire value equal to the weapon's Fire Damage, and burn it once straight away. Further hits do not stack: each part keeps the higher value, but every hit burns again.
 
-Fire damage cannot exceed 40, even with multiple strikes.
+At the start of each of the character's turns, the fire value of every burning part drops by 10 (20 with fire resistance), and each part still above 0 takes that value minus its armor as damage. For example, 40 fire burns for 40 on the hit, then 30, 20 and 10 over the next three turns. Hit Points take the average of the burning parts' damage, not the sum. Fire resistance also cuts the damage. A healing item puts out every part at once.
 
-A character standing on a burning tile suffers the tile's fire damage (between 10 and 40).","具有火焰伤害的武器将为目标增加 40 点火焰伤害值。受到火焰影响的角色在回合开始时，减去护甲值后的火焰伤害数值将对每个身体部位产生影响。随后，火焰伤害值将会减少 10 点。
+Fire on the ground is separate: it never sets body parts on fire and only takes Hit Points. Entering a burning tile costs its fire value minus the average armor of the character's body parts. Starting a turn on a burning tile costs its full fire value (10 to 40), as armor does not help against it.","具有火焰伤害的武器将为目标增加 40 点火焰伤害值。受到火焰影响的角色在回合开始时，减去护甲值后的火焰伤害数值将对每个身体部位产生影响。随后，火焰伤害值将会减少 10 点。
 
 火焰伤害值不会超过 40 点，即使多次攻击也不行。
 

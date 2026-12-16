@@ -2127,6 +2127,9 @@ namespace TFTV.TFTVUI.Tactical
         {
             try
             {
+                // "Kill the Scylla" or, for an unidentified Scylla (Harsh Attrition), "Kill the Pandoran monstrosity".
+                TFTVHarshAttrition.PandoranVariance.RefreshKillScyllaObjectiveText();
+
                 if (_secondaryObjectives == null)
                 {
                     CreateSecondaryObjectivesWidget(__instance);
@@ -2253,6 +2256,15 @@ namespace TFTV.TFTVUI.Tactical
         {
             try
             {
+                // While the deployment phase holds the other sides back, no enemy is on the map yet, and the
+                // Revenant is only made at turn 0, after DEPLOY. Removing "never relevant" kill objectives now
+                // would drop every one of them (kill the Revenant, kill the Scylla) for the whole mission.
+                // The release resets the view, which runs this again with everyone on the map.
+                if (TFTVPlayerDeploymentPhase.IsPending(Context.LevelController))
+                {
+                    return;
+                }
+
                 ObjectivesManager objectives = Context.LevelController.CurrentFaction.Objectives;
 
                 List<FactionObjective> objectivesToRemove = new List<FactionObjective>();

@@ -35,6 +35,9 @@ namespace TFTV
         private const float OffNavTolerance = 0.25f;
         private const float OffNavSearchRadius = 4f;
 
+        /// <summary>A vanilla landing this close to where the unit stands is its own spot.</summary>
+        private const float OwnSpotTolerance = 0.3f;
+
         private static readonly PhysicsCast _lineCast = new PhysicsCast
         {
             LayerMask = UnityLayers.FloorWallsAll,
@@ -178,9 +181,34 @@ namespace TFTV
                     Vector3 from = actor.Pos;
                     float perMetre = __instance.FallDamagePerUnitHeight;
 
-                    if (positionIsFree)
+                    // Vanilla's landing test checks only that the unit can stand at the floor point, not the floor-support
+                    // test that started the fall. Its own column comes first, so a floor point left at its own spot is
+                    // taken: an Arthron whose balcony was blown up by a grenade "fell" 0 m and hung in the gap, sunk
+                    // into the wall below, until it was shot (tester 2026-12-11). Such a landing counts as none.
+                    bool ownSpotUnsupported = positionIsFree
+                        && (fallPosition - from).sqrMagnitude < OwnSpotTolerance * OwnSpotTolerance
+                        && actor.TacticalPerception != null
+                        && !actor.TacticalPerception.HasFloorSupportAt(fallPosition);
+
+                    if (positionIsFree && !ownSpotUnsupported)
                     {
                         TFTVLogger.Always($"[FallRescue] {actor.DisplayName} falls from {from} to {fallPosition}: valid landing (vanilla), drop {from.y - fallPosition.y:0.0} m, about {Mathf.Max(0f, (from.y - fallPosition.y) * perMetre):0} HP");
+                        return;
+                    }
+
+                    if (ownSpotUnsupported)
+                    {
+                        if (TryFindStandableSpot(actor, from, SearchRadius, occupiedPositions, out Vector3 supported, out bool supportedClear))
+                        {
+                            fallPosition = supported;
+                            TFTVLogger.Always($"[FallRescue] {actor.DisplayName} falls from {from}: vanilla landed it on its own spot, which has no floor support; " +
+                                $"{(supportedClear ? "clear-line" : "blocked-line")} spot {supported} instead, drop {from.y - supported.y:0.0} m, about {Mathf.Max(0f, (from.y - supported.y) * perMetre):0} HP");
+                        }
+                        else
+                        {
+                            TFTVLogger.Always($"[FallRescue] {actor.DisplayName} falls from {from}: vanilla landed it on its own spot, which has no floor support, and no supported spot within {SearchRadius} m; stays");
+                        }
+
                         return;
                     }
 
