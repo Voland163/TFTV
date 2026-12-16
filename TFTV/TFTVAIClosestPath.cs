@@ -464,6 +464,7 @@ namespace TFTV
                         _paths++;
                         BudgetFor(tacticalActor).WalkSeconds += (float)(System.Diagnostics.Stopwatch.GetTimestamp() - started) / System.Diagnostics.Stopwatch.Frequency;
                         RecordWalk(tacticalActor, enemy, entry.Key + radius, radius, length);
+                        length = Unphantom(length, entry.Key);
                     }
                     catch (InvalidOperationException e)
                     {
@@ -572,11 +573,12 @@ namespace TFTV
             bool measured = budget.Detours.TryGetValue(enemy, out KeyValuePair<float, int> d) && d.Value > 0;
             budget.NoPaths.TryGetValue(enemy, out int noPaths);
 
-            // Mostly no way through to this enemy: estimating from the straight line would make every spot nearer it in
-            // a straight line look reachable (the Arthron that stepped between the same tiles all turn).
+            // Mostly no way through to this enemy: no measured detour to go by, so the same value a measured walk with no
+            // path gets (vanilla's 8 m where that could be real, else the straight line times the default detour), and
+            // estimated spots score like measured ones.
             if (noPaths > (measured ? d.Value : 0))
             {
-                length = NoPathLength;
+                length = Unphantom(NoPathLength, straight - radius);
             }
             else
             {
@@ -611,6 +613,40 @@ namespace TFTV
             budget.Detours[enemy] = new KeyValuePair<float, int>(d.Key + detour, d.Value + 1);
         }
 
+        private static int _phantomWalks;
+
+        /// <summary>
+        /// AIUtil.GetPathLength for checks that score every spot by its walk to a target, without vanilla's phantom
+        /// 8 m. Vanilla caps an AI path at about the straight line to the farthest actor the unit knows of (at least
+        /// its move range) and returns 8 m for any path that doesn't complete, so from a spot further away the walk runs
+        /// over the cap and the spot reads as 8 m from the target: better than a nearer spot that measures its real
+        /// 17 m. An Umbra walked away from the only soldier it could attack and back again, then ended its turn with
+        /// 21 AP (tester log 2026-12-16, Synedrion haven defence). Where the straight line alone is longer than 8 m,
+        /// the 8 m can't be a real walk, and the straight line times the usual detour stands in for it.
+        /// </summary>
+        internal static float WalkLength(TacticalActor actor, Vector3 from, Vector3 to, float radius)
+        {
+            return Unphantom(AIUtil.GetPathLength(actor, from, to, true, radius), Vector3.Distance(from, to) - radius);
+        }
+
+        /// <summary>
+        /// A walk vanilla gave as 8 m with <paramref name="straight"/> (the straight line less the reach radius) too long
+        /// for that: the straight line times the usual detour instead. Also used for Dash and the walking advances (BestWalk)
+        /// and for walks estimated over the cap: a Triton Umbra and the walking checks alike preferred far spots whose walks
+        /// overflowed the cap. A target there is no way through to at all also gets the straight-line estimate, so spots
+        /// nearer it in a straight line score better; the 1 m gain rule for second moves keeps that from becoming a shuffle.
+        /// </summary>
+        private static float Unphantom(float length, float straight)
+        {
+            if (length != NoPathLength || straight <= NoPathLength + Slack)
+            {
+                return length;
+            }
+
+            _phantomWalks++;
+            return straight * DefaultDetour;
+        }
+
         /// <summary>Logs what the last turn saved and starts counting afresh. Called at the start of every faction's turn.</summary>
         internal static void ClearTurn()
         {
@@ -628,6 +664,12 @@ namespace TFTV
                 {
                     TFTVLogger.Always($"TFTV AI closest path: {entry.Key.DisplayName} hit the cap ({entry.Value.Walks} walks, {entry.Value.WalkSeconds:0.00} s of walking) in one decision; {entry.Value.Estimates} estimated from measured detours");
                 }
+            }
+
+            if (_phantomWalks > 0)
+            {
+                TFTVLogger.Always($"TFTV AI closest path: {_phantomWalks} walks over the AI's path cap (or with no way through) estimated from straight lines instead of vanilla's 8 m");
+                _phantomWalks = 0;
             }
 
             Budgets.Clear();

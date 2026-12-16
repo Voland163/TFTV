@@ -128,6 +128,14 @@ namespace TFTV.TFTVVanillaFixes.Tactical
         private static readonly HashSet<string> PulledLogged = new HashSet<string>();
 
         /// <summary>
+        /// Pull-backs logged per mission. Blathergut's nest (2026-12-14) logged 379, 300 of them from one Arthron Bane
+        /// Champion while the AI weighed shots; the fix works, so the first few per mission are enough.
+        /// </summary>
+        private const int MaxPulledLogsPerMission = 40;
+        private static int _pulledLogs;
+        private static object _pulledLevel;
+
+        /// <summary>
         /// The muzzle pulled back out of an adjacent unit. At 1 m a mind-controlled Forsaken's hand cannon had its
         /// muzzle 0.96 m in front of it, 0.09 m from the target's centre, inside its torso (playtest 2026-12-12). Free
         /// aim's camera looks along muzzle -> target, so it started out facing away; the damage prediction started
@@ -277,15 +285,22 @@ namespace TFTV.TFTVVanillaFixes.Tactical
                     Vector3 before = __result;
                     __result = centreLine + direction * keep;
 
-                    if (PulledLogged.Count > 200)
+                    if (!ReferenceEquals(_pulledLevel, shooter.TacticalLevel))
                     {
+                        _pulledLevel = shooter.TacticalLevel;
+                        _pulledLogs = 0;
                         PulledLogged.Clear();
                     }
 
-                    if (PulledLogged.Add($"{shooter.name}>{reached.name}@{Mathf.RoundToInt(position.x)},{Mathf.RoundToInt(position.z)} h{Mathf.RoundToInt(before.y * 10f)}{(aimed == null ? " position" : "")}"))
+                    if (_pulledLogs < MaxPulledLogsPerMission && PulledLogged.Add($"{shooter.name}>{reached.name}@{Mathf.RoundToInt(position.x)},{Mathf.RoundToInt(position.z)} h{Mathf.RoundToInt(before.y * 10f)}{(aimed == null ? " position" : "")}"))
                     {
                         TFTVLogger.Always($"[PointBlank] {NameOf(shooter)}'s muzzle reached into {NameOf(reached)} ({part} {first:0.00} m from its centre line, muzzle at {length:0.00} m, {(aimed == null ? "position target: free aim camera or prediction" : "aimed at " + NameOf(aimed))}): " +
                             $"shot origin pulled back {length - keep:0.00} m, {before} -> {__result}");
+
+                        if (++_pulledLogs == MaxPulledLogsPerMission)
+                        {
+                            TFTVLogger.Always($"[PointBlank] {MaxPulledLogsPerMission} pull-backs logged; the rest of this mission's are not");
+                        }
                     }
                 }
                 catch (Exception e)

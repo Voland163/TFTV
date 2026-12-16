@@ -9,37 +9,33 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
 using System.Reflection;
+using System.Text.RegularExpressions;
 using UnityEngine;
 
 namespace TFTV.TFTVVanillaFixes.Tactical
 {
     /// <summary>
     /// Vanilla: units are hit-tested with simple capsules and boxes along their skeleton, not with the body the player
-    /// sees. Where a mesh is bulkier than its capsules, shots through the visible body miss. Found with the Anu heavy
-    /// berserker (worn by Forsaken): its Regenerator torso is about 0.7 x 0.6 x 0.7 m around a chest capsule of radius
-    /// 0.15, so free aim at its hump showed no prediction and the shot hit the scenery behind (playtest 2026-12-12).
-    /// Widening the capsules made the hit box far bigger than the body; the user wants the hit box to be exactly what
-    /// is drawn.
+    /// sees, and across the 31 unit types checked by hand (2026-12-15/16) about three in four body parts were off: too
+    /// small (shots through the drawn body miss), too big (shots at empty space hit) or both.
     ///
-    /// Only body parts whose drawn meshes stick out of the unit's vanilla hit colliders get one (judged once per body
-    /// part def, the first time a shot can reach a unit wearing it: more than 20% of a sample of its drawn surface lies
-    /// over 6 cm outside every vanilla hit collider). Such a part gets mesh colliders of the exact shape of its drawn
-    /// meshes: each skinned mesh
-    /// under the part's visual root is baked from its current pose; each rigid mesh uses its own mesh. Every collider
-    /// sits under one of that part's own vanilla hit colliders (named EXT_TargetCollider, layer Characters), so a hit
-    /// on it counts on that body part, and it moves with that bone between bakes. The vanilla colliders stay (they
-    /// mostly lie inside the mesh). Weapons and other held items keep their vanilla colliders.
+    /// So while the idle freeze is on (Tactical Tempo, FreezeIdleWhileAiming: the player cares about what is drawn, and
+    /// frozen targets keep baking cheap) every body part and held item of every unit gets mesh colliders of the exact
+    /// shape of its drawn meshes, and its vanilla hit colliders are shrunk to nothing while those are on. With the
+    /// freeze off, nothing changes: pure vanilla (user, 2026-12-16). The setting is read once per mission, when its
+    /// first unit enters play. Capes, coats and the like (<see cref="IsCosmetic"/>) get no mesh collider.
     ///
-    /// Baking costs about 0.7 ms per mesh (4-6 ms for a heavy berserker's 7), so it is done only where a shot can
-    /// go and only when the pose changed (any bone turned more than 0.5 degrees or moved 5 mm): for units near the
-    /// free-aim reticle ray (at most every 0.15 s), near the line of a damage prediction (0.25 s), and near the line of
-    /// each bullet right before it is fired (0.05 s). The shooter is never baked for its own shot. A part whose
-    /// colliders, meshes or unit are off (dead, hidden, disabled) has its mesh colliders off; a unit's go when it dies.
-    /// Verdicts are kept in a record between sessions (TFTV_MeshHitboxRecord.tsv next to Player.log), so each def is
-    /// checked once ever; the aim is a closed list of bad defs (<see cref="KnownBad"/>), after which nothing is checked.
-    /// TFTV.log: [MeshHitbox].
+    /// Each skinned mesh is baked from its current pose, each rigid mesh uses its own mesh. Every collider sits under
+    /// one of that part's own vanilla hit colliders (named EXT_TargetCollider, layer Characters), so a hit on it counts
+    /// on that body part. Baking costs about 0.7 ms per mesh, so it is done only where a shot can go and only when the
+    /// pose changed (any bone turned more than 0.5 degrees or moved 5 mm): for units near the free-aim reticle ray (at
+    /// most every 0.15 s), near the line of a damage prediction (0.25 s), and near the line of each bullet right before
+    /// it is fired (0.05 s). The shooter is never baked for its own shot. A unit's boxes go when it dies.
+    ///
+    /// TFTV.log: [MeshHitbox], [MeshHitbox cost] (per turn and per mission). Ctrl+Shift+F10 marks what is under the
+    /// reticle (MeshHitboxMarks.cs), Ctrl+Shift+F11 draws the boxes in magenta.
     /// </summary>
-    internal static class MeshHitboxesTacticalVanillaFixes
+    internal static partial class MeshHitboxesTacticalVanillaFixes
     {
         private const string HitColliderName = "EXT_TargetCollider";
         private const float RotationTolerance = 0.5f;
@@ -60,21 +56,26 @@ namespace TFTV.TFTVVanillaFixes.Tactical
             public List<Collider> Hosts;
             public MeshCollider Collider;
             public Mesh Mesh;
+
+            /// <summary>All sub-meshes' triangles in one list, for skinned meshes with more than one (see Bake).</summary>
+            public int[] Merged;
             public Quaternion[] LastRotations;
             public Vector3[] LastPositions;
-        }
+            public bool Replace;
 
-        private sealed class Candidate
-        {
-            public TacticalItem Item;
-            public List<Renderer> Renderers;
+            /// <summary>For replaced parts: every vanilla hit collider of the part, hosts and the rest (see VanillaOf).</summary>
+            public List<Collider> Vanilla;
+
+            /// <summary>Set while the shape is written in a stretched host's own space (see FitSkinned).</summary>
+            public bool Skewed;
+            public Vector3[] Baked;
+            public Matrix4x4 LastToHost;
         }
 
         private sealed class Hitbox
         {
             public TacticalActor Actor;
             public readonly List<Piece> Pieces = new List<Piece>();
-            public readonly List<Candidate> Pending = new List<Candidate>();
             public float LastBake = -100f;
             public float Radius = 2f;
             public bool ReportedOff;
@@ -82,110 +83,95 @@ namespace TFTV.TFTVVanillaFixes.Tactical
 
         private static readonly Dictionary<TacticalActor, Hitbox> Hitboxes = new Dictionary<TacticalActor, Hitbox>();
 
-        /// <summary>Per body part def: whether its drawn meshes stick out of its vanilla hit box enough to need a mesh one.</summary>
-        private static readonly Dictionary<string, bool> Decisions = new Dictionary<string, bool>();
+        /// <summary>The mission the boxes were set up for, and whether they are on in it (idle freeze on at its start).</summary>
+        private static PhoenixPoint.Tactical.Levels.TacticalLevelController _level;
+        private static bool _onThisMission;
 
         /// <summary>
-        /// The closed list of body part defs whose drawn meshes stick out of their vanilla hit box, to be filled from
-        /// the record once enough of the game has been seen. While <see cref="ClosedListFinal"/> is false, these count
-        /// as bad and every def not in the record is still checked; once true, only these get a mesh hit box and
-        /// nothing is checked or recorded.
+        /// Whether mesh hit boxes are on in the actor's mission. A new mission (another level controller) starts afresh:
+        /// the setting is read and the costs restart.
         /// </summary>
-        private static readonly HashSet<string> KnownBad = new HashSet<string>
+        private static bool OnFor(TacticalActorBase actor)
         {
-            // Bulky regenerator armour over thin capsules (2026-12-12 dump). The check called them good on a Fallen One
-            // (Valyndor, 2026-12-13: 0 % outside, farthest 0.00 m, not credible), and on 2026-12-14 the user again could
-            // not hit or get a prediction on the armour.
-            "AN_Berserker_Heavy_Torso_BodyPartDef",
-            "AN_Berserker_Heavy_LeftArm_BodyPartDef",
-            "AN_Berserker_Heavy_RightArm_BodyPartDef",
-        };
+            PhoenixPoint.Tactical.Levels.TacticalLevelController level = actor?.TacticalLevel;
 
-        private const bool ClosedListFinal = false;
+            if (level != null && level != _level)
+            {
+                _level = level;
+                _onThisMission = TFTV.TFTVTacticalTempo.TacticalTempoMain.Settings?.FreezeIdleWhileAiming == true;
+                Hitboxes.Clear();
+                Shrunk.Clear();
+                Costs.Clear();
+                MissionCosts.Clear();
+                _setupMs = 0;
+                _setupUnits = 0;
+                _setupMeshes = 0;
+                TFTVLogger.Always(_onThisMission
+                    ? "[MeshHitbox] idle freeze on: every body part gets a mesh hit box in this mission"
+                    : "[MeshHitbox] idle freeze off: vanilla hit boxes in this mission");
+            }
+
+            return _onThisMission;
+        }
 
         /// <summary>
-        /// Every verdict ever made, kept between sessions (outside the mod folder, which a deploy replaces), so a def
-        /// is checked once ever, not once per session: def, bad/good, share of drawn points outside, farthest point
-        /// outside (m), unit it was judged on, date.
+        /// Capes, coats and other loose cloth: cosmetic, a shot through them should not count (user, 2026-12-15/16).
+        /// Matched on the drawn mesh's name ("scape" excluded); what is skipped is logged once per mesh name.
         /// </summary>
-        private static string RecordPath => System.IO.Path.Combine(Application.persistentDataPath, "TFTV_MeshHitboxRecord.tsv");
+        private static readonly Regex CosmeticName = new Regex("(?<!s)cape|cloak|coat|poncho|robe|scarf|tabard|mantle|shawl",
+            RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
-        private static bool _recordLoaded;
+        private static bool IsCosmetic(Renderer r) =>
+            CosmeticName.IsMatch(r.name) || r is SkinnedMeshRenderer s && s.sharedMesh != null && CosmeticName.IsMatch(s.sharedMesh.name);
 
-        private static void LoadRecord()
+        /// <summary>Vanilla colliders shrunk while the part's mesh hit box is on, with what to put back.</summary>
+        private static readonly Dictionary<Collider, Action> Shrunk = new Dictionary<Collider, Action>();
+
+        private static void ShrinkVanilla(Collider c)
         {
-            if (_recordLoaded)
+            if (c == null || Shrunk.ContainsKey(c))
             {
                 return;
             }
 
-            _recordLoaded = true;
-
-            foreach (string def in KnownBad)
+            switch (c)
             {
-                Decisions[def] = true;
+                case CapsuleCollider capsule:
+                    float radius = capsule.radius, height = capsule.height;
+                    capsule.radius = 0.001f;
+                    capsule.height = 0.002f;
+                    Shrunk[c] = () => { capsule.radius = radius; capsule.height = height; };
+                    break;
+                case BoxCollider box:
+                    Vector3 size = box.size;
+                    box.size = Vector3.one * 0.001f;
+                    Shrunk[c] = () => box.size = size;
+                    break;
+                case SphereCollider sphere:
+                    float sphereRadius = sphere.radius;
+                    sphere.radius = 0.001f;
+                    Shrunk[c] = () => sphere.radius = sphereRadius;
+                    break;
+                case MeshCollider mesh:
+                    Mesh shared = mesh.sharedMesh;
+                    mesh.sharedMesh = null;
+                    Shrunk[c] = () => mesh.sharedMesh = shared;
+                    break;
             }
+        }
 
-            if (ClosedListFinal)
+        private static void RestoreVanilla(IEnumerable<Collider> colliders)
+        {
+            foreach (Collider c in colliders)
             {
-                TFTVLogger.Always($"[MeshHitbox] closed list: {KnownBad.Count} body parts get a mesh hit box, nothing else is checked");
-                return;
-            }
-
-            try
-            {
-                if (System.IO.File.Exists(RecordPath))
+                if (c != null && Shrunk.TryGetValue(c, out Action restore))
                 {
-                    foreach (string line in System.IO.File.ReadAllLines(RecordPath))
-                    {
-                        string[] fields = line.Split('\t');
-
-                        if (fields.Length >= 2 && !KnownBad.Contains(fields[0]))
-                        {
-                            Decisions[fields[0]] = fields[1] == "bad";
-                        }
-                    }
+                    restore();
+                    Shrunk.Remove(c);
                 }
-
-                TFTVLogger.Always($"[MeshHitbox] record {RecordPath}: {Decisions.Count} body parts known, {Decisions.Count(d => d.Value)} bad " +
-                    $"({string.Join(", ", Decisions.Where(d => d.Value).Select(d => d.Key))})");
-            }
-            catch (Exception e)
-            {
-                TFTVLogger.Always($"[MeshHitbox] can't read the record {RecordPath}: {e.Message}");
             }
         }
 
-        private static void Record(string def, bool bad, float share, float farthest, string unit)
-        {
-            try
-            {
-                System.IO.File.AppendAllText(RecordPath,
-                    $"{def}\t{(bad ? "bad" : "good")}\t{share:0.00}\t{farthest:0.00}\t{unit}\t{DateTime.Now:yyyy-MM-dd}{Environment.NewLine}");
-            }
-            catch (Exception e)
-            {
-                TFTVLogger.Always($"[MeshHitbox] can't write the record {RecordPath}: {e.Message}");
-            }
-        }
-
-        /// <summary>The verdict for a def if known; with the closed list final, every def is known.</summary>
-        private static bool TryGetDecision(string def, out bool needed)
-        {
-            LoadRecord();
-
-            if (ClosedListFinal)
-            {
-                needed = KnownBad.Contains(def);
-                return true;
-            }
-
-            return Decisions.TryGetValue(def, out needed);
-        }
-
-        private const int SamplesPerMesh = 200;
-        private const float OutsideTolerance = 0.06f;
-        private const float OutsideShare = 0.2f;
         private static readonly HashSet<string> Reported = new HashSet<string>();
         private static int _fitLogs;
         private static int _slowBakeLogs;
@@ -256,11 +242,36 @@ namespace TFTV.TFTVVanillaFixes.Tactical
                 .ToList();
         }
 
-        /// <summary>The part's own vanilla hit collider that is on (largest if several), else any of them.</summary>
+        /// <summary>
+        /// All vanilla hit colliders of a replaced part: its hosts plus hit colliders under the part's own transforms.
+        /// The Scylla heavy legs also have convex hit colliders under an "ALN_Queen_*_Leg_Heavy_Ready" object, not
+        /// under a "#bone_Addon => def" one, and those reached into empty space (2026-12-15).
+        /// </summary>
+        private static List<Collider> VanillaOf(TacticalItem item, List<Collider> hosts)
+        {
+            List<Collider> all = new List<Collider>(hosts ?? new List<Collider>());
+
+            foreach (Transform t in (item.OwnedTransforms ?? Enumerable.Empty<Transform>()).Where(t => t != null))
+            {
+                all.AddRange(t.GetComponentsInChildren<Collider>(true)
+                    .Where(c => c != null && c.name == HitColliderName && ((1 << c.gameObject.layer) & CharactersLayer) != 0 && c.GetComponent<Marker>() == null));
+            }
+
+            all = all.Distinct().ToList();
+
+            return all;
+        }
+
+        /// <summary>
+        /// The part's own vanilla hit collider that is on, else any of them. Hosts scaled the same on every axis come
+        /// first, largest first: the mesh box hangs under its host, and a host stretched unevenly (the Scylla gun arms'
+        /// elbow capsules, about 1 x 1.5 x 0.8) skews a rotated child in a way its own scale can't undo (2026-12-15).
+        /// </summary>
         private static Collider PickHost(List<Collider> hosts)
         {
             Collider best = null;
             float bestSize = -1f;
+            bool bestEven = false;
             Collider fallback = null;
 
             if (hosts != null)
@@ -280,10 +291,12 @@ namespace TFTV.TFTVVanillaFixes.Tactical
                     if (IsOn(c))
                     {
                         float size = c.bounds.size.sqrMagnitude;
+                        bool even = IsEvenlyScaled(c.transform);
 
-                        if (size > bestSize)
+                        if (even && !bestEven || even == bestEven && size > bestSize)
                         {
                             bestSize = size;
+                            bestEven = even;
                             best = c;
                         }
                     }
@@ -293,6 +306,14 @@ namespace TFTV.TFTVVanillaFixes.Tactical
             return best ?? fallback;
         }
 
+        private static bool IsEvenlyScaled(Transform t)
+        {
+            Vector3 s = t.lossyScale;
+            float min = Mathf.Min(Mathf.Abs(s.x), Mathf.Abs(s.y), Mathf.Abs(s.z));
+            float max = Mathf.Max(Mathf.Abs(s.x), Mathf.Abs(s.y), Mathf.Abs(s.z));
+            return min > 0.0001f && max / min < 1.02f;
+        }
+
         /// <summary>Tags the colliders this class adds, so they are never taken for a vanilla host.</summary>
         private sealed class Marker : MonoBehaviour
         {
@@ -300,18 +321,22 @@ namespace TFTV.TFTVVanillaFixes.Tactical
 
         private static void Create(TacticalActor actor)
         {
-            if (actor == null || Hitboxes.ContainsKey(actor) || actor.BodyState == null)
+            if (actor == null || !OnFor(actor) || Hitboxes.ContainsKey(actor) || actor.BodyState == null)
             {
                 return;
             }
 
+            Stopwatch watch = Stopwatch.StartNew();
             Hitbox hitbox = new Hitbox { Actor = actor };
 
             // GetAllBodyparts lists BodyPartAspects, not items. The first general build cast them to items, found
             // none, and never made a hit box (v1.1.4.38, Blathergut's log had no [MeshHitbox] line at all).
+            // Body parts, and held weapons and other equipment (Marduk's Fist, 2026-12-15).
             List<TacticalItem> items = actor.BodyState.GetAllBodyparts()
                 .Where(a => a?.OwnerItem != null)
                 .Select(a => a.OwnerItem)
+                .Concat(actor.Equipments?.Equipments?.Cast<TacticalItem>() ?? Enumerable.Empty<TacticalItem>())
+                .Where(i => i != null)
                 .Distinct()
                 .ToList();
 
@@ -327,34 +352,35 @@ namespace TFTV.TFTVVanillaFixes.Tactical
                     continue;
                 }
 
-                if (TryGetDecision(item.ItemDef.name, out bool needed) && !needed)
-                {
-                    continue;
-                }
-
                 List<Renderer> renderers = item.VisualRoot.GetComponentsInChildren<Renderer>(true)
                     .Where(r => r is SkinnedMeshRenderer s ? s.sharedMesh != null : r is MeshRenderer && r.GetComponent<MeshFilter>()?.sharedMesh != null)
                     .ToList();
 
-                if (renderers.Count == 0)
+                foreach (Renderer cosmetic in renderers.Where(IsCosmetic))
                 {
-                    continue;
+                    if (Reported.Add("cosmetic " + cosmetic.name))
+                    {
+                        TFTVLogger.Always($"[MeshHitbox] {item.ItemDef.name} {cosmetic.name}: cape or coat, no mesh hit box (seen on {NameOf(actor)})");
+                    }
                 }
 
-                if (needed)
+                renderers.RemoveAll(IsCosmetic);
+
+                if (renderers.Count > 0)
                 {
                     AddPieces(hitbox, item, renderers);
                 }
-                else
-                {
-                    hitbox.Pending.Add(new Candidate { Item = item, Renderers = renderers });
-                }
             }
 
-            if (hitbox.Pieces.Count > 0 || hitbox.Pending.Count > 0)
+            if (hitbox.Pieces.Count > 0)
             {
                 Hitboxes[actor] = hitbox;
             }
+
+            watch.Stop();
+            _setupMs += watch.Elapsed.TotalMilliseconds;
+            _setupUnits++;
+            _setupMeshes += hitbox.Pieces.Count;
         }
 
         private static void AddPieces(Hitbox hitbox, TacticalItem item, List<Renderer> renderers)
@@ -367,6 +393,8 @@ namespace TFTV.TFTVVanillaFixes.Tactical
                 Problem("nohost " + item.ItemDef.name, $"{NameOf(hitbox.Actor)} {item.ItemDef.name}: no hit collider of its own, its meshes keep the vanilla hit box");
                 return;
             }
+
+            List<Collider> vanilla = VanillaOf(item, hosts);
 
             foreach (Renderer renderer in renderers)
             {
@@ -396,153 +424,22 @@ namespace TFTV.TFTVVanillaFixes.Tactical
                 collider.cookingOptions = Cooking;
                 collider.enabled = false;
 
-                hitbox.Pieces.Add(new Piece { Renderer = renderer, Skinned = skinned, Item = item, Host = host, Hosts = hosts, Collider = collider, Mesh = mesh });
+                hitbox.Pieces.Add(new Piece { Renderer = renderer, Skinned = skinned, Item = item, Host = host, Hosts = hosts, Collider = collider, Mesh = mesh,
+                    Replace = true, Vanilla = vanilla });
             }
         }
 
         /// <summary>
-        /// Whether a body part needs a mesh hit box: a sample of its drawn surface (up to <see cref="SamplesPerMesh"/>
-        /// vertices per mesh, in the current pose) is checked against every vanilla hit collider of the unit that is on.
-        /// Needed if more than <see cref="OutsideShare"/> of it lies more than <see cref="OutsideTolerance"/> outside
-        /// all of them. Null while it can't be judged yet (no collider or mesh on). Decided once per body part def.
+        /// Whether the drawn shape changed since the last bake: each bone against the renderer (what BakeMesh's shape is
+        /// relative to), not against its parent bone. Parent-relative missed the Scylla smasher blade, whose few bones
+        /// keep their angles while the arm bones above them (not in its list) sway it: the box kept an old shape and the
+        /// teeth slid off it, gaps counting and teeth not (2026-12-15).
         /// </summary>
-        private static bool? Decide(TacticalActor actor, Candidate candidate)
-        {
-            List<Collider> vanilla = actor.GetComponentsInChildren<Collider>(false)
-                .Where(c => c != null && c.enabled && c.name == HitColliderName && ((1 << c.gameObject.layer) & CharactersLayer) != 0
-                    && c.GetComponent<Marker>() == null && !(c is MeshCollider m && !m.convex))
-                .ToList();
-
-            if (vanilla.Count == 0 || !candidate.Renderers.Any(IsOn))
-            {
-                return null;
-            }
-
-            Stopwatch watch = Stopwatch.StartNew();
-            Mesh temp = new Mesh();
-            float tolerance = OutsideTolerance * OutsideTolerance;
-            int total = 0;
-            int outside = 0;
-            float worst = 0f;
-
-            try
-            {
-                foreach (Renderer renderer in candidate.Renderers.Where(IsOn))
-                {
-                    Vector3[] vertices;
-                    Transform t = renderer.transform;
-                    bool skinned = renderer is SkinnedMeshRenderer;
-
-                    if (renderer is SkinnedMeshRenderer s)
-                    {
-                        s.BakeMesh(temp);
-                        vertices = temp.vertices;
-                    }
-                    else
-                    {
-                        Mesh mesh = renderer.GetComponent<MeshFilter>().sharedMesh;
-
-                        if (!mesh.isReadable)
-                        {
-                            continue;
-                        }
-
-                        vertices = mesh.vertices;
-                    }
-
-                    int stride = Mathf.Max(1, vertices.Length / SamplesPerMesh);
-
-                    for (int i = 0; i < vertices.Length; i += stride)
-                    {
-                        // Baked skinned vertices already carry the renderer's scale; rigid ones don't.
-                        Vector3 p = skinned ? t.position + t.rotation * vertices[i] : t.localToWorldMatrix.MultiplyPoint3x4(vertices[i]);
-                        float best = float.MaxValue;
-
-                        foreach (Collider c in vanilla)
-                        {
-                            float d = (c.ClosestPoint(p) - p).sqrMagnitude;
-
-                            if (d < best)
-                            {
-                                best = d;
-
-                                if (best <= tolerance)
-                                {
-                                    break;
-                                }
-                            }
-                        }
-
-                        total++;
-
-                        if (best > tolerance)
-                        {
-                            outside++;
-                            worst = Mathf.Max(worst, best);
-                        }
-                    }
-                }
-            }
-            finally
-            {
-                UnityEngine.Object.Destroy(temp);
-            }
-
-            if (total == 0)
-            {
-                return null;
-            }
-
-            float share = (float)outside / total;
-            bool needed = share > OutsideShare;
-            Record(candidate.Item.ItemDef.name, needed, share, Mathf.Sqrt(worst), NameOf(actor));
-            TFTVLogger.Always($"[MeshHitbox] {candidate.Item.ItemDef.name} (on {NameOf(actor)}): {share:P0} of {total} drawn points more than " +
-                $"{OutsideTolerance * 100:0} cm outside the vanilla hit box (farthest {Mathf.Sqrt(worst):0.00} m) -> " +
-                $"{(needed ? "mesh hit box" : "vanilla hit box kept")} ({watch.Elapsed.TotalMilliseconds:0} ms)");
-            return needed;
-        }
-
-        /// <summary>Judges the parts of this unit not decided yet, and adds mesh hit boxes to those that need one.</summary>
-        private static void DecidePending(Hitbox hitbox)
-        {
-            for (int i = hitbox.Pending.Count - 1; i >= 0; i--)
-            {
-                Candidate candidate = hitbox.Pending[i];
-
-                if (candidate.Item == null)
-                {
-                    hitbox.Pending.RemoveAt(i);
-                    continue;
-                }
-
-                string def = candidate.Item.ItemDef.name;
-
-                if (!TryGetDecision(def, out bool needed))
-                {
-                    bool? decided = Decide(hitbox.Actor, candidate);
-
-                    if (!decided.HasValue)
-                    {
-                        continue;
-                    }
-
-                    needed = decided.Value;
-                    Decisions[def] = needed;
-                }
-
-                hitbox.Pending.RemoveAt(i);
-
-                if (needed)
-                {
-                    AddPieces(hitbox, candidate.Item, candidate.Renderers);
-                    TFTVLogger.Always($"[MeshHitbox] {NameOf(hitbox.Actor)}: mesh hit box on {def} ({candidate.Renderers.Count} meshes)");
-                }
-            }
-        }
-
         private static bool PoseChanged(Piece piece)
         {
             Transform[] bones = piece.Skinned.bones;
+            Transform r = piece.Renderer.transform;
+            Quaternion inverse = Quaternion.Inverse(r.rotation);
 
             if (piece.LastRotations == null || piece.LastRotations.Length != bones.Length)
             {
@@ -558,8 +455,8 @@ namespace TFTV.TFTVVanillaFixes.Tactical
                     continue;
                 }
 
-                if (Quaternion.Angle(bone.localRotation, piece.LastRotations[i]) > RotationTolerance
-                    || (bone.localPosition - piece.LastPositions[i]).sqrMagnitude > PositionTolerance * PositionTolerance)
+                if (Quaternion.Angle(inverse * bone.rotation, piece.LastRotations[i]) > RotationTolerance
+                    || (r.InverseTransformPoint(bone.position) - piece.LastPositions[i]).sqrMagnitude > PositionTolerance * PositionTolerance)
                 {
                     return true;
                 }
@@ -571,6 +468,8 @@ namespace TFTV.TFTVVanillaFixes.Tactical
         private static void RememberPose(Piece piece)
         {
             Transform[] bones = piece.Skinned.bones;
+            Transform r = piece.Renderer.transform;
+            Quaternion inverse = Quaternion.Inverse(r.rotation);
             piece.LastRotations = new Quaternion[bones.Length];
             piece.LastPositions = new Vector3[bones.Length];
 
@@ -578,10 +477,45 @@ namespace TFTV.TFTVVanillaFixes.Tactical
             {
                 if (bones[i] != null)
                 {
-                    piece.LastRotations[i] = bones[i].localRotation;
-                    piece.LastPositions[i] = bones[i].localPosition;
+                    piece.LastRotations[i] = inverse * bones[i].rotation;
+                    piece.LastPositions[i] = r.InverseTransformPoint(bones[i].position);
                 }
             }
+        }
+
+        /// <summary>
+        /// Puts every sub-mesh's triangles into one, so the hit box has the whole drawn shape. The Achlys Champion's
+        /// carapace, leg pads and front tubes are extra sub-meshes over the plain Acheron body: its boxes, drawn on screen,
+        /// had the plain Acheron's shape and the front tubes never registered (2026-12-15). The triangles don't change
+        /// with the pose, so the merged list is made once.
+        /// </summary>
+        private static void MergeSubMeshes(Piece piece)
+        {
+            Mesh mesh = piece.Mesh;
+
+            if (mesh.subMeshCount <= 1)
+            {
+                return;
+            }
+
+            if (piece.Merged == null)
+            {
+                List<int> all = new List<int>();
+
+                for (int i = 0; i < mesh.subMeshCount; i++)
+                {
+                    all.AddRange(mesh.GetTriangles(i));
+                }
+
+                piece.Merged = all.ToArray();
+
+                if (Reported.Add("merge " + piece.Renderer.name))
+                    TFTVLogger.Always($"[MeshHitbox] {NameOf(piece.Item?.TacticalActor)} {piece.Renderer.name}: {mesh.subMeshCount} sub-meshes merged into one hit box " +
+                    $"({piece.Merged.Length / 3} triangles, the first had {mesh.GetTriangles(0).Length / 3})");
+            }
+
+            mesh.subMeshCount = 1;
+            mesh.SetTriangles(piece.Merged, 0, false);
         }
 
         private static void PlaceOnRenderer(Piece piece, bool withScale)
@@ -594,14 +528,91 @@ namespace TFTV.TFTVVanillaFixes.Tactical
             t.localScale = new Vector3(wanted.x / parentScale.x, wanted.y / parentScale.y, wanted.z / parentScale.z);
         }
 
+        /// <summary>
+        /// Puts a skinned piece's baked shape where the mesh is drawn. Normally the collider just sits on the renderer.
+        /// A host stretched unevenly (every hit collider of the Scylla gun arms, about 1 x 1.5 x 0.8; 2026-12-15) skews
+        /// any rotated child in a way the child's own scale can't undo, so then the collider sits still in the host's
+        /// space and the shape's vertices are moved into that space instead, again whenever host and mesh move apart.
+        /// <paramref name="rebaked"/>: the mesh was just baked (its vertices are fresh, in the renderer's space).
+        /// </summary>
+        private static void FitSkinned(Piece piece, bool rebaked)
+        {
+            Transform host = piece.Collider.transform.parent;
+
+            if (host == null || IsEvenlyScaled(host))
+            {
+                if (piece.Skewed && !rebaked && piece.Baked != null)
+                {
+                    piece.Mesh.vertices = piece.Baked;
+                    piece.Mesh.RecalculateBounds();
+                    rebaked = true;
+                }
+
+                piece.Skewed = false;
+                PlaceOnRenderer(piece, false);
+
+                if (rebaked)
+                {
+                    piece.Collider.sharedMesh = null;
+                    piece.Collider.sharedMesh = piece.Mesh;
+                }
+
+                return;
+            }
+
+            Transform r = piece.Renderer.transform;
+            Matrix4x4 toHost = host.worldToLocalMatrix * Matrix4x4.TRS(r.position, r.rotation, Vector3.one);
+
+            if (rebaked || !piece.Skewed || piece.Baked == null)
+            {
+                piece.Baked = piece.Mesh.vertices;
+            }
+            else if (SameMatrix(toHost, piece.LastToHost))
+            {
+                return;
+            }
+
+            Vector3[] moved = new Vector3[piece.Baked.Length];
+
+            for (int i = 0; i < moved.Length; i++)
+            {
+                moved[i] = toHost.MultiplyPoint3x4(piece.Baked[i]);
+            }
+
+            piece.Mesh.vertices = moved;
+            piece.Mesh.RecalculateBounds();
+            Transform t = piece.Collider.transform;
+            t.localPosition = Vector3.zero;
+            t.localRotation = Quaternion.identity;
+            t.localScale = Vector3.one;
+            piece.Collider.sharedMesh = null;
+            piece.Collider.sharedMesh = piece.Mesh;
+            piece.LastToHost = toHost;
+
+            if (!piece.Skewed && Reported.Add("skewed " + piece.Renderer.name))
+            {
+                TFTVLogger.Always($"[MeshHitbox] {piece.Renderer.name}: its host {host.name} is scaled {host.lossyScale}, so the shape is written in the host's space");
+            }
+
+            piece.Skewed = true;
+        }
+
+        private static bool SameMatrix(Matrix4x4 a, Matrix4x4 b)
+        {
+            for (int i = 0; i < 16; i++)
+            {
+                if (Mathf.Abs(a[i] - b[i]) > 0.0001f)
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
         private static void Bake(Hitbox hitbox)
         {
             hitbox.LastBake = Time.realtimeSinceStartup;
-
-            if (hitbox.Pending.Count > 0 && hitbox.Actor.IsAlive)
-            {
-                DecidePending(hitbox);
-            }
 
             if (hitbox.Pieces.Count == 0)
             {
@@ -672,11 +683,14 @@ namespace TFTV.TFTVVanillaFixes.Tactical
                         // BakeMesh (Unity 2019) gives the skinned shape in the renderer's space with its scale applied,
                         // so the collider sits on the renderer with a world scale of 1 (checked: drawn and hit box match).
                         piece.Skinned.BakeMesh(piece.Mesh);
-                        PlaceOnRenderer(piece, false);
-                        piece.Collider.sharedMesh = null;
-                        piece.Collider.sharedMesh = piece.Mesh;
+                        MergeSubMeshes(piece);
+                        FitSkinned(piece, true);
                         RememberPose(piece);
                         baked++;
+                    }
+                    else
+                    {
+                        FitSkinned(piece, false);
                     }
                 }
                 catch (Exception e)
@@ -704,13 +718,31 @@ namespace TFTV.TFTVVanillaFixes.Tactical
                 if (baked > 0 && _fitLogs < MaxFitLogs && Reported.Add("fit " + piece.Renderer.name))
                 {
                     _fitLogs++;
-                    TFTVLogger.Always($"[MeshHitbox] {NameOf(hitbox.Actor)} {piece.Item.ItemDef?.name} {piece.Renderer.name}: hit box {b.min}-{b.max}, drawn {piece.Renderer.bounds.min}-{piece.Renderer.bounds.max}");
+                    TFTVLogger.Always($"[MeshHitbox] {NameOf(hitbox.Actor)} {piece.Item.ItemDef?.name} {piece.Renderer.name}: hit box {b.min}-{b.max}, drawn {piece.Renderer.bounds.min}-{piece.Renderer.bounds.max}, " +
+                        $"mesh scale {piece.Renderer.transform.localScale} own, {piece.Renderer.transform.lossyScale} in the world");
                 }
             }
 
             if (all.HasValue)
             {
                 hitbox.Radius = all.Value.extents.magnitude;
+            }
+
+            _meshesRebuilt += baked;
+
+            // Replaced parts: the vanilla colliders go to nothing while the part's mesh hit box is on, back otherwise.
+            foreach (IGrouping<TacticalItem, Piece> part in hitbox.Pieces.Where(p => p.Replace && p.Vanilla != null).GroupBy(p => p.Item))
+            {
+                List<Collider> vanilla = part.First().Vanilla;
+
+                if (part.Any(p => p.Collider != null && p.Collider.enabled))
+                {
+                    vanilla.ForEach(ShrinkVanilla);
+                }
+                else
+                {
+                    RestoreVanilla(vanilla);
+                }
             }
 
             watch.Stop();
@@ -731,19 +763,166 @@ namespace TFTV.TFTVVanillaFixes.Tactical
         private static readonly List<TacticalActor> Gone = new List<TacticalActor>();
 
         /// <summary>
+        /// Puts every mesh hit box that is on back where its mesh is drawn. They hang under the target dummy's colliders
+        /// (so a hit counts on the right part), and the game re-poses that dummy in its idle cover pose for targeting
+        /// (CharacterTargetDummy.PlaceForIdle), which carried them off the drawn body when the drawn pose itself had not
+        /// changed: free aim at a Forsaken priest's heavy armour went through it with all 7 boxes on (2026-12-15).
+        /// </summary>
+        private static void Place(Hitbox hitbox)
+        {
+
+            foreach (Piece piece in hitbox.Pieces)
+            {
+                if (piece.Collider != null && piece.Collider.enabled && piece.Renderer != null)
+                {
+                    if (piece.Skinned != null)
+                    {
+                        FitSkinned(piece, false);
+                    }
+                    else
+                    {
+                        PlaceOnRenderer(piece, true);
+                    }
+                }
+            }
+        }
+
+        /// <summary>
         /// Rebakes units whose body comes within reach of the line from <paramref name="origin"/> along
         /// <paramref name="direction"/> for <paramref name="length"/> m (widening 10 cm per metre for spread), unless baked
         /// within the last <paramref name="minInterval"/> seconds.
         /// </summary>
-        private static void BakeNear(Vector3 origin, Vector3 direction, float length, float minInterval, TacticalActorBase skip)
+        /// <summary>Time spent keeping mesh hit boxes on the drawn bodies, per caller, for the turn summary.</summary>
+        private sealed class Cost
+        {
+            public int Calls;
+            public int Busy;
+            public int Meshes;
+            public double TotalMs;
+            public double MaxMs;
+        }
+
+        private static readonly Dictionary<string, Cost> Costs = new Dictionary<string, Cost>();
+        private static readonly Dictionary<string, Cost> MissionCosts = new Dictionary<string, Cost>();
+        private static int _meshesRebuilt;
+        private static double _setupMs;
+        private static int _setupUnits;
+        private static int _setupMeshes;
+        private const double SlowCallMs = 8.0;
+        private const int MaxSlowCallLogs = 40;
+        private static int _slowCallLogs;
+
+        private static void BakeNear(Vector3 origin, Vector3 direction, float length, float minInterval, TacticalActorBase skip, string source)
         {
             if (Hitboxes.Count == 0 || float.IsNaN(origin.x) || direction.sqrMagnitude < 1e-6f)
             {
                 return;
             }
 
+            Stopwatch watch = Stopwatch.StartNew();
+            int meshesBefore = _meshesRebuilt;
+            bool busy = BakeNearCore(origin, direction, length, minInterval, skip);
+            watch.Stop();
+
+            double ms = watch.Elapsed.TotalMilliseconds;
+            int meshes = _meshesRebuilt - meshesBefore;
+            RecordCost(Costs, source, ms, busy, meshes);
+            RecordCost(MissionCosts, source, ms, busy, meshes);
+
+            if (ms > SlowCallMs && _slowCallLogs < MaxSlowCallLogs)
+            {
+                _slowCallLogs++;
+                TFTVLogger.Always($"[MeshHitbox cost] slow {source}: {ms:0.0} ms, {meshes} meshes rebuilt");
+            }
+        }
+
+        private static void RecordCost(Dictionary<string, Cost> costs, string source, double ms, bool busy, int meshes)
+        {
+            if (!costs.TryGetValue(source, out Cost cost))
+            {
+                cost = new Cost();
+                costs[source] = cost;
+            }
+
+            cost.Calls++;
+            cost.Busy += busy ? 1 : 0;
+            cost.Meshes += meshes;
+            cost.TotalMs += ms;
+            cost.MaxMs = Math.Max(cost.MaxMs, ms);
+        }
+
+        private static string DescribeCosts(Dictionary<string, Cost> costs) =>
+            string.Join("; ", costs.OrderBy(c => c.Key).Select(c =>
+                $"{c.Key}: {c.Value.Calls} calls, {c.Value.Busy} with a unit near the line, {c.Value.Meshes} meshes rebuilt, " +
+                $"total {c.Value.TotalMs:0.0} ms, worst call {c.Value.MaxMs:0.0} ms"));
+
+        /// <summary>The whole mission's cost, at its end (user, 2026-12-16: to weigh the mesh hit boxes).</summary>
+        private static void LogMissionCost()
+        {
+            if (!_onThisMission)
+            {
+                return;
+            }
+
+            TFTVLogger.Always($"[MeshHitbox cost] mission: set up {_setupUnits} units with {_setupMeshes} meshes in {_setupMs:0.0} ms; " +
+                (MissionCosts.Count > 0 ? DescribeCosts(MissionCosts) : "no aiming or shots near a unit"));
+        }
+
+        [HarmonyPatch(typeof(PhoenixPoint.Tactical.Levels.TacticalLevelController), nameof(PhoenixPoint.Tactical.Levels.TacticalLevelController.GameOver))]
+        internal static class TacticalLevelController_GameOver_MeshHitboxCost_Patch
+        {
+            private static void Postfix()
+            {
+                try
+                {
+                    LogMissionCost();
+                }
+                catch (Exception e)
+                {
+                    TFTVLogger.Error(e);
+                }
+            }
+        }
+
+        /// <summary>
+        /// Logs what keeping the mesh hit boxes up cost during a faction's turn, by caller: free aim (the player aiming),
+        /// prediction (damage prediction: the player's aiming preview and the AI weighing shots), shot (every shot fired).
+        /// Asked for 2026-12-15 to measure the cost on enemy turns.
+        /// </summary>
+        private static void LogTurnCost(PhoenixPoint.Tactical.Levels.TacticalFaction faction)
+        {
+            if (Costs.Count == 0)
+            {
+                return;
+            }
+
+            string who = $"{faction?.TacticalFactionDef?.name} turn {faction?.TurnNumber} ({(faction != null && faction.IsControlledByPlayer ? "player" : "AI")})";
+            TFTVLogger.Always($"[MeshHitbox cost] {who}: " + DescribeCosts(Costs));
+            Costs.Clear();
+        }
+
+        [HarmonyPatch(typeof(PhoenixPoint.Tactical.Levels.TacticalFaction), "EndTurn")]
+        internal static class TacticalFaction_EndTurn_MeshHitboxCost_Patch
+        {
+            private static void Postfix(PhoenixPoint.Tactical.Levels.TacticalFaction __instance)
+            {
+                try
+                {
+                    LogTurnCost(__instance);
+                }
+                catch (Exception e)
+                {
+                    TFTVLogger.Error(e);
+                }
+            }
+        }
+
+        private static bool BakeNearCore(Vector3 origin, Vector3 direction, float length, float minInterval, TacticalActorBase skip)
+        {
+
             direction.Normalize();
             float now = Time.realtimeSinceStartup;
+            bool moved = false;
             Gone.Clear();
 
             foreach (KeyValuePair<TacticalActor, Hitbox> entry in Hitboxes)
@@ -758,7 +937,7 @@ namespace TFTV.TFTVVanillaFixes.Tactical
 
                 Hitbox hitbox = entry.Value;
 
-                if (actor == skip || now - hitbox.LastBake < minInterval)
+                if (actor == skip)
                 {
                     continue;
                 }
@@ -767,14 +946,25 @@ namespace TFTV.TFTVVanillaFixes.Tactical
                 float along = Mathf.Clamp(Vector3.Dot(centre - origin, direction), 0f, length);
                 float distance = (centre - (origin + direction * along)).magnitude;
 
-                if (distance <= hitbox.Radius + 1f + along * 0.1f)
+                if (distance > hitbox.Radius + 1f + along * 0.1f)
                 {
-                    Bake(hitbox);
+                    continue;
+                }
 
-                    if (hitbox.Pieces.Count == 0 && hitbox.Pending.Count == 0)
-                    {
-                        Gone.Add(actor);
-                    }
+                moved = true;
+
+                if (now - hitbox.LastBake < minInterval)
+                {
+                    // Not reshaped this often, but always put back on the drawn body (see Place).
+                    Place(hitbox);
+                    continue;
+                }
+
+                Bake(hitbox);
+
+                if (hitbox.Pieces.Count == 0)
+                {
+                    Gone.Add(actor);
                 }
             }
 
@@ -782,6 +972,14 @@ namespace TFTV.TFTVVanillaFixes.Tactical
             {
                 Hitboxes.Remove(actor);
             }
+
+            // Moved colliders reach raycasts only at the next physics step unless synced; the cast follows at once.
+            if (moved)
+            {
+                Physics.SyncTransforms();
+            }
+
+            return moved;
         }
 
         private static Vector3 TargetPoint(TacticalAbilityTarget target)
@@ -799,7 +997,7 @@ namespace TFTV.TFTVVanillaFixes.Tactical
             return target.PositionToApply;
         }
 
-        private static void BakeAlong(Vector3 from, TacticalAbilityTarget target, float minInterval, TacticalActorBase skip)
+        private static void BakeAlong(Vector3 from, TacticalAbilityTarget target, float minInterval, TacticalActorBase skip, string source)
         {
             Vector3 to = TargetPoint(target);
 
@@ -809,7 +1007,7 @@ namespace TFTV.TFTVVanillaFixes.Tactical
             }
 
             Vector3 delta = to - from;
-            BakeNear(from, delta, delta.magnitude + 5f, minInterval, skip);
+            BakeNear(from, delta, delta.magnitude + 5f, minInterval, skip, source);
         }
 
         private static void Remove(TacticalActor actor)
@@ -821,6 +1019,7 @@ namespace TFTV.TFTVVanillaFixes.Tactical
                     piece.Collider.enabled = false;
                 }
 
+                RestoreVanilla(hitbox.Pieces.Where(p => p.Replace && p.Vanilla != null).SelectMany(p => p.Vanilla).Distinct().ToList());
                 Hitboxes.Remove(actor);
             }
         }
@@ -835,6 +1034,7 @@ namespace TFTV.TFTVVanillaFixes.Tactical
                     if (__instance is TacticalActor actor && actor.IsAlive)
                     {
                         Create(actor);
+                        ShowBoxesIfOn(actor);
                     }
                 }
                 catch (Exception e)
@@ -871,7 +1071,7 @@ namespace TFTV.TFTVVanillaFixes.Tactical
             {
                 try
                 {
-                    BakeNear(__0.origin, __0.direction, 80f, 0.15f, ControlledActor(__instance));
+                    BakeNear(__0.origin, __0.direction, 80f, 0.15f, ControlledActor(__instance), "free aim");
                 }
                 catch (Exception e)
                 {
@@ -885,6 +1085,7 @@ namespace TFTV.TFTVVanillaFixes.Tactical
                 try
                 {
                     LogAimMiss(__0, __result, __1, ControlledActor(__instance));
+                    RememberAim(__0, __result, ControlledActor(__instance));
                 }
                 catch (Exception e)
                 {
@@ -952,6 +1153,13 @@ namespace TFTV.TFTVVanillaFixes.Tactical
                 return;
             }
 
+            // Stopped by scenery well before the unit: cover in the way, not a hit box problem (it used up all 30 lines
+            // behind one sofa, 2026-12-16; Ctrl+Shift+F10 marks cover that blocks wrongly).
+            if (!float.IsNaN(hitPoint.x) && Vector3.Dot(hitPoint - ray.origin, ray.direction) < along - 1f)
+            {
+                return;
+            }
+
             float now = Time.realtimeSinceStartup;
 
             if (LastAimMissLog.TryGetValue(nearest, out float last) && now - last < 3f)
@@ -977,8 +1185,7 @@ namespace TFTV.TFTVVanillaFixes.Tactical
 
             string pieces = Hitboxes.TryGetValue(nearest, out Hitbox hitbox)
                 ? $"mesh hit boxes {hitbox.Pieces.Count(p => p.Collider != null && p.Collider.enabled)} on / {hitbox.Pieces.Count} " +
-                  $"({string.Join(", ", hitbox.Pieces.Where(p => p.Collider != null).Select(p => $"{p.Item?.ItemDef?.name} host {(IsOn(p.Host) ? "on" : "off")}").Distinct())}), " +
-                  $"{hitbox.Pending.Count} parts not judged yet"
+                  $"({string.Join(", ", hitbox.Pieces.Where(p => p.Collider != null).Select(p => $"{p.Item?.ItemDef?.name} host {(IsOn(p.Host) ? "on" : "off")}").Distinct())})"
                 : "no mesh hit box record for this unit";
 
             object pickedName = picked?.GetActor() != null ? (object)NameOf(picked.GetActor()) : "nothing";
@@ -1024,7 +1231,7 @@ namespace TFTV.TFTVVanillaFixes.Tactical
             {
                 try
                 {
-                    BakeAlong(__instance.ShooterPosition + Vector3.up, __instance.Target, 0.25f, __instance.Shooter);
+                    BakeAlong(__instance.ShooterPosition + Vector3.up, __instance.Target, 0.25f, __instance.Shooter, "prediction");
                 }
                 catch (Exception e)
                 {
@@ -1089,7 +1296,7 @@ namespace TFTV.TFTVVanillaFixes.Tactical
                 {
                     if (sourceActor != null)
                     {
-                        BakeAlong(sourceActor.Pos + Vector3.up, target, 0.05f, sourceActor);
+                        BakeAlong(sourceActor.Pos + Vector3.up, target, 0.05f, sourceActor, "shot");
                     }
                 }
                 catch (Exception e)

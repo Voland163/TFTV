@@ -1595,7 +1595,7 @@ namespace TFTV
                                 float num3 = TacticalNavigationComponent.ExtendRangeWithNavAgentRadius(0f, tacticalActor);
                                 float num4 = TacticalNavigationComponent.ExtendRangeWithNavAgentRadius(0f, enemy);
                                 float destinationRadius = num3 + num4 + aIClosestEnemyConsiderationDef.DestinationRadius;
-                                num2 = AIUtil.GetPathLength(tacticalActor, tacAITarget.Pos, enemy.Pos, useAStar: true, destinationRadius);
+                                num2 = TFTVAIClosestPath.WalkLength(tacticalActor, tacAITarget.Pos, enemy.Pos, destinationRadius);
 
                                 float num5 = num2.Clamp(aIClosestEnemyConsiderationDef.MinDistance, aIClosestEnemyConsiderationDef.MaxDistance);
                                 float num6 = 1f - (num5 - aIClosestEnemyConsiderationDef.MinDistance) / (aIClosestEnemyConsiderationDef.MaxDistance - aIClosestEnemyConsiderationDef.MinDistance);
@@ -2025,7 +2025,7 @@ namespace TFTV
                                     float num4 = TacticalNavigationComponent.ExtendRangeWithNavAgentRadius(0f, enemy);
                                     float destinationRadius = num3 + num4 + closestEnemyConsiderationDef.DestinationRadius;
                                                                    
-                                    num2 = AIUtil.GetPathLength(tacticalActor, tacAITarget.Pos, enemy.Pos, useAStar: true, destinationRadius);
+                                    num2 = TFTVAIClosestPath.WalkLength(tacticalActor, tacAITarget.Pos, enemy.Pos, destinationRadius);
                                 }
 
                                 float num5 = num2.Clamp(closestEnemyConsiderationDef.MinDistance, closestEnemyConsiderationDef.MaxDistance);

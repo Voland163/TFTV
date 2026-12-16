@@ -1,0 +1,634 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Linq;
+using UnityEngine;
+
+namespace TFTV.TFTVVanillaFixes.Tactical
+{
+    /// <summary>
+    /// Vanilla: some map props block shots with collision that reaches past what is drawn. Fixed one prop at a time,
+    /// like the igloo doorways and the stair ramps (user, 2026-12-16), for the props listed in <see cref="Props"/>.
+    ///
+    /// At tactical start, each listed prop's shot-blocking collision becomes its own drawn mesh: the first blocking
+    /// collider (on whose object the game finds the breakable prop, so hits still count on it) gets a mesh collider of
+    /// the drawn shape, in its own space, and the prop's other blocking colliders are switched off. Layer and physics
+    /// material stay. Breaking the prop switches its colliders off as before. Runs before the seam fillers, which then
+    /// leave these props alone (they only join convex pieces that are on). Log: [PropCollider].
+    ///
+    /// Props:
+    ///  - NJR_LoCov_Sofa_1x1_A: its collider is the 1 m tile square to the corners; the drawn sofa stops 2 cm short on
+    ///    every side and is rounded at the corners (about 7 cm in). Free aim past its corner at a heavy berserker hit
+    ///    the sofa (playtest 2026-12-16, AmbushFallen map, mark 1).
+    /// Added after the scenery collider overlay (Ctrl+Shift+F8) and marks on the same map, measured in the level files:
+    ///  - GEN_Buttress_Clad_1x_A: the collider (GEN_WallSolid_SideCover_1x_A_Col) is a plain slab; the drawn buttress has
+    ///    chamfered, recessed edges, 50 cm and more shallower than the slab at 0.2-0.5 m and 2.0-2.1 m, and nothing drawn
+    ///    beside the slab's sides from 2.3 m up. A shot just past it hit nothing to be seen (mark 2).
+    ///  - GEN_WallRound_WndCladCrn_1x_R_A / _L_A: the window corner's collider runs 5-10 cm into the window opening from 0.7 to
+    ///    1.7 m (mark 1, the right one; the left one is 5 cm proud along the same edge).
+    ///  - NJR_LC_Supply_Crate_05x1_A: the box collider is about 5 cm bigger than the crate on every side, and closes the
+    ///    10 cm gap between two crates side by side (marks 3, 4).
+    ///  - NJR_LoCov_Sofa_2x1_A: its collider follows the sofa but about 4 cm high over the seat and armrests, and fills the
+    ///    grooves between them (marks 5, 6).
+    ///  - NJR_LC_CrateSmall_Rusty_1x1_A: box collider squared off where the drawn crate is bevelled, about 5 cm (second round
+    ///    of marks, mark 1).
+    ///  - GEN_LoCov_MetalFence_3x_A: four convex rail colliders. Their hulls fill the gaps between the rails over the outer
+    ///    thirds of the fence, and nothing collides below the second rail, so a shot through a gap could hit and one at the
+    ///    bottom rail went through it (marks 3, 4).
+    ///  - NJ_IND_MetalWall_LoCov_B_1x: a metal panel with diagonal slots you can see through; its three convex colliders fill
+    ///    the slots (about 5 cm wide, 0.30-0.45 m up), so bullets aimed through them stopped (third round, mark 1).
+    ///  - Every alien cover prop (ALN_LoCov_, ALN_HiCov_, ALN_Cover_; user: "everything, we want maximum fidelity"): organic
+    ///    shapes wrapped in a pile of convex pieces. Measured in the nest levels, the share of collision sticking out more
+    ///    than 10 cm past what is drawn: tube coral 21-34%, brain coral 17-30%, tentacles 19%, rocky coral 5-11%, spines 2-3%
+    ///    (nest marks 1-4, 2026-12-16). A nest has hundreds of them, so copies of a prop share one collision mesh.
+    ///  - Then every cover prop on every map (user, 2026-12-16: about 45 of some 680 cover prop kinds were listed): any prop
+    ///    whose name has a cover token (<see cref="CoverName"/>: LoCov, HiCov, LowCov, HighCov, LC, HC or Cover between
+    ///    underscores). Walls, buildings and floors don't carry these. Props matched this way only (not listed by name) are
+    ///    left with their old collision when any drawn part uses a see-through material (cut-out or transparent: a wire
+    ///    fence, a net, foliage, glass), where the drawn mesh would block shots through holes you can see through, and when
+    ///    they are part of a unit or a tactical structure. The log counts what was left alone and why, by prop kind.
+    /// </summary>
+    internal static class PropDrawnColliders
+    {
+        private const string ColliderName = "TFTV_DrawnCollider";
+
+        /// <summary>Prop root name prefixes (instances add " (n)" or "_V..." suffixes).</summary>
+        private static readonly string[] Props =
+        {
+            "NJR_LoCov_Sofa_1x1_A",
+            "NJR_LoCov_Sofa_2x1_A",
+            "NJR_LC_Supply_Crate_05x1_A",
+            "GEN_Buttress_Clad_1x_A",
+            "GEN_WallRound_WndCladCrn_1x_R_A",
+            "GEN_WallRound_WndCladCrn_1x_L_A",
+            "NJR_LC_CrateSmall_Rusty_1x1_A",
+            "GEN_LoCov_MetalFence_3x_A",
+            "NJ_IND_MetalWall_LoCov_B_1x",
+            "ALN_LoCov_",
+            "ALN_HiCov_",
+            "ALN_Cover_",
+        };
+
+        private static int BlockingMask => PhoenixPoint.Common.Utils.UnityLayers.BlockingAll.value;
+
+        /// <summary>A cover token between underscores (or at the end): NJR_LoCov_Sofa, NJR_LC_Supply_Crate, ALN_Cover_Tentacles.</summary>
+        private static readonly System.Text.RegularExpressions.Regex CoverName = new System.Text.RegularExpressions.Regex(
+            "_(LoCov|HiCov|LowCov|HighCov|LC|HC|Cover)(_|$| )", System.Text.RegularExpressions.RegexOptions.CultureInvariant);
+
+        private static bool Listed(string name)
+        {
+            for (int i = 0; i < Props.Length; i++)
+            {
+                if (name.StartsWith(Props[i], StringComparison.Ordinal))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        /// <summary>
+        /// A drawn part whose material lets you see through it (cut-out or transparent): null when there is none. Cut-out
+        /// materials sit in the AlphaTest queue (2450) or tag themselves TransparentCutout, transparent ones from 2500 up.
+        /// </summary>
+        private static string SeeThrough(List<MeshFilter> drawn)
+        {
+            foreach (MeshFilter filter in drawn)
+            {
+                Renderer renderer = filter.GetComponent<Renderer>();
+
+                if (renderer == null)
+                {
+                    continue;
+                }
+
+                foreach (Material material in renderer.sharedMaterials)
+                {
+                    if (material == null)
+                    {
+                        continue;
+                    }
+
+                    string type = material.GetTag("RenderType", false, "");
+
+                    if (material.renderQueue >= 2450 || type.IndexOf("Transparent", StringComparison.OrdinalIgnoreCase) >= 0
+                        || type.IndexOf("Cutout", StringComparison.OrdinalIgnoreCase) >= 0 || material.IsKeywordEnabled("_ALPHATEST_ON")
+                        || material.IsKeywordEnabled("_ALPHABLEND_ON") || material.IsKeywordEnabled("_ALPHAPREMULTIPLY_ON"))
+                    {
+                        return material.name;
+                    }
+                }
+            }
+
+            return null;
+        }
+
+        /// <summary>
+        /// Collision meshes made this mission, by what they are built from (each drawn mesh and where it sits in the collider's
+        /// space): copies of a prop share one, so it is built and cooked once.
+        /// </summary>
+        private static readonly Dictionary<string, Mesh> Shared = new Dictionary<string, Mesh>();
+        private static int _reused;
+
+        /// <summary>
+        /// What the swap costs (user, 2026-12-16), logged as [PropCollider cost]: at mission start, time spent finding the
+        /// props, building the meshes and handing them to the physics engine (which cooks them), and the triangles they add;
+        /// in play, the cost of a ray against a prop, timed on a sample of props with the same rays against their old
+        /// colliders and against the drawn one (Collider.Raycast: the narrow-phase test a shot runs on each collider its
+        /// ray reaches), with how many of those rays each blocks.
+        /// </summary>
+        private static class Cost
+        {
+            internal const int SampledProps = 40;
+            internal const int SamplesPerKind = 3;
+            internal const int RaysPerProp = 32;
+
+            internal static long ScanTicks, BuildTicks, BakeTicks, AssignTicks;
+            internal static int BakeThreads, BakeFailed;
+            internal static int CollidersOff, TrianglesBuilt, TrianglesInUse, Sampled, Rays, OldHits, NewHits, Differ;
+            internal static long OldRayTicks, NewRayTicks;
+            internal static readonly Dictionary<string, int> SampledKinds = new Dictionary<string, int>();
+
+            internal static void Clear()
+            {
+                ScanTicks = BuildTicks = BakeTicks = AssignTicks = OldRayTicks = NewRayTicks = 0;
+                BakeThreads = BakeFailed = 0;
+                CollidersOff = TrianglesBuilt = TrianglesInUse = Sampled = Rays = OldHits = NewHits = Differ = 0;
+                SampledKinds.Clear();
+            }
+
+            internal static double Ms(long ticks) => ticks * 1000.0 / Stopwatch.Frequency;
+
+            internal static double MicrosPerRay(long ticks) => Rays > 0 ? ticks * 1000000.0 / Stopwatch.Frequency / Rays : 0;
+
+            /// <summary>Rays from all round a prop into its bounds, the same ones for its old and its new collision.</summary>
+            internal static List<Ray> RaysFor(Transform root, Bounds bounds)
+            {
+                System.Random random = new System.Random(root.name.GetHashCode());
+                float radius = bounds.extents.magnitude + 1f;
+                List<Ray> rays = new List<Ray>(RaysPerProp);
+
+                for (int i = 0; i < RaysPerProp; i++)
+                {
+                    Vector3 direction = new Vector3((float)random.NextDouble() * 2f - 1f, (float)random.NextDouble() * 2f - 1f, (float)random.NextDouble() * 2f - 1f);
+                    Vector3 origin = bounds.center + (direction.sqrMagnitude > 0.0001f ? direction.normalized : Vector3.up) * radius;
+                    Vector3 target = bounds.center + Vector3.Scale(bounds.extents * 0.8f,
+                        new Vector3((float)random.NextDouble() * 2f - 1f, (float)random.NextDouble() * 2f - 1f, (float)random.NextDouble() * 2f - 1f));
+                    rays.Add(new Ray(origin, target - origin));
+                }
+
+                return rays;
+            }
+
+            /// <summary>Times the rays against the colliders; true for each ray that hits any of them.</summary>
+            internal static bool[] Cast(List<Ray> rays, IList<Collider> colliders, float length, out long ticks)
+            {
+                bool[] hits = new bool[rays.Count];
+                long started = Stopwatch.GetTimestamp();
+
+                for (int r = 0; r < rays.Count; r++)
+                {
+                    for (int c = 0; c < colliders.Count; c++)
+                    {
+                        if (colliders[c].Raycast(rays[r], out RaycastHit _, length))
+                        {
+                            hits[r] = true;
+                        }
+                    }
+                }
+
+                ticks = Stopwatch.GetTimestamp() - started;
+                return hits;
+            }
+        }
+
+        /// <summary>The prop's name without the instance suffixes " (n)" and "_V0.123".</summary>
+        private static string BaseName(string name)
+        {
+            int cut = name.IndexOf(" (", StringComparison.Ordinal);
+            name = cut > 0 ? name.Substring(0, cut) : name;
+            int v = name.LastIndexOf("_V", StringComparison.Ordinal);
+
+            if (v > 0 && v + 2 < name.Length && char.IsDigit(name[v + 2]))
+            {
+                name = name.Substring(0, v);
+            }
+
+            return name.TrimEnd();
+        }
+
+        /// <summary>
+        /// Times 32 rays per sampled prop against its old and its drawn collision ([PropCollider cost], about 7 ms on a nest).
+        /// Diagnostics: switch off (or remove with the rest of the cost logging) before release.
+        /// </summary>
+        internal static bool MeasureRays = true;
+
+        /// <summary>A prop whose drawn collision is built and waits for the physics bake before it is swapped in.</summary>
+        private sealed class Pending
+        {
+            internal Transform Root;
+            internal string Kind;
+            internal List<Collider> Blocking;
+            internal Mesh Mesh;
+            internal List<Ray> Rays;
+            internal bool[] OldHits;
+            internal float Length;
+        }
+
+        private static readonly List<Pending> Pendings = new List<Pending>();
+
+        /// <summary>Outermost listed-prop ancestor (or null) of each transform looked at this mission.</summary>
+        private static readonly Dictionary<Transform, Transform> Outer = new Dictionary<Transform, Transform>();
+
+        /// <summary>Cooking options a new MeshCollider gets: Physics.BakeMesh bakes with these, and a collider only reuses a bake made with its own options.</summary>
+        private static MeshColliderCookingOptions? _defaultCooking;
+
+        internal static void Apply()
+        {
+            try
+            {
+                Stopwatch watch = Stopwatch.StartNew();
+                Shared.Clear();
+                Pendings.Clear();
+                Outer.Clear();
+                _reused = 0;
+                Cost.Clear();
+                HashSet<Transform> roots = new HashSet<Transform>();
+
+                // Every listed prop has a shot-blocking collider on, or there is nothing to swap: start from those, far fewer
+                // than the drawn meshes, and look at each parent once.
+                foreach (Collider collider in UnityEngine.Object.FindObjectsOfType<Collider>())
+                {
+                    if (collider == null || !collider.enabled || collider.isTrigger || ((1 << collider.gameObject.layer) & BlockingMask) == 0)
+                    {
+                        continue;
+                    }
+
+                    Transform root = RootOf(collider.transform);
+
+                    if (root != null)
+                    {
+                        roots.Add(root);
+                    }
+                }
+
+                Cost.ScanTicks = watch.ElapsedTicks;
+                // Reason => prop kind (with the material, for see-through ones) => count.
+                Dictionary<string, Dictionary<string, int>> problems = new Dictionary<string, Dictionary<string, int>>();
+                int alreadyDone = 0;
+
+                foreach (Transform root in roots)
+                {
+                    string problem = Prepare(root);
+
+                    if (problem == "")
+                    {
+                        alreadyDone++;
+                    }
+                    else if (problem != null)
+                    {
+                        int colon = problem.IndexOf(": ", StringComparison.Ordinal);
+                        string reason = colon > 0 ? problem.Substring(0, colon) : problem;
+                        string what = BaseName(root.name) + (colon > 0 ? $" ({problem.Substring(colon + 2)})" : "");
+
+                        if (!problems.TryGetValue(reason, out Dictionary<string, int> kinds))
+                        {
+                            kinds = new Dictionary<string, int>();
+                            problems[reason] = kinds;
+                        }
+
+                        kinds[what] = kinds.TryGetValue(what, out int seen) ? seen + 1 : 1;
+                    }
+                }
+
+                Bake();
+
+                Dictionary<string, int> perProp = new Dictionary<string, int>();
+
+                foreach (Pending pending in Pendings)
+                {
+                    Swap(pending);
+                    perProp[pending.Kind] = perProp.TryGetValue(pending.Kind, out int n) ? n + 1 : 1;
+                }
+
+                int done = Pendings.Count;
+                Pendings.Clear();
+                Outer.Clear();
+                watch.Stop();
+
+                if (roots.Count > 0)
+                {
+                    TFTVLogger.Always($"[PropCollider] {done} of {roots.Count} cover prop(s) now block shots with their drawn shape " +
+                        $"({perProp.Count} kinds: {string.Join(", ", perProp.OrderByDescending(p => p.Value).Take(30).Select(p => $"{p.Key} x{p.Value}"))}" +
+                        $"{(perProp.Count > 30 ? $" and {perProp.Count - 30} more kinds" : "")}), " +
+                        $"{Shared.Count} collision meshes built, {_reused} shared by copies, {watch.ElapsedMilliseconds} ms" +
+                        (alreadyDone > 0 ? $"; {alreadyDone} done already" : "") +
+                        "");
+
+                    foreach (KeyValuePair<string, Dictionary<string, int>> reason in problems.OrderByDescending(r => r.Value.Values.Sum()))
+                    {
+                        TFTVLogger.Always($"[PropCollider] left alone, {reason.Key}: {reason.Value.Values.Sum()} props of {reason.Value.Count} kinds " +
+                            $"({string.Join(", ", reason.Value.OrderByDescending(k => k.Value).Take(25).Select(k => $"{k.Key} x{k.Value}"))}" +
+                            $"{(reason.Value.Count > 25 ? $" and {reason.Value.Count - 25} more" : "")})");
+                    }
+
+                    double watchMs = watch.ElapsedTicks * 1000.0 / Stopwatch.Frequency;
+                    double scanMs = Cost.Ms(Cost.ScanTicks), buildMs = Cost.Ms(Cost.BuildTicks), bakeMs = Cost.Ms(Cost.BakeTicks), assignMs = Cost.Ms(Cost.AssignTicks);
+                    double sampleMs = Cost.Ms(Cost.OldRayTicks + Cost.NewRayTicks);
+                    TFTVLogger.Always($"[PropCollider cost] mission start: {watchMs:0} ms = finding props {scanMs:0} ms, building meshes {buildMs:0} ms, " +
+                        $"baking them for physics {bakeMs:0} ms (up to {Cost.BakeThreads} threads{(Cost.BakeFailed > 0 ? $", {Cost.BakeFailed} failed and cooked on assignment" : "")}), " +
+                        $"swapping colliders {assignMs:0} ms, ray sample {sampleMs:0} ms, the rest {Math.Max(0, watchMs - scanMs - buildMs - bakeMs - assignMs - sampleMs):0} ms; " +
+                        $"{Cost.CollidersOff} old colliders replaced by {done} drawn ones; {Cost.TrianglesBuilt} triangles built, {Cost.TrianglesInUse} in use counting copies");
+
+                    if (Cost.Rays > 0)
+                    {
+                        TFTVLogger.Always($"[PropCollider cost] per ray against a prop, {Cost.Rays} rays at {Cost.Sampled} props ({string.Join(", ", Cost.SampledKinds.Keys.Take(12))}): " +
+                            $"old collision {Cost.MicrosPerRay(Cost.OldRayTicks):0.00} us, drawn {Cost.MicrosPerRay(Cost.NewRayTicks):0.00} us; " +
+                            $"rays blocked: old {100.0 * Cost.OldHits / Cost.Rays:0}%, drawn {100.0 * Cost.NewHits / Cost.Rays:0}%; {Cost.Differ} rays changed");
+                    }
+                }
+            }
+            catch (Exception e)
+            {
+                TFTVLogger.Error(e);
+            }
+        }
+
+        /// <summary>
+        /// The outermost ancestor named for a listed prop: a prop's own parts can start with its name too (the NJ metal
+        /// panel's colliders are NJ_IND_MetalWall_LoCov_B_1x_1_COL and _2_COL under NJ_IND_MetalWall_LoCov_B_1x (2)_V...).
+        /// Each transform is looked at once a mission: props sit in shared containers.
+        /// </summary>
+        private static Transform RootOf(Transform t)
+        {
+            if (t == null)
+            {
+                return null;
+            }
+
+            if (Outer.TryGetValue(t, out Transform known))
+            {
+                return known;
+            }
+
+            Transform above = RootOf(t.parent);
+            Transform root = above ?? (Matches(t.name) ? t : null);
+            Outer[t] = root;
+            return root;
+        }
+
+        private static bool Matches(string name)
+        {
+            return Listed(name) || CoverName.IsMatch(name);
+        }
+
+        /// <summary>
+        /// Builds (or finds the shared) drawn collision for one prop and queues it. Returns null when queued, "" when it was
+        /// done already, else why not.
+        /// </summary>
+        private static string Prepare(Transform root)
+        {
+            if (root.GetComponentsInChildren<MeshCollider>(true).Any(c => c.sharedMesh != null && c.sharedMesh.name.StartsWith(ColliderName, StringComparison.Ordinal)))
+            {
+                return "";
+            }
+
+            List<Collider> blocking = root.GetComponentsInChildren<Collider>(false)
+                .Where(c => c != null && c.enabled && !c.isTrigger && ((1 << c.gameObject.layer) & BlockingMask) != 0)
+                .ToList();
+
+            if (blocking.Count == 0)
+            {
+                return "no shot-blocking collider on";
+            }
+
+            List<MeshFilter> drawn = DrawnMeshes(root);
+
+            if (drawn.Count == 0)
+            {
+                return "no drawn mesh";
+            }
+
+            MeshFilter batched = drawn.FirstOrDefault(f => f.sharedMesh.name.StartsWith("Combined Mesh", StringComparison.Ordinal));
+
+            if (batched != null)
+            {
+                return "drawn mesh merged into a combined mesh";
+            }
+
+            MeshFilter unreadable = drawn.FirstOrDefault(f => !f.sharedMesh.isReadable);
+
+            if (unreadable != null)
+            {
+                return $"drawn mesh can't be read: {unreadable.sharedMesh.name}";
+            }
+
+            if (!Listed(root.name))
+            {
+                if (root.GetComponentInParent<PhoenixPoint.Tactical.Entities.TacticalActorBase>() != null
+                    || root.GetComponentInChildren<PhoenixPoint.Tactical.Entities.TacticalActorBase>(true) != null)
+                {
+                    return "part of a unit or tactical structure";
+                }
+
+                string seeThrough = SeeThrough(drawn);
+
+                if (seeThrough != null)
+                {
+                    return $"see-through material: {seeThrough}";
+                }
+            }
+
+            Pending pending = new Pending { Root = root, Kind = BaseName(root.name), Blocking = blocking };
+
+            if (MeasureRays && Cost.Sampled < Cost.SampledProps
+                && (!Cost.SampledKinds.TryGetValue(pending.Kind, out int sampled) || sampled < Cost.SamplesPerKind))
+            {
+                Bounds bounds = blocking[0].bounds;
+                blocking.ForEach(c => bounds.Encapsulate(c.bounds));
+                pending.Rays = Cost.RaysFor(root, bounds);
+                pending.Length = (bounds.extents.magnitude + 1f) * 2f;
+                pending.OldHits = Cost.Cast(pending.Rays, blocking, pending.Length, out long oldTicks);
+                Cost.OldRayTicks += oldTicks;
+                Cost.Sampled++;
+                Cost.SampledKinds[pending.Kind] = sampled + 1;
+            }
+
+            long buildStarted = Stopwatch.GetTimestamp();
+            Matrix4x4 toCollider = blocking[0].transform.worldToLocalMatrix;
+            Matrix4x4[] placed = drawn.Select(f => toCollider * f.transform.localToWorldMatrix).ToArray();
+            System.Text.StringBuilder key = new System.Text.StringBuilder();
+
+            for (int f = 0; f < drawn.Count; f++)
+            {
+                key.Append(drawn[f].sharedMesh.GetInstanceID()).Append(':');
+
+                for (int e = 0; e < 12; e++)
+                {
+                    key.Append(Mathf.RoundToInt(placed[f][e] * 1000f)).Append(',');
+                }
+
+                key.Append('|');
+            }
+
+            if (Shared.TryGetValue(key.ToString(), out Mesh mesh))
+            {
+                _reused++;
+            }
+            else
+            {
+                List<Vector3> vertices = new List<Vector3>();
+                List<int> triangles = new List<int>();
+
+                for (int f = 0; f < drawn.Count; f++)
+                {
+                    Matrix4x4 m = placed[f];
+                    Mesh source = drawn[f].sharedMesh;
+                    int start = vertices.Count;
+                    vertices.AddRange(source.vertices.Select(v => m.MultiplyPoint3x4(v)));
+
+                    for (int s = 0; s < source.subMeshCount; s++)
+                    {
+                        triangles.AddRange(source.GetTriangles(s).Select(i => i + start));
+                    }
+                }
+
+                mesh = new Mesh { name = $"{ColliderName} {pending.Kind}" };
+
+                if (vertices.Count > 65000)
+                {
+                    mesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
+                }
+
+                mesh.SetVertices(vertices);
+                mesh.SetTriangles(triangles, 0);
+                mesh.RecalculateBounds();
+                Shared[key.ToString()] = mesh;
+                Cost.TrianglesBuilt += triangles.Count / 3;
+            }
+
+            pending.Mesh = mesh;
+            Cost.BuildTicks += Stopwatch.GetTimestamp() - buildStarted;
+            Cost.TrianglesInUse += (int)(mesh.GetIndexCount(0) / 3);
+            Pendings.Add(pending);
+            return null;
+        }
+
+        /// <summary>
+        /// Readies each collision mesh for the physics engine once, on several threads (Physics.BakeMesh is thread-safe and keeps
+        /// the result on the mesh). Without it every collider handed a mesh cooked its own copy: 145 cooks for 17 meshes on a nest.
+        /// </summary>
+        private static void Bake()
+        {
+            long started = Stopwatch.GetTimestamp();
+            int[] ids = Shared.Values.Select(m => m.GetInstanceID()).ToArray();
+            int failed = 0;
+
+            try
+            {
+                System.Threading.Tasks.Parallel.For(0, ids.Length, i =>
+                {
+                    try
+                    {
+                        Physics.BakeMesh(ids[i], false);
+                    }
+                    catch
+                    {
+                        System.Threading.Interlocked.Increment(ref failed);
+                    }
+                });
+            }
+            catch (Exception e)
+            {
+                // No threads to be had: the colliders cook the meshes as they get them, as before.
+                failed = ids.Length;
+                TFTVLogger.Always($"[PropCollider] baking in parallel failed ({e.GetType().Name}: {e.Message}); meshes cook on assignment");
+            }
+
+            Cost.BakeThreads = Math.Min(Environment.ProcessorCount, Math.Max(1, ids.Length));
+            Cost.BakeFailed = failed;
+            Cost.BakeTicks = Stopwatch.GetTimestamp() - started;
+        }
+
+        /// <summary>Hands the prop its drawn collision and switches its old pieces off.</summary>
+        private static void Swap(Pending pending)
+        {
+            long started = Stopwatch.GetTimestamp();
+
+            if (_defaultCooking == null)
+            {
+                GameObject probe = new GameObject("TFTV_CookingProbe");
+                _defaultCooking = probe.AddComponent<MeshCollider>().cookingOptions;
+                UnityEngine.Object.DestroyImmediate(probe);
+            }
+
+            Collider first = pending.Blocking[0];
+            MeshCollider collider = first as MeshCollider;
+
+            if (collider == null)
+            {
+                collider = first.gameObject.AddComponent<MeshCollider>();
+                collider.sharedMaterial = first.sharedMaterial;
+                first.enabled = false;
+            }
+            else
+            {
+                // Dropped first, or making it non-convex would cook the old convex piece as a triangle mesh for nothing.
+                collider.sharedMesh = null;
+            }
+
+            collider.convex = false;
+            collider.cookingOptions = _defaultCooking.Value;
+            collider.sharedMesh = pending.Mesh;
+            collider.enabled = true;
+
+            foreach (Collider other in pending.Blocking.Skip(1))
+            {
+                other.enabled = false;
+            }
+
+            Cost.AssignTicks += Stopwatch.GetTimestamp() - started;
+            Cost.CollidersOff += pending.Blocking.Count;
+
+            if (pending.Rays != null)
+            {
+                bool[] newHits = Cost.Cast(pending.Rays, new Collider[] { collider }, pending.Length, out long newTicks);
+                Cost.NewRayTicks += newTicks;
+                Cost.Rays += pending.Rays.Count;
+
+                for (int r = 0; r < pending.Rays.Count; r++)
+                {
+                    Cost.OldHits += pending.OldHits[r] ? 1 : 0;
+                    Cost.NewHits += newHits[r] ? 1 : 0;
+                    Cost.Differ += pending.OldHits[r] != newHits[r] ? 1 : 0;
+                }
+            }
+        }
+
+        /// <summary>The prop's drawn meshes that are on; only the most detailed level where it has levels of detail.</summary>
+        private static List<MeshFilter> DrawnMeshes(Transform root)
+        {
+            HashSet<Renderer> skip = new HashSet<Renderer>();
+
+            foreach (LODGroup group in root.GetComponentsInChildren<LODGroup>(true))
+            {
+                LOD[] lods = group.GetLODs();
+
+                for (int i = 1; i < lods.Length; i++)
+                {
+                    foreach (Renderer r in lods[i].renderers.Where(r => r != null))
+                    {
+                        skip.Add(r);
+                    }
+                }
+            }
+
+            return root.GetComponentsInChildren<MeshRenderer>(false)
+                .Where(r => r != null && r.enabled && !skip.Contains(r))
+                .Select(r => r.GetComponent<MeshFilter>())
+                .Where(f => f != null && f.sharedMesh != null)
+                .ToList();
+        }
+    }
+}
