@@ -368,6 +368,12 @@ namespace TFTV
         public override void OnLevelStart(Level level)
         {
             TFTVTacticalTempo.TacticalTempoMain.OnLevelStart(level);
+
+            // Cut-out texture reads are kept from one tactical load to the next (a reload reuses them); any other level empties them.
+            if (level != null && level.GetComponent<PhoenixPoint.Tactical.Levels.TacticalLevelController>() == null)
+            {
+                TFTVVanillaFixes.Tactical.CutoutShots.ForgetReads(level.name);
+            }
             // TFTVLogger.Always($"level is {level.name}");
 
             // A second chance at recovering capture progress from the campaign's statistics, for

@@ -719,7 +719,7 @@ namespace TFTV.TFTVIncidents
                 }
 
                 RemoveIntroObjective(level.PhoenixFaction, geoscapeEvent.EventID);
-                ClearEventForSite(eventSystem, site);
+                ClearEventForSite(site, geoscapeEvent.EventID);
             }
 
             private static void RemoveIntroObjective(GeoPhoenixFaction phoenixFaction, string eventId)
@@ -739,20 +739,27 @@ namespace TFTV.TFTVIncidents
                 }
             }
 
-            private static void ClearEventForSite(GeoscapeEventSystem eventSystem, GeoSite site)
+            /// <summary>
+            /// Takes the intro event off the site once the incident starts, the reverse of SetEventForSite (which the cancel
+            /// path uses to put it back). This used to look up GeoscapeEventSystem.RemoveEventForSite / ClearEventForSite by
+            /// name; neither exists in the game (checked in 1.30 and 1.35), so the site kept the intro event.
+            /// </summary>
+            private static void ClearEventForSite(GeoSite site, string eventId)
             {
-                MethodInfo removeEventForSite = AccessTools.Method(typeof(GeoscapeEventSystem), "RemoveEventForSite");
-                if (removeEventForSite != null)
+                if (site == null || string.IsNullOrEmpty(site.EncounterID))
                 {
-                    removeEventForSite.Invoke(eventSystem, new object[] { site });
                     return;
                 }
 
-                MethodInfo clearEventForSite = AccessTools.Method(typeof(GeoscapeEventSystem), "ClearEventForSite");
-                if (clearEventForSite != null)
+                // Only this incident's own intro event: anything else set on the site in the meantime is left alone.
+                if (!string.IsNullOrEmpty(eventId) && site.EncounterID != eventId)
                 {
-                    clearEventForSite.Invoke(eventSystem, new object[] { site });
+                    TFTVLogger.Always($"[Incidents] {site.LocalizedSiteName} now has event {site.EncounterID}, not the intro {eventId}; left as it is");
+                    return;
                 }
+
+                TFTVLogger.Always($"[Incidents] intro event {site.EncounterID} taken off {site.LocalizedSiteName}");
+                site.EncounterID = null;
             }
 
             private static void RehydrateFromTimers(GeoscapeEventSystem eventSystem)

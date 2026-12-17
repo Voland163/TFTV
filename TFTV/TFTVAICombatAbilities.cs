@@ -831,11 +831,20 @@ namespace TFTV
             /// <summary>Why a controller got no reservation, logged once per controller and reason each turn.</summary>
             private static readonly HashSet<string> _explained = new HashSet<string>();
 
+            /// <summary>Each controller's candidates at its last prediction: will points and score parts (for the log).</summary>
+            private static readonly Dictionary<TacticalActor, string> _scores = new Dictionary<TacticalActor, string>();
+
+            private static string Scores(TacticalActor controller)
+            {
+                return _scores.TryGetValue(controller, out string scores) && !string.IsNullOrEmpty(scores) ? $" [{scores}]" : "";
+            }
+
             internal static void Clear()
             {
                 _reservations.Clear();
                 _turnActors.Clear();
                 _explained.Clear();
+                _scores.Clear();
             }
 
             /// <summary>Whether <paramref name="controller"/> is still due to mind control <paramref name="target"/> this turn.</summary>
@@ -877,7 +886,7 @@ namespace TFTV
                     foreach (Reservation reservation in _reservations)
                     {
                         TFTVLogger.Always($"TFTV AI: {reservation.Controller.DisplayName} is expected to mind control " +
-                            $"{reservation.Target.DisplayName}; the rest of the faction will leave it alone until then");
+                            $"{reservation.Target.DisplayName}; the rest of the faction will leave it alone until then{Scores(reservation.Controller)}");
                     }
                 }
                 catch (Exception e)
@@ -917,7 +926,7 @@ namespace TFTV
                         {
                             changed = true;
                             TFTVLogger.Always($"TFTV AI: {now.Controller.DisplayName} is now expected to mind control {now.Target.DisplayName}" +
-                                $"{(was != null ? $" (instead of {was.Target.DisplayName})" : "")}; the rest of the faction will leave it alone until then");
+                                $"{(was != null ? $" (instead of {was.Target.DisplayName})" : "")}; the rest of the faction will leave it alone until then{Scores(now.Controller)}");
                         }
                     }
 
@@ -1021,6 +1030,7 @@ namespace TFTV
 
                 int candidates = 0, outOfReach = 0, noWalk = 0, lowWill = 0, noScore = 0;
                 float nearest = float.MaxValue;
+                List<string> scored = new List<string>();
 
                 foreach (TacticalActorBase enemyBase in KnownEnemies(controller, blackboard))
                 {
@@ -1065,12 +1075,15 @@ namespace TFTV
                     if (willFactor <= 0f)
                     {
                         lowWill++;
+                        scored.Add($"{enemy.DisplayName} WP {(float)enemy.CharacterStats.WillPoints:0.#}: too many");
                         continue;
                     }
 
-                    float score = AIUtil.GetEnemyWeight(blackboard, enemy)
-                        * willFactor
-                        * TFTVArtOfCrab.TargetCulling.MindControl.AIMindControlPickAvailableTargetConsideration_Evaluate_patch.CheckActorSuitability(enemy);
+                    float weight = AIUtil.GetEnemyWeight(blackboard, enemy);
+                    float suitability = TFTVArtOfCrab.TargetCulling.MindControl.AIMindControlPickAvailableTargetConsideration_Evaluate_patch.CheckActorSuitability(enemy);
+                    float score = weight * willFactor * suitability;
+                    scored.Add($"{enemy.DisplayName} WP {(float)enemy.CharacterStats.WillPoints:0.#} (worth {enemy.TacticalActorDef.WillPointWorth:0.#}): " +
+                        $"weight {weight:0.##} x will {willFactor:0.##} x limbs {suitability:0.##} = {score:0.##}");
 
                     if (score <= 0f)
                     {
@@ -1083,6 +1096,8 @@ namespace TFTV
                         bestTarget = enemy;
                     }
                 }
+
+                _scores[controller] = $"its WP {(float)controller.CharacterStats.WillPoints:0.#} of willpower {(float)controller.CharacterStats.Willpower:0.#}; " + string.Join("; ", scored);
 
                 why = candidates == 0 ? "no enemy it could take"
                     : $"reach {reach:0.#}m ({move:0.#}m walk on {(float)controller.CharacterStats.ActionPoints:0.#} AP + {range:0.#}m range); of {candidates} enemies {outOfReach} out of reach" +

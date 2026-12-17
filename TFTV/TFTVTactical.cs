@@ -279,6 +279,7 @@ namespace TFTV
             TFTVVanillaFixes.Tactical.ColliderSeamFillers.AddFillers();
             TFTVVanillaFixes.Tactical.IglooDoorwayColliderTrim.Trim();
             TFTVVanillaFixes.Tactical.DeadPoseOnLoadTacticalVanillaFixes.CheckCorpsesLater(Controller);
+            TFTVVanillaFixes.Tactical.BrokenClimbLinks.SwitchOffLater(Controller);
 
             TFTVLogger.Always("Tactical start completed");
 

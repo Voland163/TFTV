@@ -401,6 +401,7 @@ namespace TFTV.TFTVVanillaFixes.Tactical
                 Pendings.Clear();
                 Outer.Clear();
                 watch.Stop();
+                CutoutShots.DropUnusedReads();
 
                 if (roots.Count > 0)
                 {
@@ -420,7 +421,8 @@ namespace TFTV.TFTVVanillaFixes.Tactical
 
                     if (Cost.CutoutProps > 0 || CutoutShots.MaskCount > 0)
                     {
-                        TFTVLogger.Always($"[PropCollider] {Cost.CutoutProps} props got collision for their cut-out parts, shots through its holes ({CutoutShots.MaskCount} textures read " +
+                        TFTVLogger.Always($"[PropCollider] {Cost.CutoutProps} props got collision for their cut-out parts, shots through its holes ({CutoutShots.MaskCount} textures, " +
+                            $"{CutoutShots.ReadsReused} of them kept from an earlier load, read " +
                             $"in {Cost.Ms(CutoutShots.MaskTicks):0} ms; {Cost.CutTrianglesLeftOut} see-through triangles left out where the old collision wasn't)");
                     }
 

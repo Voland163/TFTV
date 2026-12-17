@@ -347,6 +347,7 @@
     <Compile Include="TFTVVanillaFixes\Tactical\ReachAndBlastTacticalVanillaFixes.cs" />
     <Compile Include="TFTVVanillaFixes\Tactical\DeadTargetColliderTacticalVanillaFixes.cs" />
     <Compile Include="TFTVVanillaFixes\Tactical\DeadPoseOnLoadTacticalVanillaFixes.cs" />
+    <Compile Include="TFTVVanillaFixes\Tactical\BrokenClimbLinks.cs" />
     <Compile Include="TFTVVanillaFixes\Tactical\CorpseSupportCheckTacticalVanillaFixes.cs" />
     <Compile Include="TFTVVanillaFixes\Tactical\MeshHitboxesTacticalVanillaFixes.cs" />
     <Compile Include="TFTVVanillaFixes\Tactical\MeshHitboxMarks.cs" />

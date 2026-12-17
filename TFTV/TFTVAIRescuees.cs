@@ -481,10 +481,36 @@ namespace TFTV
                 return Stances.FlatDistance(anchor, pos) <= DefendRadius && !NearerTheEnemy(actor, pos);
             }
 
+            /// <summary>
+            /// Whether the spot is nearer the known enemies than where the turn began: the nearest enemy from the spot,
+            /// against the nearest from the start. Measured against the enemy nearest the start only, an Anu Assault
+            /// slid sideways in the open to 2.8 m from an Arthron Brute (the Shieldbearer it was measured to stayed as
+            /// far) and stood there with no shot (tester haven defence, 2026-12-17).
+            /// </summary>
             private static bool NearerTheEnemy(TacticalActor actor, Vector3 pos)
             {
-                TacticalActorBase enemy = NearestFromAnchor(actor);
-                return enemy != null && Stances.FlatDistance(pos, enemy.Pos) < Stances.FlatDistance(Anchor(actor), enemy.Pos) - CloseInMargin;
+                List<TacticalActorBase> enemies = Stances.KnownEnemies(actor).Where(e => e != null).ToList();
+
+                if (enemies.Count == 0)
+                {
+                    return false;
+                }
+
+                Vector3 anchor = Anchor(actor);
+                float before = enemies.Min(e => Stances.FlatDistance(anchor, e.Pos));
+                float after = enemies.Min(e => Stances.FlatDistance(pos, e.Pos));
+                return after < before - CloseInMargin;
+            }
+
+            /// <summary>
+            /// A spot within 3 m of a known enemy counts as a perfect firing post (FiringPost: "enemy next to it"), but
+            /// with no shot from it this turn (the Arthrons had their shields down in front) a defender only ends up
+            /// standing next to the enemy in the open (same haven defence).
+            /// </summary>
+            private static bool NextToEnemyWithoutShot(TacticalActor actor, Vector3 pos, float pathLength)
+            {
+                return Stances.KnownEnemies(actor).Any(e => e != null && Stances.FlatDistance(pos, e.Pos) < 3f)
+                    && !HasShotFromSpot(actor, pos, pathLength);
             }
 
             private static TacticalActorBase NearestFromAnchor(TacticalActor actor)
@@ -618,6 +644,12 @@ namespace TFTV
                     }
 
                     float farPost = Post(actor, pos);
+
+                    if (farPost >= MinPost && NextToEnemyWithoutShot(actor, pos, pathLength))
+                    {
+                        return 0f;
+                    }
+
                     return farPost >= MinPost ? farPost * MoveAwayFactor * FarPostFactor * ShotFactor(actor, pos, pathLength) : 0f;
                 }
 
@@ -638,6 +670,11 @@ namespace TFTV
                 }
 
                 float post = Post(actor, pos);
+
+                if (post >= MinPost && NextToEnemyWithoutShot(actor, pos, pathLength))
+                {
+                    post = 0f;
+                }
 
                 if (post >= MinPost)
                 {

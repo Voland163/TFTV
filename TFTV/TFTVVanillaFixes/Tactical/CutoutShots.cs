@@ -1,4 +1,6 @@
 using Base.Levels;
+using HarmonyLib;
+using PhoenixPoint.Tactical.Levels;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -23,6 +25,12 @@ namespace TFTV.TFTVVanillaFixes.Tactical
     /// (PerceptionComponent.IgnoreSelfFilter) and line of fire, prediction bullets, the free-aim picker
     /// (TacticalMap.IgnoreNonVisibleActors). Those casts are RaycastAll with a filter, so the line goes on to what is behind.
     /// Overlap tests (no hit point) still meet the wire. Log: [Cutout].
+    ///
+    /// Sight lines too (user, 2026-12-17: "Yes, like shots", after a Priest couldn't mind control a soldier behind a
+    /// chain-link fence): vision and every ability's line of sight go through TacticalFactionVision.CastVisibilityLineCheck,
+    /// which counts any hit that isn't a window pane or mist as a wall. Its copy below also lets through a cut-out
+    /// collider met where its texture has a hole. Before the change the fence blocked sight in vanilla as well: its
+    /// collision was the whole panel.
     /// </summary>
     internal static class CutoutShots
     {
@@ -50,7 +58,27 @@ namespace TFTV.TFTVVanillaFixes.Tactical
         /// <summary>Cut-out collider (instance id) => mask index of each of its mesh's triangles.</summary>
         private static readonly Dictionary<int, int[]> Colliders = new Dictionary<int, int[]>();
 
-        private static int _passed, _hit, _passLogs;
+        /// <summary>
+        /// Texture reads kept between tactical loads (user, 2026-12-17). Reading a texture back from the graphics card can
+        /// stall while a level is loading: on a tester's PC, reloads spent 1.2-2.4 s on 2-4 textures that the first load of
+        /// the same mission had read in 20-62 ms. The pixels of a texture asset don't change, so a reload reuses them.
+        /// Key: texture name, its size and the size read. Emptied:
+        ///  - at the end of each mission start, reads the new mission didn't use are dropped (loading another mission's save
+        ///    doesn't keep the old map's textures; a mission uses 2-5, 256 KB each at 512x512);
+        ///  - all of them as soon as a level that isn't tactical starts (geoscape, home screen), see <see cref="ForgetReads"/>.
+        /// </summary>
+        private sealed class PixelRead
+        {
+            internal byte[] Alpha;
+            internal bool UseRed;
+            internal bool Used;
+        }
+
+        private static readonly Dictionary<string, PixelRead> Reads = new Dictionary<string, PixelRead>();
+
+        internal static int ReadsReused;
+
+        private static int _passed, _hit, _passLogs, _sightPassed, _sightLogs;
         internal static long MaskTicks;
 
         internal static bool Any => Colliders.Count > 0;
@@ -64,11 +92,51 @@ namespace TFTV.TFTVVanillaFixes.Tactical
                 TFTVLogger.Always($"[Cutout] last mission: {_passed} casts went through holes, {_hit} met the wire");
             }
 
+            if (_sightPassed > 0)
+            {
+                TFTVLogger.Always($"[Cutout] last mission: {_sightPassed} sight lines went through holes");
+            }
+
             Masks.Clear();
             ByMaterial.Clear();
             Colliders.Clear();
-            _passed = _hit = _passLogs = 0;
+            _passed = _hit = _passLogs = _sightPassed = _sightLogs = 0;
             MaskTicks = 0;
+            ReadsReused = 0;
+        }
+
+        /// <summary>End of a mission start: drop the kept texture reads this mission didn't use.</summary>
+        internal static void DropUnusedReads()
+        {
+            List<string> unused = Reads.Where(r => !r.Value.Used).Select(r => r.Key).ToList();
+
+            foreach (string key in unused)
+            {
+                Reads.Remove(key);
+            }
+
+            foreach (PixelRead read in Reads.Values)
+            {
+                read.Used = false;
+            }
+
+            if (unused.Count > 0)
+            {
+                TFTVLogger.Always($"[Cutout] {unused.Count} texture read(s) from the last mission not used on this one, dropped; {Reads.Count} kept");
+            }
+        }
+
+        /// <summary>A level that isn't tactical started: empty the kept texture reads.</summary>
+        internal static void ForgetReads(string level)
+        {
+            if (Reads.Count == 0)
+            {
+                return;
+            }
+
+            long bytes = Reads.Values.Sum(r => (long)r.Alpha.Length);
+            TFTVLogger.Always($"[Cutout] {Reads.Count} kept texture read(s) ({bytes / 1024} KB) emptied: {level} started");
+            Reads.Clear();
         }
 
         internal static void Register(Collider collider, int[] triangleMasks)
@@ -161,6 +229,57 @@ namespace TFTV.TFTVVanillaFixes.Tactical
 
             int width = Mathf.Clamp(texture.width, 1, MaxMaskSize);
             int height = Mathf.Clamp(texture.height, 1, MaxMaskSize);
+            string key = $"{texture.name}|{texture.width}x{texture.height}|{width}x{height}";
+
+            bool kept = Reads.TryGetValue(key, out PixelRead read);
+
+            if (!kept)
+            {
+                read = ReadPixels(texture, width, height);
+                Reads[key] = read;
+            }
+            else
+            {
+                ReadsReused++;
+            }
+
+            read.Used = true;
+            byte[] alpha = read.Alpha;
+            bool useRed = read.UseRed;
+            float cutoffValue = 0.5f;
+
+            foreach (string name in CutoffNames)
+            {
+                if (material.HasProperty(name))
+                {
+                    cutoffValue = material.GetFloat(name);
+                    break;
+                }
+            }
+
+            byte cutoff = (byte)Mathf.Clamp(Mathf.RoundToInt(cutoffValue * 255f), 1, 255);
+            float holes = alpha.Count(a => a < cutoff) / (float)alpha.Length;
+
+            Vector2 scale = property != null && material.HasProperty(property) ? material.GetTextureScale(property) : material.mainTextureScale;
+            Vector2 offset = property != null && material.HasProperty(property) ? material.GetTextureOffset(property) : material.mainTextureOffset;
+            bool usable = holes >= MinHoleShare && holes <= MaxHoleShare;
+
+            TFTVLogger.Always($"[Cutout] {material.name} ({shader}): {property ?? "mainTexture"} {texture.name} {texture.width}x{texture.height} {(kept ? "kept from an earlier load" : "read")} at {width}x{height}, " +
+                $"{(useRed ? "red" : "alpha")} under {cutoffValue:0.##} = holes in {holes:P0} of it, tiling {scale} offset {offset}" +
+                (usable ? "" : "; not used (no real holes), its cut-out parts stay solid"));
+
+            if (!usable)
+            {
+                return -1;
+            }
+
+            Masks.Add(new Mask { Name = material.name, Width = width, Height = height, Alpha = alpha, Cutoff = cutoff, Scale = scale, Offset = offset });
+            return Masks.Count - 1;
+        }
+
+        /// <summary>A texture's pixels, read back through a render texture (cut-out textures can't be read directly).</summary>
+        private static PixelRead ReadPixels(Texture texture, int width, int height)
+        {
             RenderTexture target = RenderTexture.GetTemporary(width, height, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.Linear);
             RenderTexture previous = RenderTexture.active;
             Color32[] pixels;
@@ -181,39 +300,9 @@ namespace TFTV.TFTVVanillaFixes.Tactical
                 RenderTexture.ReleaseTemporary(target);
             }
 
-            float cutoffValue = 0.5f;
-
-            foreach (string name in CutoffNames)
-            {
-                if (material.HasProperty(name))
-                {
-                    cutoffValue = material.GetFloat(name);
-                    break;
-                }
-            }
-
-            byte cutoff = (byte)Mathf.Clamp(Mathf.RoundToInt(cutoffValue * 255f), 1, 255);
-
             // Alpha, unless the texture has none (all opaque): then a separate opacity map in red.
             bool useRed = pixels.All(p => p.a == 255);
-            byte[] alpha = pixels.Select(p => useRed ? p.r : p.a).ToArray();
-            float holes = alpha.Count(a => a < cutoff) / (float)alpha.Length;
-
-            Vector2 scale = property != null && material.HasProperty(property) ? material.GetTextureScale(property) : material.mainTextureScale;
-            Vector2 offset = property != null && material.HasProperty(property) ? material.GetTextureOffset(property) : material.mainTextureOffset;
-            bool usable = holes >= MinHoleShare && holes <= MaxHoleShare;
-
-            TFTVLogger.Always($"[Cutout] {material.name} ({shader}): {property ?? "mainTexture"} {texture.name} {texture.width}x{texture.height} read at {width}x{height}, " +
-                $"{(useRed ? "red" : "alpha")} under {cutoffValue:0.##} = holes in {holes:P0} of it, tiling {scale} offset {offset}" +
-                (usable ? "" : "; not used (no real holes), its cut-out parts stay solid"));
-
-            if (!usable)
-            {
-                return -1;
-            }
-
-            Masks.Add(new Mask { Name = material.name, Width = width, Height = height, Alpha = alpha, Cutoff = cutoff, Scale = scale, Offset = offset });
-            return Masks.Count - 1;
+            return new PixelRead { Alpha = pixels.Select(p => useRed ? p.r : p.a).ToArray(), UseRed = useRed };
         }
 
         private static string PickTexture(Material material)
@@ -308,6 +397,108 @@ namespace TFTV.TFTVVanillaFixes.Tactical
             {
                 TFTVLogger.Error(e);
                 return false;
+            }
+        }
+
+        private static readonly AccessTools.FieldRef<PhysicsCast> VisibilityCast =
+            AccessTools.StaticFieldRefAccess<PhysicsCast>(AccessTools.Field(typeof(TacticalFactionVision), "_visibilityCast"));
+
+        /// <summary>A sight line meeting a cut-out collider where its texture has a hole: it goes on.</summary>
+        private static bool IsSightHole(CastResult result)
+        {
+            if (!result.HitIsValid || result.Collider == null || !IsHole(result.Collider, result.Hit, false))
+            {
+                return false;
+            }
+
+            _sightPassed++;
+
+            if (_sightLogs < MaxPassLogs)
+            {
+                _sightLogs++;
+                TFTVLogger.Always($"[Cutout] a sight line went through a hole in {result.Collider.transform.parent?.name}/{result.Collider.name}");
+            }
+
+            return true;
+        }
+
+        /// <summary>
+        /// The game's sight line check, the same line for line, with cut-out holes let through. Runs only while a mission
+        /// has cut-out colliders; otherwise the game's own check runs.
+        /// </summary>
+        [HarmonyPatch(typeof(TacticalFactionVision), "CastVisibilityLineCheck")]
+        internal static class TacticalFactionVision_CastVisibilityLineCheck_Cutout_Patch
+        {
+            private static bool Prefix(float perceptionRange, Vector3 visionPoint, Vector3 dst, float mistPerceptionCost, PhysicsCast visibilityCast, ref bool __result)
+            {
+                if (Colliders.Count == 0)
+                {
+                    return true;
+                }
+
+                try
+                {
+                    float distance = (dst - visionPoint).magnitude;
+
+                    if (distance > perceptionRange)
+                    {
+                        __result = false;
+                        return false;
+                    }
+
+                    PhysicsCast cast = visibilityCast ?? VisibilityCast();
+                    cast.SetLine(visionPoint, dst);
+                    cast.Cast();
+
+                    if (cast.Results.Count == 0)
+                    {
+                        __result = true;
+                        return false;
+                    }
+
+                    int mist = 0;
+                    float factor = 1f;
+                    int mistLayer = PhoenixPoint.Common.Utils.UnityLayers.Mist.Index;
+
+                    foreach (CastResult result in cast.Results)
+                    {
+                        GameObject hit = result.Collider.gameObject;
+
+                        if (hit.CompareTag("WindowPane"))
+                        {
+                            continue;
+                        }
+
+                        if (hit.layer != mistLayer)
+                        {
+                            if (IsSightHole(result))
+                            {
+                                continue;
+                            }
+
+                            __result = false;
+                            return false;
+                        }
+
+                        var cost = hit.GetComponent<PhoenixPoint.Tactical.Levels.TacticalLevelLights.VisibilityCostFactor>();
+
+                        if (cost != null)
+                        {
+                            factor = Mathf.Max(cost.Factor, factor);
+                        }
+
+                        mist++;
+                    }
+
+                    perceptionRange -= mist * mistPerceptionCost * factor;
+                    __result = Base.Utils.Maths.Utl.LesserThanOrEqualTo(distance, perceptionRange, 1E-05f);
+                    return false;
+                }
+                catch (Exception e)
+                {
+                    TFTVLogger.Error(e);
+                    return true;
+                }
             }
         }
     }
