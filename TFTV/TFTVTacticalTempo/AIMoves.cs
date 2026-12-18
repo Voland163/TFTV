@@ -136,6 +136,9 @@ namespace TFTV.TFTVTacticalTempo
             TurnProgress.Clear();
             Benched.Clear();
             TFTVVanillaFixes.Tactical.PhysicsCastCost.AITurnStarted(faction);
+            TFTVVanillaFixes.Tactical.MeshHitboxesTacticalVanillaFixes.LogTurnCost("before " + faction.TacticalFactionDef.name + "'s AI turn (player turn, loading)");
+            TFTVVanillaFixes.Tactical.AimPreviewCost.LogTurn("before " + faction.TacticalFactionDef.name + "'s AI turn (player turn)");
+            TFTVVanillaFixes.Tactical.SlowFrameRecorder.LogTurn("before " + faction.TacticalFactionDef.name + "'s AI turn (player turn)");
             float turnStartedAt = Time.realtimeSinceStartup;
             _turnWalkSeconds = 0f;
             _turnParallelMoves = 0;
@@ -232,8 +235,9 @@ namespace TFTV.TFTVTacticalTempo
                         probe = null;
                     }
 
-                    // A plain move runs alongside the walkers; ending the turn doesn't depend on where they end up.
-                    if (result == null || Walkers.Count == 0 || IsPlainMove(result) || IsEndTurn(result))
+                    // A plain move runs alongside the walkers; ending the turn doesn't depend on where they end up, nor
+                    // does raising or lowering a shield (a Hoplite waited 7 s to lower its shields, playtest 2026-12-18).
+                    if (result == null || Walkers.Count == 0 || IsPlainMove(result) || IsEndTurn(result) || IsShieldAction(result))
                     {
                         break;
                     }
@@ -341,7 +345,8 @@ namespace TFTV.TFTVTacticalTempo
 
                 yield return NextUpdate.NextFrame;
                 AIWatchdog.Progress settle = new AIWatchdog.Progress(level);
-                while (view.IsWaitingForActiveAndQueuedAbilitiesAndMapUpdate()
+                bool alongside = IsShieldAction(result) && Walkers.Count > 0;
+                while ((alongside ? BusyIgnoringWalkers(view, level) : view.IsWaitingForActiveAndQueuedAbilitiesAndMapUpdate())
                     || actor.TacticalNav.IsExecutingFacing
                     || actor.TacticalNav.IsNavigating)
                 {
@@ -430,6 +435,13 @@ namespace TFTV.TFTVTacticalTempo
             }
 
             return false;
+        }
+
+        /// <summary>Shield deploy or retrieve: nothing on the map depends on it, so it doesn't wait for walkers.</summary>
+        private static bool IsShieldAction(AIScoredTarget result)
+        {
+            return result?.Action is AIActionDeployShield
+                || (result?.Action?.ActionDef?.name?.IndexOf("RetrieveShield", StringComparison.Ordinal) ?? -1) >= 0;
         }
 
         private static bool IsEndTurn(AIScoredTarget result)
@@ -680,6 +692,9 @@ namespace TFTV.TFTVTacticalTempo
             AIRedecideProbe.LogTurn(faction.TacticalFactionDef.name);
             TFTVAIProfiler.LogTurn(faction.TacticalFactionDef.name, turnSeconds);
             TFTVVanillaFixes.Tactical.PhysicsCastCost.AITurnEnded(faction, turnSeconds);
+            TFTVVanillaFixes.Tactical.MeshHitboxesTacticalVanillaFixes.LogTurnCost("AI turn " + faction.TacticalFactionDef.name + " " + faction.TurnNumber);
+            TFTVVanillaFixes.Tactical.AimPreviewCost.LogTurn("AI turn " + faction.TacticalFactionDef.name + " " + faction.TurnNumber);
+            TFTVVanillaFixes.Tactical.SlowFrameRecorder.LogTurn("AI turn " + faction.TacticalFactionDef.name + " " + faction.TurnNumber);
         }
 
         // ------------------------------------------------------------------ hooks used by patches

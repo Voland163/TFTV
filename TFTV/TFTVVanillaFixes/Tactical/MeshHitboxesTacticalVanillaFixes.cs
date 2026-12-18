@@ -29,7 +29,7 @@ namespace TFTV.TFTVVanillaFixes.Tactical
     /// one of that part's own vanilla hit colliders (named EXT_TargetCollider, layer Characters), so a hit on it counts
     /// on that body part. Baking costs about 0.7 ms per mesh, so it is done only where a shot can go and only when the
     /// pose changed (any bone turned more than 0.5 degrees or moved 5 mm): for units near the free-aim reticle ray (at
-    /// most every 0.15 s), near the line of a damage prediction (0.25 s), and near the line of each bullet right before
+    /// most every 0.25 s, looser, see LooseRotationTolerance), near the line of a damage prediction (0.25 s), and near the line of each bullet right before
     /// it is fired (0.05 s). The shooter is never baked for its own shot. A unit's boxes go when it dies.
     ///
     /// TFTV.log: [MeshHitbox], [MeshHitbox cost] (per turn and per mission). Ctrl+Shift+F10 marks what is under the
@@ -40,6 +40,18 @@ namespace TFTV.TFTVVanillaFixes.Tactical
         private const string HitColliderName = "EXT_TargetCollider";
         private const float RotationTolerance = 0.5f;
         private const float PositionTolerance = 0.005f;
+
+        /// <summary>
+        /// Free aim and damage previews only need the reticle to land on the right part, and Guardians, the Cyclops
+        /// above all, sway in their idle pose all the time: with the shot tolerances every Hoplite near the reticle was
+        /// rebuilt (about 9 ms) every 0.15 s and the Cyclops legs (shape written in their stretched host's space) were
+        /// re-cooked every frame, and free aim felt sluggish (playtest 2026-12-18). Those callers now redo a box only
+        /// for a bigger change; the bake right before a shot keeps the tight tolerances, so hits stay exact.
+        /// </summary>
+        private const float LooseRotationTolerance = 2f;
+        private const float LoosePositionTolerance = 0.02f;
+        private const float LooseHostTolerance = 0.01f;
+        private static bool _loose;
         private const float SlowBakeMs = 8f;
         private const int MaxFitLogs = 12;
         private const int MaxSlowBakeLogs = 20;
@@ -98,6 +110,7 @@ namespace TFTV.TFTVVanillaFixes.Tactical
             if (level != null && level != _level)
             {
                 _level = level;
+                UserOff = false;
                 _onThisMission = TFTV.TFTVTacticalTempo.TacticalTempoMain.Settings?.FreezeIdleWhileAiming == true;
                 Hitboxes.Clear();
                 Shrunk.Clear();
@@ -455,8 +468,11 @@ namespace TFTV.TFTVVanillaFixes.Tactical
                     continue;
                 }
 
-                if (Quaternion.Angle(inverse * bone.rotation, piece.LastRotations[i]) > RotationTolerance
-                    || (r.InverseTransformPoint(bone.position) - piece.LastPositions[i]).sqrMagnitude > PositionTolerance * PositionTolerance)
+                float rotation = _loose ? LooseRotationTolerance : RotationTolerance;
+                float position = _loose ? LoosePositionTolerance : PositionTolerance;
+
+                if (Quaternion.Angle(inverse * bone.rotation, piece.LastRotations[i]) > rotation
+                    || (r.InverseTransformPoint(bone.position) - piece.LastPositions[i]).sqrMagnitude > position * position)
                 {
                     return true;
                 }
@@ -567,7 +583,7 @@ namespace TFTV.TFTVVanillaFixes.Tactical
             {
                 piece.Baked = piece.Mesh.vertices;
             }
-            else if (SameMatrix(toHost, piece.LastToHost))
+            else if (SameMatrix(toHost, piece.LastToHost, _loose ? LooseHostTolerance : 0.0001f))
             {
                 return;
             }
@@ -597,11 +613,11 @@ namespace TFTV.TFTVVanillaFixes.Tactical
             piece.Skewed = true;
         }
 
-        private static bool SameMatrix(Matrix4x4 a, Matrix4x4 b)
+        private static bool SameMatrix(Matrix4x4 a, Matrix4x4 b, float tolerance)
         {
             for (int i = 0; i < 16; i++)
             {
-                if (Mathf.Abs(a[i] - b[i]) > 0.0001f)
+                if (Mathf.Abs(a[i] - b[i]) > tolerance)
                 {
                     return false;
                 }
@@ -814,14 +830,25 @@ namespace TFTV.TFTVVanillaFixes.Tactical
 
         private static void BakeNear(Vector3 origin, Vector3 direction, float length, float minInterval, TacticalActorBase skip, string source)
         {
-            if (Hitboxes.Count == 0 || float.IsNaN(origin.x) || direction.sqrMagnitude < 1e-6f)
+            if (UserOff || Hitboxes.Count == 0 || float.IsNaN(origin.x) || direction.sqrMagnitude < 1e-6f)
             {
                 return;
             }
 
             Stopwatch watch = Stopwatch.StartNew();
             int meshesBefore = _meshesRebuilt;
-            bool busy = BakeNearCore(origin, direction, length, minInterval, skip);
+            bool busy;
+            _loose = !source.StartsWith("shot", StringComparison.Ordinal);
+
+            try
+            {
+                busy = BakeNearCore(origin, direction, length, minInterval, skip);
+            }
+            finally
+            {
+                _loose = false;
+            }
+
             watch.Stop();
 
             double ms = watch.Elapsed.TotalMilliseconds;
@@ -885,35 +912,26 @@ namespace TFTV.TFTVVanillaFixes.Tactical
         }
 
         /// <summary>
-        /// Logs what keeping the mesh hit boxes up cost during a faction's turn, by caller: free aim (the player aiming),
-        /// prediction (damage prediction: the player's aiming preview and the AI weighing shots), shot (every shot fired).
-        /// Asked for 2026-12-15 to measure the cost on enemy turns.
+        /// Logs what keeping the mesh hit boxes up cost, by caller: free aim (the player aiming), prediction (damage
+        /// prediction: the player's aiming preview and the AI weighing shots), shot (every shot fired). Called from
+        /// Tactical Tempo's AI loop: at an AI turn's start for what came before (the player's turn), at its end for the AI
+        /// turn. TacticalFaction.EndTurn, hooked before, is never called by the game, so nothing was logged (2026-12-18).
         /// </summary>
-        private static void LogTurnCost(PhoenixPoint.Tactical.Levels.TacticalFaction faction)
+        internal static void LogTurnCost(string who)
         {
-            if (Costs.Count == 0)
+            try
             {
-                return;
+                if (Costs.Count == 0)
+                {
+                    return;
+                }
+
+                TFTVLogger.Always($"[MeshHitbox cost] {who}: " + DescribeCosts(Costs));
+                Costs.Clear();
             }
-
-            string who = $"{faction?.TacticalFactionDef?.name} turn {faction?.TurnNumber} ({(faction != null && faction.IsControlledByPlayer ? "player" : "AI")})";
-            TFTVLogger.Always($"[MeshHitbox cost] {who}: " + DescribeCosts(Costs));
-            Costs.Clear();
-        }
-
-        [HarmonyPatch(typeof(PhoenixPoint.Tactical.Levels.TacticalFaction), "EndTurn")]
-        internal static class TacticalFaction_EndTurn_MeshHitboxCost_Patch
-        {
-            private static void Postfix(PhoenixPoint.Tactical.Levels.TacticalFaction __instance)
+            catch (Exception e)
             {
-                try
-                {
-                    LogTurnCost(__instance);
-                }
-                catch (Exception e)
-                {
-                    TFTVLogger.Error(e);
-                }
+                TFTVLogger.Error(e);
             }
         }
 
@@ -1010,6 +1028,47 @@ namespace TFTV.TFTVVanillaFixes.Tactical
             BakeNear(from, delta, delta.magnitude + 5f, minInterval, skip, source);
         }
 
+        /// <summary>Ctrl+Shift+F6: the units' mesh hit boxes switched off for this mission (user, 2026-12-18).</summary>
+        internal static bool UserOff;
+
+        internal static void ToggleHitboxes()
+        {
+            string was = UserOff ? "OFF" : "ON";
+            string label = $"while mesh hit boxes were {was} (until Ctrl+Shift+F6)";
+            LogTurnCost(label);
+            AimPreviewCost.LogTurn(label);
+            SlowFrameRecorder.LogTurn(label);
+            PhysicsCastCost.LogSegment(label);
+
+            UserOff = !UserOff;
+            int units = 0;
+
+            if (UserOff)
+            {
+                foreach (Hitbox hitbox in Hitboxes.Values)
+                {
+                    units++;
+
+                    foreach (Piece piece in hitbox.Pieces.Where(p => p.Collider != null))
+                    {
+                        piece.Collider.enabled = false;
+                    }
+
+                    RestoreVanilla(hitbox.Pieces.Where(p => p.Replace && p.Vanilla != null).SelectMany(p => p.Vanilla).Distinct().ToList());
+                }
+
+                Physics.SyncTransforms();
+            }
+            else
+            {
+                units = Hitboxes.Count;
+            }
+
+            TFTVLogger.Always(UserOff
+                ? $"[MeshHitbox] Ctrl+Shift+F6: mesh hit boxes switched OFF for {units} units, the game's own hit boxes are back"
+                : $"[MeshHitbox] Ctrl+Shift+F6: mesh hit boxes switched back ON for {units} units (rebuilt as the reticle or a shot comes near)");
+        }
+
         private static void Remove(TacticalActor actor)
         {
             if (actor != null && Hitboxes.TryGetValue(actor, out Hitbox hitbox))
@@ -1071,7 +1130,7 @@ namespace TFTV.TFTVVanillaFixes.Tactical
             {
                 try
                 {
-                    BakeNear(__0.origin, __0.direction, 80f, 0.15f, ControlledActor(__instance), "free aim");
+                    BakeNear(__0.origin, __0.direction, 80f, 0.25f, ControlledActor(__instance), "free aim");
                 }
                 catch (Exception e)
                 {
@@ -1287,6 +1346,17 @@ namespace TFTV.TFTVVanillaFixes.Tactical
             }
         }
 
+        /// <summary>
+        /// Bullets of one burst come about 0.1 s apart. Rebuilding every unit near the line for each of them stalled the
+        /// game: a machine-gun burst at the Cyclops rebuilt 20-26 meshes per bullet, 60-80 ms each, about 0.8 s in one
+        /// second (playtest 2026-12-18). After the burst's first bullet a unit is rebuilt at most every 0.25 s; in
+        /// between its boxes still follow the drawn body (Place).
+        /// </summary>
+        private const float BurstGapSeconds = 0.5f;
+        private const float BurstBakeInterval = 0.25f;
+        private static TacticalActor _lastShooter;
+        private static float _lastShotAt = -100f;
+
         [HarmonyPatch(typeof(Weapon), "FireProjectile")]
         internal static class Weapon_FireProjectile_MeshHitbox_Patch
         {
@@ -1296,7 +1366,11 @@ namespace TFTV.TFTVVanillaFixes.Tactical
                 {
                     if (sourceActor != null)
                     {
-                        BakeAlong(sourceActor.Pos + Vector3.up, target, 0.05f, sourceActor, "shot");
+                        float now = Time.realtimeSinceStartup;
+                        bool burst = sourceActor == _lastShooter && now - _lastShotAt < BurstGapSeconds;
+                        _lastShooter = sourceActor;
+                        _lastShotAt = now;
+                        BakeAlong(sourceActor.Pos + Vector3.up, target, burst ? BurstBakeInterval : 0.05f, sourceActor, burst ? "shot (burst)" : "shot");
                     }
                 }
                 catch (Exception e)

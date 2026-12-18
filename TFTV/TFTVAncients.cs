@@ -1378,6 +1378,15 @@ namespace TFTV
 
                         {
 
+                            // The beam can be fired with the shield up. Deploying it again then plays no deploy animation, and the
+                            // ability waits 8 s for an ActionEnd event that never comes (playtest 2026-12-18: "Model WaitForEvent
+                            // timeout expired ... HumanGuard_IdleShield").
+                            if (tacticalActor.Status != null && tacticalActor.Status.HasStatus<PhoenixPoint.Tactical.Entities.Statuses.ShieldDeployedStatus>())
+                            {
+                                TFTVLogger.Always($"{tacticalActor.name} fired with its shield up; not redeploying it");
+                                return;
+                            }
+
                             TFTVLogger.Always($"{tacticalActor.name} should be redeploying shield");
 
                             DeployShieldAbilityDef deployShieldAbilityDef = DefCache.GetDef<DeployShieldAbilityDef>("DeployShield_Guardian_AbilityDef");

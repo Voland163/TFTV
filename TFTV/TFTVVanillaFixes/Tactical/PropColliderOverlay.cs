@@ -265,7 +265,7 @@ namespace TFTV.TFTVVanillaFixes.Tactical
         /// The convex hull of a mesh, which is what a convex MeshCollider blocks with (incremental hull; a flat or unreadable
         /// mesh is drawn as it is).
         /// </summary>
-        private static Mesh Hull(Mesh source)
+        internal static Mesh Hull(Mesh source)
         {
             int id = source.GetInstanceID();
 
@@ -456,9 +456,12 @@ namespace TFTV.TFTVVanillaFixes.Tactical
             return true;
         }
 
-        private static Material MakeMaterial(Shader shader, float alpha, UnityEngine.Rendering.CompareFunction zTest)
+        private static Material MakeMaterial(Shader shader, float alpha, UnityEngine.Rendering.CompareFunction zTest) =>
+            MakeMaterial(shader, new Color(0f, 1f, 1f, alpha), zTest);
+
+        internal static Material MakeMaterial(Shader shader, Color color, UnityEngine.Rendering.CompareFunction zTest)
         {
-            Material material = new Material(shader) { hideFlags = HideFlags.HideAndDontSave, color = new Color(0f, 1f, 1f, alpha) };
+            Material material = new Material(shader) { hideFlags = HideFlags.HideAndDontSave, color = color };
             material.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha);
             material.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
             material.SetInt("_Cull", (int)UnityEngine.Rendering.CullMode.Off);
@@ -470,7 +473,11 @@ namespace TFTV.TFTVVanillaFixes.Tactical
             return material;
         }
 
-        private static void LoadMeshes()
+        internal static Mesh Cube => _cube;
+        internal static Mesh Sphere => _sphere;
+        internal static Mesh Capsule => _capsule;
+
+        internal static void LoadMeshes()
         {
             if (_cube != null && _sphere != null && _capsule != null)
             {

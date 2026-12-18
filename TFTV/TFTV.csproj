@@ -349,7 +349,11 @@
     <Compile Include="TFTVVanillaFixes\Tactical\DeadPoseOnLoadTacticalVanillaFixes.cs" />
     <Compile Include="TFTVVanillaFixes\Tactical\BrokenClimbLinks.cs" />
     <Compile Include="TFTVVanillaFixes\Tactical\CorpseSupportCheckTacticalVanillaFixes.cs" />
+    <Compile Include="TFTVVanillaFixes\Tactical\AimPreviewCost.cs" />
+    <Compile Include="TFTVVanillaFixes\Tactical\SlowFrameRecorder.cs" />
     <Compile Include="TFTVVanillaFixes\Tactical\MeshHitboxesTacticalVanillaFixes.cs" />
+    <Compile Include="TFTVVanillaFixes\Tactical\MeshHitboxVanillaOverlay.cs" />
+    <Compile Include="TFTVVanillaFixes\Tactical\MeshHitboxPrebuild.cs" />
     <Compile Include="TFTVVanillaFixes\Tactical\MeshHitboxMarks.cs" />
     <Compile Include="TFTVVanillaFixes\Tactical\PropColliderOverlay.cs" />
     <Compile Include="TFTVVanillaFixes\Tactical\PropDrawnColliders.cs" />

@@ -45,6 +45,22 @@ namespace TFTV.TFTVVanillaFixes.Tactical
 
         private static double Ms(long ticks) => ticks * 1000.0 / Stopwatch.Frequency;
 
+        /// <summary>Queries counted so far this turn (leaves only), for callers that count their own share (AimPreviewCost).</summary>
+        internal static long LeafCalls
+        {
+            get
+            {
+                long n = 0;
+
+                for (int i = 0; i < Leaves.Length; i++)
+                {
+                    n += TurnCalls[i];
+                }
+
+                return n;
+            }
+        }
+
         private static string Describe(long[] ticks, int[] calls)
         {
             long physics = 0, withFilters = 0;
@@ -131,6 +147,25 @@ namespace TFTV.TFTVVanillaFixes.Tactical
                 if (TurnCalls.Sum() > 0)
                 {
                     TFTVLogger.Always($"[PhysicsCost] before {faction?.TacticalFactionDef?.name}'s AI turn (player turn, loading), prop swap {(PropDrawnColliders.Enabled ? "on" : "OFF")}: {Describe(TurnTicks, TurnCalls)}");
+                }
+
+                Array.Clear(TurnTicks, 0, TurnTicks.Length);
+                Array.Clear(TurnCalls, 0, TurnCalls.Length);
+            }
+            catch (Exception e)
+            {
+                TFTVLogger.Error(e);
+            }
+        }
+
+        /// <summary>A labelled stretch (Ctrl+Shift+F6): what was counted since the last turn line or toggle, then dropped.</summary>
+        internal static void LogSegment(string label)
+        {
+            try
+            {
+                if (TurnCalls.Sum() > 0)
+                {
+                    TFTVLogger.Always($"[PhysicsCost] {label}, prop swap {(PropDrawnColliders.Enabled ? "on" : "OFF")}: {Describe(TurnTicks, TurnCalls)}");
                 }
 
                 Array.Clear(TurnTicks, 0, TurnTicks.Length);

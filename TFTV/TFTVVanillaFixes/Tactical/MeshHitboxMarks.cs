@@ -20,6 +20,12 @@ namespace TFTV.TFTVVanillaFixes.Tactical
     ///   Ctrl+Shift+F8   draw the scenery colliders in cyan (see PropColliderOverlay).
     ///   Ctrl+Shift+F7   switch the drawn-shape prop colliders off or on, live and for later missions this session (see
     ///                   PropDrawnColliders; [PhysicsCost] logs the game's physics cost per turn either way).
+    ///   Ctrl+Shift+F4   draw the units' vanilla hit colliders in yellow: depth-tested, again on top of everything,
+    ///                   again to hide (see MeshHitboxVanillaOverlay.cs). Those a mesh hit box stands in for are shrunk to
+    ///                   nothing and drawn only while it is off (Ctrl+Shift+F6).
+    ///   Ctrl+Shift+F6   switch the units' mesh hit boxes off (the game's own hit boxes back) or on, live for this mission.
+    ///                   Each press first logs the costs since the last press or turn ([MeshHitbox cost], [AimCost],
+    ///                   [PhysicsCost]), so aiming and shooting with and without them can be compared.
     /// Not F9: the game quick-loads on F9 whatever the modifiers.
     /// </summary>
     internal static partial class MeshHitboxesTacticalVanillaFixes
@@ -36,10 +42,12 @@ namespace TFTV.TFTVVanillaFixes.Tactical
         [HarmonyPatch(typeof(TacticalView), "Update")]
         internal static class TacticalView_Update_MeshHitboxKeys_Patch
         {
-            private static void Postfix()
+            private static void Postfix(TacticalView __instance)
             {
                 try
                 {
+                    PrebuildTick(__instance);
+
                     if (_showBoxes)
                     {
                         SyncShownBoxes();
@@ -48,6 +56,11 @@ namespace TFTV.TFTVVanillaFixes.Tactical
                     if (PropColliderOverlay.On)
                     {
                         PropColliderOverlay.Sync();
+                    }
+
+                    if (VanillaOverlayOn)
+                    {
+                        SyncVanillaOverlay();
                     }
 
                     if (!(Input.GetKey(KeyCode.LeftControl) || Input.GetKey(KeyCode.RightControl))
@@ -71,6 +84,14 @@ namespace TFTV.TFTVVanillaFixes.Tactical
                     else if (Input.GetKeyDown(KeyCode.F8))
                     {
                         PropColliderOverlay.Toggle();
+                    }
+                    else if (Input.GetKeyDown(KeyCode.F4))
+                    {
+                        ToggleVanillaOverlay();
+                    }
+                    else if (Input.GetKeyDown(KeyCode.F6))
+                    {
+                        ToggleHitboxes();
                     }
                 }
                 catch (Exception e)
