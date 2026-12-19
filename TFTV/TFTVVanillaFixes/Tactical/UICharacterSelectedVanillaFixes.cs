@@ -443,7 +443,10 @@ namespace TFTV.TFTVVanillaFixes.Tactical
                 });
                 data.Entries.Add(new ShortActorInfoTooltipDataEntry
                 {
-                    TextContent = uIModuleShortActorInfoTooltip.WillpointsTextKey.Localize(null),
+                    // Hoplites and Cyclopses run on Will Points as energy (user, 2026-12-19).
+                    TextContent = TFTV.TFTVUI.Tactical.AutomataEnergyLabel.IsAutomaton(actor)
+                        ? TFTV.TFTVUI.Tactical.AutomataEnergyLabel.EnergyText.ToUpper()
+                        : uIModuleShortActorInfoTooltip.WillpointsTextKey.Localize(null),
                     ValueContent = string.Format("{0}/{1}", actor.CharacterStats.WillPoints.IntValue, actor.CharacterStats.WillPoints.IntMax)
                 });
 

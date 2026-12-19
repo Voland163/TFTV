@@ -2399,6 +2399,57 @@ namespace TFTV.TFTVDrills
                 }
             }
 
+            /// <summary>
+            /// After a load the game restores a deployed shield's look from the status alone (ForceVisualState plays the
+            /// IdleShield pose); the shield normally sits in the hand because it is the selected item. With the riposte
+            /// drill the gun is selected instead, so the loaded shield was put away on the back and the hand left empty
+            /// (user, 2026-12-19). Put it back in its draw-out slot, the way the live switch leaves it.
+            /// </summary>
+            [HarmonyPatch(typeof(ShieldDeployedStatus), "ForceVisualState")]
+            private static class ShieldDeployedStatus_ForceVisualState_Patch
+            {
+                public static void Postfix(ShieldDeployedStatus __instance)
+                {
+                    if (!TFTVNewGameOptions.IsReworkEnabled())
+                    {
+                        return;
+                    }
+
+                    try
+                    {
+                        TacticalActor tacticalActor = __instance?.TacticalActor;
+
+                        if (tacticalActor == null || tacticalActor.GetAbilityWithDef<PassiveModifierAbility>(_shieldedRiposte) == null
+                            || !TryGetDeployedShield(__instance, out Equipment shield) || tacticalActor.Equipments?.SelectedEquipment == shield)
+                        {
+                            return;
+                        }
+
+                        AddonSlot drawOutSlot = shield.FindSuitableAddonSlotsForMeAt(shield.GetRootAddon());
+
+                        if (drawOutSlot == null)
+                        {
+                            TFTVLogger.Always($"[ShieldedRiposte] {tacticalActor.name}: no hand slot found for the loaded deployed shield");
+                            return;
+                        }
+
+                        bool moved = shield.ParentSlot != drawOutSlot;
+
+                        if (moved)
+                        {
+                            shield.ForceReattachMeTo(drawOutSlot);
+                        }
+
+                        TFTVLogger.Always($"[ShieldedRiposte] {tacticalActor.name}: loaded with its shield deployed and " +
+                            $"{tacticalActor.Equipments?.SelectedEquipment?.DisplayName} in hand; " + (moved ? "shield put back in its hand slot" : "shield already in its hand slot"));
+                    }
+                    catch (Exception e)
+                    {
+                        TFTVLogger.Error(e);
+                    }
+                }
+            }
+
             [HarmonyPatch(typeof(ShieldDeployedStatus), nameof(ShieldDeployedStatus.OnUnapply))]
             private static class ShieldDeployedStatus_OnUnapply_Patch
             {

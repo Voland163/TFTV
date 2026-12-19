@@ -113,6 +113,7 @@ namespace TFTV
                 TFTVPalaceMission.CheckPalaceMission();
                 TFTVAncients.CyclopsAbilities.CyclopsResistance.ResetCyclopsDefense();
                 TFTVAncientsGeo.AncientsResearch.CheckResearchStateOnGeoscapeEndAndOnTacticalStart(null);
+                TFTVAncientsGeo.AncientsResearch.SyncLiveAutomataAbilities(controller);
                 //  TFTVAncients.AncientDeployment.ImplementSpecialMission(controller);
             }
             catch (Exception e)

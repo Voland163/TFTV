@@ -1014,7 +1014,10 @@ namespace TFTV.TFTVUI.Geoscape
                 string produced = TFTVCommonMethods.FormatKey("KEY_TFTV_FOOD_TOOLTIP_PRODUCED", producedPerDay);
                 string consumed = TFTVCommonMethods.FormatKey("KEY_TFTV_FOOD_TOOLTIP_CONSUMED", consumedPerDay);
 
-                return $"{produced}\n{consumed}";
+                // Pandoran meat waiting to be processed, from TFTVCapturePandoransGeoscape (empty when there is none).
+                string meat = TFTVCapturePandoransGeoscape.FoodProcessingTooltipText(faction);
+
+                return string.IsNullOrEmpty(meat) ? $"{produced}\n{consumed}" : $"{produced}\n{consumed}\n\n{meat}";
             }
         }
     }

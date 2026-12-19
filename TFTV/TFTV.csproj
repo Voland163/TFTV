@@ -321,6 +321,7 @@
     <Compile Include="TFTVUI\Tactical\DamagePrediction.cs" />
     <Compile Include="TFTVUI\Tactical\HiddenEnemyOutline.cs" />
     <Compile Include="TFTVUI\Tactical\AcidReadout.cs" />
+    <Compile Include="TFTVUI\Tactical\AutomataEnergyLabel.cs" />
     <Compile Include="TFTVUI\Tactical\InfoViewBodyParts.cs" />
     <Compile Include="TFTVUI\Tactical\StatusForecast.cs" />
     <Compile Include="TFTVUI\Tactical\StatusForecastTooltip.cs" />
@@ -350,6 +351,7 @@
     <Compile Include="TFTVVanillaFixes\Tactical\BrokenClimbLinks.cs" />
     <Compile Include="TFTVVanillaFixes\Tactical\CorpseSupportCheckTacticalVanillaFixes.cs" />
     <Compile Include="TFTVVanillaFixes\Tactical\AimPreviewCost.cs" />
+    <Compile Include="TFTVVanillaFixes\Tactical\FreeAimPreviewThrottle.cs" />
     <Compile Include="TFTVVanillaFixes\Tactical\SlowFrameRecorder.cs" />
     <Compile Include="TFTVVanillaFixes\Tactical\MeshHitboxesTacticalVanillaFixes.cs" />
     <Compile Include="TFTVVanillaFixes\Tactical\MeshHitboxVanillaOverlay.cs" />
