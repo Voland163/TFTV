@@ -1,14 +1,15 @@
 {
- "target_version": "1.1.4.7",
- "tag": "v.1.1.4.7",
- "commit": "544028dddce7ee847b1fec2f5ed6b6ca4a63d125",
+ "target_version": "1.1.4.45",
+ "tag": null,
+ "commit": "cea046c7e49c441ed59300b6db5955bfafed2f66",
  "last_release": "Hotfix 2 for Patch 26",
  "last_release_date": "2026-10-09",
  "last_announcement_id": null,
- "changelog_source": "GitHub release notes (no Discord token in the first session)",
+ "changelog_source": "Internal beta changelogs plus merged master code; user confirmed no new Discord announcements",
  "baseline_revid": 17683,
- "run_date": "2026-12-03",
- "complete": true,
+ "run_date": "2026-12-19",
+ "unreleased": true,
+ "complete": false,
  "open_ledger_items": 0,
- "next": "Done for v1.1.4.7. Publish after uploading the images in wiki/IMAGES.md; the next update starts from the next public release."
+ "next": "Release-preparation update for master. Re-pin to the final public tag, replace the unreleased header/version, run the checkers and re-check the live revision before publishing."
 }

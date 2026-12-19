@@ -23,9 +23,9 @@ August 10, 2022
 
 [[File:Hint_Revenant.jpg||thumb]]
 
-Last update: December 3rd, 2026
+Last update: December 19th, 2026 (unreleased master preparation)
 
-v1.1.4.7 (Hotfix 2 for Patch 26)
+v1.1.4.45 (unreleased internal beta)
 
 Steam https://steamcommunity.com/sharedfiles/filedetails/?id=2872311902
 
@@ -155,6 +155,8 @@ These options are set on the New Game screen and can't be changed during the cam
 | <b>RESOURCE CRATE PRIORITY</b>, <b>RECRUITS PRIORITY</b>, <b>VEHICLE PRIORITY</b> || High, Medium, Low, None || In Vanilla and default TFTV, resource crate scavenging sites are much more likely to spawn than either vehicle or personnel rescues. You can modify the relative chances of each type of scavenging site being generated. Choose none to have 0 scavenging sites of this type (for reference, high/medium/low ratio is 6/4/1).
 |-
 | <b>STRONGER PANDORANS</b> || On / Off || Applies the changes from Dtony BetterEnemies that make Pandorans more of a challenge.
+|-
+| '''HARSH ATTRITION (EXPERIMENTAL)''' || On / Off || An experimental, new-game-only ruleset: disabled limbs remain usable but impose penalties, Pandorans vary individually, and research reveals their information gradually. Off by default on every difficulty. See [[#Harsh Attrition|Harsh Attrition]].
 |-
 | <b>STAMINA DRAIN ON INJURY/AUGMENTATION</b> || On / Off || The stamina of any operative that sustains an injury in combat that results in a disabled body part will be set to zero after the mission. The stamina of any operative that undergoes a mutation or bionic augmentation will also be set to zero.
 |-
@@ -308,6 +310,18 @@ All cheat options are off by default and can be switched on at any time, includi
 ==Choose Deployment Positions==
 
 With this option on, tactical missions start with a deployment phase where only your squad is on the map. Click a highlighted square to move the selected unit there. Units that didn't fit, and units you bench with right click, wait in reserve: click their card and then a square to bring them in, or a deployed unit to swap places. Press DEPLOY (the End Turn button) to bring in the enemies and the other factions, who are deployed around the positions you chose; your first turn then carries on as normal. No AP or WP can be spent and the game can't be saved during the phase, and units still in reserve when you deploy sit the mission out and come home unharmed. In base defense, any of the base's deployment zones can be used, and security guards can be placed too. The phase is not used in tutorial missions or when loading a save.
+
+==Tactical Tempo==
+
+TFTV Options also has Tactical Tempo controls. They are on by default: soldiers can move simultaneously where the mission permits it, idle units freeze while you aim, and hurt reactions finish before the next action. The action cameras are separately configurable, so you can keep the faster turns without losing the camera work you prefer.
+
+=Harsh Attrition=
+
+<i>Harsh Attrition</i> is an experimental option chosen when starting a new game. It makes wounds matter without making disabled limbs unusable, makes individual Pandorans vary from their template, and ties tactical intelligence to the research you have completed.
+
+* A disabled arm can still hold a weapon. Each disabled arm doubles the spread of a two-handed weapon; a one-handed weapon is affected only once every arm is disabled. Melee damage is reduced by the same factor. A disabled head keeps half its Willpower, but costs 10 Perception and increases weapon spread by one third. Hits that penetrate a working part can also add a temporary wound penalty; Ignore Pain halves these penalties.
+* Pandorans receive individual rolls for Health, body-part Health and armour, attributes and weapon damage. Umbra rolls are wider. An empty-armed Arthron can retreat and, if it is still above half Health, return once with its arm weapon replenished.
+* Before you know a species, its health, body parts, abilities and detection information are hidden. An autopsy reveals Health, body-part Health and armour; a vivisection reveals attributes, abilities and innate statuses. A particular unencountered type remains UNKNOWN until it has been killed or captured. Trying a Willpower-based ability against a target whose Willpower is unknown can spend AP without spending WP if the target resists.
 
 =Oneiric Delirium=
 
@@ -537,6 +551,13 @@ Each unit's leader uses one Tactic, chosen at random:
 |-
 | <b>Assisted targeting</b> || While leader is alive each ally gains +15% accuracy per ally within 12 tiles, up to +60%
 |}
+
+==Tactical AI==
+
+Human enemies gain class skills as they level, and use active skills only when they can pay off in the current turn. Enemy squads coordinate focus fire, protection, suppression and Mind Control; a unit reserved for Mind Control is left alone by its squadmates. Human and Pandoran factions can break and run when they fall below 15% of their starting strength and below half of the opposing side's strength. Objective targets, Umbras and missions with unlimited reinforcements are excluded.
+
+Enemies also choose cover and firing positions more deliberately: long-range gunners can step out to shoot and remain in a useful position for another shot, melee units close in rather than hiding forever, and haven defenders and rescuees prefer covered positions from which they can fire. Large AI sides skip the squad planner to keep turns moving.
+
 =Research=
 
 There are many changes to research. A lot of text was adjusted due to story changes, and some technologies have been switched or moved around their research trees. The biggest change concerns Reverse Engineering: now reverse engineering an item grants access to the underlying research. For example, reverse engineering a Deimos Assault Rifle allows researching Laser Weapons. The cost in RP of Reverse Engineering has been adjusted so that getting access to the underlying technology has the same RP cost, regardless of the item that you have reversed engineered. 
@@ -561,6 +582,8 @@ Pandoran Colonies are only placed where they have something to attack: a new col
 
 
 Myrmidons cost the Pandorans 65 deployment points (Venomous Myrmidons 95, Acid Myrmidons 105).
+
+Missions can contain at most two Acherons (only one Mist thrower) and three Chirons (at most two worm throwers), including reinforcements. A Citadel's Scylla joins only one haven attack in each attack wave.
 =Blood and Titanium=
 
 *Added different options to most events/missions, allowing different outcomes. 
@@ -985,6 +1008,14 @@ Poison reduces accuracy by 50% and subtracts 3 WP each turn
 
 New Goo mechanics: characters without goo immunity who are hit by goo, or who <b>start</b> their turn in goo, receive the Slowed status (reducing their speed to 25%). Crossing goo does not cost extra movement. Passengers inside a vehicle are not affected.
 
+==Fire==
+
+Ground fire damages only while a character stands in it, affects Hit Points only and never sets a character burning. Entering it is reduced by average body-part armour; starting a turn in it ignores armour. Incendiary attacks instead burn individual body parts: the highest fire value on a part applies, damages it when applied and at the start of each turn, then falls by 10 per turn (20 with fire resistance). Healing items extinguish every burning part. Entering a vehicle puts out fire, and passengers are safe from incendiaries, ground fire, Mist and goo. Both sides weigh the expected fire damage when pathfinding instead of treating every burning tile as an absolute barrier.
+
+==Suppression==
+
+With '''ENABLE SUPPRESSION (EXPERIMENTAL)''' on, every bullet suppresses enemies it passes within 1.5 m of, not only enemies near where it lands. Moderate suppression cancels Overwatch and prevents Return Fire until the unit's next turn; this applies to enemies and Phoenix operatives alike.
+
 ==Food and Mutagen harvesting==
 
 *You can no longer kill Pandorans to get mutagens, but any aliens in Containment will generate mutagens every hour as long as you have a Mutation Lab.
@@ -1030,6 +1061,8 @@ TFTV also fixes a number of bugs of the base game.
 *Achievement progress for the collect-them-all achievements (including All Class Combo and Use All Abilities) is no longer wiped when you restart the game.
 *No Geoscape without UI ("Globe of Death") on loading.
 *Buying an ability or multiclassing in the deployment screen no longer opens the mission briefing.
+*Pandoran Physiology correctly speeds Alien-tagged research and vivisections by 25%, including the displayed research estimate.
+*Research completion pauses the Geoscape immediately.
 
 ===Tactical===
 *Loading a tactical save no longer makes enemies miss their turn.
@@ -1057,6 +1090,14 @@ TFTV also fixes a number of bugs of the base game.
 *No horrible noise when casting Frenzy; music in Ancient maps is not too loud; the Armadillo flamethrower sound no longer loops.
 *No softlock when a neutral character under Mindfragger control dies.
 *Tactical saves that failed to load (e.g. with a Scylla carrying a Mist Launcher) load.
+*Adjacent melee attacks retry lines at several body heights and around an open corner, so small steps, low fences and small targets no longer wrongly block them.
+*Dead worms no longer block shots; other corpses still do.
+*Free aim can retain a normal-shot step-out around cover and use another valid firing spot when the shooter's own cover blocks the reticle.
+*Synedrion stair ramps and Lair igloo doorways no longer block shots through their visible openings; visible pillar and stacked-prop gaps no longer allow shots through solid stone.
+*Adjacent shots and free aim start outside the target rather than inside it, and cover uses its drawn shape for collision. Wire-fence and gate cut-outs allow shots, sight and targeting through the opening.
+*Destroyed ladders stay unusable after loading, and unsupported upright corpses fall after loading.
+*With '''Freeze Idles While Aiming''' on, body parts and held items use mesh-based hitboxes while aiming.
+*A Mindfragger attached to a soldier shares that soldier's head Health; disabling the head kills the rider and frees the soldier.
 
 =Compatibility with other mods=
 
@@ -5664,3 +5705,21 @@ Below is a list of possible Void Omens:
 * Destroyed Havens in mist always become infested, 
 * Haven's defense rating higher, rewards from haven defense lower,
 * Pandorans gain reactive evolutionary resistance, cost of faction tech at Bazaar reduced.
+* Pandorans see further at night and less far by day,
+* Pandorans and characters with mutations heal and regrow limbs in Mist,
+* Flying through Mist raises maintenance, but no longer changes aircraft speed,
+* Base facilities build twice as fast, but Phoenix bases are attacked more often,
+* Captive Pandorans yield 50% more Mutagens, but escape more easily in base attacks,
+* Fallen havens can be scavenged, at a diplomatic cost with their former owners,
+* Factions at war with us can appear as enemies at scavenging sites and in ambushes,
+* Raiding penalties doubled, but better trade at havens with a friendly leader,
+* Worms explode on death,
+* Aligned factions explore nearby points of interest and share part of what they find,
+* Several Revenants can appear in one mission,
+* Points of interest in Mist take 50% longer to explore, but give higher rewards,
+* Mind-controlled units switch sides for the rest of the mission after 2 turns,
+* Operatives can have 3 augments, but a third gives a permanent Delirium perk,
+* Incidents occur more often, but all their rewards are halved,
+* Haven defense rewards fall with every civilian lost and structure destroyed,
+* Operatives who come back from a mission with a disabled body part may gain a Delirium perk, more likely the higher their Delirium,
+* Pandoran stealth rises with Willpower, but they lose Willpower while undetected.

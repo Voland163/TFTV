@@ -1,4 +1,47 @@
-# Wiki update to TFTV 1.1.4.7 (Hotfix 2 for Patch 26), 2026-12-03 — complete (second session)
+# Wiki update for unreleased TFTV master (v1.1.4.45), 2026-12-19
+
+Based on live revision 17683 (unchanged on 2026-12-19). Code: unreleased `master` commit `cea046c7e49c441ed59300b6db5955bfafed2f66`, Dist version 1.1.4.45. This is release-preparation material: do not publish it until its code is in the public release and the final release version/name are known.
+
+## Scope
+
+The user explicitly asked for changes after public `v1.1.4.7`. Discord has no new announcements by the user's confirmation, so this run uses the repository's `CHANGELOG_v1.1.4.*_Internal_Beta.md` files and the merged `master` code as the change record. The code remains the source of truth.
+
+## Summary
+
+- Adds the optional, new-game-only <b>Harsh Attrition</b> ruleset: persistent wound penalties, variable Pandorans and research-gated intelligence.
+- Adds all 18 new Void Omens (20–37), including the scavenging, Mist-exploration and disabled-limb-perk rules.
+- Documents the fire rework and expanded experimental suppression system.
+- Adds Tactical Tempo controls and describes the durable enemy-AI changes: skills, squad coordination, smarter movement and routs.
+- Updates Pandoran mission composition caps and Citadel Scylla participation.
+- Extends Vanilla bug fixes with current research, collision, free-aim, load and Mindfragger-rider fixes.
+- Records the Aircraft Rework incident retry, salvage-drone and laser-ammunition changes.
+
+## By section
+
+**Campaign settings** — added Harsh Attrition to the new-game options and a Tactical Tempo subsection. Checked against `TFTVNewGameOptions.cs`, `TFTVTacticalTempo/*`, `TFTVUI/Common/TFTVOptionsTabRows.cs` and the options localization.
+
+**Harsh Attrition (new)** — explains wound effects, variable Pandorans, research-gated information, Willpower resistance and the empty-arm Arthron return. Checked against `TFTV/TFTVHarshAttrition/*` and `TFTVAIEmptyGunRetreat.cs`.
+
+**Human enemies** — added a concise Tactical AI subsection. Checked against `TFTVHumanEnemies.cs`, `TFTVAIClassSkills.cs`, `TFTVAISquad*.cs`, `TFTVAIBottleTest.cs` and related AI code.
+
+**Pandoran Evolution / Other changes / Appendix** — adds enemy composition limits, Fire, Suppression, Void Omens 20–37 and the new Vanilla tactical/geoscape fixes. Checked against `TFTVFire/*`, `TFTVSuppression/*`, `TFTVVoidOmensExpansion/*`, `TFTVVanillaFixes/*` and the Void Omen localization.
+
+## Code vs changelog
+
+Internal beta changelogs were used to find changes; every page assertion was checked against current `master`. Tactical Tempo defaults are taken from `TacticalTempoSettings.cs`, not the earlier beta announcement values.
+
+## Verification
+
+The stored live baseline remains revision 17683. `ledger_check.py` passes against master (0 problems, 0 undispositioned lines and 0 open lines). Local whitespace validation passes. The external-parser phase of `wiki_check.py` is intentionally deferred: it would transmit this unreleased page text to the public wiki API. Run it only after the release is public or after expressly authorizing that disclosure. The ledger identifies ordinary internal bug fixes separately from player-facing rules.
+
+## Publishing this preparation
+
+1. When the release is tagged, re-pin the code to that tag and re-run both checkers.
+2. Replace the unreleased header/version with the public release name and date.
+3. Check the live revision again; if it changed, rebase this update on the live page.
+4. Publish `Terror_from_the_Void.wiki` only after those checks pass.
+
+# Previous public-release update: TFTV 1.1.4.7 (Hotfix 2 for Patch 26), 2026-12-03 — complete (second session)
 Based on live revision 17683 (2026-02-09T02:48:43Z). Code: tag v.1.1.4.7 (544028dddce7ee847b1fec2f5ed6b6ca4a63d125).
 
 **Status: complete.** Every ledger item (every release from 1.0 to Hotfix 2 for Patch 26, plus the page's Wiki Pending topics) has a disposition and passes `ledger_check.py`. Items that the release code does not confirm are marked `question` and listed under "Open questions" for the page's authors. Before publishing, upload the images listed in `IMAGES.md`.

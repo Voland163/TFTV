@@ -8,7 +8,7 @@ the page's "Last update" (1.0, 2024-04-26), plus the page's "Wiki Pending" topic
 ## Wiki Pending (listed at the top of the live page)
 - [x] Festering Skies and Behemoth → Festering Skies > The Behemoth [src: TFTV/TFTVBehemothAndRaids.cs:1115-1117] [src: TFTV/TFTVBehemothAndRaids.cs:1128-1130] [src: TFTV/TFTVBehemothAndRaids.cs:1139-1141] [src: TFTV/TFTVBehemothAndRaids.cs:549-559] [loc: TFTV_HintsGeo_Localization.csv:KEY_HINT_BEHEMOTH_DEPLOY_DESCRIPTION] [loc: TFTV_HintsGeo_Localization.csv:KEY_HINT_BEHEMOTH_MISSION_DESCRIPTION] [loc: TFTV_VoidOmensAndODI_Localization.csv:VOID_OMEN_TITLE_11]
 - [x] Human Enemies → Human enemies [src: TFTV/TFTVHumanEnemies.cs:722-740] [src: TFTV/TFTVHumanEnemies.cs:400] [src: TFTV/TFTVHumanEnemies.cs:445-500] [src: TFTV/TFTVHumanEnemiesNames.cs:847-877] [loc: TFTV_AbilitiesEffectsStatusesTactical_Localization.csv:KEY_HUMAN_ENEMIES_SIGHTED] [loc: TFTV_AbilitiesEffectsStatusesTactical_Localization.csv:HUMAN_ENEMIES_KEY_TIER_1] [loc: TFTV_AbilitiesEffectsStatusesTactical_Localization.csv:TFTV_HUMAN_ENEMIES_TARGETING_TEXT]
-- [x] Revenants → Revenants [src: TFTV/TFTVRevenant.cs:1498-1500] [src: TFTV/TFTVRevenant.cs:677] [src: TFTV/TFTVRevenant.cs:1844-1845] [src: TFTV/TFTVRevenant.cs:1902-1904] [src: TFTV/TFTVRevenant.cs:1543-1570] [src: TFTV/TFTVRevenant.cs:1740-1754] [src: TFTV/TFTVRevenant.cs:727-736] [src: TFTV/TFTVRevenant.cs:1233-1278] [src: TFTV/TFTVRevenant.cs:1314] [loc: TFTV_AbilitiesEffectsStatusesTactical_Localization.csv:KEY_REVENANT_DESCRIPTION_ASSAULT] [loc: TFTV_AbilitiesEffectsStatusesTactical_Localization.csv:KEY_REVENANT_RESISTANCE3] [src: TFTV/TFTVRevenant.cs:2773-2789]
+- [x] Revenants → Revenants [src: TFTV/TFTVRevenant.cs:1498-1500] [src: TFTV/TFTVRevenant.cs:1902-1904] [src: TFTV/TFTVRevenant.cs:1543-1570] [src: TFTV/TFTVRevenant.cs:1740-1754] [src: TFTV/TFTVRevenant.cs:727-736] [src: TFTV/TFTVRevenant.cs:1233-1278] [src: TFTV/TFTVRevenant.cs:1314] [loc: TFTV_AbilitiesEffectsStatusesTactical_Localization.csv:KEY_REVENANT_DESCRIPTION_ASSAULT] [loc: TFTV_AbilitiesEffectsStatusesTactical_Localization.csv:KEY_REVENANT_RESISTANCE3] [src: TFTV/TFTVRevenant.cs:2773-2789]
 - [x] Special starts → Campaign settings > Options for a new game [src: TFTV/TFTVNewGameMenu.cs:1206-1235] [src: TFTV/TFTVNewGameMenu.cs:725] [src: TFTV/TFTVNewGameMenu.cs:752] [loc: TFTV_Options_Localization.csv:KEY_StartingFaction_DESCRIPTION] [loc: TFTV_Options_Localization.csv:KEY_StartingSquad_DESCRIPTION] [loc: TFTV_Options_Localization.csv:KEY_ScavSites_DESCRIPTION] [loc: TFTV_Options_Localization.csv:KEY_EnemyEscalationSpeed_DESCRIPTION]
 - [x] TBTV (Touched by the Void) → Oneiric Delirium > Touched by the Void [src: TFTV/TFTVTouchedByTheVoid.cs:544-579] [loc: TFTV_AbilitiesEffectsStatusesTactical_Localization.csv:TFTV_TBTV_CHANCES_DESC] [loc: TFTV_AbilitiesEffectsStatusesTactical_Localization.csv:TFTV_TBTV_CHANCES_ACHERONS]
 - [x] LotA Rework → Legacy of the Ancients > Ancient Automata [src: TFTV/TFTVAncients.cs:1054] [src: TFTV/TFTVAncients.cs:1080] [src: TFTV/TFTVAncients.cs:1606-1628] [src: TFTV/TFTVAncients.cs:2412-2418] [loc: TFTV_AbilitiesEffectsStatusesTactical_Localization.csv:TFTV_KEY_ANCIENTS_RULESET] [loc: TFTV_AbilitiesEffectsStatusesTactical_Localization.csv:HOPLITES_SELF_REPAIR_DESCRIPTION] [loc: TFTV_AbilitiesEffectsStatusesTactical_Localization.csv:CYCLOPS_SCREAM_DESCRIPTION] [loc: TFTV_Events_Localization.csv:CAN_BUILD_CYCLOPS_TEXT] [loc: TFTV_GeoUIElements_Localization.csv:PROTECT_THE_CYCLOPS_OBJECTIVE_GEO_TITLE]
@@ -93,7 +93,7 @@ the page's "Last update" (1.0, 2024-04-26), plus the page's "Wiki Pending" topic
 - [x] Missing localization keys, typos → skip: not-on-wiki
 - [x] Palace: fewer than 3 humans on South Side leave play when gates close → ***spoilers re Revenant rewards*** [src: TFTV/TFTVPalaceMission.cs:440-456] [loc: TFTV_HintsTactical_Localization.csv:VICTORY_MISSION_SACRIFICE_TEXT]
 - [x] Additional Living Weapons copies after clearing 3 infested havens → Infestation [src: TFTV/TFTVInfestation.cs:939-959]
-- [x] Revenant Special Resistance: icon, reapplies on player turn → Revenants > Revenant resistance [src: TFTV/TFTVHarmonyTactical.cs:481] [src: TFTV/TFTVRevenant.cs:1383-1408] [src: TFTV/TFTVRevenant.cs:223] [loc: TFTV_AbilitiesEffectsStatusesTactical_Localization.csv:KEY_TFTV_REVENANT_ARMOR_STACK_NAME]
+- [x] Revenant Special Resistance: icon, reapplies on player turn → Revenants > Revenant resistance [src: TFTV/TFTVHarmonyTactical.cs:481] [src: TFTV/TFTVRevenant.cs:1383-1408] [loc: TFTV_AbilitiesEffectsStatusesTactical_Localization.csv:KEY_TFTV_REVENANT_ARMOR_STACK_NAME]
 - [x] Unable to hit some enemies in melee (Hotfix 1) → skip: tftv-bugfix
 
 ## 2024-07-09 Patch 7 (v1.1.0.8), Hotfix 1 (v1.1.0.9), Hotfix 2 (v1.1.1.0)
@@ -162,7 +162,7 @@ the page's "Last update" (1.0, 2024-04-26), plus the page's "Wiki Pending" topic
 - [x] Enemies with 1AP multi-shot weapons shoot 2-4 times at once → question [searched: AI shot-count and ProjectilesPerShot patches in TFTV/*.cs — none found]
 - [x] UI changes: Mercenaries augment screen, power-down warning, Delirium widget, resource bar → skip: not-on-wiki
 - [x] Warning when enemy faction aircraft is on a PX base → question [searched: enemy aircraft / Phoenix base warnings in TFTV/*.cs and TFTV_*.csv — none found]
-- [x] Infiltrator: enemy perception circles visible; "v" toggles all perception circles → Classes > Infiltrator [src: TFTV/TFTVVanillaFixes/Tactical/UICharacterSelectedVanillaFixes.cs:40] [src: TFTV/TFTVVanillaFixes/Tactical/UICharacterSelectedVanillaFixes.cs:70] [src: TFTV/TFTVDefsInjectedOnlyOnce.cs:915]
+- [x] Infiltrator: enemy perception circles visible; "v" toggles all perception circles → Classes > Infiltrator [src: TFTV/TFTVVanillaFixes/Tactical/UICharacterSelectedVanillaFixes.cs:40] [src: TFTV/TFTVVanillaFixes/Tactical/UICharacterSelectedVanillaFixes.cs:70]
 - [x] New UI for capture slots, human enemies, Delirium, objectives, base defense, TBTV; icons; backgrounds; colours → skip: not-on-wiki
 - [x] Evac all prompt when all units in evac zone; Evac All button → Other changes > Other tactical rules [src: TFTV/TFTVEvacAll.cs:107-123] [src: TFTV/TFTVEvacAll.cs:213-215] [loc: TFTV_AbilitiesEffectsStatusesTactical_Localization.csv:TFTV_EVACUATE_SQUAD]
 - [x] Hotfix 1-3 bugfixes (errors, Revenant capture, EVAC ALL, secondary objectives, AP after AI use, ODI tooltip) → skip: tftv-bugfix
@@ -206,7 +206,7 @@ the page's "Last update" (1.0, 2024-04-26), plus the page's "Wiki Pending" topic
 ## 2025-03-28 Patch 15 (v1.1.2.6)
 - [x] Pure final mission Subject 24 fixes; spiderbots; Story Mode Cyclops; Armadillo flamethrower copies; UW New Game; Taurus shock; Scylla facehuggers → skip: tftv-bugfix
 - [x] Armadillo Flamethrower sound looping (Vanilla) → vanilla-fix
-- [x] Medbay heals 16 HP per hour (description was 4) → already [page: "Medbay heals 16 HP per hour"] [src: TFTV/TFTVDefsInjectedOnlyOnce.cs:7712-7713]
+- [x] Medbay heals 16 HP per hour (description was 4) → already [page: "Medbay heals 16 HP per hour"] [src: TFTV/TFTVDefsInjectedOnlyOnce.cs:7956-7963]
 - [x] Camera stays on target when attacking through context menu → skip: not-on-wiki
 
 ## 2025-04-26 Patch 16 (v1.1.2.7) and Hotfixes 1-2 (v1.1.2.8-v1.1.2.9)
@@ -317,14 +317,14 @@ Vanilla 1.3 (Firebird) changes that TFTV keeps; most other vanilla balance chang
 - [x] Veteran and lower: grenade/heavy/sniper scavengers limited 1 per mission; all difficulties max 2 on map; heavy scavengers delayed → question [searched: scavenger class limits in TFTV/TFTVScavengers.cs — deploy limits there are 0-1000; one difficulty-specific Amount at :1454-1456 not traced further]
 - [x] Base defense easier below Legend: reinforcement waves later, not repeated, fewer enemies → Phoenix base defense > Enemy strategies [src: TFTV/TFTVBaseDefenseTactical.cs:3403-3405] [src: TFTV/TFTVBaseDefenseTactical.cs:3474] [src: TFTV/TFTVBaseDefenseTactical.cs:4199-4209] [src: TFTV/TFTVBaseDefenseGeoscape.cs:2412-2419]
 - [x] Base defense before 6 hours left: only 1 of 3 guards mindfragged → Phoenix base defense > Security guards [src: TFTV/TFTVBaseDefenseGeoscape.cs:2290-2306]
-- [x] Myrmidon deployment costs halved → Pandoran Evolution [src: TFTV/TFTVDefsInjectedOnlyOnce.cs:1363-1365]
+- [x] Myrmidon deployment costs halved → Pandoran Evolution [src: TFTV/TFTVDefsInjectedOnlyOnce.cs:1514-1521]
 - [x] Vests reworked: Hazmat and Ablative, unlocked by Pandoran Evolution, tiers with vivisections → Appendix > Armor > Reworked Vests for body armor [src: TFTV/TFTVVests.cs:962-1022] [src: TFTV/TFTVVests.cs:483-512] [src: TFTV/TFTVVests.cs:943-951] [loc: TFTV_CharactersItemsFacilities_Localization.csv:TFTV_HAZMATVEST_RES_DESC] [loc: TFTV_CharactersItemsFacilities_Localization.csv:TFTV_ABLATIVEVEST_RES_DESC]
 - [x] No perception check for looking inside crates → Exploration [src: TFTV/TFTVDefsInjectedOnlyOnce.cs:1620-1622]
 - [x] Achlys/Achlys Champion arms: goo 4 and 7 (from 10); Achlys -10 Poison and Acid → question
 - [x] Scaled up UI widgets → skip: not-on-wiki
 - [x] Kaos Gun ammo bought from personnel screen + ammo button → question [searched: Kaos ammo button in TFTV/*.cs and TFTV/TFTVMarketplace — none found]
 - [x] Updated Phoenixpaedia; tactical saves warnings removed → skip: not-on-wiki
-- [x] ETERMES renamed ELDRITCH → Campaign settings [src: TFTV/TFTVDefsInjectedOnlyOnce.cs:2081] [loc: TFTV_Options_Localization.csv:TFTV_DIFFICULTY_ETERMES_TITLE] [src: TFTV/TFTVNewGameMenu.cs:95-97]
+- [x] ETERMES renamed ELDRITCH → Campaign settings [loc: TFTV_Options_Localization.csv:TFTV_DIFFICULTY_ETERMES_TITLE] [src: TFTV/TFTVNewGameMenu.cs:95-97]
 ### Aircraft Rework Beta
 - [x] Neural Link Remote Control removal/hue; drill SP loss; Osiris Drawfire; Shockdrop; Blimp vehicles; Shock Discipline; lvl2 guards; aircraft tab; speed update; Bullet Hell; cold save; Scavenger drones; Draw fire; Helios stealth 3 turns → skip: tftv-bugfix
 - [x] Ground vehicle weapons use ammo (Marketplace or manufacture), reload 3 AP, one extra mag at start → Aircraft Rework (Beta) > Vehicles and ammunition [src: TFTV/Vehicles/Ammo/VehiclesAmmoMain.cs:75-83] [src: TFTV/Vehicles/Ammo/VehiclesAmmoMain.cs:143-157] [src: TFTV/Vehicles/Ammo/VehiclesAmmoMain.cs:539-550]
@@ -360,7 +360,7 @@ Vanilla 1.3 (Firebird) changes that TFTV keeps; most other vanilla balance chang
 - [x] Personnel: research labs/manufacturing 2 points + worker slot (4 per Personnel); starting Personnel by difficulty; deploy as lvl1 or train; dismissed operatives become Personnel; Just a Grunt; periodic Personnel by difficulty → Aircraft Rework (Beta) > Personnel [src: TFTV/TFTVBaseRework/ResearchAndManufacturing.cs:22-24] [src: TFTV/TFTVBaseRework/Workers.cs:213] [loc: TFTV_AircraftRework_Localization.csv:TUTORIAL_PERSONNEL_TEXT0] [loc: TFTV_AircraftRework_Localization.csv:TUTORIAL_PERSONNEL_TEXT1] [loc: TFTV_Options_Localization.csv:KEY_PersonnelInfluxLevel_DESCRIPTION]
 - [x] Base Activation: no remote activation; scan from inactive base; loot on arrival; Ransack / Outpost (200 mat, 50 tech, 1 Personnel, 24h) / Activate (400 mat, 100 tech, 4 Personnel, 72h) → Aircraft Rework (Beta) > Base activation and Outposts [src: TFTV/TFTVBaseRework/BaseActivation.cs:244-254] [src: TFTV/TFTVBaseRework/BaseActivation.cs:426-436] [src: TFTV/TFTVBaseRework/BaseActivation.cs:536-549] [loc: TFTV_AircraftRework_Localization.csv:TUTORIAL_ADDITIONAL_BASES_TEXT0]
 - [x] Living Quarters and Medical Facilities healing don't stack (beta) → Aircraft Rework (Beta) > Personnel [src: TFTV/TFTVBaseRework/LivingQuarters.cs:113-129]
-- [x] Incidents: every 4-6 days at visited haven, 5 days to resolve, approaches, leader, time 24h - 2 per operative, rewards → Aircraft Rework (Beta) > Incidents [src: TFTV/TFTVIncidents/Roll.cs:23-24] [src: TFTV/TFTVIncidents/Roll.cs:99] [src: TFTV/TFTVIncidents/Resolution.cs:169-172] [loc: TFTV_AircraftRework_Localization.csv:TUTORIAL_INCIDENTS_TEXT0] [loc: TFTV_AircraftRework_Localization.csv:TUTORIAL_INCIDENTS_TEXT1]
+- [x] Incidents: every 4-6 days at visited haven, 5 days to resolve, approaches, leader, time 24h - 2 per operative, rewards → Aircraft Rework (Beta) > Incidents [src: TFTV/TFTVIncidents/Roll.cs:23-24] [src: TFTV/TFTVIncidents/Resolution.cs:169-172] [loc: TFTV_AircraftRework_Localization.csv:TUTORIAL_INCIDENTS_TEXT0] [loc: TFTV_AircraftRework_Localization.csv:TUTORIAL_INCIDENTS_TEXT1]
 - [x] Affinities: 6, three ranks, geo and tactical benefit each chosen from two, highest rank applies, one per character → Aircraft Rework (Beta) > Affinities [loc: TFTV_AircraftRework_Localization.csv:TUTORIAL_AFFINITIES_TEXT0]
 - [x] Air combat removed; deploy from one aircraft only (except base defense) → Aircraft Rework (Beta) [src: TFTV/TFTVAircraftRework/AircraftReworkRemovingFS.cs:28-33] [src: TFTV/TFTVAircraftRework/AircraftReworkMissionDeployment.cs:207-224]
 - [x] Behemoth not in the Aircraft Rework → Aircraft Rework (Beta) [src: TFTV/TFTVAircraftRework/AircraftReworkRemovingFS.cs:28-33]
@@ -381,7 +381,7 @@ Vanilla 1.3 (Firebird) changes that TFTV keeps; most other vanilla balance chang
 - [x] Outposts help Pandoran Colony discovery (50% of Uplink) → Aircraft Rework (Beta) > Base activation and Outposts [src: TFTV/TFTVAircraftRework/AircraftReworkGeoscape.Scanning.cs:855-859]
 - [x] Economy sliders on new game: ransack resources, free personnel, loot items, free Manticores/Scarabs → Aircraft Rework (Beta) > Base activation and Outposts [src: TFTV/TFTVNewGameMenu.cs:1237-1243] [loc: TFTV_Options_Localization.csv:KEY_InitialLootLevel_DESCRIPTION] [loc: TFTV_Options_Localization.csv:KEY_InitialManticoreLimit_DESCRIPTION]
 - [x] Ransack 100% demolition value on Veteran; free vehicles by difficulty → Aircraft Rework (Beta) > Base activation and Outposts [src: TFTV/TFTVNewGameMenu.cs:315-327] [src: TFTV/TFTVNewGameMenu.cs:337-372] [loc: TFTV_Options_Localization.csv:KEY_RansackResources_DESCRIPTION]
-- [x] Affinity benefit changes (Exploration, Parapsychology, Biotech) → Aircraft Rework (Beta) > Affinities [loc: TFTV_AircraftRework_Localization.csv:KEY_AFFINITY_EXPLORATION_ALL_BENEFITS] [loc: TFTV_AircraftRework_Localization.csv:KEY_AFFINITY_OCCULT_ALL_BENEFITS] [loc: TFTV_AircraftRework_Localization.csv:KEY_AFFINITY_BIOTECH_ALL_BENEFITS] [src: TFTV/TFTVIncidents/Affinities.cs:302]
+- [x] Affinity benefit changes (Exploration, Parapsychology, Biotech) → Aircraft Rework (Beta) > Affinities [loc: TFTV_AircraftRework_Localization.csv:KEY_AFFINITY_EXPLORATION_ALL_BENEFITS] [loc: TFTV_AircraftRework_Localization.csv:KEY_AFFINITY_OCCULT_ALL_BENEFITS] [loc: TFTV_AircraftRework_Localization.csv:KEY_AFFINITY_BIOTECH_ALL_BENEFITS]
 - [x] Braced Shot requirements; Mentor Protocol new text → Aircraft Rework (Beta) > Drills [src: TFTV/TFTVDrills/DrillsDefs.cs:348-359] [loc: TFTV_AbilitiesEffectsStatusesTactical_Localization.csv:TFTV_DRILL_heavysharpshot_DESC] [loc: TFTV_AbilitiesEffectsStatusesTactical_Localization.csv:TFTV_DRILL_mentorprotocol_DESC]
 - [x] Power Facility 15 power; Synedrion research +5 power (beta new games) → Aircraft Rework (Beta) > Personnel [src: TFTV/TFTVDefsWithConfigDependency.cs:1545-1547]
 - [x] Training: dismissed personnel; choose level up to 4, 10 SP per level; 2 days per level; +2 STR +1 WP +1 SPD; NJ Training and Antediluvian Protocivilization -25% → Aircraft Rework (Beta) > Personnel [src: TFTV/TFTVBaseRework/TrainingFacilityRework.cs:25-48]
@@ -419,7 +419,7 @@ Vanilla 1.3 (Firebird) changes that TFTV keeps; most other vanilla balance chang
 - [x] Incident recruits inherit leader's Affinity (rank 2: first recruit rank 1; rank 3: second recruit random) → Aircraft Rework (Beta) > Incidents [loc: TFTV_AircraftRework_Localization.csv:TUTORIAL_PERSONNEL_TEXT1]
 - [x] Outpost/Base activation personnel picker; posted personnel cannot normally be recovered → Aircraft Rework (Beta) > Base activation and Outposts [loc: TFTV_AircraftRework_Localization.csv:KEY_BASE_PERSONNEL_SELECT_WARNING] [src: TFTV/TFTVBaseRework/BaseActivation.cs:362-375]
 - [x] Affinity badge on assignments screen; tooltips corrected; assignment screen rebuilt; affinity icon colour → skip: not-on-wiki
-- [x] Unassigned Personnel do not consume food → Aircraft Rework (Beta) > Personnel [src: TFTV/TFTVBaseRework/FoodAndLivingSpacePolicy.cs:107-119] [src: TFTV/TFTVBaseRework/Data.cs:595-599]
+- [x] Unassigned Personnel do not consume food → Aircraft Rework (Beta) > Personnel [src: TFTV/TFTVBaseRework/FoodAndLivingSpacePolicy.cs:107-119]
 - [x] Psycho-Sociology second geoscape benefit 3 Stamina per rank → superseded: Patch 25
 - [x] Three new faction-agnostic incidents; incident screen rebuilt → Aircraft Rework (Beta) > Incidents [loc: TFTV_Incidents_ANY_Localization.csv:TFTV_INCIDENT_45_TITLE_ANY] [loc: TFTV_Incidents_ANY_Localization.csv:TFTV_INCIDENT_46_TITLE_ANY] [loc: TFTV_Incidents_ANY_Localization.csv:TFTV_INCIDENT_47_TITLE_ANY]
 - [x] Aircraft rework texts audited; 12 loading tips; research backgrounds → skip: not-on-wiki
@@ -451,7 +451,7 @@ Vanilla 1.3 (Firebird) changes that TFTV keeps; most other vanilla balance chang
 - [x] Acid disables electronic (bionic/vehicle) slots it damages → already [page: "it disables it for a turn"] [src: TFTV/TFTVAcid.cs:515-535]
 - [x] Acid res vest from Acidworm research is gone (vest rework) → Other changes > Acid [src: TFTV/TFTVVests.cs:943-951] [loc: TFTV_CharactersItemsFacilities_Localization.csv:TFTV_HAZMATVEST_RES_DESC]
 - [x] Goo does not affect actors mounted in a vehicle → Other changes > Goo [src: TFTV/TFTVVoxels.cs:387]
-- [x] Vanilla medbay heals 4 HP per hour per facility → Other changes > Medbay [src: TFTV/TFTVDefsInjectedOnlyOnce.cs:7713] [searched: vanilla wiki page "Facilities", Medical Bay row]
+- [x] Vanilla medbay heals 4 HP per hour per facility → Other changes > Medbay [src: TFTV/TFTVDefsInjectedOnlyOnce.cs:7960-7963] [searched: vanilla wiki page "Facilities", Medical Bay row]
 - [x] Vests only for organic characters → Appendix > Armor > Reworked Vests for body armor [src: TFTV/TFTVVests.cs:800-806]
 
 ## Found in code — Oneiric Delirium
@@ -466,3 +466,29 @@ Vanilla 1.3 (Firebird) changes that TFTV keeps; most other vanilla balance chang
 ## Found in code — Appendix
 - [x] Turret armor set to 10 for all three auto turrets (page said 30/30/25) → Appendix > Weapons > Turrets [src: TFTV/VariousAdjustments/VariousAdjustments.cs:351-374]
 - [x] Venom Torso spike: unlimited ammo and no range limit (page said "Ammo increased to 99"); 2-handed weapons still blocked (that change is commented out) → Appendix > Mutations [src: TFTV/VariousAdjustments/VariousAdjustments.cs:571-573] [searched: removal of UnusableLeftHand in Change_VenomTorso, VariousAdjustments.cs — only in a commented-out block]
+
+## Unreleased master after v1.1.4.7 (Internal Betas 1.1.4.8–1.1.4.45)
+
+Scope: current master `cea046c7e49c441ed59300b6db5955bfafed2f66` (Dist version 1.1.4.45), at the user's request. Source: the internal-beta changelogs and the merged code; the user confirmed there are no new Discord announcements.
+
+- [x] Harsh Attrition experimental new-game option: wounds, Pandoran variance and research-gated tactical information → Campaign settings > Options for a new game; Harsh Attrition [src: TFTV/TFTVNewGameOptions.cs:121-122] [src: TFTV/TFTVNewGameOptions.cs:351] [loc: TFTV_Options_Localization.csv:KEY_HarshAttrition_DESCRIPTION]
+- [x] Harsh Attrition wounds, individual Pandoran rolls and autopsy/vivisection knowledge → Harsh Attrition [src: TFTV/TFTVHarshAttrition/PandoranVariance.cs:302-312] [src: TFTV/TFTVHarshAttrition/PandoranVariance.cs:1119-1142]
+- [x] Harsh Attrition Willpower resistance against unknown Pandorans and one-time retreat/return of empty-armed Arthrons → Harsh Attrition [src: TFTV/TFTVHarshAttrition/WillpowerResistance.cs:15-26] [src: TFTV/TFTVHarshAttrition/DisarmedReturn.cs:247-284]
+- [x] Void Omens 20–37 → Appendix > Void Omens [loc: TFTV_VoidOmensAndODI_Localization.csv:VOID_OMEN_TITLE_20] [loc: TFTV_VoidOmensAndODI_Localization.csv:VOID_OMEN_TITLE_37]
+- [x] Void Omen 36: disabled-body-part returnees can gain a Delirium perk → Appendix > Void Omens [src: TFTV/TFTVVoidOmensExpansion/GeoscapeOmens.cs:70-103]
+- [x] Void Omen 25 scavenging sites and Void Omen 31 Mist exploration multiplier → Appendix > Void Omens [src: TFTV/TFTVVoidOmensExpansion/WorldOmens.cs:90-141] [src: TFTV/TFTVVoidOmensExpansion/WorldOmens.cs:527-537]
+- [x] Fire rework: ground fire, body-part burning, extinguishing and fire-aware pathfinding → Other changes > Fire [src: TFTV/TFTVFire/TFTVFireRework.cs:132-173] [src: TFTV/TFTVFire/TFTVFireRework.cs:371-439] [src: TFTV/TFTVVanillaFixes/Tactical/FirePathCostTacticalVanillaFixes.cs:13-31]
+- [x] Tactical Tempo controls: concurrent moves, aiming freeze, reactions and action cameras → Campaign settings > Tactical Tempo [src: TFTV/TFTVTacticalTempo/TacticalTempoSettings.cs:16-51] [src: TFTV/TFTVTacticalTempo/IdleFreeze.cs:123-145]
+- [x] Enemy class skills, coordinated squads, cover behaviour and routs → Human enemies > Tactical AI [src: TFTV/TFTVHumanEnemies.cs:1422-1461] [src: TFTV/TFTVAISquad.cs:23-57]
+- [x] Enemy AI applies Instil Frenzy selectively and de-prioritizes stunned or substantially paralysed targets → Human enemies > Tactical AI [src: TFTV/TFTVAIClassSkills.cs:118-137] [src: TFTV/TFTVAILowThreatTargets.cs:53-89]
+- [x] Suppression: bullets near a target count; moderate suppression cancels Overwatch and Return Fire → Other changes > Suppression [src: TFTV/TFTVSuppression/TFTVSuppression.cs:113-166] [src: TFTV/TFTVSuppression/TFTVSuppression.cs:733-770]
+- [x] Acheron and Chiron composition caps, and one Citadel Scylla per haven-attack wave → Pandoran Evolution [src: TFTV/TFTVTacticalDeploymentEnemies.cs:160-166] [src: TFTV/TFTVTacticalDeploymentEnemies.cs:279-310] [src: TFTV/TFTVColonyUnitsOneAttack.cs:120-134]
+- [x] Mindfragger rider's health follows its host head → Other changes > Vanilla bug fixes > Tactical [src: TFTV/TFTVMindfraggerHeadHealth.cs:132-136] [src: TFTV/TFTVMindfraggerHeadHealth.cs:183-213]
+- [x] Pandoran Physiology research speed and research-complete pause → Other changes > Vanilla bug fixes > Geoscape [src: TFTV/TFTVVanillaFixes/Geoscape/ResearchGeoscapeVanillaFixes.cs:53-70] [src: TFTV/TFTVVanillaFixes/Geoscape/ResearchGeoscapeVanillaFixes.cs:400-427]
+- [x] Tactical collision, free-aim, ladder and corpse-load Vanilla fixes → Other changes > Vanilla bug fixes > Tactical [src: TFTV/TFTVVanillaFixes/Tactical/ReachAndBlastTacticalVanillaFixes.cs:94-159] [src: TFTV/TFTVVanillaFixes/Tactical/FreeAimStepoutTacticalVanillaFixes.cs:270-303] [src: TFTV/TFTVVanillaFixes/Tactical/CutoutShots.cs:429-470]
+- [x] Mesh hitboxes while Freeze Idles While Aiming is enabled → Other changes > Vanilla bug fixes > Tactical [src: TFTV/TFTVVanillaFixes/Tactical/MeshHitboxesTacticalVanillaFixes.cs:40-60] [src: TFTV/TFTVVanillaFixes/Tactical/MeshHitboxesTacticalVanillaFixes.cs:1086-1155]
+### Aircraft Rework Beta
+- [x] Incident rolls retry after 24 hours when no incident is eligible → Aircraft Rework (Beta) > Incidents [src: TFTV/TFTVIncidents/Roll.cs:62-64]
+- [x] Salvage/capture drones recover player-dropped ground items; spawned laser weapons receive their full ammunition → Aircraft Rework (Beta) > Vehicles and ammunition [src: TFTV/TFTVAircraftRework/AircraftReworkTacticalModules.cs:1793-1813] [src: TFTV/TFTVLaserWeapons/LaserWeaponsMain.cs:363-397]
+- [x] Bionics Lab research contribution, Automata load sync, scanner-button restoration and current localization updates → skip: tftv-bugfix
+- [x] AI stalls, save/load errors, spawn, animation, tooltip, controller and visual polish across the internal betas → skip: tftv-bugfix
