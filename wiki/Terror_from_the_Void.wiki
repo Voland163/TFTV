@@ -133,7 +133,7 @@ Finally, there are <i>a lot</i> of miscellaneous changes and additions, some of 
 
 TFTV adds its own options to the New Game screen (under <b>ADDITIONAL OPTIONS ON NEW GAME START</b>) and to the TFTV tab of Mod Settings in the title screen. Some options can only be chosen when starting a new game; others can also be changed at any time during a campaign.
 
-The highest difficulty level is called <b>ELDRITCH</b> (formerly Etermes), and the game warns you before you pick it.
+The highest difficulty level is called <b>ELDRITCH</b>, and the game warns you before you pick it.
 
 ==Options for a new game==
 
@@ -823,7 +823,7 @@ Personnel can also be deployed as regular Level 1 Operatives of the Class of you
 
 If you have a Training Facility, you can train Personnel before deploying them, up to Level 4 (Level 5 for Compute and Occult Personnel, Level 6 for Exploration Personnel). Each Training Facility has 2 training slots. Training costs 10 Faction SP per level and takes 2 days to Level 2, plus 2 days for each further level. Trainees gain +2 Strength, +1 Willpower and +1 Speed per level trained. The New Jericho Training research and the Antediluvian Proto-Civilisation research each make training 25% faster. You can stop training early and get the SP back.
 
-Training Facilities no longer give XP to operatives. Instead, each one adds SP to the common pool every day, depending on difficulty: 6 on Story Mode, 5 on Rookie, 4 on Veteran, 3 on Hero, 2 on Legend and 1 on Etermes. In a Phoenix base defense, a base with a working Training Facility and a working Security Station fields Level 2 security guards.
+Training Facilities no longer give XP to operatives. Instead, each one adds SP to the common pool every day, depending on difficulty: 6 on Story Mode, 5 on Rookie, 4 on Veteran, 3 on Hero, 2 on Legend and 1 on Eldritch. In a Phoenix base defense, a base with a working Training Facility and a working Security Station fields Level 2 security guards.
 
 ===Other base changes===
 *Power Generators produce 15 power, and Synedrion's Fusion Cell research adds 5 power to each.
@@ -845,9 +845,9 @@ After exploring, you can:
 You choose which Personnel are posted to the site. Psycho-Sociology Personnel count as 3. Posted Personnel leave the roster and can't normally be recovered. However, ransacking an Outpost destroys it and returns its Personnel as Unassigned.
 
 ===New-game economy options===
-When you start a new game with the Aircraft Rework, you can set these options. Defaults by difficulty, from Story Mode to Etermes:
+When you start a new game with the Aircraft Rework, you can set these options. Defaults by difficulty, from Story Mode to Eldritch:
 {| class="wikitable"
-! Option !! Story Mode !! Rookie !! Veteran !! Hero !! Legend !! Etermes
+! Option !! Story Mode !! Rookie !! Veteran !! Hero !! Legend !! Eldritch
 |-
 | RESOURCES GAINED FROM RANSACKING (share of the demolition value) || 200% || 150% || 100% || 75% || 50% || 25%
 |-
@@ -920,12 +920,12 @@ In TFTV, an attack on a Phoenix base by Pandorans plays out over time. When the 
 |-
 | 6 to 12 hours || <b>Infestation in progress...</b> || The Pandorans have breached the defenses and spread through the base. One objective is to destroy the Sentinel.
 |-
-| Less than 6 hours || <b>Infested.</b> || The Pandorans have almost taken over the base. One objective is to destroy the Spawnery. Pandoran eggs may be waiting at each enemy deployment zone and in the middle of the vehicle bay (each spot has a 45% chance on Rookie and Story Mode, 50% on Veteran, 54% on Hero, 57% on Legend and 60% on Etermes).
+| Less than 6 hours || <b>Infested.</b> || The Pandorans have almost taken over the base. One objective is to destroy the Spawnery. Pandoran eggs may be waiting at each enemy deployment zone and in the middle of the vehicle bay (each spot has a 45% chance on Rookie and Story Mode, 50% on Veteran, 54% on Hero, 57% on Legend and 60% on Eldritch).
 |}
 
 With 12 hours or more left, you can deploy at the Hangar or at a choke point in the Entrance to the base. With less than 12 hours left, you have to deploy at the Entrance. If the base has an operational Access Lift, you can also deploy your operatives there. An Access Lift takes 2 days to build.
 
-With less than 12 hours left, the attacking force starts smaller: 55% of its size on Rookie and Story Mode, 5% more for each higher difficulty, up to 75% on Etermes. Also, every powered facility at the base except Security Stations and Containment shuts down, and you can't power it back on until the attack is over.
+With less than 12 hours left, the attacking force starts smaller: 55% of its size on Rookie and Story Mode, 5% more for each higher difficulty, up to 75% on Eldritch. Also, every powered facility at the base except Security Stations and Containment shuts down, and you can't power it back on until the attack is over.
 
 ==Security guards==
 
@@ -947,9 +947,9 @@ The base has 3 consoles. Using the first one does not damage the base's generato
 During the mission, the Pandorans use special strategies, which are announced when they happen:
 *<b>Umbra or Tritons</b>: "Director, we are detecting something in the air vents. It's the Mist. Could be a Triton infiltration team. Could be something worse..."
 *<b>Worms or Myrmidons</b>: "Director, there is something burrowing down towards your team. Small, multiple targets bearing on the hangar."
-*<b>Secondary Strike Force</b>: "Director, be advised, we have detected a secondary strike force digging their way in. They can appear behind our backs any minute!" The strike force has 1 Mindfragger per difficulty level (1 on Rookie and Story Mode up to 5 on Etermes), plus Chirons from Veteran up and Sirens from Legend up.
+*<b>Secondary Strike Force</b>: "Director, be advised, we have detected a secondary strike force digging their way in. They can appear behind our backs any minute!" The strike force has 1 Mindfragger per difficulty level (1 on Rookie and Story Mode up to 5 on Eldritch), plus Chirons from Veteran up and Sirens from Legend up.
 
-Strategies start on turn 4 on Rookie and Story Mode, one turn earlier for each higher difficulty, and from the first turn on Etermes. On Legend and Etermes, once every strategy has been used, they all become available again after a one-turn pause. On lower difficulties, each one is used only once.
+Strategies start on turn 4 on Rookie and Story Mode, one turn earlier for each higher difficulty, and from the first turn on Eldritch. On Legend and Eldritch, once every strategy has been used, they all become available again after a one-turn pause. On lower difficulties, each one is used only once.
 
 ==Containment==
 
