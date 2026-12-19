@@ -47,6 +47,11 @@ namespace TFTV.TFTVVanillaFixes.Tactical
     ///    left with their old collision when any drawn part uses a see-through material (cut-out or transparent: a wire
     ///    fence, a net, foliage, glass), where the drawn mesh would block shots through holes you can see through, and when
     ///    they are part of a unit or a tactical structure. The log counts what was left alone and why, by prop kind.
+    ///  - Cut-out props (user, 2026-12-16): a wire fence is a solid panel whose holes are only in a cut-out texture. A prop
+    ///    with cut-out materials (cover props, and NoCov ones such as IN_NoCov_WireFence_2x_B and IN_NoCov_WireSmallGate)
+    ///    gets two drawn-shape colliders on the same object: its solid parts, and its cut-out parts (double-sided, with UVs,
+    ///    kept only where the old collision already was). Shots through the holes of the second pass (CutoutShots). Props
+    ///    with blended see-through materials (glass) are still left alone.
     /// </summary>
     internal static class PropDrawnColliders
     {
@@ -75,6 +80,16 @@ namespace TFTV.TFTVVanillaFixes.Tactical
         private static readonly System.Text.RegularExpressions.Regex CoverName = new System.Text.RegularExpressions.Regex(
             "_(LoCov|HiCov|LowCov|HighCov|LC|HC|Cover)(_|$| )", System.Text.RegularExpressions.RegexOptions.CultureInvariant);
 
+        /// <summary>"No cover" props: taken only when they have cut-out parts (wire fences and gates).</summary>
+        private static readonly System.Text.RegularExpressions.Regex NoCovName = new System.Text.RegularExpressions.Regex(
+            "_NoCov_", System.Text.RegularExpressions.RegexOptions.CultureInvariant);
+
+        /// <summary>Prepare's answer for a NoCov prop with nothing cut out: not ours, not logged.</summary>
+        private const string NotOurs = "\u0001";
+
+        /// <summary>Cut-out collision meshes made this mission => mask index of each triangle.</summary>
+        private static readonly Dictionary<Mesh, int[]> CutTriangles = new Dictionary<Mesh, int[]>();
+
         private static bool Listed(string name)
         {
             for (int i = 0; i < Props.Length; i++)
@@ -86,42 +101,6 @@ namespace TFTV.TFTVVanillaFixes.Tactical
             }
 
             return false;
-        }
-
-        /// <summary>
-        /// A drawn part whose material lets you see through it (cut-out or transparent): null when there is none. Cut-out
-        /// materials sit in the AlphaTest queue (2450) or tag themselves TransparentCutout, transparent ones from 2500 up.
-        /// </summary>
-        private static string SeeThrough(List<MeshFilter> drawn)
-        {
-            foreach (MeshFilter filter in drawn)
-            {
-                Renderer renderer = filter.GetComponent<Renderer>();
-
-                if (renderer == null)
-                {
-                    continue;
-                }
-
-                foreach (Material material in renderer.sharedMaterials)
-                {
-                    if (material == null)
-                    {
-                        continue;
-                    }
-
-                    string type = material.GetTag("RenderType", false, "");
-
-                    if (material.renderQueue >= 2450 || type.IndexOf("Transparent", StringComparison.OrdinalIgnoreCase) >= 0
-                        || type.IndexOf("Cutout", StringComparison.OrdinalIgnoreCase) >= 0 || material.IsKeywordEnabled("_ALPHATEST_ON")
-                        || material.IsKeywordEnabled("_ALPHABLEND_ON") || material.IsKeywordEnabled("_ALPHAPREMULTIPLY_ON"))
-                    {
-                        return material.name;
-                    }
-                }
-            }
-
-            return null;
         }
 
         /// <summary>
@@ -146,7 +125,7 @@ namespace TFTV.TFTVVanillaFixes.Tactical
 
             internal static long ScanTicks, BuildTicks, BakeTicks, AssignTicks;
             internal static int BakeThreads, BakeFailed;
-            internal static int CollidersOff, TrianglesBuilt, TrianglesInUse, Sampled, Rays, OldHits, NewHits, Differ;
+            internal static int CollidersOff, TrianglesBuilt, TrianglesInUse, Sampled, Rays, OldHits, NewHits, Differ, CutoutProps, CutTrianglesLeftOut;
             internal static long OldRayTicks, NewRayTicks;
             internal static readonly Dictionary<string, int> SampledKinds = new Dictionary<string, int>();
 
@@ -154,7 +133,7 @@ namespace TFTV.TFTVVanillaFixes.Tactical
             {
                 ScanTicks = BuildTicks = BakeTicks = AssignTicks = OldRayTicks = NewRayTicks = 0;
                 BakeThreads = BakeFailed = 0;
-                CollidersOff = TrianglesBuilt = TrianglesInUse = Sampled = Rays = OldHits = NewHits = Differ = 0;
+                CollidersOff = TrianglesBuilt = TrianglesInUse = Sampled = Rays = OldHits = NewHits = Differ = CutoutProps = CutTrianglesLeftOut = 0;
                 SampledKinds.Clear();
             }
 
@@ -224,6 +203,102 @@ namespace TFTV.TFTVVanillaFixes.Tactical
         /// </summary>
         internal static bool MeasureRays = true;
 
+        /// <summary>
+        /// Whether the swap runs (Ctrl+Shift+F7 flips it, live and for later missions this session): for comparing the game's
+        /// physics cost with and without it ([PhysicsCost]). Diagnostic.
+        /// </summary>
+        internal static bool Enabled = true;
+
+        /// <summary>How to put one swapped prop back as the game made it.</summary>
+        private sealed class Undo
+        {
+            internal MeshCollider Collider;
+            internal bool Added;
+            internal Mesh OldMesh;
+            internal bool OldConvex;
+            internal MeshColliderCookingOptions OldCooking;
+            internal List<Collider> TurnedOff;
+        }
+
+        private static readonly List<Undo> Undos = new List<Undo>();
+
+        /// <summary>Ctrl+Shift+F7: puts every swapped prop back as the game made it, or swaps them again.</summary>
+        internal static void Toggle()
+        {
+            try
+            {
+                Enabled = !Enabled;
+
+                if (Enabled)
+                {
+                    TFTVLogger.Always("[PropCollider] Ctrl+Shift+F7: drawn-shape prop colliders switched back ON");
+                    Apply();
+                }
+                else
+                {
+                    Stopwatch watch = Stopwatch.StartNew();
+                    int restored = Restore();
+                    TFTVLogger.Always($"[PropCollider] Ctrl+Shift+F7: drawn-shape prop colliders switched OFF, {restored} props back to the game's own collision " +
+                        $"in {watch.ElapsedMilliseconds} ms (seam fillers are not added back; for a clean comparison reload the save, which keeps this setting)");
+                }
+
+                if (PropColliderOverlay.On)
+                {
+                    PropColliderOverlay.Rebuild();
+                }
+            }
+            catch (Exception e)
+            {
+                TFTVLogger.Error(e);
+            }
+        }
+
+        private static int Restore()
+        {
+            int restored = 0;
+
+            foreach (Undo undo in Undos)
+            {
+                if (undo.Collider == null)
+                {
+                    continue;
+                }
+
+                if (undo.Added)
+                {
+                    // Off now: Destroy only lands at the end of the frame, after the overlay is drawn again.
+                    undo.Collider.enabled = false;
+                    UnityEngine.Object.Destroy(undo.Collider);
+                }
+                else
+                {
+                    undo.Collider.sharedMesh = null;
+                    undo.Collider.cookingOptions = undo.OldCooking;
+                    undo.Collider.convex = undo.OldConvex;
+                    undo.Collider.sharedMesh = undo.OldMesh;
+                }
+
+                foreach (Collider collider in undo.TurnedOff.Where(c => c != null))
+                {
+                    collider.enabled = true;
+                }
+
+                restored++;
+            }
+
+            Undos.Clear();
+            CutoutShots.ForgetColliders();
+            CutTriangles.Clear();
+
+            foreach (Mesh mesh in Shared.Values.Where(m => m != null))
+            {
+                UnityEngine.Object.Destroy(mesh);
+            }
+
+            Shared.Clear();
+            return restored;
+        }
+
         /// <summary>A prop whose drawn collision is built and waits for the physics bake before it is swapped in.</summary>
         private sealed class Pending
         {
@@ -231,6 +306,7 @@ namespace TFTV.TFTVVanillaFixes.Tactical
             internal string Kind;
             internal List<Collider> Blocking;
             internal Mesh Mesh;
+            internal Mesh CutMesh;
             internal List<Ray> Rays;
             internal bool[] OldHits;
             internal float Length;
@@ -248,8 +324,17 @@ namespace TFTV.TFTVVanillaFixes.Tactical
         {
             try
             {
+                if (!Enabled)
+                {
+                    TFTVLogger.Always("[PropCollider] switched off with Ctrl+Shift+F7 this session: props keep the game's own collision");
+                    return;
+                }
+
                 Stopwatch watch = Stopwatch.StartNew();
+                Undos.RemoveAll(u => u.Collider == null);
                 Shared.Clear();
+                CutTriangles.Clear();
+                CutoutShots.Clear();
                 Pendings.Clear();
                 Outer.Clear();
                 _reused = 0;
@@ -265,7 +350,7 @@ namespace TFTV.TFTVVanillaFixes.Tactical
                         continue;
                     }
 
-                    Transform root = RootOf(collider.transform);
+                    Transform root = RootOf(collider.transform) ?? NoCovRootOf(collider.transform);
 
                     if (root != null)
                     {
@@ -286,7 +371,7 @@ namespace TFTV.TFTVVanillaFixes.Tactical
                     {
                         alreadyDone++;
                     }
-                    else if (problem != null)
+                    else if (problem != null && problem != NotOurs)
                     {
                         int colon = problem.IndexOf(": ", StringComparison.Ordinal);
                         string reason = colon > 0 ? problem.Substring(0, colon) : problem;
@@ -316,12 +401,13 @@ namespace TFTV.TFTVVanillaFixes.Tactical
                 Pendings.Clear();
                 Outer.Clear();
                 watch.Stop();
+                CutoutShots.DropUnusedReads();
 
                 if (roots.Count > 0)
                 {
                     TFTVLogger.Always($"[PropCollider] {done} of {roots.Count} cover prop(s) now block shots with their drawn shape " +
                         $"({perProp.Count} kinds: {string.Join(", ", perProp.OrderByDescending(p => p.Value).Take(30).Select(p => $"{p.Key} x{p.Value}"))}" +
-                        $"{(perProp.Count > 30 ? $" and {perProp.Count - 30} more kinds" : "")}), " +
+                            $"{(perProp.Count > 30 ? $" and {perProp.Count - 30} more kinds" : "")}), " +
                         $"{Shared.Count} collision meshes built, {_reused} shared by copies, {watch.ElapsedMilliseconds} ms" +
                         (alreadyDone > 0 ? $"; {alreadyDone} done already" : "") +
                         "");
@@ -331,6 +417,13 @@ namespace TFTV.TFTVVanillaFixes.Tactical
                         TFTVLogger.Always($"[PropCollider] left alone, {reason.Key}: {reason.Value.Values.Sum()} props of {reason.Value.Count} kinds " +
                             $"({string.Join(", ", reason.Value.OrderByDescending(k => k.Value).Take(25).Select(k => $"{k.Key} x{k.Value}"))}" +
                             $"{(reason.Value.Count > 25 ? $" and {reason.Value.Count - 25} more" : "")})");
+                    }
+
+                    if (Cost.CutoutProps > 0 || CutoutShots.MaskCount > 0)
+                    {
+                        TFTVLogger.Always($"[PropCollider] {Cost.CutoutProps} props got collision for their cut-out parts, shots through its holes ({CutoutShots.MaskCount} textures, " +
+                            $"{CutoutShots.ReadsReused} of them kept from an earlier load, read " +
+                            $"in {Cost.Ms(CutoutShots.MaskTicks):0} ms; {Cost.CutTrianglesLeftOut} see-through triangles left out where the old collision wasn't)");
                     }
 
                     double watchMs = watch.ElapsedTicks * 1000.0 / Stopwatch.Frequency;
@@ -383,11 +476,35 @@ namespace TFTV.TFTVVanillaFixes.Tactical
             return Listed(name) || CoverName.IsMatch(name);
         }
 
+        /// <summary>The outermost "NoCov" ancestor, for colliders under no cover prop: taken only if it has cut-out parts.</summary>
+        private static Transform NoCovRootOf(Transform t)
+        {
+            Transform root = null;
+
+            for (Transform p = t; p != null; p = p.parent)
+            {
+                if (NoCovName.IsMatch(p.name))
+                {
+                    root = p;
+                }
+            }
+
+            return root;
+        }
+
         /// <summary>
         /// Builds (or finds the shared) drawn collision for one prop and queues it. Returns null when queued, "" when it was
         /// done already, else why not.
         /// </summary>
         private static string Prepare(Transform root)
+        {
+            string problem = PrepareProp(root);
+
+            // A "NoCov" prop is ours only for its cut-out parts: anything else about it isn't worth a log line.
+            return problem != null && problem != "" && !Listed(root.name) && !CoverName.IsMatch(root.name) ? NotOurs : problem;
+        }
+
+        private static string PrepareProp(Transform root)
         {
             if (root.GetComponentsInChildren<MeshCollider>(true).Any(c => c.sharedMesh != null && c.sharedMesh.name.StartsWith(ColliderName, StringComparison.Ordinal)))
             {
@@ -424,20 +541,19 @@ namespace TFTV.TFTVVanillaFixes.Tactical
                 return $"drawn mesh can't be read: {unreadable.sharedMesh.name}";
             }
 
-            if (!Listed(root.name))
+            bool listed = Listed(root.name);
+            List<Material> materials = drawn.SelectMany(f => f.GetComponent<Renderer>()?.sharedMaterials ?? new Material[0]).Where(m => m != null).ToList();
+            bool cutouts = materials.Any(CutoutShots.IsCutout);
+
+            if (!listed && !CoverName.IsMatch(root.name) && !cutouts)
             {
-                if (root.GetComponentInParent<PhoenixPoint.Tactical.Entities.TacticalActorBase>() != null
-                    || root.GetComponentInChildren<PhoenixPoint.Tactical.Entities.TacticalActorBase>(true) != null)
-                {
-                    return "part of a unit or tactical structure";
-                }
+                return NotOurs;
+            }
 
-                string seeThrough = SeeThrough(drawn);
-
-                if (seeThrough != null)
-                {
-                    return $"see-through material: {seeThrough}";
-                }
+            if (!listed && (root.GetComponentInParent<PhoenixPoint.Tactical.Entities.TacticalActorBase>() != null
+                || root.GetComponentInChildren<PhoenixPoint.Tactical.Entities.TacticalActorBase>(true) != null))
+            {
+                return "part of a unit or tactical structure";
             }
 
             Pending pending = new Pending { Root = root, Kind = BaseName(root.name), Blocking = blocking };
@@ -477,47 +593,217 @@ namespace TFTV.TFTVVanillaFixes.Tactical
                 key.Append('|');
             }
 
-            if (Shared.TryGetValue(key.ToString(), out Mesh mesh))
+            if (cutouts)
+            {
+                // The cut-out part is kept only where the old collision was, so copies share it only with the same layout.
+                key.Append("cut:");
+
+                foreach (Collider old in blocking)
+                {
+                    Matrix4x4 m = toCollider * old.transform.localToWorldMatrix;
+                    key.Append(old.GetType().Name).Append(old is MeshCollider oldMesh && oldMesh.sharedMesh != null ? oldMesh.sharedMesh.GetInstanceID() : 0).Append('@');
+
+                    for (int row = 0; row < 3; row++)
+                    {
+                        for (int column = 0; column < 4; column++)
+                        {
+                            key.Append(Mathf.RoundToInt(m[row, column] * 1000f)).Append(',');
+                        }
+                    }
+
+                    key.Append(';');
+                }
+            }
+
+            string solidKey = key + "|solid", cutKey = key + "|cut";
+
+            if (Shared.TryGetValue(solidKey, out Mesh solid) | Shared.TryGetValue(cutKey, out Mesh cut))
             {
                 _reused++;
             }
             else
             {
-                List<Vector3> vertices = new List<Vector3>();
-                List<int> triangles = new List<int>();
+                BuildMeshes(pending.Kind, drawn, placed, blocking, cutouts, out solid, out cut);
 
-                for (int f = 0; f < drawn.Count; f++)
+                if (solid != null)
                 {
-                    Matrix4x4 m = placed[f];
-                    Mesh source = drawn[f].sharedMesh;
-                    int start = vertices.Count;
-                    vertices.AddRange(source.vertices.Select(v => m.MultiplyPoint3x4(v)));
-
-                    for (int s = 0; s < source.subMeshCount; s++)
-                    {
-                        triangles.AddRange(source.GetTriangles(s).Select(i => i + start));
-                    }
+                    Shared[solidKey] = solid;
                 }
 
-                mesh = new Mesh { name = $"{ColliderName} {pending.Kind}" };
-
-                if (vertices.Count > 65000)
+                if (cut != null)
                 {
-                    mesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
+                    Shared[cutKey] = cut;
                 }
-
-                mesh.SetVertices(vertices);
-                mesh.SetTriangles(triangles, 0);
-                mesh.RecalculateBounds();
-                Shared[key.ToString()] = mesh;
-                Cost.TrianglesBuilt += triangles.Count / 3;
             }
 
-            pending.Mesh = mesh;
             Cost.BuildTicks += Stopwatch.GetTimestamp() - buildStarted;
-            Cost.TrianglesInUse += (int)(mesh.GetIndexCount(0) / 3);
+
+            if (solid == null && cut == null)
+            {
+                return "nothing drawn where its collision is";
+            }
+
+            pending.Mesh = solid;
+            pending.CutMesh = cut;
+            Cost.TrianglesInUse += (int)(((solid != null ? solid.GetIndexCount(0) : 0) + (cut != null ? cut.GetIndexCount(0) : 0)) / 3);
             Pendings.Add(pending);
             return null;
+        }
+
+        /// <summary>
+        /// The prop's drawn shape in the first collider's space: one mesh of its solid parts, and one of its cut-out parts
+        /// (materials whose texture has real holes), with UVs, each triangle both ways round so a ray from either side meets
+        /// it, and only where the old collision was (within 5 cm), so leaves and the like don't start stopping shots.
+        /// Blended parts (decals, glass) go with the solid ones, also only where the old collision was.
+        /// </summary>
+        private static void BuildMeshes(string kind, List<MeshFilter> drawn, Matrix4x4[] placed, List<Collider> blocking, bool cutouts,
+            out Mesh solid, out Mesh cut)
+        {
+            List<Vector3> solidVertices = new List<Vector3>();
+            List<int> solidTriangles = new List<int>();
+            List<Vector3> cutVertices = new List<Vector3>();
+            List<Vector2> cutUVs = new List<Vector2>();
+            List<int> cutTriangles = new List<int>();
+            List<int> cutMasks = new List<int>();
+            Matrix4x4 toWorld = blocking[0].transform.localToWorldMatrix;
+
+            for (int f = 0; f < drawn.Count; f++)
+            {
+                Matrix4x4 m = placed[f];
+                Mesh source = drawn[f].sharedMesh;
+                Vector3[] vertices = source.vertices.Select(v => m.MultiplyPoint3x4(v)).ToArray();
+                Material[] materials = drawn[f].GetComponent<Renderer>()?.sharedMaterials ?? new Material[0];
+                Vector2[] uvs = null;
+                int solidStart = -1;
+
+                for (int s = 0; s < source.subMeshCount; s++)
+                {
+                    Material material = materials.Length > 0 ? materials[Math.Min(s, materials.Length - 1)] : null;
+                    int[] triangles = source.GetTriangles(s);
+                    int mask = -1;
+
+                    if (cutouts && CutoutShots.IsCutout(material))
+                    {
+                        uvs = uvs ?? source.uv;
+                        mask = uvs != null && uvs.Length == vertices.Length ? CutoutShots.MaskFor(material) : -1;
+                    }
+
+                    if (mask < 0 && CutoutShots.IsTransparent(material))
+                    {
+                        // Blended parts (sign and dirt decals, glass) stay solid, but only on the old collision: a decal
+                        // or glow card sticking out of the prop must not start stopping shots.
+                        if (solidStart < 0)
+                        {
+                            solidStart = solidVertices.Count;
+                            solidVertices.AddRange(vertices);
+                        }
+
+                        for (int t = 0; t + 2 < triangles.Length; t += 3)
+                        {
+                            if (NearOldCollision(blocking, toWorld.MultiplyPoint3x4((vertices[triangles[t]] + vertices[triangles[t + 1]] + vertices[triangles[t + 2]]) / 3f)))
+                            {
+                                solidTriangles.Add(triangles[t] + solidStart);
+                                solidTriangles.Add(triangles[t + 1] + solidStart);
+                                solidTriangles.Add(triangles[t + 2] + solidStart);
+                            }
+                            else
+                            {
+                                Cost.CutTrianglesLeftOut++;
+                            }
+                        }
+
+                        continue;
+                    }
+
+                    if (mask < 0)
+                    {
+                        if (solidStart < 0)
+                        {
+                            solidStart = solidVertices.Count;
+                            solidVertices.AddRange(vertices);
+                        }
+
+                        solidTriangles.AddRange(triangles.Select(i => i + solidStart));
+                        continue;
+                    }
+
+                    for (int t = 0; t + 2 < triangles.Length; t += 3)
+                    {
+                        int a = triangles[t], b = triangles[t + 1], c = triangles[t + 2];
+
+                        if (!NearOldCollision(blocking, toWorld.MultiplyPoint3x4((vertices[a] + vertices[b] + vertices[c]) / 3f)))
+                        {
+                            Cost.CutTrianglesLeftOut++;
+                            continue;
+                        }
+
+                        int start = cutVertices.Count;
+                        cutVertices.Add(vertices[a]);
+                        cutVertices.Add(vertices[b]);
+                        cutVertices.Add(vertices[c]);
+                        cutUVs.Add(uvs[a]);
+                        cutUVs.Add(uvs[b]);
+                        cutUVs.Add(uvs[c]);
+                        cutTriangles.AddRange(new[] { start, start + 1, start + 2, start, start + 2, start + 1 });
+                        cutMasks.Add(mask);
+                        cutMasks.Add(mask);
+                    }
+                }
+            }
+
+            solid = solidTriangles.Count > 0 ? MakeMesh($"{ColliderName} {kind}", solidVertices, solidTriangles, null) : null;
+            cut = cutTriangles.Count > 0 ? MakeMesh($"{ColliderName} {kind} cut-out", cutVertices, cutTriangles, cutUVs) : null;
+
+            if (cut != null)
+            {
+                CutTriangles[cut] = cutMasks.ToArray();
+            }
+        }
+
+        private static Mesh MakeMesh(string name, List<Vector3> vertices, List<int> triangles, List<Vector2> uvs)
+        {
+            Mesh mesh = new Mesh { name = name };
+
+            if (vertices.Count > 65000)
+            {
+                mesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
+            }
+
+            mesh.SetVertices(vertices);
+
+            if (uvs != null)
+            {
+                mesh.SetUVs(0, uvs);
+            }
+
+            mesh.SetTriangles(triangles, 0);
+            mesh.RecalculateBounds();
+            Cost.TrianglesBuilt += triangles.Count / 3;
+            return mesh;
+        }
+
+        /// <summary>Within 5 cm of one of the prop's old shot-blocking colliders (inside its bounds, for a non-convex mesh).</summary>
+        private static bool NearOldCollision(List<Collider> blocking, Vector3 point)
+        {
+            foreach (Collider old in blocking)
+            {
+                if (old is MeshCollider mesh && !mesh.convex)
+                {
+                    Bounds bounds = old.bounds;
+                    bounds.Expand(0.1f);
+
+                    if (bounds.Contains(point))
+                    {
+                        return true;
+                    }
+                }
+                else if ((old.ClosestPoint(point) - point).sqrMagnitude <= 0.0025f)
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         /// <summary>
@@ -570,23 +856,51 @@ namespace TFTV.TFTVVanillaFixes.Tactical
 
             Collider first = pending.Blocking[0];
             MeshCollider collider = first as MeshCollider;
+            Undo undo = new Undo { TurnedOff = new List<Collider>(pending.Blocking.Skip(1)) };
 
             if (collider == null)
             {
                 collider = first.gameObject.AddComponent<MeshCollider>();
                 collider.sharedMaterial = first.sharedMaterial;
                 first.enabled = false;
+                undo.Added = true;
+                undo.TurnedOff.Add(first);
             }
             else
             {
+                undo.OldMesh = collider.sharedMesh;
+                undo.OldConvex = collider.convex;
+                undo.OldCooking = collider.cookingOptions;
                 // Dropped first, or making it non-convex would cook the old convex piece as a triangle mesh for nothing.
                 collider.sharedMesh = null;
             }
 
+            undo.Collider = collider;
+            Undos.Add(undo);
+
             collider.convex = false;
             collider.cookingOptions = _defaultCooking.Value;
-            collider.sharedMesh = pending.Mesh;
+            collider.sharedMesh = pending.Mesh ?? pending.CutMesh;
             collider.enabled = true;
+
+            if (pending.Mesh == null)
+            {
+                CutoutShots.Register(collider, CutTriangles.TryGetValue(pending.CutMesh, out int[] only) ? only : null);
+                Cost.CutoutProps++;
+            }
+            else if (pending.CutMesh != null)
+            {
+                // A second collider on the same object, so a hit on the wire still counts on the breakable prop.
+                MeshCollider cutCollider = first.gameObject.AddComponent<MeshCollider>();
+                cutCollider.sharedMaterial = first.sharedMaterial;
+                cutCollider.convex = false;
+                cutCollider.cookingOptions = _defaultCooking.Value;
+                cutCollider.sharedMesh = pending.CutMesh;
+                cutCollider.enabled = true;
+                Undos.Add(new Undo { Collider = cutCollider, Added = true, TurnedOff = new List<Collider>() });
+                CutoutShots.Register(cutCollider, CutTriangles.TryGetValue(pending.CutMesh, out int[] masks) ? masks : null);
+                Cost.CutoutProps++;
+            }
 
             foreach (Collider other in pending.Blocking.Skip(1))
             {

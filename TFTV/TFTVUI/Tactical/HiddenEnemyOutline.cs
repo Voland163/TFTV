@@ -61,6 +61,27 @@ namespace TFTV.TFTVUI.Tactical
         private static float _nextRefresh;
         private static string _lastLogged;
 
+        /// <summary>
+        /// The hidden set comes from the game's full target search (25 ms and thousands of physics queries on a big map,
+        /// playtest 2026-12-18: 2.4 s per player turn, worst frame 56 ms). It only changes when the shooter, the weapon or
+        /// the revealed enemies change, so between those the search is only redone this often, as a fallback.
+        /// </summary>
+        private const float ResearchSeconds = 5f;
+        private static Vector3 _enemiesSignature;
+        private static int _enemiesCount = -1;
+        private static float _nextSearch;
+
+        /// <summary>
+        /// The last search's enemies in sight, kept across aims (user, 2026-12-19: every aim entry paid the 45-64 ms
+        /// search again, even for the same soldier on the same spot). Reused while the soldier, the weapon, its spot,
+        /// the revealed enemies and their spots, the turn and every action point of the shooter's side are unchanged:
+        /// anything the squad does costs action points, and the enemies only act in their own turn.
+        /// </summary>
+        private static HashSet<TacticalActorBase> _cachedInSight;
+        private static string _cachedKey;
+        private static int _searchesReused;
+        private static int _reuseLogs;
+
         [HarmonyPatch(typeof(TacticalView), "Update")]
         internal static class TacticalView_Update_HiddenEnemyOutline_Patch
         {
@@ -93,12 +114,71 @@ namespace TFTV.TFTVUI.Tactical
 
             if (ability != _ability || moved || Time.unscaledTime >= _nextRefresh)
             {
+                bool changed = EnemiesChanged(view, shooter);
+
+                if (ability != _ability || moved || changed || Time.unscaledTime >= _nextSearch)
+                {
+                    _nextSearch = Time.unscaledTime + ResearchSeconds;
+                    FindHidden(view, ability, shooter);
+                }
+
                 _ability = ability;
                 _shooterPos = shooter.Pos;
                 _nextRefresh = Time.unscaledTime + RefreshSeconds;
-                FindHidden(view, ability, shooter);
                 Rebuild(view);
             }
+        }
+
+        /// <summary>What the search result depends on, as one string; null if it can't be told.</summary>
+        private static string SearchKey(ShootAbility ability, TacticalActor shooter)
+        {
+            TacticalFaction faction = shooter.TacticalFaction;
+
+            if (faction == null || _enemiesCount < 0)
+            {
+                return null;
+            }
+
+            float points = 0f;
+
+            foreach (TacticalActor member in faction.TacticalActors)
+            {
+                if (member != null && member.CharacterStats?.ActionPoints != null)
+                {
+                    points += member.CharacterStats.ActionPoints.Ratio;
+                }
+            }
+
+            Vector3 pos = shooter.Pos;
+            return $"{shooter.GetInstanceID()}|{ability.GetHashCode()}|{pos.x:0.00},{pos.y:0.00},{pos.z:0.00}|{faction.TurnNumber}|{points:0.0000}|" +
+                $"{_enemiesCount}|{_enemiesSignature.x:0.000},{_enemiesSignature.y:0.000},{_enemiesSignature.z:0.000}";
+        }
+
+        /// <summary>Whether the revealed living enemies (who, and where) changed since the last check.</summary>
+        private static bool EnemiesChanged(TacticalView view, TacticalActor shooter)
+        {
+            Vector3 signature = Vector3.zero;
+            int count = 0;
+            IEnumerable<TacticalActor> actors = view.TacticalLevel?.Map?.GetActors<TacticalActor>();
+
+            if (actors != null)
+            {
+                foreach (TacticalActor enemy in actors)
+                {
+                    if (enemy != null && enemy != shooter && enemy.IsAlive && enemy.InPlay && enemy.RelationTo(shooter) == FactionRelation.Enemy
+                        && shooter.TacticalFaction.Vision.IsRevealed(enemy))
+                    {
+                        count++;
+                        Vector3 pos = enemy.Pos;
+                        signature += pos * (1f + (enemy.GetInstanceID() & 0xFF) * 0.01f);
+                    }
+                }
+            }
+
+            bool changed = count != _enemiesCount || (signature - _enemiesSignature).sqrMagnitude > 0.0001f;
+            _enemiesCount = count;
+            _enemiesSignature = signature;
+            return changed;
         }
 
         private static ShootAbility AimedShot(TacticalView view)
@@ -159,17 +239,37 @@ namespace TFTV.TFTVUI.Tactical
                 return;
             }
 
-            System.Diagnostics.Stopwatch watch = System.Diagnostics.Stopwatch.StartNew();
-            List<TacticalAbilityTarget> targets = ability.GetTargetsAt(shooter.Pos)?.ToList() ?? new List<TacticalAbilityTarget>();
-            watch.Stop();
+            string key = SearchKey(ability, shooter);
+            HashSet<TacticalActorBase> inSight;
 
-            if (watch.Elapsed.TotalMilliseconds > SlowSearchMs)
+            if (key != null && key == _cachedKey && _cachedInSight != null)
             {
-                TFTVLogger.Always($"[HiddenOutline] target search for {ability.Weapon?.WeaponDef?.name ?? ability.TacticalAbilityDef?.name} " +
-                    $"took {watch.Elapsed.TotalMilliseconds:0} ms ({targets.Count} targets)");
-            }
+                inSight = _cachedInSight;
+                _searchesReused++;
 
-            HashSet<TacticalActorBase> inSight = new HashSet<TacticalActorBase>(targets.Select(t => t?.GetTargetActor()).Where(a => a != null));
+                if (_reuseLogs < 20)
+                {
+                    _reuseLogs++;
+                    TFTVLogger.Always($"[HiddenOutline] {shooter.DisplayName}: nothing changed since the last search, reused it ({_searchesReused} reused in a row)");
+                }
+            }
+            else
+            {
+                System.Diagnostics.Stopwatch watch = System.Diagnostics.Stopwatch.StartNew();
+                List<TacticalAbilityTarget> targets = ability.GetTargetsAt(shooter.Pos)?.ToList() ?? new List<TacticalAbilityTarget>();
+                watch.Stop();
+
+                if (watch.Elapsed.TotalMilliseconds > SlowSearchMs || _reuseLogs < 20)
+                {
+                    TFTVLogger.Always($"[HiddenOutline] target search for {ability.Weapon?.WeaponDef?.name ?? ability.TacticalAbilityDef?.name} " +
+                        $"took {watch.Elapsed.TotalMilliseconds:0} ms ({targets.Count} targets; {_searchesReused} searches skipped since the last one)");
+                }
+
+                inSight = new HashSet<TacticalActorBase>(targets.Select(t => t?.GetTargetActor()).Where(a => a != null));
+                _cachedInSight = inSight;
+                _cachedKey = key;
+                _searchesReused = 0;
+            }
             List<string> obscured = new List<string>();
 
             foreach (TacticalActor enemy in revealed)
@@ -435,6 +535,8 @@ namespace TFTV.TFTVUI.Tactical
             _ability = null;
             _lastLogged = null;
             _nextRefresh = 0f;
+            _nextSearch = 0f;
+            _enemiesCount = -1;
         }
     }
 }

@@ -33,9 +33,9 @@ ANC_AUTOREPAIR_TEXT,Text,,Using a nearby fallen Automaton for spare parts.,,Util
 CYCLOPS_DEFENSE_NAME,Text,,CYCLOPS DEFENSE,,DÉFENSE CYCLOPE,ZYKLOPENVERTEIDIGUNG,,OBRONA CYKLOPA,ЗАЩИТА ЦИКЛОПА,DEFENSA CICLÓPEA,
 CYCLOPS_DEFENSE_DESCRIPTION,Text,,"Before any Hoplites are destroyed, the Cyclops has a 50% resistance to all damage. Destroying Hoplites reduces this resistance.",,"Tant qu'aucun Hoplite n'a été détruit, le Cyclope possède une résistance de 50 % à tous les dégâts. Détruire des Hoplites réduit cette résistance.","Bevor ein Hopliten vernichtet wird, besitzt der Zyklop eine 50%ige Resistenz gegen jeglichen Schaden. Die Vernichtung von Hopliten verringert diese Resistenz.",,"Dopóki żaden Hoplita nie zostanie zniszczony, Cyklop ma 50% odporności na wszelkie obrażenia. Niszczenie Hoplitów zmniejsza tę odporność.","Пока все Гоплиты целы, Циклоп обладает 50%-ной стойкостью к любому урону. Уничтожение Гоплитов снижает эту стойкость.","Antes de que cualquier Hoplita sea destruido, el Cíclope tiene un 50% de resistencia a cualquier daño. Destruir Hoplitas reduce esta resistencia.",
 HOPLITES_SELF_REPAIR_NAME,Text,,HOPLITES SELF-REPAIR,,AUTO-RÉPARATION DES HOPLITES,HOPLITEN SELBSTREPARATUR,,SAMONAPRAWA HOPLITÓW,АВТОМАТИЧЕСКИЙ РЕМОНТ ГОПЛИТОВ,AUTORREPARACIÓN HOPLITA,
-HOPLITES_SELF_REPAIR_DESCRIPTION,Text,,"Any Automaton destroyed within 7 tiles of another one will allow it to recover a missing body part or 50 HP, and 5 WP.",,"Tout Automate détruit dans un rayon de 7 cases d'un autre lui permettra de récupérer une partie du corps manquante ou 50 PV, ainsi que 5 PVol.","Zerstörung von Automaten in einem geringeren Abstand als 7 Felder, erlauben die Wiederherstellung eines fehlenden Körperteils oder 50 TP und geben 5 WP.",,Każdy Automat zniszczony w promieniu 7 pól od innego pozwoli mu odzyskać utraconą część ciała albo 50 PŻ i 5 PW,"Любой Робот, уничтоженный в радиусе 7 клеток от другого Робота, позволит тому восстановить выбитую часть тела или 50 хитов, и 5 Очков Воли.",Cualquier Autómata destruido en un radio de 7 casillas de cualquier otro permitirá recuperar una parte del cuerpo faltante o 50 Puntos de Vida y 5 Puntos de Voluntad.,
+HOPLITES_SELF_REPAIR_DESCRIPTION,Text,,"Any Automaton destroyed within 7 tiles of another one will allow it to recover a missing body part or 50 HP, and 5 energy.",,"Tout Automate détruit dans un rayon de 7 cases d'un autre lui permettra de récupérer une partie du corps manquante ou 50 PV, ainsi que 5 points d'énergie.","Zerstörung von Automaten in einem geringeren Abstand als 7 Felder, erlauben die Wiederherstellung eines fehlenden Körperteils oder 50 TP und geben 5 Energie.",,Każdy Automat zniszczony w promieniu 7 pól od innego pozwoli mu odzyskać utraconą część ciała albo 50 PŻ i 5 energii,"Любой Робот, уничтоженный в радиусе 7 клеток от другого Робота, позволит тому восстановить выбитую часть тела или 50 хитов, и 5 единиц энергии.",Cualquier Autómata destruido en un radio de 7 casillas de cualquier otro permitirá recuperar una parte del cuerpo faltante o 50 Puntos de Vida y 5 puntos de energía.,
 POWERED_UP_NAME,Text,,ALL POWERED UP,,SURTENSION,ALLES EINGESCHALTET,,W PEŁNI ZASILONY,БОЕВОЙ РЕЖИМ,POTENCIADO,
-POWERED_UP_DESCRIPTION,Text,,"From the moment it is alerted, an Automaton gains 5 WP per turn. Its speed is determined by its current WP. Once it reaches maximum WP, it gains this status, receiving +50% damage to all attacks and 25% damage resistance.",,"Dès qu'il est alerté, un Automate gagne 5 PVol par tour. Sa vitesse est déterminée par ses PVol actuels. Une fois son maximum de PVol atteint, il obtient ce statut, recevant +50 % de dégâts pour toutes ses attaques et 25 % de résistance aux dégâts.","Sobald ein Automat alarmiert wird, erhält er pro Runde 5 WP. Seine Geschwindigkeit hängt von seinen aktuellen WP ab. Erreicht er die maximale Anzahl an WP, erhält er diesen Status und damit +50% Schaden bei allen Angriffen und 25% Schadensresistenz.",,"Od chwili alarmu Automat zyskuje 5 PW na turę. Jego prędkość zależy od bieżącego poziomu PW. Po osiągnięciu maksimum PW zyskuje ten status, otrzymując +50% obrażeń do wszystkich ataków i 25% odporności na obrażenia","С момента включения (при сработке датчика движения) Робот получает 5 Очков Воли каждый ход. Его скорость определяется текущими Очками Воли. Как только он достигает максимального значения Очков Воли, он перейдет в БОЕВОЙ РЕЖИМ: +50% урона при атаке и +25% стойкости к получаемому урону.","Desde el momento que sea alertado, un Autómata gana 5 Puntos de Voluntad por turno. Su Velocidad es determinada por su Fuerza de Voluntad actual. Cuando alcance el máximo, gana este estatus recibiendo +50% de daño a todos los ataques y un 25% de resistencia al daño.",
+POWERED_UP_DESCRIPTION,Text,,"From the moment it is alerted, an Automaton gains 5 energy per turn. Its speed is determined by its current energy. Once it reaches maximum energy, it gains this status, receiving +50% damage to all attacks and 25% damage resistance.",,"Dès qu'il est alerté, un Automate gagne 5 points d'énergie par tour. Sa vitesse est déterminée par son énergie actuelle. Une fois son maximum d'énergie atteint, il obtient ce statut, recevant +50 % de dégâts pour toutes ses attaques et 25 % de résistance aux dégâts.","Sobald ein Automat alarmiert wird, erhält er pro Runde 5 Energie. Seine Geschwindigkeit hängt von seiner aktuellen Energie ab. Erreicht er die maximale Energie, erhält er diesen Status und damit +50% Schaden bei allen Angriffen und 25% Schadensresistenz.",,"Od chwili alarmu Automat zyskuje 5 energii na turę. Jego prędkość zależy od bieżącego poziomu energii. Po osiągnięciu maksimum energii zyskuje ten status, otrzymując +50% obrażeń do wszystkich ataków i 25% odporności na obrażenia","С момента включения (при сработке датчика движения) Робот получает 5 единиц энергии каждый ход. Его скорость определяется текущей энергией. Как только он достигает максимального значения энергии, он перейдет в БОЕВОЙ РЕЖИМ: +50% урона при атаке и +25% стойкости к получаемому урону.","Desde el momento que sea alertado, un Autómata gana 5 puntos de energía por turno. Su Velocidad es determinada por su energía actual. Cuando alcance el máximo de energía, gana este estatus recibiendo +50% de daño a todos los ataques y un 25% de resistencia al daño.",
 UNKNOWN_STATUS_NAME,Text,,?,,?,?,,?,?,?,
 UNKNOWN_STATUS_DESCRIPTION,Text,,Research the entity to learn what it is capable of.,,Effectuez des recherches sur l'entité pour découvrir de quoi elle est capable.,"Erforsche die Entität, um herauszufinden, wozu diese fähig ist.",,"Zbadaj byt, aby dowiedzieć się, do czego jest zdolny","Исследуйте эту сущность, чтобы понять, на что она способна",Investiga la entidad para aprender de de lo que es capaz.,
 KEY_EMP_RESISTANCE_NAME,Text,,IMMUNE TO EMP,,IMMUNITÉ : IEM,IMMUN GEGEN EMP,,ODPORNY NA EMP,ИММУНИТЕТ К ЭМИ-ОРУЖИЮ,INMUNE AL PEM,
@@ -255,9 +255,9 @@ KEY_MINDFRAGGER_ACID_EXPLOSION,Text,,ACID EXPLOSION,,EXPLOSION D'ACIDE,SÄUREEXP
 KEY_MINDFRAGGER_ACID_EXPLOSION_DESCRIPTION,Text,,"Upon death, the Mindfragger bursts in an acid explosion damaging nearby targets.",,"À sa mort, le Corrupteur explose en libérant de l’acide qui inflige des dégâts aux cibles proches.",Beim Tod des Mindfragger zerplatzt dieser in einer Säureexplosion und beschädigt Ziele in der Nähe,,"Po śmierci łamacz umysłu wybucha kwasową eksplozją, raniąc pobliskie cele","После смерти Промыватель взрывается кислотой, нанося урон ближайшим целям.","Al morir, el Rompementes explota y daña con ácido a los objetivos cercanos.",
 HUMAN_ENEMIES_KEY_AMBUSH,Text,,Ambush (Tactics),,Embuscade (Tactique),Hinterhalt (Taktiken),,Zasadzka (Taktyka),Улучшенные боеприпасы (специализация),Emboscada (Tácticas),
 HUMAN_ENEMIES_KEY_AMBUSH_DESCRIPTION,Text,,Damage +10%. Received ability because Leader was alive and there were no enemies in sight within 10 tiles at the start of the turn.,,Dégâts +10 %. Capacité obtenue car le Leader était en vie et qu'aucun ennemi n'était en vue dans un rayon de 10 cases au début du tour.,"Schaden +10%. Erhielt die Fähigkeit, weil der Anführer noch lebte und sich zu Beginn der Runde keine Feinde in Sichtweite von 10 Feldern befanden.",,"Obrażenia +10%. Zdolność otrzymana, ponieważ Dowódca żył, a na początku tury w zasięgu 10 pól nie było żadnych wrogów.","Урон: +10%. Способность получена, так как Командир еще жив, и в начале хода не замечено врагов в радиусе 10 клеток.",Daño +10%. Recibe la habilidad porque el Líder estaba vivo y no había enemigos a la vista en 10 casillas al inicio del turno.,
-KEY_DELIRIUM_CAP_MAX,Text,,fixed at 12,,égal à la Volonté du personnage,gleich der Willenskraft des Charakters,,równa Sile Woli postaci,не более 12,igual a la Fuerza de Voluntad del personaje,
-KEY_DELIRIUM_CAP_MED,Text,,fixed at 8,,égal à la moitié de la Volonté du personnage,gleich der Hälfte der Willenskraft des Charakters,,równa połowie Siły Woli postaci,не более 8,igual a la mitad de la Fuerza de Voluntad del personaje,
-KEY_DELIRIUM_CAP_LOW,Text,,fixed at 4,,égal au tiers de la Volonté du personnage,gleich einem Drittel der Willenskraft des Charakters,,równa jednej trzeciej Siły Woli postaci,не более 4,igual a un tercio de la Fuerza de Voluntad del personaje,
+KEY_DELIRIUM_CAP_MAX,Text,,fixed at 12,,égal à la Volonté du personnage,gleich der Willenskraft des Charakters,,ustalona na 12,не более 12,igual a la Fuerza de Voluntad del personaje,
+KEY_DELIRIUM_CAP_MED,Text,,fixed at 8,,égal à la moitié de la Volonté du personnage,gleich der Hälfte der Willenskraft des Charakters,,ustalona na 8,не более 8,igual a la mitad de la Fuerza de Voluntad del personaje,
+KEY_DELIRIUM_CAP_LOW,Text,,fixed at 4,,égal au tiers de la Volonté du personnage,gleich einem Drittel der Willenskraft des Charakters,,ustalona na 4,не более 4,igual a un tercio de la Fuerza de Voluntad del personaje,
 KEY_HUMAN_ENEMIES_SUBJECT24_ARRAY_DESCRIPTION,Text,,"You are finally facing Subject 24, protected by an array of the Pure, using the tactic ",,"Vous faites enfin face au Sujet 24, protégé par un bataillon des Purs, utilisant la tactique ","Endlich steht Versuchsperson 24 gegenüber, der von einer Aufstellung der Reinen geschützt wird, und die Taktik anwendet",,"W końcu stajesz naprzeciw Obiektu 24, chronionego przez szyk The Pure, stosujący taktykę","Наконец-то вы столкнулись с Подопытным №24, окруженным множеством Непорочных, который ","Te enfrentas al fin al Sujeto 24, protegido por un grupo de Puros, usando la táctica",
 KEY_REVENANT_ABILITY_DESCRIPION0,Text,,"This is your fallen comrade,",,"Voici votre camarade tombé au combat,","Dies ist euer gefallener Kamerad,",,"To twój poległy towarzysz,",Это ваш погибший товарищ -,"Este es tu compañero caído,",
 KEY_REVENANT_ABILITY_DESCRIPION1,Text,,", returned as Pandoran monstrosity.",,", revenu sous la forme d'une monstruosité Pandorienne.",", kehrte als pandoranisches Monstrum zurück.",,", który powrócił jako pandorańska potworność.",", вернулся в виде Пандоранского монстра.",", ha vuelto como una monstruosidad Pandora.",
@@ -279,7 +279,7 @@ KEY_REVENANT_RESISTANCE3,Text,,"<b>Damage from first hit in a turn is reduced by
 KEY_RETURNFIRE_DESCRIPTION,Text,,"Shoot back at an enemy when it attacks, provided you are using a direct-fire projectile weapon with proficiency, and the enemy is within half perception range.",,"Répliquez par un tir lorsqu'un ennemi vous attaque, à condition d'utiliser une arme à projectiles à tir direct avec laquelle vous avez la maîtrise, et que l'ennemi se trouve à moins de la moitié de votre portée de perception.","Schieße zurück, wenn dich ein Gegner angreift, vorausgesetzt, du benutzt eine direktfeuernde Projektilwaffe mit entsprechender Fertigkeit und der Gegner befindet sich innerhalb der halben Wahrnehmungsreichweite.",,"Oddaj strzał do wroga, gdy cię atakuje, pod warunkiem, że używasz broni miotającej pociski po linii prostej z odpowiednią biegłością, a wróg jest w zasięgu połowy percepcji.","Ответный огонь по атакующему врагу, если у вас в руках профильное оружие прямой наводки и враг находится на дистанции в пределах половины вашего восприятия.","Devuelve el disparo a un enemigo cuando ataque, siempre que uses un arma de proyectiles con Pericia, y el enemigo esté a la mitad del rango de percepción.",
 KEY_GOO_IMMUNITY_DESCRIPTION,Text,,Goo does not make you Slowed.,,La Gelée ne vous inflige pas l'état Ralenti et vous pouvez traverser les cases couvertes de Gelée sans coût de mouvement supplémentaire.,Schleim verursacht keinen Verlangsamungseffekt und man kann mit Schleim bedeckte Felder ohne zusätzliche Bewegungskosten durchqueren.,,"Maź nie nakłada na ciebie statusu Spowolnienia, a przemieszczanie się po polach pokrytych mazią nie kosztuje dodatkowych punktów ruchu.","Слизь вас не замедляет, и вы можете перемещаться по покрытым слизью клеткам без дополнительных затрат на передвижение.",El Goo no te provoca el estado Lentitud y puedes atravesar casillas cubiertas por él sin coste adicional.,
 KEY_IGNORE_PAIN_DESCRIPTION,Text,,Disabled body parts remain functional and cannot Panic.,,Les parties du corps désactivées restent fonctionnelles et vous ne pouvez pas succomber à la Panique.,Geschädigte Körperteile bleiben funktionsfähig und können nicht in Panik geraten.,,Uszkodzone części ciała zachowują sprawność i postać nie może spanikować.,Выбитые части тела остаются функциональными. Невосприимчивость к панике.,Las partes del cuerpo incapacitadas continúan funcionales y no pueden entrar en Pánico.,
-KEY_NJ_HEAVY_ROCKET_LAUNCHER_NAME,Text,,Archangel AP-RL,,Archangel AP-RL,Erzengel AP-RL,,Archangel AP-RL,БРУ «Архангел»,Archangel AP-RL,
+KEY_NJ_HEAVY_ROCKET_LAUNCHER_NAME,Text,,Archangel AP-RL,,Archangel AP-RL,Erzengel AP-RL,,Archanioł AP-RL,БРУ «Архангел»,Archangel AP-RL,
 KEY_NJ_HEAVY_ROCKET_LAUNCHER_DESCRIPTION,Text,,NJ Armor-Piercing Rocket Launcher,,Lance-roquettes perforant de la Nouvelle-Jéricho,NJ Panzerbrechender Raketenwerfer,,Przebijająca pancerz wyrzutnia rakiet NJ,Бронебойная ракетная установка Нового Иерихона,NJ Lanzacohetes perforador.,
 BC_KEY_ITEM_STAT_BODYPART_DAMAGE,Text,,DAMAGE TO BODY PART,,DÉGÂTS AUX PARTIES DU CORPS,SCHADEN AUF KÖRPERTEIL,,OBRAŻENIA CZĘŚCI CIAŁA,ПОВРЕЖДЕНИЕ ЧАСТИ ТЕЛА,DAÑO A PARTE DEL CUERPO,
 KEY_PSYCHIC_IMMUNITY_DESCRIPTION,Text,,Immune to Psychic Scream.,,IMMUNITÉ : CRI PSYCHIQUE,Immun gegen psychischen Schrei,,Odporność na Psychiczny Krzyk,Иммунитет к психическому воплю,Inmune al Grito Psíquico,
@@ -345,7 +345,7 @@ TFTV_HUMAN_ENEMIES_STATUS_DEAD,Text,,K.I.A.,,MORT AU COMBAT,GEFALLEN,,P.I.A.,П�
 TFTV_HUMAN_ENEMIES_STATUS_FLED,Text,,M.I.A.,,PORTÉ DISPARU,VERMISST,,ZAG.,Пропавший без вести,D.E.C,
 TFTV_KEY_ANCIENTS_CYCLOPS_RESISTANCE,Text,,CYCLOPS DAMAGE RESISTANCE AT {0}%,,RÉSISTANCE AUX DÉGÂTS DU CYCLOPE À {0} %,ZYKLOPEN-SCHADENRESISTENZ BEI {0}%,,ODPORNOŚĆ CYCLOPA NA OBRAŻENIA WYNOSI {0}%,СТОЙКОСТЬ ЦИКЛОПА К УРОНУ: {0}%,RESISTENTE AL DAÑO CICLÓPEO {0}%,
 TFTV_KEY_ANCIENTS_RULESET,Text,,"POWERING UP
-From the moment it is alerted, an Automaton gains 5 WP per turn. Its speed equals its current WP. Once it reaches maximum WP, it gains ALL POWERED UP status, receiving +50% damage to all attacks and 25% damage resistance.
+From the moment it is alerted, an Automaton gains 5 energy per turn. Its speed equals its current energy. Once it reaches maximum energy, it gains ALL POWERED UP status, receiving +50% damage to all attacks and 25% damage resistance.
 
 CYCLOPS DEFENSE
 Before any Hoplites are destroyed, the Cyclops has a 50% resistance to all damage. Destroying Hoplites reduces this resistance.
@@ -354,10 +354,10 @@ CYCLOPS TARGETING
 When the Cyclops uses the beam weapon, all the Hoplites able to do so attack the same target using their beam weapons.
 
 CYCLOPS SELF-REPAIR
-The Cyclops restores any disabled body part with 50% HP at turn start. Loses 5 WP per restored body part.
+The Cyclops restores any disabled body part with 50% HP at turn start. Loses 5 energy per restored body part.
 
 HOPLITES SELF-REPAIR
-Any Automaton destroyed within 7 tiles of another one will allow it to recover a missing body part or 50 HP, and 5 WP.
+Any Automaton destroyed within 7 tiles of another one will allow it to recover a missing body part or 50 HP, and 5 energy.
 
 MOLECULAR TARGETING
 If a Hoplite’s beam damages a mutated body part or electronics, for the rest of the turn ALL beam attacks (also from the Cyclops) deal special damage vs mutated body parts or electronics, as applicable.
@@ -365,7 +365,7 @@ If a Hoplite’s beam damages a mutated body part or electronics, for the rest o
 FAILSAFE PROTOCOL
 If the Cyclops is destroyed and there are no more than 3 active Hoplites remaining, they self-destruct.
 ",,"MONTÉE EN PUISSANCE
-Dès qu'il est alerté, un Automate gagne 5 PVol par tour. Sa vitesse est égale à son total actuel de PVol. Une fois son maximum de PVol atteint, il gagne l'état SURVOLTÉ, recevant +50 % de dégâts sur toutes ses attaques et 25 % de résistance aux dégâts.
+Dès qu'il est alerté, un Automate gagne 5 points d'énergie par tour. Sa vitesse est égale à son énergie actuelle. Une fois son maximum d'énergie atteint, il gagne l'état SURVOLTÉ, recevant +50 % de dégâts sur toutes ses attaques et 25 % de résistance aux dégâts.
 
 DÉFENSE DU CYCLOPE
 Tant qu'aucun Hoplite n'a été détruit, le Cyclope possède une résistance de 50 % à tous les dégâts. Détruire des Hoplites réduit progressivement cette résistance.
@@ -374,10 +374,10 @@ CIBLAGE DU CYCLOPE
 Lorsque le Cyclope utilise son arme laser, tous les Hoplites en mesure de le faire attaquent la même cible avec leurs propres armes laser.
 
 AUTO-RÉPARATION DU CYCLOPE
-Au début de son tour, le Cyclope restaure toute partie du corps désactivée avec 50 % de ses PV. Il perd 5 WP pour chaque partie du corps ainsi réparée.
+Au début de son tour, le Cyclope restaure toute partie du corps désactivée avec 50 % de ses PV. Il perd 5 points d'énergie pour chaque partie du corps ainsi réparée.
 
 AUTO-RÉPARATION DES HOPLITES
-Tout Automate détruit à moins de 7 cases d'un autre permet à ce dernier de récupérer une partie du corps manquante (ou 50 PV) ainsi que 5 PVol.
+Tout Automate détruit à moins de 7 cases d'un autre permet à ce dernier de récupérer une partie du corps manquante (ou 50 PV) ainsi que 5 points d'énergie.
 
 CIBLAGE MOLÉCULAIRE
 Si le laser d'un Hoplite endommage une partie du corps mutée ou cybernétique, toutes les attaques laser du tour (y compris celles du Cyclope) infligent des dégâts spéciaux contre ces derniers, selon le cas.
@@ -385,7 +385,7 @@ Si le laser d'un Hoplite endommage une partie du corps mutée ou cybernétique, 
 PROTOCOLE DE SÉCURITÉ
 Si le Cyclope est détruit et qu'il ne reste pas plus de 3 Hoplites actifs, ces derniers s’auto-détruisent immédiatement.
 ","AUFLADEN
-Sobald ein Automat aktiviert wird, erhält er 5 WP pro Runde. Seine Geschwindigkeit entspricht seinen aktuellen WP. Sobald er die maximale WP erreicht hat, erhält er den Status „VOLL AUFGELADEN“ und erhält +50% Schaden auf alle Angriffe sowie 25% Schadensresistenz.
+Sobald ein Automat aktiviert wird, erhält er 5 Energie pro Runde. Seine Geschwindigkeit entspricht seiner aktuellen Energie. Sobald er die maximale Energie erreicht hat, erhält er den Status „VOLL AUFGELADEN“ und erhält +50% Schaden auf alle Angriffe sowie 25% Schadensresistenz.
 
 ZYKLOPENVERTEIDIGUNG
 Bevor Hopliten zerstört werden, besitzt der Zyklop eine 50%ige Resistenz gegen jeglichen Schaden. Die Zerstörung von Hopliten verringert diese Resistenz.
@@ -394,17 +394,17 @@ ZYKLOPENZIELERFASSUNG
 Wenn der Zyklop seine Strahlwaffe einsetzt, greifen alle Hopliten, die dazu in der Lage sind, dasselbe Ziel mit ihren Strahlwaffen an.
 
 ZYKLOPENSELBSTREPARATUR
-Der Zyklop heilt zu Beginn jeder Runde ein geschädigtes Körperteil mit 50% seiner TP. Er verliert 5 WP pro wiederhergestelltem Körperteil.
+Der Zyklop heilt zu Beginn jeder Runde ein geschädigtes Körperteil mit 50% seiner TP. Er verliert 5 Energie pro wiederhergestelltem Körperteil.
 
 SELBSTREPARATUR DER HOPLITEN
-Wird ein Automat innerhalb von 7 Feldern eines anderen zerstört, stellt dieser ein fehlendes Körperteil wieder her (oder heilt 50 TP) und erhält zusätzlich 5 WP.
+Wird ein Automat innerhalb von 7 Feldern eines anderen zerstört, stellt dieser ein fehlendes Körperteil wieder her (oder heilt 50 TP) und erhält zusätzlich 5 Energie.
 
 MOLEKULARE ZIELERFASSUNG
 Wenn der Strahl eines Hopliten ein mutiertes Körperteil oder Elektronik beschädigt, verursachen ALLE Strahlangriffe (auch vom Zyklopen) für den Rest der Runde Spezialschaden gegen mutierte Körperteile oder Elektronik.
 
 AUSFALLSICHERUNGSPROTOKOLL
 Wird der Zyklop zerstört und sind nicht mehr als 3 aktive Hopliten übrig, zerstören sich diese selbst.",,"WZMOCNIENIE
-Od chwili alarmu Automata zyskuje 5 PW na turę. Jej szybkość równa się aktualnej liczbie PW. Po osiągnięciu maksymalnej liczby PW zyskuje status PEŁNE WZMOCNIENIE, otrzymując +50% obrażeń do wszystkich ataków i 25% odporności na obrażenia.
+Od chwili alarmu Automata zyskuje 5 energii na turę. Jej szybkość równa się aktualnemu poziomowi energii. Po osiągnięciu maksymalnego poziomu energii zyskuje status PEŁNE WZMOCNIENIE, otrzymując +50% obrażeń do wszystkich ataków i 25% odporności na obrażenia.
 
 OBRONA CYCLOPA
 Zanim jakikolwiek Hoplita zostanie zniszczony, Cyclops ma 50% odporności na wszelkie obrażenia. Niszczenie Hoplitów obniża tę odporność.
@@ -413,17 +413,17 @@ NAMIERZANIE CYCLOPA
 Kiedy Cyclops używa broni wiązkowej, wszyscy Hoplici, którzy mogą to zrobić, atakują ten sam cel swoimi wiązkami.
 
 SAMONAPRAWA CYCLOPA
-Cyclops przywraca każdą uszkodzoną część ciała z 50% PW na początku tury. Traci 5 PW za każdą przywróconą część.
+Cyclops przywraca każdą uszkodzoną część ciała z 50% PŻ na początku tury. Traci 5 energii za każdą przywróconą część.
 
 SAMONAPRAWA HOPLITÓW
-Każda Automata zniszczona w promieniu 7 pól od innej pozwala jej odzyskać brakującą część ciała lub 50 PW oraz 5 PW.
+Każda Automata zniszczona w promieniu 7 pól od innej pozwala jej odzyskać brakującą część ciała lub 50 PŻ oraz 5 energii.
 
 CELOWANIE MOLEKULARNE
 Jeśli wiązka Hoplity uszkodzi zmutowaną część ciała albo elektronikę, do końca tury WSZYSTKIE ataki wiązkowe (także Cyclopa) zadają specjalne obrażenia odpowiednio zmutowanym częściom ciała albo elektronice.
 
 PROTOKÓŁ AWARYJNY
 Jeśli Cyclops zostanie zniszczony i pozostaną nie więcej niż 3 aktywni hoplici, ulegają samozniszczeniu.","ВКЛЮЧЕНИЕ
-С момента включения (при сработке датчика движения) Робот получает 5 Очков Воли каждый ход. Его скорость равна текущим Очкам Воли. При достижении максимального значения Очков Воли он получит статус БОЕВОЙ РЕЖИМ: +50% к урону при атаке и +25% стойкости к получаемому урону.
+С момента включения (при сработке датчика движения) Робот получает 5 единиц энергии каждый ход. Его скорость равна текущей энергии. При достижении максимального значения энергии он получит статус БОЕВОЙ РЕЖИМ: +50% к урону при атаке и +25% стойкости к получаемому урону.
 
 ЗАЩИТА ЦИКЛОПА
 Пока все Гоплиты целы, Циклоп обладает 50%-ной стойкостью к любому получаемому урону. Уничтожение Гоплитов снижает эту стойкость.
@@ -432,10 +432,10 @@ Jeśli Cyclops zostanie zniszczony i pozostaną nie więcej niż 3 aktywni hopli
 Когда Циклоп атакует лучевым оружием, все Гоплиты, имеющие возможность, также атакуют цель Циклопа своим лучевым оружием. 
 
 АВТОМАТИЧЕСКИЙ РЕМОНТ ЦИКЛОПА
-Циклоп ремонтирует все выбитые части тела на 50% в начале хода, при этом теряется 5 Очков Воли за каждую отремонтированную часть тела. 
+Циклоп ремонтирует все выбитые части тела на 50% в начале хода, при этом теряется 5 единиц энергии за каждую отремонтированную часть тела. 
 
 АВТОМАТИЧЕСКИЙ РЕМОНТ ГОПЛИТОВ
-Любой Робот, уничтоженный в радиусе 7 клеток от другого Робота, позволит тому восстановить выбитую часть тела или 50 хитов, и 5 Очков Воли.
+Любой Робот, уничтоженный в радиусе 7 клеток от другого Робота, позволит тому восстановить выбитую часть тела или 50 хитов, и 5 единиц энергии.
 
 МОЛЕКУЛЯРНАЯ АТАКА
 Если луч Гоплита повредит аугментированную или мутировавшую часть тела, до конца хода все лучевые атаки (в том числе Циклопа) наносят особый урон по аугментированным или мутировавшим частям тела (если попадают).
@@ -443,7 +443,7 @@ Jeśli Cyclops zostanie zniszczony i pozostaną nie więcej niż 3 aktywni hopli
 ПРОТОКОЛ САМОУНИЧТОЖЕНИЯ
 Если Циклоп уничтожен и в живых осталось не более 3-х активных Гоплитов, они самоуничтожатся.  
 ","ENERGIZANTE
-Desde el momento que es alertado, el Autómata gana 5 Puntos de Voluntad por turno. Su Velocidad se equipara a los Puntos de Voluntad. Al máximo, gana el estado REBOSANTE, ganando +50% de daño a todos los ataques y 25% de resistencia al daño.
+Desde el momento que es alertado, el Autómata gana 5 puntos de energía por turno. Su Velocidad se equipara a su energía. Con la energía al máximo, gana el estado REBOSANTE, ganando +50% de daño a todos los ataques y 25% de resistencia al daño.
 
 DEFENSA CICLÓPEA
 Antes de que cualquier Hoplita sea destruido, el Cíclope tiene un 50% de resistencia a cualquier daño. Destruyendo a los Hoplitas reduces esta resistencia.
@@ -452,10 +452,10 @@ APUNTADO CICLÓPEO
 Cuando el Cíclope usa su arma de rayo, todos los Hoplitas son capaces de atacar al mismo objetivo con sus armas de rayos.
 
 AUTORREPARACIÓN CICLÓPEO
-El Cíclope recupera cualquier parte del cuerpo incapacitada con la mitad de sus Puntos de Vida al inicio del turno. Pierde 5 Puntos de Voluntad por cada parte restaurada.
+El Cíclope recupera cualquier parte del cuerpo incapacitada con la mitad de sus Puntos de Vida al inicio del turno. Pierde 5 puntos de energía por cada parte restaurada.
 
 AUTORREPARACIÓN HOPLITA
-Cualquier Autómata destruido en un radio de 7 casillas de otro permitirá recuperar 50 Puntos de Vida, y 5 Puntos de Voluntad.
+Cualquier Autómata destruido en un radio de 7 casillas de otro permitirá recuperar 50 Puntos de Vida, y 5 puntos de energía.
 
 APUNTADO MOLECULAR
 Si el rayo de un Hoplita daña una parte del cuerpo mutada o electrónica, por el resto del turno TODOS los ataques de rayo (también del Cíclope) hacen daño especial contra esas partes del cuerpo.
@@ -470,7 +470,7 @@ TFTV_DRILL_drawfire_STATUS_DESC,Text,,The character is a higher-priority target 
 TFTV_DRILL_markedwatch_NAME,Text,,MARKED WATCH,,CIBLAGE,MARKIERTE ÜBERWACHUNG,,NAZNACZONA CZUJNOŚĆ,ВЫБОР ЦЕЛИ,GUARDIA PRIORITARIA,
 TFTV_DRILL_markedwatch_DESC,Text,,Mark an enemy: Overwatch triggers only on that target and the shot has +50% Accuracy.,,Ciblez un ennemi : la réaction de la vigilnce vise uniquement cette unité et le tir gagne +50 % de précision.,Markiere einen Gegner: Überwachung wird nur bei diesem Ziel ausgelöst und Schuss hat +50% Genauigkeit.,,"Oznacz wroga: Nadzór uruchamia się tylko na tym celu, a strzał ma +50% Celności.","Пометить врага: в режиме наблюдения огонь ведется только по этому врагу, бонус +50% к точности.",Marca a un enemigo: la Guarda se activa solo para ese objetivo y tienes un +50% de Puntería.,
 TFTV_DRILL_mentorprotocol_NAME,Text,,MENTOR PROTOCOL,,PROTOCOLE MENTOR,MENTORPROTOKOLL,,PROTOKÓŁ MENTORA,НАСТАВНИК,PROTOCOLO DE MENTORÍA,
-TFTV_DRILL_mentorprotocol_DESC,Text,,"Mission XP earned goes to the lowest-level squad member not yet given XP by another Mentor. If you earned the most XP in the squad, also add 2 Phoenix SP.",,"Vous ne gagnez pas d’XP lors des missions ; votre XP est redistribuée aux coéquipiers de niveau inférieur à 7, et 2 points de compétence sont ajoutés au réservoir commun.",Keine Erfahrungspunkte (XP) aus Missionen. Stattdessen werden deine XP unter Truppmitgliedern unter Stufe 7 aufgeteilt und 2 Fertigkeitspunkte (FP) fließen in den Gemeinschaftspool.,,"Nie zdobywasz PD z misji; zamiast tego twoje PD są dzielone między członków oddziału poniżej 7 poziomu, a do wspólnej puli trafiają 2 PU.","Опыт, полученный вами за выполнение миссии, начисляется бойцу отряда с самым низким уровнем, которому еще не был начислен Опыт другим Наставником. Если вы заработали больше всех Опыта в отряде, добавьте также 2 Очка Умений в общий пул.",No ganas experiencia en misiones; en cambio es compartida entre los compañeros de menos de nivel 7 y 2 SP se añaden a los puntos compartidos.,
+TFTV_DRILL_mentorprotocol_DESC,Text,,"Mission XP earned goes to the lowest-level squad member not yet given XP by another Mentor. If you earned the most XP in the squad, also add 2 Phoenix SP.",,"Vous ne gagnez pas d’XP lors des missions ; votre XP est redistribuée aux coéquipiers de niveau inférieur à 7, et 2 points de compétence sont ajoutés au réservoir commun.",Keine Erfahrungspunkte (XP) aus Missionen. Stattdessen werden deine XP unter Truppmitgliedern unter Stufe 7 aufgeteilt und 2 Fertigkeitspunkte (FP) fließen in den Gemeinschaftspool.,,"Zdobyte PD z misji trafiają do członka oddziału o najniższym poziomie, który nie otrzymał jeszcze PD od innego Mentora. Jeśli zdobyłeś najwięcej PD w oddziale, dodaj także 2 PU Phoenix.","Опыт, полученный вами за выполнение миссии, начисляется бойцу отряда с самым низким уровнем, которому еще не был начислен Опыт другим Наставником. Если вы заработали больше всех Опыта в отряде, добавьте также 2 Очка Умений в общий пул.",No ganas experiencia en misiones; en cambio es compartida entre los compañeros de menos de nivel 7 y 2 SP se añaden a los puntos compartidos.,
 TFTV_DRILL_pinpointtoss_NAME,Text,,PINPOINT TOSS,,LANCER CHIRURGICAL,PRÄZISER WURF,,PRECYZYJNY RZUT,ТОЧНЫЙ БРОСОК,LANZAMIENTO PRECISO,
 TFTV_DRILL_pinpointtoss_DESC,Text,,Hand grenades gain +50% Accuracy.,,Les grenades à main gagnent +50 % de précision.,Handgranaten erhalten +50% Genauigkeit.,,Granaty ręczne zyskują +50% Celności.,Ручные гранаты получают бонус +50% к точности,Las granadas de mano ganan +50% de Puntería.,
 TFTV_DRILL_shockdrop_NAME,Text,,SHOCK DROP,,ATTERRISSAGE CHOC,SCHOCKSPRUNG,,SZOKUJĄCY ZRZUT,ОШЕЛОМЛЯЮЩИЙ ПРЫЖОК,SALTO DE CHOQUE,
@@ -483,11 +483,11 @@ TFTV_DRILL_aksusprintdrill_NAME,Text,,AKSU TRAINING,,FORMATION AKSU,AKSU-TRAININ
 TFTV_DRILL_aksusprintdrill_DESC,Text,,Wearing the full AKSU armor set doubles its Speed bonus.,,Porter l’ensemble complet d’armure AKSU double son bonus de Vitesse.,Das Tragen des kompletten AKSU-Rüstungssets verdoppelt den Geschwindigkeitsbonus.,,Noszenie pełnego zestawu pancerza AKSU podwaja premię do Szybkości.,"Ношение полного комплекта брони класса ""Аксу"" удваивает его бонус к скорости.",Llevando la Armadura AKSU completa duplica la bonificación de Velocidad.,
 TFTV_DRILL_onehandedgrip_NAME,Text,,ONE-HANDED GRIP,,PRISE À UNE MAIN,EINHANDGRIFF,,JEDNORĘCZNY CHWYT,ОДНОРУЧНЫЙ ХВАТ,AGARRE A UNA MANO,
 TFTV_DRILL_onehandedgrip_DESC,Text,,Can use two-handed weapons with a disabled arm at −25% Accuracy.,,Armes à deux mains utilisables avec un bras désactivé : −25 % de précision.,Kann mit einen geschädigten Arm Zweihandwaffen mit einer Genauigkeit von -25% verwenden.,,Może używać broni dwuręcznej z uszkodzonym ramieniem przy -25% Celności.,"Можно использовать двуручное оружие с 1-й выбитой рукой, штраф -25% к точности.",Puedes usar armas a dos manos con un brazo incapacitado con −25% de Puntería.,
-TFTV_DRILL_onehandedgrip_HARSH_DESC,Text,,"Disabled arms add half as much spread to two-handed weapons (x1.5 per arm instead of x2).",,,,,,,,
+TFTV_DRILL_onehandedgrip_HARSH_DESC,Text,,"Disabled arms add half as much spread to two-handed weapons (x1.5 per arm instead of x2).",,,,,"Okaleczone ręce zwiększają rozrzut broni dwuręcznej o połowę mniej (x1,5 na rękę zamiast x2).",,,
 TFTV_DRILL_shockdiscipline_NAME,Text,,SHOCK DISCIPLINE,,DISCIPLINE DE CHOC,SCHOCKDISZIPLIN,,DYSCYPLINA SZOKU,АНТИШОК,DISCIPLINA DE CHOQUE,
 TFTV_DRILL_shockdiscipline_DESC,Text,,Daze resistance; effects that would Stun instead reduce your AP by 1 next turn.,,Résistance à l’étourdissement : les effets qui auraient assommé réduisent à la place vos PA de 1 au prochain tour.,"Resistenz gegen Benommenheit. Effekte, die benommen verursachen würden, halbieren nur deine Aktionspunkte in der nächsten Runde.",,"Odporność na oszołomienie; efekty, które normalnie ogłuszałyby postać, zamiast tego zmniejszają jej AP o 1 w następnej turze.","Устойчивость к оглушению. Вместо обездвиживания, Очки Действий уменьшаются на 1 в следующем ходу.",Resistencia al Aturdimiento; el efecto que debería aturdir reduce tu AP a la mitad el próximo turno.,
 TFTV_DRILL_snapbrace_NAME,Text,,SNAP BRACE,,DÉFENSE RAPIDE,SCHNAPPBEFESTIGUNG,,BŁYSKAWICZNA OSŁONA,АВТО-ЩИТ,ABRAZADERA A PRESIÓN,
-TFTV_DRILL_snapbrace_DESC,Text,,Can Deploy Shield for no AP cost.,,"Si c’est votre dernière action, vous pouvez déployer votre bouclier pour moins de 1 PA.","Wenn es deine letzte Aktion ist, kannst du deinen Schild für weniger als 1 AP einsetzen.",,"Jeśli to twoja ostatnia akcja, możesz rozstawić tarczę za mniej niż 1 AP.","Если это ваше последнее действие, вы можете выставить свой щит менее, чем за 1 Очко Действий.","Si es tu última acción, despliega tu escudo por menos de 1 AP.",
+TFTV_DRILL_snapbrace_DESC,Text,,Can Deploy Shield for no AP cost.,,"Si c’est votre dernière action, vous pouvez déployer votre bouclier pour moins de 1 PA.","Wenn es deine letzte Aktion ist, kannst du deinen Schild für weniger als 1 AP einsetzen.",,Może rozstawić tarczę bez kosztu PA.,"Если это ваше последнее действие, вы можете выставить свой щит менее, чем за 1 Очко Действий.","Si es tu última acción, despliega tu escudo por menos de 1 AP.",
 TFTV_DRILL_partingshotpistol_NAME,Text,,PARTING SHOTS,,DERNIERS TIRS,SCHUSSABSCHLUSS,,STRZAŁY NA ODCHODNE,БЕСПОРЯДОЧНАЯ СТРЕЛЬБА,DISPAROS DE DESPEDIDA,
 TFTV_DRILL_partingshotpistol_DESC,Text,,"When below 1 AP, convert any remaining movement into 2 low-accuracy pistol shots.",,"Lorsqu’il vous reste moins de 1 PA, convertissez vos déplacements restants en 2 tirs de pistolet à faible précision.",Bei weniger als 1 AP wird die verbleibende Bewegung in 2 Pistolenschüsse mit geringer Genauigkeit umgewandelt.,,"Gdy masz poniżej 1 AP, zamieniasz pozostały ruch na 2 mało celne strzały z pistoletu.","Если осталось менее 1-го Очка Действий, замените остаток перемещения на 2 выстрела из пистолета с низкой точностью.","Cuando quedan menos de 1AP, convierte cualquier movimiento restante en 2 disparos de pistola con poca Puntería.",
 TFTV_DRILL_shieldedriposte_NAME,Text,,SHIELDED RIPOSTE,,RIPOSTE DÉFENSIVE,GESCHÜTZTER GEGENANGRIFF,,RIPOSTA Z TARCZĄ,ЩИТ С АМБРАЗУРОЙ,DESVÍO DE ESCUDO,
@@ -515,7 +515,7 @@ TFTV_DRILL_explosiveshot_DESC,Text,,"A Sniper Rifle shot that, if it destroys an
 TFTV_TECH7_COMMANDOVERLAY_NAME,Text,,COMMAND OVERLAY,,COMMANDEMENT,BEFEHLSÜBERSCHREIBUNG,,NAKŁADKA DOWODZENIA,КОМАНДНАЯ СЕТЬ,SUPERPOSICIÓN DE COMANDOS,
 TFTV_TECH7_COMMANDOVERLAY_DESC,Text,,Allies within 10 tiles gain +20% Accuracy and share the highest Perception among them.,,Les alliés dans un rayon de 10 cases gagnent +20 % de précision et partagent la Perception la plus élevée parmi eux.,Verbündete im Umkreis von 10 Feldern erhalten +20% Treffsicherheit und teilen sich die höchste Wahrnehmung unter ihnen.,,Sojusznicy w promieniu 10 pól zyskują +20% Celności i współdzielą najwyższą Percepcję spośród siebie.,Союзники в радиусе 10 клеток получают +20% к точности и используют наивысшее среди всех значение Восприятия.,Los Alliados en un radio de 10 casillas ganan +20% de Puntería y comparten la Percepción más alta de entre ellos.,
 TFTV_DRILL_heavysharpshot_NAME,Text,,BRACED SHOT,,TIR STABILISÉ,UNFEHLBARER SCHUSS,,STRZAŁ Z PODPARCIA,ТЯЖЕЛЫЙ ВЫСТРЕЛ,DISPARO DE APOYO,
-TFTV_DRILL_heavysharpshot_DESC,Text,,Take a carefully aimed shot with a heavy weapon with +100% Accuracy. Requires Heavy Legs Armor/Bionics/Mutation or Tech Legs Armor.,,"Effectuez un tir précis avec une arme lourde. L’attaque coûte 4 PA et 2 PVol, mais bénéficie de +100 % de précision.","Führe einen gezielten Schuss mit einer schweren Waffe aus. Der Angriff kostet 4 Aktionspunkte und 2 Willenspunkte, erhöht aber die Treffsicherheit um 100%.",,"Oddaj starannie wymierzony strzał z broni ciężkiej. Atak kosztuje 4 Punkty Akcji i 2 Punkty Woli, ale zyskuje +100% Celności.",Сделать прицеленный выстрел из тяжелого оружия с точностью +100%. Требует Тяжелую Ножную Броню/Аугмент/Мутацию или Ножную Броню Техника.,"Haz un disparo de precisión con un arma pesada. El ataque cuesta 4 Puntos de Acción y 2 Puntos de Voluntad, pero gana +100% de Puntería.",
+TFTV_DRILL_heavysharpshot_DESC,Text,,Take a carefully aimed shot with a heavy weapon with +100% Accuracy. Requires Heavy Legs Armor/Bionics/Mutation or Tech Legs Armor.,,"Effectuez un tir précis avec une arme lourde. L’attaque coûte 4 PA et 2 PVol, mais bénéficie de +100 % de précision.","Führe einen gezielten Schuss mit einer schweren Waffe aus. Der Angriff kostet 4 Aktionspunkte und 2 Willenspunkte, erhöht aber die Treffsicherheit um 100%.",,Oddaj starannie wymierzony strzał z broni ciężkiej z premią +100% do Celności. Wymaga Ciężkiego Pancerza/Bioniki/Mutacji Nóg albo Technologicznego Pancerza Nóg.,Сделать прицеленный выстрел из тяжелого оружия с точностью +100%. Требует Тяжелую Ножную Броню/Аугмент/Мутацию или Ножную Броню Техника.,"Haz un disparo de precisión con un arma pesada. El ataque cuesta 4 Puntos de Acción y 2 Puntos de Voluntad, pero gana +100% de Puntería.",
 TFTV_DRILL_neurallink_NAME,Text,,NEURAL LINK,,LIEN NEURAL,NEURONALE VERBINDUNG,,ŁĄCZE NEURONOWE,НЕЙРОННЫЙ ЧИП,ENLACE NEURAL,
 TFTV_DRILL_neurallink_DESC,Text,,"Characters affected by Command Overlay gain Remote Control, allowing command of friendly vehicles, turrets, and drones.",,"Les personnages sous l’effet de Commandement gagnent le Contrôle à distance, leur permettant de commander véhicules, tourelles et drones alliés.","Charaktere, die von der Befehlsüberschreibung betroffen sind, erhalten Fernsteuerung, wodurch sie befreundete Fahrzeuge, Geschütztürme und Drohnen befehligen können.",,"Postacie objęte Nakładką Dowodzenia zyskują Zdalne Sterowanie, pozwalające dowodzić przyjaznymi pojazdami, wieżyczkami i dronami.","Персонаж в области действия Командной Сети может дистанционно управлять дружественными машинами, турелями и дронами.","Los personajes afectados por Superposición de Comandos ganan Control Remoto, permitiendo controlar vehículos, torretas y drones aliados.",
 TFTV_DRILL_markedwatch_STATUS_NAME,Text,,MARKED FOR OVERWATCH,,MARQUÉ POUR VIGILENCE,ÜBERWACHUNG VORGESEHEN,,OZNACZONY DO NADZORU,ПОМЕЧЕН ДЛЯ НАБЛЮДЕНИЯ,MARCADO POR GUARDIA,
@@ -533,7 +533,7 @@ TFTV_SUPPRESSION_STATUS_1_DESC,Text,,"Sustained enemy fire is forcing you to kee
 Effect: −1 Action Point next turn. No overwatch or return fire until your next turn.",,"Le feu soutenu des ennemis vous oblige à rester à couvert.
 Effet : −1 PA au prochain tour.","Anhaltendes Feindfeuer zwingt dich, in Deckung zu bleiben.
 Effekt: -1 Aktionspunkt im nächsten Zug.",,"Długotrwały ostrzał wroga zmusza cię do trzymania głowy nisko.
-Efekt: −1 Punkt Akcji w następnej turze.","Плотный вражеский огонь прижимает к земле.
+Efekt: −1 Punkt Akcji w następnej turze. Brak warty i ognia zwrotnego do twojej następnej tury.","Плотный вражеский огонь прижимает к земле.
 Эффект: −1 Очко Действий в следующем ходу.","La persistencia del fuego enemigo te obliga a agachar la cabeza.
 Efecto: −1 Punto de Acción el próximo turno.",
 TFTV_SUPPRESSION_STATUS_2_NAME,Text,,HEAVY SUPPRESSION,,SUPPRESSION INTENSE,STARKE UNTERDRÜCKUNG,,CIĘŻKIE PRZYTŁUMIENIE,ПОДАВЛЕН СИЛЬНЫМ ОГНЕМ,SUPRESIÓN PESADA,
@@ -541,7 +541,7 @@ TFTV_SUPPRESSION_STATUS_2_DESC,Text,,"Relentless gunfire has pinned you down, se
 Effect: −1.5 Action Points next turn. No overwatch or return fire until your next turn.",,"Un feu nourri vous cloue au sol, limitant fortement votre liberté de mouvement.
 Effet : −1,5 PA au prochain tour.","Unnachgiebiger Beschuss hält dich nieder und schränkt deine Handlungsfähigkeit stark ein.
 Effekt: -1,5 Aktionspunkte im nächsten Zug.",,"Nieustanny grad kul przygwoździł cię do osłony, poważnie ograniczając twoją zdolność działania.
-Efekt: −1.5 Punktu Akcji w następnej turze.","Шквальный огонь существенно ограничивает маневренность.
+Efekt: −1,5 Punktu Akcji w następnej turze. Brak warty i ognia zwrotnego do twojej następnej tury.","Шквальный огонь существенно ограничивает маневренность.
 Эффект: −1.5 Очка Действий в следующем ходу.","Las persistentes ráfagas de disparos te han inmobilizado, limitando severamente tu capacidad de actuar.
 Efecto: −1.5 Punto de Acción el próximo turno.",
 MUTOG_AGILE_LEGS_NAME,Text,,AGILE MUTOG LEGS,,PATTES AGILES DE MUTOG,AGILE MUTOG-BEINE,,ZWINNE NOGI MUTOGA,БЫСТРЫЕ НОГИ МУТОГА,PATAS LIGERAS DE MUTOG,
@@ -656,26 +656,26 @@ TFTV_PARALYSIS_AP_NONE,Text,,{0} more paralysis before Action Points start to go
 TFTV_PARALYSIS_THRESHOLD,Text,,"{0} of {1}. Action Points go at a quarter, half, three quarters and full.",,,,,,,,
 TFTV_VIRUS_ZERO_WILL,Text,,This takes Will Points to zero — the character will panic.,,,,,,,,
 TFTV_ACID_CARD_DECAY_VARIES,Text,,Each turn after applying damage Acid drops on each limb — faster on bionics with two workshop modules.,,,,,,,,
-TFTV_SQUAD_SUPPRESS_ORDER_0,Text,,Pin down that overwatch!,,,,,,,,
-TFTV_SQUAD_SUPPRESS_ORDER_1,Text,,"Suppress them, we're moving in!",,,,,,,,
-TFTV_SQUAD_SUPPRESS_ORDER_2,Text,,Keep their heads down!,,,,,,,,
-TFTV_SQUAD_SUPPRESS_REPLY_0,Text,,On it!,,,,,,,,
-TFTV_SQUAD_SUPPRESS_REPLY_1,Text,,Covering!,,,,,,,,
-TFTV_SQUAD_SUPPRESS_REPLY_2,Text,,Suppressing!,,,,,,,,
-TFTV_SQUAD_SUPPRESS_SELF_0,Text,,"Covering fire, move in!",,,,,,,,
-TFTV_SQUAD_SUPPRESS_SELF_1,Text,,"I'll pin them down, go!",,,,,,,,
-TFTV_SQUAD_SUPPRESS_SELF_2,Text,,"Keep moving, I've got them!",,,,,,,,
-TFTV_SQUAD_PANDORAN_CALL,Text,,*shrieks a command*,,,,,,,,
-TFTV_SQUAD_PANDORAN_REPLY,Text,,*chitters in reply*,,,,,,,,
-TFTV_SQUAD_FOCUS_ORDER_0,Text,,Focus fire on that one!,,,,,,,,
-TFTV_SQUAD_FOCUS_ORDER_1,Text,,Everyone on that target!,,,,,,,,
-TFTV_SQUAD_FOCUS_ORDER_2,Text,,"Take that one down, together!",,,,,,,,
-TFTV_SQUAD_FOCUS_REPLY_0,Text,,Got it!,,,,,,,,
-TFTV_SQUAD_FOCUS_REPLY_1,Text,,On target!,,,,,,,,
-TFTV_SQUAD_FOCUS_REPLY_2,Text,,Engaging!,,,,,,,,
-TFTV_SQUAD_FOCUS_SELF_0,Text,,Concentrate fire on my target!,,,,,,,,
-TFTV_SQUAD_FOCUS_SELF_1,Text,,Hit the one I'm hitting!,,,,,,,,
-TFTV_SQUAD_FOCUS_SELF_2,Text,,All together on this one!,,,,,,,,
+TFTV_SQUAD_SUPPRESS_ORDER_0,Text,,Pin down that overwatch!,,,,,Przygwoździć tamtą wartę!,,,
+TFTV_SQUAD_SUPPRESS_ORDER_1,Text,,"Suppress them, we're moving in!",,,,,"Przygwoździć ich, ruszamy!",,,
+TFTV_SQUAD_SUPPRESS_ORDER_2,Text,,Keep their heads down!,,,,,Nie dajcie im wychylić głów!,,,
+TFTV_SQUAD_SUPPRESS_REPLY_0,Text,,On it!,,,,,Zrobi się!,,,
+TFTV_SQUAD_SUPPRESS_REPLY_1,Text,,Covering!,,,,,Osłaniam!,,,
+TFTV_SQUAD_SUPPRESS_REPLY_2,Text,,Suppressing!,,,,,Przygważdżam!,,,
+TFTV_SQUAD_SUPPRESS_SELF_0,Text,,"Covering fire, move in!",,,,,"Ogień zaporowy, naprzód!",,,
+TFTV_SQUAD_SUPPRESS_SELF_1,Text,,"I'll pin them down, go!",,,,,"Przygwożdżę ich, naprzód!",,,
+TFTV_SQUAD_SUPPRESS_SELF_2,Text,,"Keep moving, I've got them!",,,,,"Ruchy, trzymam ich na muszce!",,,
+TFTV_SQUAD_PANDORAN_CALL,Text,,*shrieks a command*,,,,,*skrzeczy rozkaz*,,,
+TFTV_SQUAD_PANDORAN_REPLY,Text,,*chitters in reply*,,,,,*poszczekuje w odpowiedzi*,,,
+TFTV_SQUAD_FOCUS_ORDER_0,Text,,Focus fire on that one!,,,,,Skupić ogień na tamtym!,,,
+TFTV_SQUAD_FOCUS_ORDER_1,Text,,Everyone on that target!,,,,,Wszyscy w ten cel!,,,
+TFTV_SQUAD_FOCUS_ORDER_2,Text,,"Take that one down, together!",,,,,"Zdejmujemy tego, razem!",,,
+TFTV_SQUAD_FOCUS_REPLY_0,Text,,Got it!,,,,,Zrozumiano!,,,
+TFTV_SQUAD_FOCUS_REPLY_1,Text,,On target!,,,,,Na celowniku!,,,
+TFTV_SQUAD_FOCUS_REPLY_2,Text,,Engaging!,,,,,Otwieram ogień!,,,
+TFTV_SQUAD_FOCUS_SELF_0,Text,,Concentrate fire on my target!,,,,,Skupić ogień na moim celu!,,,
+TFTV_SQUAD_FOCUS_SELF_1,Text,,Hit the one I'm hitting!,,,,,"Walcie w tego, którego biję!",,,
+TFTV_SQUAD_FOCUS_SELF_2,Text,,All together on this one!,,,,,Wszyscy razem na tego tutaj!,,,
 TFTV_WILL_RESISTED,Text,,RESISTED,,,,,,,,
 TFTV_AI_PICKED_UP,Text,,PICKED UP {0},,,,,,,,
 TFTV_PANDORAN_RESEARCH_TITLE,Text,,PANDORAN RESEARCH,,,,,,,,
@@ -684,3 +684,5 @@ TFTV_PANDORAN_VIVISECTION,Text,,VIVISECTION,,,,,,,,
 TFTV_PANDORAN_RESEARCH_DONE,Text,,DONE,,,,,,,,
 TFTV_PANDORAN_RESEARCH_NOT_DONE,Text,,NOT DONE,,,,,,,,
 TFTV_PANDORAN_NO_VIVISECTION,Text,,This type cannot be vivisected: its autopsy tells everything.,,,,,,,,
+KEY_TFTV_AUTOMATA_ENERGY,Text,,Energy,,Énergie,Energie,,Energia,Энергия,Energía,
+TFTV_TACTICAL_LOADING_TIP_3_HARSH,Text,,"Carrying a handgun can be life-saving when your arm has been disabled in battle. With Harsh Attrition, a disabled arm can still hold a two-handed weapon, but each disabled arm doubles its spread, while a handgun keeps its aim until every arm is disabled.",,,,,,,,

@@ -1,4 +1,6 @@
+using Base.UI;
 using HarmonyLib;
+using PhoenixPoint.Common.UI;
 using PhoenixPoint.Geoscape.Entities.Research;
 using PhoenixPoint.Tactical.Entities.Abilities;
 using PhoenixPoint.Tactical.Levels.FactionEffects;
@@ -25,6 +27,10 @@ namespace TFTV
 
         private const string OneHandedGripDescKey = "TFTV_DRILL_onehandedgrip_DESC";
         private const string OneHandedGripHarshDescKey = "TFTV_DRILL_onehandedgrip_HARSH_DESC";
+
+        // Vanilla's loading tip says two-handed weapons need two hands; with the option on every arm keeps its hand (user, 2026-12-19).
+        private const string HandgunTipKey = "KEY_TACTICAL_LOADING_TIP_3";
+        private const string HandgunTipHarshKey = "TFTV_TACTICAL_LOADING_TIP_3_HARSH";
 
         private const string LiveAcheronResearch = "PX_Alien_LiveAcheron_ResearchDef";
 
@@ -72,10 +78,29 @@ namespace TFTV
                 }
 
                 SetResearchBenefitTexts();
+                SetHandgunLoadingTip();
             }
             catch (Exception e)
             {
                 TFTVLogger.Error(e);
+            }
+        }
+
+        private static void SetHandgunLoadingTip()
+        {
+            LoadingTipsRepositoryDef tips = TFTVMain.Main.DefCache.GetDef<LoadingTipsRepositoryDef>("LoadingTipsRepositoryDef");
+
+            if (tips?.TacticalLoadingTips == null)
+            {
+                return;
+            }
+
+            foreach (LocalizedTextBind tip in tips.TacticalLoadingTips)
+            {
+                if (tip != null && (tip.LocalizationKey == HandgunTipKey || tip.LocalizationKey == HandgunTipHarshKey))
+                {
+                    tip.LocalizationKey = IsEnabled ? HandgunTipHarshKey : HandgunTipKey;
+                }
             }
         }
 

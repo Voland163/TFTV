@@ -96,7 +96,7 @@ namespace TFTV
                 /// PhoenixGame is accessible at any time.
                 PhoenixGame game = GetGame();
 
-                string version = $"TFTV 1.0, Internal Beta 20261215  v{MetaData.Version}";
+                string version = $"TFTV 1.0, Internal Beta 20261219  v{MetaData.Version}";
 
                 //AIRCRAFT REWORK
 
@@ -368,6 +368,12 @@ namespace TFTV
         public override void OnLevelStart(Level level)
         {
             TFTVTacticalTempo.TacticalTempoMain.OnLevelStart(level);
+
+            // Cut-out texture reads are kept from one tactical load to the next (a reload reuses them); any other level empties them.
+            if (level != null && level.GetComponent<PhoenixPoint.Tactical.Levels.TacticalLevelController>() == null)
+            {
+                TFTVVanillaFixes.Tactical.CutoutShots.ForgetReads(level.name);
+            }
             // TFTVLogger.Always($"level is {level.name}");
 
             // A second chance at recovering capture progress from the campaign's statistics, for

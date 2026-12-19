@@ -406,6 +406,7 @@ namespace TFTV
 
         internal static void Clear()
         {
+            ClearMindControlFirst();
             _plan = null;
             _actingActor = null;
             FocusPass.Clear();
@@ -1096,11 +1097,69 @@ namespace TFTV
 
         #region patches
 
+        /// <summary>The considerations of the mind control action (built once): its own attack scores are left alone.</summary>
+        private static HashSet<BaseDef> _mindControlConsiderations;
+
+        /// <summary>A mind controller with a target reserved scores its other attacks this much lower.</summary>
+        private const float SaveForMindControl = 0.5f;
+
+        private static readonly HashSet<TacticalActor> SavingLogged = new HashSet<TacticalActor>();
+
+        /// <summary>
+        /// A controller with a reserved target uses its mind control rather than a shot: a priest picked a peek-and-shoot
+        /// on the heavy (93.3) over taking him (92.7), spent its AP, and its mind control was gone (2026-12-16 log).
+        /// </summary>
+        private static float MindControlFirst(TacticalActor actor, AIConsideration consideration)
+        {
+            if (!TFTVAICombatAbilities.MindControlReservations.IsPendingController(actor))
+            {
+                return 1f;
+            }
+
+            if (_mindControlConsiderations == null)
+            {
+                _mindControlConsiderations = new HashSet<BaseDef>();
+
+                foreach (string name in new[] { "Siren_MoveAndDoMindControl_AIActionDef" })
+                {
+                    Base.AI.Defs.AIActionDef def = TFTVMain.Main.DefCache.GetDef<Base.AI.Defs.AIActionDef>(name);
+
+                    foreach (Base.AI.Defs.AITargetEvaluation evaluation in def?.Evaluations ?? new Base.AI.Defs.AITargetEvaluation[0])
+                    {
+                        foreach (Base.AI.Defs.AIAdjustedConsideration adjusted in evaluation.Considerations ?? new Base.AI.Defs.AIAdjustedConsideration[0])
+                        {
+                            if (adjusted?.Consideration != null)
+                            {
+                                _mindControlConsiderations.Add(adjusted.Consideration);
+                            }
+                        }
+                    }
+                }
+            }
+
+            if (consideration?.BaseDef != null && _mindControlConsiderations.Contains(consideration.BaseDef))
+            {
+                return 1f;
+            }
+
+            if (SavingLogged.Add(actor))
+            {
+                TFTVLogger.Always($"[AI squad] {actor.DisplayName} saves its turn for mind control: its other attacks scored x{SaveForMindControl}");
+            }
+
+            return SaveForMindControl;
+        }
+
+        internal static void ClearMindControlFirst()
+        {
+            SavingLogged.Clear();
+        }
+
         /// <summary>Applies the plan's target weights to every attack score, after any custom scoring.</summary>
         [HarmonyPatch(typeof(AIAttackPositionConsideration), nameof(AIAttackPositionConsideration.Evaluate))]
         internal static class TFTV_AIAttackPositionConsideration_Evaluate_SquadWeights_patch
         {
-            public static void Postfix(IAIActor actor, IAITarget target, ref float __result)
+            public static void Postfix(AIAttackPositionConsideration __instance, IAIActor actor, IAITarget target, ref float __result)
             {
                 try
                 {
@@ -1108,6 +1167,11 @@ namespace TFTV
                         && actor is TacticalActor tacticalActor && target is TacAITarget tacAITarget)
                     {
                         __result *= TargetMultiplier(tacticalActor, tacAITarget.Actor);
+                    }
+
+                    if (__result > 0f && actor is TacticalActor controller)
+                    {
+                        __result *= MindControlFirst(controller, __instance);
                     }
                 }
                 catch (Exception e)
@@ -1121,7 +1185,7 @@ namespace TFTV
         [HarmonyPatch(typeof(AINonHealthDamageAttackPositionConsideration), nameof(AINonHealthDamageAttackPositionConsideration.Evaluate))]
         internal static class TFTV_AINonHealthDamageAttackPositionConsideration_Evaluate_SquadWeights_patch
         {
-            public static void Postfix(IAIActor actor, IAITarget target, ref float __result)
+            public static void Postfix(AINonHealthDamageAttackPositionConsideration __instance, IAIActor actor, IAITarget target, ref float __result)
             {
                 try
                 {
@@ -1129,6 +1193,11 @@ namespace TFTV
                         && actor is TacticalActor tacticalActor && target is TacAITarget tacAITarget)
                     {
                         __result *= TargetMultiplier(tacticalActor, tacAITarget.Actor);
+                    }
+
+                    if (__result > 0f && actor is TacticalActor controller)
+                    {
+                        __result *= MindControlFirst(controller, __instance);
                     }
                 }
                 catch (Exception e)

@@ -293,38 +293,138 @@ namespace TFTV
 
 
 
+            /// <summary>
+            /// Gives each aircraft the scan ability of the scanner module it carries and takes away the one of a module it
+            /// doesn't. The ability isn't kept in the save, and this ran only when an aircraft joined the faction or its
+            /// equipment changed, so after a load the Argus Array (or the basic scanner) had no Scan button until the air
+            /// force screen was opened and closed (st3fan21, #bug-reporting 2026-12-18; user's save 2026-12-19). It now runs
+            /// on every geoscape load too. Each module's ability is checked by its own def: before, any scan ability on
+            /// the aircraft counted as both.
+            /// </summary>
             public static void CheckAircraftScannerAbility(GeoVehicle geoVehicle)
             {
                 try
                 {
-
-                    if (geoVehicle.Modules != null && geoVehicle.Modules.Any(m => m != null && m.ModuleDef == _basicScannerModule) && geoVehicle.GetAbility<ScanAbility>() == null)
+                    if (geoVehicle?.Modules == null)
                     {
-                        AddAbilityToGeoVehicle(geoVehicle, _scanAbilityDef);
-                    }
-                    else if (geoVehicle.Modules != null && !geoVehicle.Modules.Any(m => m != null && m.ModuleDef == _basicScannerModule) && geoVehicle.GetAbility<ScanAbility>() != null)
-                    {
-                        RemoveAbilityFromVehicle(geoVehicle, _scanAbilityDef);
+                        return;
                     }
 
-                    if (geoVehicle.Modules != null && geoVehicle.Modules.Any(m => m != null && m.ModuleDef == _thunderbirdScannerModule) && geoVehicle.GetAbility<ScanAbility>() == null)
-                    {
-                        AddAbilityToGeoVehicle(geoVehicle, _thunderbirdScanAbilityDef);
-                    }
-                    else if (geoVehicle.Modules != null && !geoVehicle.Modules.Any(m => m != null && m.ModuleDef == _thunderbirdScannerModule) && geoVehicle.GetAbility<ScanAbility>() != null)
-                    {
-                        RemoveAbilityFromVehicle(geoVehicle, _thunderbirdScanAbilityDef);
-                    }
-
-
-
+                    SyncScanAbility(geoVehicle, _basicScannerModule, _scanAbilityDef);
+                    SyncScanAbility(geoVehicle, _thunderbirdScannerModule, _thunderbirdScanAbilityDef);
                 }
                 catch (Exception e)
                 {
                     TFTVLogger.Error(e);
                     throw;
                 }
+            }
 
+            private static void SyncScanAbility(GeoVehicle geoVehicle, PhoenixPoint.Geoscape.Entities.Interception.Equipments.GeoVehicleModuleDef module, ScanAbilityDef abilityDef)
+            {
+                if (module == null || abilityDef == null)
+                {
+                    return;
+                }
+
+                bool hasModule = geoVehicle.Modules.Any(m => m != null && m.ModuleDef == module);
+                bool hasAbility = geoVehicle.GetAbilityWithDef<ScanAbility>(abilityDef) != null;
+
+                if (hasModule && !hasAbility)
+                {
+                    AddAbilityToGeoVehicle(geoVehicle, abilityDef);
+                }
+                else if (!hasModule && hasAbility)
+                {
+                    RemoveAbilityFromVehicle(geoVehicle, abilityDef);
+                    TFTVLogger.Always($"Removed {abilityDef.name} from {geoVehicle.Name}");
+                }
+            }
+
+            /// <summary>
+            /// The action bar is built from the selected aircraft's abilities here: the scanner ability is checked first,
+            /// and what the bar sees of it is logged (the first 30 times), because after the load-time check the button
+            /// still didn't show (user, 2026-12-19).
+            /// </summary>
+            [HarmonyPatch(typeof(PhoenixPoint.Geoscape.View.ViewStates.UIStateVehicleSelected), "UpdateVehicleActions")]
+            public static class UIStateVehicleSelected_UpdateVehicleActions_Scanner_Patch
+            {
+                static bool Prepare() => TFTVAircraftReworkMain.AircraftReworkOn;
+
+                private static int _logs;
+
+                static void Prefix(PhoenixPoint.Geoscape.View.ViewStates.UIStateVehicleSelected __instance)
+                {
+                    try
+                    {
+                        GeoVehicle vehicle = Traverse.Create(__instance).Property("SelectedVehicle").GetValue<GeoVehicle>();
+
+                        if (!AircraftReworkOn || vehicle == null || !vehicle.IsOwnedByViewer)
+                        {
+                            return;
+                        }
+
+                        CheckAircraftScannerAbility(vehicle);
+
+                        if (_logs >= 30 || vehicle.Modules == null
+                            || !vehicle.Modules.Any(m => m != null && (m.ModuleDef == _basicScannerModule || m.ModuleDef == _thunderbirdScannerModule)))
+                        {
+                            return;
+                        }
+
+                        _logs++;
+
+                        List<string> scans = new List<string>();
+
+                        foreach (GeoAbility ability in vehicle.GetAbilities<GeoAbility>())
+                        {
+                            if (!(ability is ScanAbility))
+                            {
+                                continue;
+                            }
+
+                            string visible;
+
+                            try
+                            {
+                                visible = ability.View == null ? "no view" : ability.View.VisibleInActionBar().ToString();
+                            }
+                            catch (Exception e)
+                            {
+                                visible = $"threw {e.GetType().Name}";
+                            }
+
+                            scans.Add($"{ability.GeoscapeAbilityDef?.name} (view visible {visible}, state {ability.GetDisabledState()})");
+                        }
+
+                        TFTVLogger.Always($"[ScannerBar] {vehicle.Name}: {vehicle.GetAbilities<GeoAbility>().Count()} abilities; scan: {(scans.Count == 0 ? "none" : string.Join(", ", scans))}");
+                    }
+                    catch (Exception e)
+                    {
+                        TFTVLogger.Error(e);
+                    }
+                }
+            }
+
+            /// <summary>Every Phoenix aircraft, on each geoscape load: scan abilities are not saved.</summary>
+            public static void CheckAllAircraftScannerAbilities(GeoLevelController controller)
+            {
+                try
+                {
+                    if (!AircraftReworkOn || controller?.PhoenixFaction?.Vehicles == null)
+                    {
+                        return;
+                    }
+
+                    foreach (GeoVehicle geoVehicle in controller.PhoenixFaction.Vehicles.ToList())
+                    {
+                        CheckAircraftScannerAbility(geoVehicle);
+                    }
+                }
+                catch (Exception e)
+                {
+                    TFTVLogger.Error(e);
+                }
             }
 
             private static float GetThunderbirdScannerRange()

@@ -30,7 +30,7 @@ TFTV_THUNDERBIRD_RANGE_MODULE_NAME,Text,,Daedalus Overdrive Suite,,Module de sur
 TFTV_THUNDERBIRD_RANGE_MODULE_DESCRIPTION,Text,,"An automation-driven overdrive package that installs redundant subsystems and precision diagnostics, leveraging advanced automation to maximize range, speed, and airframe resilience.",,"Un ensemble de suralimentation piloté par automatisation qui installe des sous-systèmes redondants et des diagnostics de précision, exploitant l'automatisation avancée pour maximiser la portée, la vitesse et la résilience de la cellule de l'appareil.","Automatisiertes Überlastungspaket mit redundanten Subsystemen und Präzisionsdiagnostik.
 <b>Maximiert Reichweite, Geschwindigkeit und Strukturstabilität des Fluggeräts.</b>",,"Pakiet dopalaczy oparty na automatyzacji, instalujący redundantne podsystemy i precyzyjną diagnostykę, aby zmaksymalizować zasięg, prędkość i wytrzymałość płatowca.","Комплекс автоматизированных резервных и диагностических систем для максимального увеличения дальности, скорости и прочности самолета.","Un sistema de impulso automatizado que incorpora subsistemas redundantes y diagnósticos de alta precisión, empleando automatización avanzada para maximizar alcance operativo, velocidad y robustez estructural de la aeronave.",
 TFTV_HELIOS_MISTREPELLER_MODULE_NAME,Text,,Boreas Purger,,Purificateur Boreas,Boreas-Reiniger,,Czyściciel Boreasza,Модуль «Дыхание Борея»,Purgador Boreal,
-TFTV_HELIOS_MISTREPELLER_MODULE_DESCRIPTION,Text,,"A variant of the Mist Repeller designed to be aircraft mounted. During tactical missions, every turn 50% of Mist on the map dissipates and no automatic +1 Delirium for starting mission in a Delirium Area.",,Une variante du Répulseur de brume conçue pour être montée sur apareil.,Eine für Fluggeräte angepasste Variante des Nebelabweisers.,,Wariant Odpędzacza Mgły zaprojektowany do montażu na statku powietrznym.,Авиационный анти-Туманный модуль. Во время боя каждый ход 50% Тумана на карте рассеивается. При начале миссии юниты не получают автоматическое +1 Сонное Безумие.,Una variante del Repelente de Niebla diseñado para acoplarse a la nave.,
+TFTV_HELIOS_MISTREPELLER_MODULE_DESCRIPTION,Text,,"A variant of the Mist Repeller designed to be aircraft mounted. During tactical missions, every turn 50% of Mist on the map dissipates and no automatic +1 Delirium for starting mission in a Delirium Area.",,Une variante du Répulseur de brume conçue pour être montée sur apareil.,Eine für Fluggeräte angepasste Variante des Nebelabweisers.,,"Wariant Odpędzacza Mgły zaprojektowany do montażu na statku powietrznym. Podczas misji taktycznych co turę rozprasza się 50% Mgły na mapie, a rozpoczęcie misji w Strefie Delirium nie nakłada automatycznie +1 Delirium.",Авиационный анти-Туманный модуль. Во время боя каждый ход 50% Тумана на карте рассеивается. При начале миссии юниты не получают автоматическое +1 Сонное Безумие.,Una variante del Repelente de Niebla diseñado para acoplarse a la nave.,
 TFTV_HELIOS_STEALTH_MODULE_NAME,Text,,Proteus Matrix,,Matrice Proteus,Proteus-Matrix,,Matryca Proteusza,Модуль «Матрица Протея»,Matriz de Proteo,
 TFTV_HELIOS_STEALTH_MODULE_DESCRIPTION,Text,,"An AI that forecasts optimal concealment tactics and likely threat vectors to guide operatives. Its predictive accuracy naturally degrades over time, capping its benefits to the mission’s opening phase.",,"Une IA qui prévoit les tactiques de camouflage optimales et les vecteurs de menace probables pour guider les agents. Sa précision prédictive se dégrade naturellement avec le temps, limitant ses avantages à la phase initiale de la mission.","KI zur Prognose von Tarnmanövern und feindlichen Bewegungen.
 Die Präzision nimmt stetig ab und der Nutzen ist auf die Anfangsphase begrenzt.",,"SI przewidująca optymalne taktyki skrytości i prawdopodobne wektory zagrożeń, by wspierać operatorów. Jej trafność predykcji naturalnie spada z czasem, ograniczając korzyści do początkowej fazy misji.","ИИ, который обеспечивает маскировку и прогнозирует вероятные направления угроз, помогая бойцам на начальном этапе миссии. В дальнейшем точность его прогнозов естественным образом снижается.","Una IA que pronostica las tácticas de ocultación óptimas y las amenazas más probables para guiar a los operativos. Su capacidad predictiva se degrada con el tiempo, limitando sus beneficios a la fase de apertura de la misión.",
@@ -88,7 +88,7 @@ TFTV_BLIMP_WP_MODULE_BENEFIT_ANU_MutationTech3,Text,,• Eye of Anu: Characters 
 TFTV_BLIMP_WP_MODULE_BENEFIT_ANU_AnuPriest,Text,,• Shroud of Paradox: Non-Pandorans that touch Mist become revealed.,,• Voile du Paradoxe : Les non-Pandoriens qui entrent en contact avec la Brume sont révélés.,"• Schleier des Paradoxons: Nicht-Pandoraner, die den Nebel berühren, werden aufgedeckt.",,"• Zasłona Paradoksu: nie-Pandoranie, którzy dotkną Mgły, zostają ujawnieni","• Пелена Парадокса: не-Пандораны, коснувшиеся Тумана, становятся обнаруженными.",,
 TFTV_BLIMP_MUTATIONLAB_MODULE_BENEFIT_1_SINGLE,Text,,"• Heals operatives with at least one mutation, Mutoids, and Mutogs, and recovers their Stamina (TIER 1).",,"• Soigne les agents ayant au moins une mutation, les Mutogènes et les Mutogs, et restaure leur Endurance (NIVEAU 1).","• Heilt Einheiten mit mindestens einer Mutation, Mutoide und Mutogs und stellt ihre Ausdauer wieder her (STUFE 1).",,"• Leczy operatorów z co najmniej jedną mutacją, Mutoidów i Mutogi oraz przywraca im wytrzymałość (POZIOM 1).","• Лечит бойцов с хотя бы 1-й мутацией, Мутоидов и Мутогов, и восстанавливает их Выносливость (УРОВЕНЬ 1).",,
 TFTV_BLIMP_MUTATIONLAB_MODULE_BENEFIT_2_SINGLE,Text,,"• Heals operatives with at least one mutation, Mutoids, and Mutogs, and recovers their Stamina faster (TIER 2).",,"• Soigne les agents ayant au moins une mutation, les Mutogènes et les Mutogs, et restaure leur Endurance plus rapidement (NIVEAU 2).","• Heilt Einheiten mit mindestens einer Mutation, Mutoide und Mutogs und stellt ihre Ausdauer schneller wieder her (STUFE 2).",,"• Leczy operatorów z co najmniej jedną mutacją, Mutoidów i Mutogi oraz szybciej przywraca im wytrzymałość (POZIOM 2).","• Лечит бойцов с хотя бы 1-й мутацией, Мутоидов и Мутогов, и быстро восстанавливает их Выносливость (УРОВЕНЬ 2).",,
-TFTV_BLIMP_MUTATIONLAB_MODULE_BENEFIT_3_SINGLE,Text,,"• Heals operatives with at least one mutation, Mutoids, and Mutogs, and recovers their Stamina fastest (TIER 3).",,,,,,"• Лечит бойцов с хотя бы 1-й мутацией, Мутоидов и Мутогов, и очень быстро восстанавливает их Выносливость (УРОВЕНЬ 3).",,
+TFTV_BLIMP_MUTATIONLAB_MODULE_BENEFIT_3_SINGLE,Text,,"• Heals operatives with at least one mutation, Mutoids, and Mutogs, and recovers their Stamina fastest (TIER 3).",,,,,"• Leczy operatorów z co najmniej jedną mutacją, Mutoidów i Mutogi oraz najszybciej przywraca im wytrzymałość (POZIOM 3).","• Лечит бойцов с хотя бы 1-й мутацией, Мутоидов и Мутогов, и очень быстро восстанавливает их Выносливость (УРОВЕНЬ 3).",,
 TFTV_HELIOS_STEALTH_MODULE_BENEFIT_1_SINGLE,Text,,• Operatives gain +10% Stealth and +5 Perception during the first 3 turns of the mission (TIER 1).,,• Les agents gagnent +10 % de Discrétion et +5 de Perception durant les 3 premiers tours de la mission (NIVEAU 1).,• Einheiten erhalten in den ersten 3 Missionsrunden +10% Tarnung und +5 Wahrnehmung (STUFE 1).,,• Operatorzy zyskują +10% skrytości i +5 percepcji przez pierwsze 3 tury misji (POZIOM 1).,• Бойцы получают +10% к Скрытности и +5 к Восприятию первые 3 хода миссии (УРОВЕНЬ 1).,,
 TFTV_HELIOS_STEALTH_MODULE_BENEFIT_2_SINGLE,Text,,• Operatives gain +30% Stealth and +5 Perception during the first 3 turns of the mission (TIER 2).,,• Les agents gagnent +30 % de Discrétion et +5 de Perception durant les 3 premiers tours de la mission (NIVEAU 2).,• Einheiten erhalten in den ersten 3 Missionsrunden +30% Tarnung und +5 Wahrnehmung (STUFE 2).,,• Operatorzy zyskują +30% skrytości i +5 percepcji przez pierwsze 3 tury misji (POZIOM 2).,• Бойцы получают +30% к Скрытности и +5 к Восприятию первые 3 хода миссии (УРОВЕНЬ 2).,,
 TFTV_HELIOS_STEALTH_MODULE_BENEFIT_3_SINGLE,Text,,• Operatives gain +30% Stealth and +15 Perception during the first 3 turns of the mission (TIER 3).,,• Les agents gagnent +30 % de Discrétion et +15 de Perception durant les 3 premiers tours de la mission (NIVEAU 3).,• Einheiten erhalten in den ersten 3 Missionsrunden +30% Tarnung und +15 Wahrnehmung (STUFE 3).,,• Operatorzy zyskują +30% skrytości i +15 percepcji przez pierwsze 3 tury misji (POZIOM 3).,• Бойцы получают +30% к Скрытности и +15 к Восприятию первые 3 хода миссии (УРОВЕНЬ 3).,,
@@ -102,143 +102,150 @@ TFTV_THUNDERBIRD_GROUNDATTACK_MODULE_BENEFIT_2_SINGLE,Text,,• One precision-gu
 TFTV_THUNDERBIRD_GROUNDATTACK_MODULE_BENEFIT_3_SINGLE,Text,,• One precision-guided strike (three sequential explosions) (TIER 3).,,• Une frappe de précision guidée (trois explosions successives) (NIVEAU 3).,• Ein präzisionsgelenkter Schlag (drei aufeinanderfolgende Explosionen) (STUFE 3).,,• Jedno precyzyjnie naprowadzane uderzenie (trzy kolejne eksplozje) (POZIOM 3).,• Один высокоточный удар (три последовательных взрыва) (УРОВЕНЬ 3).,,
 TFTV_THUNDERBIRD_SCANNER_MODULE_BENEFIT_1_SINGLE,Text,,"• Provides SCAN ABILITY: spend 12 hours, 5 Tech and 30 Materials to detect Points of Interest on the Geoscape within 2,000 km (75% success rate). Aircraft cannot move during scan (TIER 1).",,"• Offre la capacité SCAN : dépensez 12 heures, 5 de technologie et 30 de matériaux pour détecter les points d'intérêt sur le Géoscape dans un rayon de 2000 km (75 % de chances de réussite). L'appareil ne peut pas se déplacer pendant le scan (NIVEAU 1).","• Gewährt die FÄHIGKEIT SCAN: 12 Stunden, 5 Technik und 30 Material ausgeben, um auf der Geoscape innerhalb von 2000 KM interessante Orte zu entdecken (75% Erfolgsquote). Das Fluggerät kann sich während des Scans nicht bewegen (STUFE 1).",,"• Zapewnia umiejętność SKAN: poświęć 12 godzin, 5 tech i 30 mat, aby wykryć Punkty Zainteresowania na Geosferze w promieniu 2000 KM (75% szans powodzenia). Statek nie może poruszać się w trakcie skanu (POZIOM 1).","• Дает СКАНИРОВАНИЕ: потратить 12 часов, 5 технологий и 30 материалов, чтобы найти неразведанные локации на Геоскейпе в радиусе 2000 км (вероятность успеха 75%). Самолет не сможет летать в это время (УРОВЕНЬ 1).",,
 TFTV_THUNDERBIRD_SCANNER_MODULE_BENEFIT_2_SINGLE,Text,,"• Provides SCAN ABILITY: spend 12 hours, 5 Tech and 30 Materials to detect Points of Interest on the Geoscape within 2,000 km (100% success rate). Aircraft cannot move during scan (TIER 2).
-• <b>Argus Eye:</b> operatives gain +10 Perception and +25% Accuracy on Return Fire and Overwatch attacks.",,,,,,"• Дает СКАНИРОВАНИЕ: потратить 12 часов, 5 технологий и 30 материалов, чтобы найти неразведанные локации на Геоскейпе в радиусе 2000 км (вероятность успеха 100%). Самолет не сможет летать в это время (УРОВЕНЬ 2).
+• <b>Argus Eye:</b> operatives gain +10 Perception and +25% Accuracy on Return Fire and Overwatch attacks.",,,,,"• Zapewnia umiejętność SKAN: poświęć 12 godzin, 5 Techu i 30 Materiałów, aby wykryć Punkty Zainteresowania na Geosferze w promieniu 2000 km (100% szans powodzenia). Statek nie może poruszać się w trakcie skanu (POZIOM 2).
+• <b>Oko Argusa:</b> operatorzy zyskują +10 Percepcji i +25% Celności przy Ogniu Zwrotnym i atakach w Nadzorze.","• Дает СКАНИРОВАНИЕ: потратить 12 часов, 5 технологий и 30 материалов, чтобы найти неразведанные локации на Геоскейпе в радиусе 2000 км (вероятность успеха 100%). Самолет не сможет летать в это время (УРОВЕНЬ 2).
 • <b>Глаз Аргуса:</b> бойцы получают увеличенное Восприятие при ответном огне и атаках при наблюдении.",,
-TFTV_THUNDERBIRD_SCANNER_MODULE_BENEFIT_ARGUS_EYE,Text,,• <b>Argus Eye:</b> operatives gain +10 Perception and +25% Accuracy on Return Fire and Overwatch attacks.,,,,,,,,
+TFTV_THUNDERBIRD_SCANNER_MODULE_BENEFIT_ARGUS_EYE,Text,,• <b>Argus Eye:</b> operatives gain +10 Perception and +25% Accuracy on Return Fire and Overwatch attacks.,,,,,• <b>Oko Argusa:</b> operatorzy zyskują +10 Percepcji i +25% Celności przy Ogniu Zwrotnym i atakach w Nadzorze.,,,
 TFTV_THUNDERBIRD_SCANNER_MODULE_BENEFIT_NJ_SateliteUplink,Text,,• SCAN ABILITY scan range increased by 1000 and higher chance to detect Pandoran colonies after an attack on a Haven.,,• Portée de scan accrue et plus grandes chances de détecter les colonies Pandoriennes après une attaque sur un Refuge.,"• Größere Scan-Reichweite und höhere Chance, nach einem Angriff auf eine Zuflucht Pandorakolonien zu entdecken.",,• Zasięg umiejętności SKAN zwiększony o 1000 oraz większa szansa wykrycia kolonii Pandora po ataku na przystań.,"• СКАНЕР: радиус сканирования увеличивается на 1000, повышается шанс обнаружить колонию Пандоранов после атаки на Убежище.",,
-TFTV_THUNDERBIRD_SCANNER_MODULE_BENEFIT_PX_Alien_Citadel,Text,,• Detects Pandoran colonies on the Geoscape (requires Satellite Uplink).,,,,,,,,
+TFTV_THUNDERBIRD_SCANNER_MODULE_BENEFIT_PX_Alien_Citadel,Text,,• Detects Pandoran colonies on the Geoscape (requires Satellite Uplink).,,,,,• Wykrywa kolonie Pandoran na Geosferze (wymaga Badań nad nadajnikami satelitarnymi).,,,
 TFTV_THUNDERBIRD_SCANNER_MODULE_BENEFIT_PX_Alien_Colony,Text,,• Reveals Hatching Sentinels in Nests on mission start.,,• Révèle les Sentinelles dans les Nids dès le début de la mission.,• Enthüllt Brutwächter in Nestern zu Missionsbeginn.,,• Ujawnia Sentinele Wylęgowe w Gniazdach na początku misji.,• Показывает Стражей-наседок в Гнездах при старте миссии.,,
 TFTV_THUNDERBIRD_SCANNER_MODULE_BENEFIT_PX_Alien_Lair,Text,,• Reveals Spawnery in Lairs on mission start.,,• Révèle l'Ecloserie dans les Repaires dès le début de la mission.,• Enthüllt Brutstätte in Schlupfwinkeln zu Missionsbeginn.,,• Ujawnia Wylęgarnię w Legowiskach na początku misji.,• Показывает Инкубаторы в Логовах при старте миссии.,,
 TFTV_THUNDERBIRD_WORKSHOP_MODULE_BENEFIT_1_SINGLE,Text,,"• Repairs vehicles, heals operatives with at least one Bionic and recovers their Stamina (TIER 1).",,"• Répare les véhicules, soigne les agents ayant au moins un module cybernétique et restaure leur Endurance (NIVEAU 1).","• Repariert Fahrzeuge, heilt Einheiten mit mindestens einer Bionik und stellt ihre Ausdauer wieder her (STUFE 1).",,"• Naprawia pojazdy, leczy operatorów z co najmniej jedną wszczepioną bioniką i przywraca im wytrzymałość (POZIOM 1).","• Ремонтирует машины, лечит бойцов с хотя бы 1-й аугментацией и восстанавливает их Выносливость (УРОВЕНЬ 1).",,
 TFTV_THUNDERBIRD_WORKSHOP_MODULE_BENEFIT_2_SINGLE,Text,,"• Repairs vehicles, heals operatives with at least one Bionic and recovers their Stamina faster (TIER 2).
-• Reduces bionics repair cost by 33%.",,,,,,,,
+• Reduces bionics repair cost by 33%.",,,,,"• Naprawia pojazdy, leczy operatorów z co najmniej jedną wszczepioną bioniką i szybciej przywraca im wytrzymałość (POZIOM 2).
+• Zmniejsza koszt naprawy bioniki o 33%.",,,
 TFTV_THUNDERBIRD_WORKSHOP_MODULE_BENEFIT_3_SINGLE,Text,,"• Repairs vehicles, heals operatives with at least one Bionic and recovers their Stamina fastest (TIER 3).
-• Reduces bionics repair cost by 66%.",,,,,,,,
+• Reduces bionics repair cost by 66%.",,,,,"• Naprawia pojazdy, leczy operatorów z co najmniej jedną wszczepioną bioniką i najszybciej przywraca im wytrzymałość (POZIOM 3).
+• Zmniejsza koszt naprawy bioniki o 66%.",,,
 TFTV_THUNDERBIRD_WORKSHOP_MODULE_BENEFIT_PX_Alien_LiveAcheron,Text,,• Acid reduces 20 instead of 10 per turn on bionic body parts and vehicles.,,• L'acide réduit de 20 au lieu de 10 par tour sur les parties du corps cybernétiques et les véhicules.,• Reduziert Säure an bionischen Körperteilen und Fahrzeugen um 20 statt 10 pro Runde.,,• Kwas zmniejsza się o 20 zamiast o 10 na turę na bionicznych częściach ciała i pojazdach.,• Действие кислоты на аугменты и машины снижается на 20 вместо 10 за ход.,,
 TFTV_THUNDERBIRD_RANGE_MODULE_BENEFIT_1_SINGLE,Text,,"• Increases range by 1000, speed by 50, and reduces OPS HOURS loss by 25% (TIER 1).",,"• Augmente la portée de 1000, la vitesse de 50 et réduit les coûts d'entretien de l'appareil de 25% (NIVEAU 1).","• Erhöht Reichweite um 1000, Geschwindigkeit um 50 und reduziert Wartungsverlust um 25% (STUFE 1).",,"• Zwiększa zasięg o 1000, prędkość o 50, a utrata sprawności przez eksploatację jest zmniejszona o 25% (POZIOM 1).","• Увеличивает дальность на 1000, скорость на 50 и снижает стоимость обслуживания самолета на 25% (УРОВЕНЬ 1).",,
 TFTV_THUNDERBIRD_RANGE_MODULE_BENEFIT_2_SINGLE,Text,,"• Increases range by 2000, speed by 100, and reduces OPS HOURS loss by 50% (TIER 2).",,"• Augmente la portée de 2000, la vitesse de 100 et réduit les coûts d'entretien de l'appareil de 50% (NIVEAU 2).","• Erhöht Reichweite um 2000, Geschwindigkeit um 100 und reduziert Wartungsverlust um 50% (STUFE 2).",,"• Zwiększa zasięg o 2000, prędkość o 100, a utrata sprawności przez eksploatację jest zmniejszona o 50% (POZIOM 2).","• Увеличивает дальность на 2000, скорость на 100 и снижает стоимость обслуживания самолета на 50% (УРОВЕНЬ 2).",,
 TFTV_THUNDERBIRD_RANGE_MODULE_BENEFIT_3_SINGLE,Text,,"• Increases range by 3000, speed by 150, and reduces OPS HOURS loss by 75% (TIER 3).",,"• Augmente la portée de 3000, la vitesse de 150 et réduit les coûts d'entretien de l'appareil de 75% (NIVEAU 3).","• Erhöht Reichweite um 3000, Geschwindigkeit um 150 und reduziert Wartungsverlust um 75% (STUFE 3).",,"• Zwiększa zasięg o 3000, prędkość o 150, a utrata sprawności przez eksploatację jest zmniejszona o 75% (POZIOM 3).","• Увеличивает дальность на 3000, скорость на 150 и снижает стоимость обслуживания самолета на 75% (УРОВЕНЬ 3).",,
 TFTV_THUNDERBIRD_RANGE_MODULE_BENEFIT_4_SINGLE,Text,,"• Increases range by 4000, speed by 200, and reduces OPS HOURS loss by 100% (TIER 4).",,"• Augmente la portée de 4000, la vitesse de 200 et réduit les coûts d'entretien de l'appareil de 100% (NIVEAU 4).","• Erhöht Reichweite um 4000, Geschwindigkeit um 200 und reduziert Wartungsverlust um 100% (STUFE 4).",,"• Zwiększa zasięg o 4000, prędkość o 200, a utrata sprawności przez eksploatację jest zmniejszona o 100% (POZIOM 4).","• Увеличивает дальность на 4000, скорость на 200 и снижает стоимость обслуживания самолета на 100% (УРОВЕНЬ 4).",,
-KEY_AFFINITY_TITLE_PSYCHO_SOCIOLOGY_0,Text,,PSYCHO-SOCIOLOGY,,,,,,ПСИХО-СОЦИОЛОГИЯ,,
-KEY_AFFINITY_TITLE_PSYCHO_SOCIOLOGY_1,Text,,PSYCHO-SOCIOLOGY 2,,,,,,ПСИХО-СОЦИОЛОГИЯ 2,,
-KEY_AFFINITY_TITLE_PSYCHO_SOCIOLOGY_2,Text,,PSYCHO-SOCIOLOGY 3,,,,,,ПСИХО-СОЦИОЛОГИЯ 3,,
-KEY_AFFINITY_DESC_PSYCHO_SOCIOLOGY_0,Text,,Resolve Incidents with PSYCHO-SOCIOLOGY approach x2 faster.,,,,,,"Устраняйте Инциденты в 2 раза быстрее, применяя способности к ПСИХО-СОЦИОЛОГИИ.",,
-KEY_AFFINITY_DESC_PSYCHO_SOCIOLOGY_1,Text,,Resolve Incidents with PSYCHO-SOCIOLOGY approach x4 faster.,,,,,,"Устраняйте Инциденты в 4 раза быстрее, применяя способности к ПСИХО-СОЦИОЛОГИИ.",,
-KEY_AFFINITY_DESC_PSYCHO_SOCIOLOGY_2,Text,,Resolve Incidents with PSYCHO-SOCIOLOGY approach x6 faster.,,,,,,"Устраняйте Инциденты в 6 раз быстрее, применяя способности к ПСИХО-СОЦИОЛОГИИ.",,
-KEY_AFFINITY_TITLE_EXPLORATION_0,Text,,EXPLORATION,,,,,,РАЗВЕДКА,,
-KEY_AFFINITY_TITLE_EXPLORATION_1,Text,,EXPLORATION 2,,,,,,РАЗВЕДКА 2,,
-KEY_AFFINITY_TITLE_EXPLORATION_2,Text,,EXPLORATION 3,,,,,,РАЗВЕДКА 3,,
-KEY_AFFINITY_DESC_EXPLORATION_0,Text,,Resolve Incidents with EXPLORATION approach x2 faster.,,,,,,"Устраняйте Инциденты в 2 раза быстрее, применяя способности к РАЗВЕДКЕ.",,
-KEY_AFFINITY_DESC_EXPLORATION_1,Text,,Resolve Incidents with EXPLORATION approach x4 faster.,,,,,,"Устраняйте Инциденты в 4 раза быстрее, применяя способности к РАЗВЕДКЕ.",,
-KEY_AFFINITY_DESC_EXPLORATION_2,Text,,Resolve Incidents with EXPLORATION approach x6 faster.,,,,,,"Устраняйте Инциденты в 6 раз быстрее, применяя способности к РАЗВЕДКЕ.",,
-KEY_AFFINITY_TITLE_OCCULT_0,Text,,OCCULT,,,,,,МИСТИКА,,
-KEY_AFFINITY_TITLE_OCCULT_1,Text,,OCCULT 2,,,,,,МИСТИКА 2,,
-KEY_AFFINITY_TITLE_OCCULT_2,Text,,OCCULT 3,,,,,,МИСТИКА 3,,
-KEY_AFFINITY_DESC_OCCULT_0,Text,,Resolve Incidents with OCCULT approach x2 faster.,,,,,,"Устраняйте Инциденты в 2 раза быстрее, применяя способности к МИСТИКЕ.",,
-KEY_AFFINITY_DESC_OCCULT_1,Text,,Resolve Incidents with OCCULT approach x4 faster.,,,,,,"Устраняйте Инциденты в 4 раза быстрее, применяя способности к МИСТИКЕ.",,
-KEY_AFFINITY_DESC_OCCULT_2,Text,,Resolve Incidents with OCCULT approach x6 faster.,,,,,,"Устраняйте Инциденты в 6 раз быстрее, применяя способности к МИСТИКЕ.",,
-KEY_AFFINITY_TITLE_BIOTECH_0,Text,,BIOTECH,,,,,,БИОТЕХНОЛОГИИ,,
-KEY_AFFINITY_TITLE_BIOTECH_1,Text,,BIOTECH 2,,,,,,БИОТЕХНОЛОГИИ 2,,
-KEY_AFFINITY_TITLE_BIOTECH_2,Text,,BIOTECH 3,,,,,,БИОТЕХНОЛОГИИ 3,,
-KEY_AFFINITY_DESC_BIOTECH_0,Text,,Resolve Incidents with BIOTECH approach x2 faster.,,,,,,"Устраняйте Инциденты в 2 раза быстрее, применяя способности к БИОТЕХНОЛОГИЯМ.",,
-KEY_AFFINITY_DESC_BIOTECH_1,Text,,Resolve Incidents with BIOTECH approach x4 faster.,,,,,,"Устраняйте Инциденты в 4 раза быстрее, применяя способности к БИОТЕХНОЛОГИЯМ.",,
-KEY_AFFINITY_DESC_BIOTECH_2,Text,,Resolve Incidents with BIOTECH approach x6 faster.,,,,,,"Устраняйте Инциденты в 6 раз быстрее, применяя способности к БИОТЕХНОЛОГИЯМ.",,
-KEY_AFFINITY_TITLE_MACHINERY_0,Text,,MACHINERY,,,,,,МЕХАНИКА,,
-KEY_AFFINITY_TITLE_MACHINERY_1,Text,,MACHINERY 2,,,,,,МЕХАНИКА 2,,
-KEY_AFFINITY_TITLE_MACHINERY_2,Text,,MACHINERY 3,,,,,,МЕХАНИКА 3,,
-KEY_AFFINITY_DESC_MACHINERY_0,Text,,Resolve Incidents with MACHINERY approach x2 faster.,,,,,,"Устраняйте Инциденты в 2 раза быстрее, применяя способности к МЕХАНИКЕ.",,
-KEY_AFFINITY_DESC_MACHINERY_1,Text,,Resolve Incidents with MACHINERY approach x4 faster.,,,,,,"Устраняйте Инциденты в 4 раза быстрее, применяя способности к МЕХАНИКЕ.",,
-KEY_AFFINITY_DESC_MACHINERY_2,Text,,Resolve Incidents with MACHINERY approach x6 faster.,,,,,,"Устраняйте Инциденты в 6 раз быстрее, применяя способности к МЕХАНИКЕ.",,
-KEY_AFFINITY_TITLE_COMPUTE_0,Text,,COMPUTE,,,,,,АНАЛИТИКА,,
-KEY_AFFINITY_TITLE_COMPUTE_1,Text,,COMPUTE 2,,,,,,АНАЛИТИКА 2,,
-KEY_AFFINITY_TITLE_COMPUTE_2,Text,,COMPUTE 3,,,,,,АНАЛИТИКА 3,,
-KEY_AFFINITY_DESC_COMPUTE_0,Text,,Resolve Incidents with COMPUTE approach x2 faster.,,,,,,"Устраняйте Инциденты в 2 раза быстрее, применяя способности к АНАЛИТИКЕ.",,
-KEY_AFFINITY_DESC_COMPUTE_1,Text,,Resolve Incidents with COMPUTE approach x4 faster.,,,,,,"Устраняйте Инциденты в 4 раза быстрее, применяя способности к АНАЛИТИКЕ.",,
-KEY_AFFINITY_DESC_COMPUTE_2,Text,,Resolve Incidents with COMPUTE approach x6 faster.,,,,,,"Устраняйте Инциденты в 6 раз быстрее, применяя способности к АНАЛИТИКЕ.",,
-KEY_BASE_ACTIVATE_DESCRIPTION,Text,,View inactive Phoenix Project base. Can be used remotely to initiate Scan to detect nearby Points of Interest. Visit with an aircraft for more options.,,,,,,"Просмотр заброшенной базы Проекта Феникс. Можно использовать дистанционно для запуска Сканирования и обнаружения близлежащих неразведанных локаций. Посетите базу на самолете, чтобы получить доступ к дополнительным возможностям.",,
-KEY_BASE_ACTIVATE_NAME,Text,,INACTIVE PHOENIX BASE,,,,,,ЗАБРОШЕННАЯ БАЗА ФЕНИКСА,,
-KEY_BASE_ACTIVATE_NOTIFICATION_ACTIVATED,Text,,Phoenix Base is already operational.,,,,,,База Феникса уже активирована,,
-KEY_BASE_PING_SCAN_TOOLTIP,Text,,"Perform a Scan to detect some of the Points of Interest on the Geoscape within 2,000 km of the base (50% success rate). Takes 12 hours to complete. Need to have an aircraft within 4,000 km of the base.",,,,,,"Выполните Сканирование, чтобы обнаружить на Геоскейпе неразведанные локации в радиусе 2000 км от базы (вероятность успеха 50%). Процесс занимает 12 часов. Требуется наличие самолета в радиусе 4000 км от базы.",,
-KEY_BASE_PING_SCAN_OPTION,Text,,Initiate a Scan,,,,,,Начать Сканирование,,
-KEY_BASE_RANSACK_TOOLTIP,Text,,"Permanently destroys the Phoenix base; receive resources as from demolishing every facility at the base (and a little extra, amount depending on Difficulty).",,,,,,"Навсегда уничтожает базу Феникса - вы получите ресурсы, как при сносе всех строений на базе (а также небольшой бонус, размер которого зависит от уровня сложности).",,
-KEY_BASE_RANSACK_OPTION,Text,,Ransack,,,,,,Грабеж,,
-KEY_BASE_OUTPOST_OPTION,Text,,Set up an Outpost,,,,,,Построить Аванпост,,
-KEY_BASE_OUTPOST_TOOLTIP,Text,,"You cannot build any facilities at an Outpost, nor receive any income or other advantages from its existing facilities. Aircraft and Units at the Outpost heal, repair and recover Stamina at half the rate they would at a regular Base with the corresponding facilities. Outposts can also help detect nearby Pandoran Colonies after an attack on a Haven. Outposts cannot be attacked and can later be upgraded to a regular Base costing half the resources and 3 personnel. Takes 24 hours to complete. Personnel with the Psycho-Sociology Affinity count as 3 Personnel toward the Personnel cost.",,,,,,"На Аванпосте нельзя создавать строения, а также получать доход или иные преимущества от имеющихся. Восстановление здоровья, ремонт и восстановление выносливости находящихся там самолетов и юнитов происходят вдвое медленнее, чем на обычной базе с соответствующими строениями. Кроме того, Аванпосты помогают обнаруживать расположенные поблизости колонии Пандоранов после нападения на убежище. Аванпосты неуязвимы для атак. Впоследствии их можно перестроить в полноценную базу, затратив на это вдвое меньше ресурсов и 3 единицы персонала. Процесс занимает 24 часа.",,
-KEY_BASE_OUTPOST_UPGRADE_OPTION,Text,,Upgrade to regular Base,,,,,,Перестроить в обычную Базу,,
-KEY_BASE_ACTIVATE_OPTION,Text,,Activate the Base,,,,,,Активировать Базу,,
-KEY_BASE_OUTPOST_UPGRADE_TOOLTIP,Text,,Upgrade the Outpost to a regular Base. Takes 48 hours to complete. Personnel with the Psycho-Sociology Affinity count as 3 Personnel toward the Personnel cost.,,,,,,Перестроить Аванпост в обычную Базу. Процесс займет 48 часов.,,
-KEY_BASE_ACTIVATE_OPTION_TOOLTIP,Text,,Activate the Base. Any damaged Facilities will still need to be repaired after the activation. Takes 72 hours to complete. Personnel with the Psycho-Sociology Affinity count as 3 Personnel toward the Personnel cost.,,,,,,Активировать Базу. Поврежденные объекты все равно потребуется отремонтировать после активации. Процесс занимает 72 часа.,,
-KEY_BASE_ALREADY_LOOTED,Text,,You have already looted this place!,,,,,,Вы уже обчистили это место!,,
-KEY_BASE_VISIT_TO_LOOT,Text,,Explore the base to get valuable loot!,,,,,,"Разведайте базу, чтобы получить ценную добычу!",,
-KEY_BASE_LOOT_YOU_FOUND,Text,,You found:,,,,,,Вы нашли:,,
-KEY_OUTPOST_ACTIVATED_TITLE,Text,,Outpost operational,,,,,,Аванпост активирован,,
-KEY_OUTPOST_ACTIVATED_DESCRIPTION,Text,,"You have finished building an Outpost. You cannot build any facilities at an Outpost, nor receive any income or other advantages from its existing facilities. Aircraft and Units at the Outpost heal, repair and recover Stamina at half the rate they would at a regular Base with the corresponding facilities. Outposts can also help detect nearby Pandoran Colonies after an attack on a Haven. Outposts cannot be attacked and can later be upgraded to a regular Base costing half the resources and 3 personnel. Personnel with the Psycho-Sociology Affinity count as 3 Personnel toward the Personnel cost.",,,,,,"Строительство Аванпоста завершено. На Аванпосте нельзя возводить строения, а также получать доход или иные преимущества от уже имеющихся. Находящиеся на Аванпосте самолеты и юниты восстанавливают здоровье, ремонтируются и восполняют выносливость вдвое медленнее, чем на обычной базе с соответствующими строениями. Кроме того, Аванпосты помогают обнаруживать расположенные поблизости колонии Пандоранов после нападения на убежище. Аванпосты неуязвимы для атак. Впоследствии их можно перестроить в обычную Базу, затратив на это вдвое меньше ресурсов и 3 единицы персонала.",,
-KEY_INCIDENT_START_OPTION,Text,,INITIATE INCIDENT RESOLUTION,,,,,,РАССЛЕДОВАТЬ ИНЦИДЕНТ,,
-KEY_INCIDENT_START_OPTION_TOOLTIP,Text,,"Starts the Incident event. After choosing how to approach the Incident, aircraft must stay at the haven. Moving the aircraft before the Incident is resolved will result in failure.",,,,,,Запускает событие «Инцидент». После выбора способа действий в отношении Инцидента самолет должен оставаться в Убежище. Перемещение самолета до завершения Инцидента приведет к провалу.,,
-KEY_AFFINITY_GEO_DESC_PSYCHO_SOCIOLOGY_OPTION_1,Text,,Geoscape Benefit: Haven Defense rewards +{0}%.,,,,,,Бонус Геоскейпа: Награда за защиту Убежища +{0}%,,
-KEY_AFFINITY_GEO_DESC_PSYCHO_SOCIOLOGY_OPTION_2,Text,,Geoscape Benefit: All operatives in the aircraft recover {0} Stamina after mission.,,,,,,Бонус Геоскейпа: Все бойцы в самолете после миссии восстановят Выносливость: {0},,
-KEY_AFFINITY_GEO_DESC_EXPLORATION_OPTION_1,Text,,Geoscape Benefit: Exploration is {0} hour(s) faster.,,,,,,Бонус Геоскейпа: Разведка локаций быстрее на несколько часов: {0},,
-KEY_AFFINITY_GEO_DESC_EXPLORATION_OPTION_2,Text,,Geoscape Benefit: Chances of detecting Pandoran Colonies after an attack increased by {0}%.,,,,,,Бонус Геоскейпа: Шанс обнаружить колонию Пандоранов после атаки выше на {0}%,,
-KEY_AFFINITY_GEO_DESC_OCCULT_OPTION_1,Text,,Geoscape Benefit: Receive a {0}-hour warning before an attack on a Phoenix Base.,,,,,,Бонус Геоскейпа: Получение предупреждения об атаке на Базу Феникса за несколько часов: {0},,
-KEY_AFFINITY_GEO_DESC_OCCULT_OPTION_2,Text,,Geoscape Benefit: {0}% less penalty and {0}% more buff from flying in Mist.,,,,,,"Бонус Геоскейпа: При полетах сквозь Туман штраф меньше на {0}%, бонус больше на {0}%",,
-KEY_AFFINITY_GEO_DESC_BIOTECH_OPTION_1,Text,,Geoscape Benefit: Operatives recover {0} HP after mission.,,,,,,Бонус Геоскейпа: Бойцы восстановят несколько Хитов после миссии: {0},,
-KEY_AFFINITY_GEO_DESC_BIOTECH_OPTION_2,Text,,Geoscape Benefit: Haven Leaders visited by this character gain +{0} Rep toward the Phoenix Project.,,,,,,Бонус Геоскейпа: посещение Убежища этим персонажем даст прирост репутации Проекта Феникс в глазах лидера Убежища: +{0},,
-KEY_AFFINITY_GEO_DESC_MACHINERY_OPTION_1,Text,,Geoscape Benefit: Vehicles recover {0} HP after mission.,,,,,,Бонус Геоскейпа: Машины восстановят несколько Хитов после миссии: {0},,
-KEY_AFFINITY_GEO_DESC_MACHINERY_OPTION_2,Text,,Geoscape Benefit: {0}% less OPS HOURS loss.,,,,,,Бонус Геоскейпа: Стоимость обслуживания самолета снижена на {0}%,,
-KEY_AFFINITY_GEO_DESC_COMPUTE_OPTION_1,Text,,Geoscape Benefit: Aircraft speed increased by {0}%.,,,,,,Бонус Геоскейпа: Скорость самолета увеличена на {0}%,,
-KEY_AFFINITY_GEO_DESC_COMPUTE_OPTION_2,Text,,Geoscape Benefit: Receive advance warning of possible attacks on Havens.,,,,,,Бонус Геоскейпа: Получение заблаговременных предупреждений о возможных нападениях на Убежища,,
-KEY_AFFINITY_TAC_DESC_PSYCHO_SOCIOLOGY_OPTION_1,Text,,Tactical Benefit: Allies recover +{0} WP when activating Recovery.,,,,,,Тактический бонус: Союзники при активации Восстановления получат дополнительные Очки Воли: +{0},,
-KEY_AFFINITY_TAC_DESC_PSYCHO_SOCIOLOGY_OPTION_2,Text,,Tactical Benefit: {0} more friendly Haven defender(s) in Haven Defense missions.,,,,,,Тактический бонус: +{0} защитник(ов) дружественного Убежища в миссиях обороны Убежища.,,
-KEY_AFFINITY_TAC_DESC_EXPLORATION_OPTION_1,Text,,Tactical Benefit: Enemies are {0}% more likely to drop loot.,,,,,,Тактический бонус: Шанс выпадения из врагов предметов больше на {0}%,,
-KEY_AFFINITY_TAC_DESC_EXPLORATION_OPTION_2,Text,,"Tactical Benefit: Gain immediate control of {0} friendly Haven defender at mission start, and +{1} WP when extracting civilians.",,,,,,"Тактический бонус: к вашему отряду при старте миссии присоединится несколько местных бойцов: {0}, а при эвакуации гражданского восстановится несколько Очков Воли: +{1}",,
-KEY_AFFINITY_TAC_DESC_OCCULT_OPTION_1,Text,,Tactical Benefit: Reduce Touched by the Void chance by {0}%.,,,,,,Тактический бонус: Шанс появления Благословленных Пустотой меньше на {0}%,,
-KEY_AFFINITY_TAC_DESC_OCCULT_OPTION_2,Text,,"Tactical Benefit: For all allies, effect of Stamina on Delirium increased by {0}%.",,,,,,Тактический бонус: Для всех союзников влияние Выносливости на Сонное Безумие больше на {0}%,,
-KEY_AFFINITY_TAC_DESC_BIOTECH_OPTION_1,Text,,"Tactical Benefit: Gain passive ability: Using a Medkit or a Virophage Kit gives the target Ignore Pain status for {0} turn(s), allowing the target to ignore disabled limbs for that duration.",,,,,,Тактический бонус: Пассивный навык: Использование на юните Аптечки (в том числе Вирофаговой) дает статус «Не так уж и больно» и возможность использовать выбитые конечности на несколько ходов: {0},,
-KEY_AFFINITY_TAC_DESC_BIOTECH_OPTION_2,Text,,Tactical Benefit: Gain passive ability: Using any healing item or ability restores up to {0} WP that the target had lost to Delirium; lasts only for the duration of the mission.,,,,,,Тактический бонус: Пассивный навык: при лечении (аптечками или навыками) до конца миссии востанавливаются потерянные из-за Сонного Безумия Очки Воли: {0},,
-KEY_AFFINITY_TAC_DESC_MACHINERY_OPTION_1,Text,,"Tactical Benefit: Gain active ability: Overdrive - restore {0} AP to a Vehicle or Operative with Bionics, but giving a 50% vulnerability to all damage types until the end of next turn (1 AP, 3 WP)",,,,,,"Тактический бонус: Активный навык: Перезагрузка - восстанавливает Очки Действия машины или юнита с аугментом: {0}. Но уязвимость ко всем типам урона становится больше на 50% до конца следующего хода (стоимость 1 Очко Действия, 3 Очка Воли)",,
-KEY_AFFINITY_TAC_DESC_MACHINERY_OPTION_2,Text,,Tactical Benefit: Gain passive ability: Using any healing item or ability restores up to {0} Armor on each body part of the target.,,,,,,Тактический бонус: Пассивный навык: при лечении (аптечками или навыками) восстановится Броня на каждой части тела юнита: {0},,
-KEY_AFFINITY_TAC_DESC_COMPUTE_OPTION_1,Text,,Tactical Benefit: Gain passive ability: Ground vehicles with character inside gain +{0} Speed and +{1}% accuracy.,,,,,,Тактический бонус: Пассивный навык: машины с юнитом внутри получают прибавку к перемещению +{0} и точности +{1}%,,
-KEY_AFFINITY_TAC_DESC_COMPUTE_OPTION_2,Text,,"Tactical Benefit: For all Allies, Perception vs Pandorans increased by {0}% of the total amount of Delirium in the squad, up to +{1}.",,,,,,"Тактический бонус: У всех союзников Восприятие против Пандоранов увеличено на {0}% от общего количества Сонного Безумия на отряд, но не более чем на +{1}.",,
-KEY_AFFINITY_CHOICE_UI_HEADER,Text,,Affinity Benefits,,,,,,Бонусы Способностей,,
-KEY_AFFINITY_CHOICE_UI_GRANTED,Text,,{0} rank {1} granted.,,,,,,{1}: получен уровень {0},,
-KEY_AFFINITY_CHOICE_UI_TRACK_GEOSCAPE,Text,,Geoscape,,,,,,Геоскейп,,
-KEY_AFFINITY_CHOICE_UI_TRACK_TACTICAL,Text,,Tactical,,,,,,Тактика,,
-KEY_AFFINITY_CHOICE_UI_SELECTED,Text,,Selected: {0},,,,,,Выбрано: {0},,
-KEY_AFFINITY_CHOICE_UI_OPTION_A,Text,,Option A: {0},,,,,,Опция А: {0},,
-KEY_AFFINITY_CHOICE_UI_OPTION_B,Text,,Option B: {0},,,,,,Опция Б: {0},,
-KEY_AFFINITY_OCCULT_BASE_ATTACK_WARNING,Text,,Occult warning: {0} is expected to be attacked in approximately {1} hour(s),,,,,,Мистическое видение: ожидается атака на {0} через несколько часов: {1},,
-TFTV_KEY_MACHINERY_REPAIR_NAME,Text,,Machinery Repair,,,,,,Ремонт механизмов,,
-TFTV_KEY_MACHINERY_REPAIR_OPTION1_DESC,Text,,Restore up to {bodyparthealamount} Hit Points to each damaged metallic body part. Cannot affect organic targets.,,,,,,Восстановить несколько Хитов у каждой поврежденной металлической части тела: {bodyparthealamount}. Не действует на органику.,,
-TFTV_KEY_MACHINERY_REPAIR_OPTION2_DESC,Text,,Restore up to {bodyparthealamount} armor on each body part.,,,,,,Восстановить немного Брони у каждой части тела: {bodyparthealamount}.,,
-KEY_BASE_REWORK_JUST_A_GRUNT_NAME,Text,,Just a Grunt,,,,,,Простой работяга,,
-KEY_BASE_REWORK_JUST_A_GRUNT_DESCRIPTION,Text,,"This character can't develop Affinities, contribute to Incident resolution, or be assigned to Research or Manufacturing.",,,,,,"Этот персонаж не может заключать партнерские соглашения, договора на урегулирование Инцидентов, заниматься Исследованиями или Производством.",,
-KEY_FIELD_OPERATIVES,Text,,FIELD OPERATIVES,,,,,,Бойцы,,
-KEY_BASE_RECRUITS_ROSTER_DESCRIPTION,Text,,"Assign personnel to Research, Manufacturing, or Training, or Deploy them.",,,,,,"Назначайте персонал на Исследования, Производство, Обучение, либо отправляйте их на Миссии.",,
-Danforth/KEY_BASE_RECRUITS_ROSTER_NAME,Text,,ASSIGNMENTS,,,,,,НАЗНАЧЕНИЯ,,
-KEY_BASE_DISMISS_PERSON,Text,,"Dismiss operative from field duty, allowing them to be assigned to Research or Manufacturing, or Redeployed (cost 10 Phoenix SP per level above 1). All equipment will be put in storage.",,,,,,"Перевести бойца из боевого отряда в резерв, что позволяет назначать на Исследования, Производство или Переводить обратно в боевой отряд (стоит 10 Очков Умений за каждый уровень больше 1-ого). Все снаряжение отправится на склад.",,
-KEY_BASE_DISMISS_PERSON_PROMPT,Text,,"Are you sure you want to dismiss {0} from field duty? If you do their equipment will be placed in storage. They can then be assigned to Research or Manufacturing, or Redeployed (cost 10 Phoenix SP per level above 1).",,,,,,"Вы уверены, что хотите снять с боевого дежурства {0}? Если да, все снаряжение будет отправлено на склад. Станет доступно назначение на Исследования, Производство или Перевод обратно в боевой отряд (стоит 10 Очков Умений за каждый уровень больше 1-ого).",,
-KEY_GEOSCAPE_SOLDIERS_TT,Text,,Phoenix operatives on active field duty,,,,,,Бойцы Феникса на боевом дежурстве,,
-KEY_SOLDIERS_COUNT_TT,Text,,PERSONNEL - recruited / living quarters capacity,,,,,,ПЕРСОНАЛ - всего людей/объем жилых помещений,,
+KEY_AFFINITY_TITLE_PSYCHO_SOCIOLOGY_0,Text,,PSYCHO-SOCIOLOGY,,,,,PSYCHOSOCJOLOGIA,ПСИХО-СОЦИОЛОГИЯ,,
+KEY_AFFINITY_TITLE_PSYCHO_SOCIOLOGY_1,Text,,PSYCHO-SOCIOLOGY 2,,,,,PSYCHOSOCJOLOGIA 2,ПСИХО-СОЦИОЛОГИЯ 2,,
+KEY_AFFINITY_TITLE_PSYCHO_SOCIOLOGY_2,Text,,PSYCHO-SOCIOLOGY 3,,,,,PSYCHOSOCJOLOGIA 3,ПСИХО-СОЦИОЛОГИЯ 3,,
+KEY_AFFINITY_DESC_PSYCHO_SOCIOLOGY_0,Text,,Resolve Incidents with PSYCHO-SOCIOLOGY approach x2 faster.,,,,,Rozwiązywanie incydentów podejściem PSYCHOSOCJOLOGIA x2 szybciej,"Устраняйте Инциденты в 2 раза быстрее, применяя способности к ПСИХО-СОЦИОЛОГИИ.",,
+KEY_AFFINITY_DESC_PSYCHO_SOCIOLOGY_1,Text,,Resolve Incidents with PSYCHO-SOCIOLOGY approach x4 faster.,,,,,Rozwiązywanie incydentów podejściem PSYCHOSOCJOLOGIA x4 szybciej,"Устраняйте Инциденты в 4 раза быстрее, применяя способности к ПСИХО-СОЦИОЛОГИИ.",,
+KEY_AFFINITY_DESC_PSYCHO_SOCIOLOGY_2,Text,,Resolve Incidents with PSYCHO-SOCIOLOGY approach x6 faster.,,,,,Rozwiązywanie incydentów podejściem PSYCHOSOCJOLOGIA x6 szybciej,"Устраняйте Инциденты в 6 раз быстрее, применяя способности к ПСИХО-СОЦИОЛОГИИ.",,
+KEY_AFFINITY_TITLE_EXPLORATION_0,Text,,EXPLORATION,,,,,EKSPLORACJA,РАЗВЕДКА,,
+KEY_AFFINITY_TITLE_EXPLORATION_1,Text,,EXPLORATION 2,,,,,EKSPLORACJA 2,РАЗВЕДКА 2,,
+KEY_AFFINITY_TITLE_EXPLORATION_2,Text,,EXPLORATION 3,,,,,EKSPLORACJA 3,РАЗВЕДКА 3,,
+KEY_AFFINITY_DESC_EXPLORATION_0,Text,,Resolve Incidents with EXPLORATION approach x2 faster.,,,,,Rozwiązywanie incydentów podejściem EKSPLORACJA x2 szybciej,"Устраняйте Инциденты в 2 раза быстрее, применяя способности к РАЗВЕДКЕ.",,
+KEY_AFFINITY_DESC_EXPLORATION_1,Text,,Resolve Incidents with EXPLORATION approach x4 faster.,,,,,Rozwiązywanie incydentów podejściem EKSPLORACJA x4 szybciej,"Устраняйте Инциденты в 4 раза быстрее, применяя способности к РАЗВЕДКЕ.",,
+KEY_AFFINITY_DESC_EXPLORATION_2,Text,,Resolve Incidents with EXPLORATION approach x6 faster.,,,,,Rozwiązywanie incydentów podejściem EKSPLORACJA x6 szybciej,"Устраняйте Инциденты в 6 раз быстрее, применяя способности к РАЗВЕДКЕ.",,
+KEY_AFFINITY_TITLE_OCCULT_0,Text,,OCCULT,,,,,OKULTYZM,МИСТИКА,,
+KEY_AFFINITY_TITLE_OCCULT_1,Text,,OCCULT 2,,,,,OKULTYZM 2,МИСТИКА 2,,
+KEY_AFFINITY_TITLE_OCCULT_2,Text,,OCCULT 3,,,,,OKULTYZM 3,МИСТИКА 3,,
+KEY_AFFINITY_DESC_OCCULT_0,Text,,Resolve Incidents with OCCULT approach x2 faster.,,,,,Rozwiązywanie incydentów podejściem OKULTYZM x2 szybciej,"Устраняйте Инциденты в 2 раза быстрее, применяя способности к МИСТИКЕ.",,
+KEY_AFFINITY_DESC_OCCULT_1,Text,,Resolve Incidents with OCCULT approach x4 faster.,,,,,Rozwiązywanie incydentów podejściem OKULTYZM x4 szybciej,"Устраняйте Инциденты в 4 раза быстрее, применяя способности к МИСТИКЕ.",,
+KEY_AFFINITY_DESC_OCCULT_2,Text,,Resolve Incidents with OCCULT approach x6 faster.,,,,,Rozwiązywanie incydentów podejściem OKULTYZM x6 szybciej,"Устраняйте Инциденты в 6 раз быстрее, применяя способности к МИСТИКЕ.",,
+KEY_AFFINITY_TITLE_BIOTECH_0,Text,,BIOTECH,,,,,BIOTECH,БИОТЕХНОЛОГИИ,,
+KEY_AFFINITY_TITLE_BIOTECH_1,Text,,BIOTECH 2,,,,,BIOTECH 2,БИОТЕХНОЛОГИИ 2,,
+KEY_AFFINITY_TITLE_BIOTECH_2,Text,,BIOTECH 3,,,,,BIOTECH 3,БИОТЕХНОЛОГИИ 3,,
+KEY_AFFINITY_DESC_BIOTECH_0,Text,,Resolve Incidents with BIOTECH approach x2 faster.,,,,,Rozwiązywanie incydentów podejściem BIOTECH x2 szybciej,"Устраняйте Инциденты в 2 раза быстрее, применяя способности к БИОТЕХНОЛОГИЯМ.",,
+KEY_AFFINITY_DESC_BIOTECH_1,Text,,Resolve Incidents with BIOTECH approach x4 faster.,,,,,Rozwiązywanie incydentów podejściem BIOTECH x4 szybciej,"Устраняйте Инциденты в 4 раза быстрее, применяя способности к БИОТЕХНОЛОГИЯМ.",,
+KEY_AFFINITY_DESC_BIOTECH_2,Text,,Resolve Incidents with BIOTECH approach x6 faster.,,,,,Rozwiązywanie incydentów podejściem BIOTECH x6 szybciej,"Устраняйте Инциденты в 6 раз быстрее, применяя способности к БИОТЕХНОЛОГИЯМ.",,
+KEY_AFFINITY_TITLE_MACHINERY_0,Text,,MACHINERY,,,,,MECHANIKA,МЕХАНИКА,,
+KEY_AFFINITY_TITLE_MACHINERY_1,Text,,MACHINERY 2,,,,,MECHANIKA 2,МЕХАНИКА 2,,
+KEY_AFFINITY_TITLE_MACHINERY_2,Text,,MACHINERY 3,,,,,MECHANIKA 3,МЕХАНИКА 3,,
+KEY_AFFINITY_DESC_MACHINERY_0,Text,,Resolve Incidents with MACHINERY approach x2 faster.,,,,,Rozwiązywanie incydentów podejściem MECHANIKA x2 szybciej,"Устраняйте Инциденты в 2 раза быстрее, применяя способности к МЕХАНИКЕ.",,
+KEY_AFFINITY_DESC_MACHINERY_1,Text,,Resolve Incidents with MACHINERY approach x4 faster.,,,,,Rozwiązywanie incydentów podejściem MECHANIKA x4 szybciej,"Устраняйте Инциденты в 4 раза быстрее, применяя способности к МЕХАНИКЕ.",,
+KEY_AFFINITY_DESC_MACHINERY_2,Text,,Resolve Incidents with MACHINERY approach x6 faster.,,,,,Rozwiązywanie incydentów podejściem MECHANIKA x6 szybciej,"Устраняйте Инциденты в 6 раз быстрее, применяя способности к МЕХАНИКЕ.",,
+KEY_AFFINITY_TITLE_COMPUTE_0,Text,,COMPUTE,,,,,INFORMATYKA,АНАЛИТИКА,,
+KEY_AFFINITY_TITLE_COMPUTE_1,Text,,COMPUTE 2,,,,,INFORMATYKA 2,АНАЛИТИКА 2,,
+KEY_AFFINITY_TITLE_COMPUTE_2,Text,,COMPUTE 3,,,,,INFORMATYKA 3,АНАЛИТИКА 3,,
+KEY_AFFINITY_DESC_COMPUTE_0,Text,,Resolve Incidents with COMPUTE approach x2 faster.,,,,,Rozwiązywanie incydentów podejściem INFORMATYKA x2 szybciej,"Устраняйте Инциденты в 2 раза быстрее, применяя способности к АНАЛИТИКЕ.",,
+KEY_AFFINITY_DESC_COMPUTE_1,Text,,Resolve Incidents with COMPUTE approach x4 faster.,,,,,Rozwiązywanie incydentów podejściem INFORMATYKA x4 szybciej,"Устраняйте Инциденты в 4 раза быстрее, применяя способности к АНАЛИТИКЕ.",,
+KEY_AFFINITY_DESC_COMPUTE_2,Text,,Resolve Incidents with COMPUTE approach x6 faster.,,,,,Rozwiązywanie incydentów podejściem INFORMATYKA x6 szybciej,"Устраняйте Инциденты в 6 раз быстрее, применяя способности к АНАЛИТИКЕ.",,
+KEY_BASE_ACTIVATE_DESCRIPTION,Text,,View inactive Phoenix Project base. Can be used remotely to initiate Scan to detect nearby Points of Interest. Visit with an aircraft for more options.,,,,,"Podgląd nieaktywnej bazy Projektu Phoenix. Można jej użyć zdalnie do rozpoczęcia skanu wykrywającego pobliskie Punkty Zainteresowania. Odwiedź ją statkiem powietrznym, aby uzyskać więcej opcji.","Просмотр заброшенной базы Проекта Феникс. Можно использовать дистанционно для запуска Сканирования и обнаружения близлежащих неразведанных локаций. Посетите базу на самолете, чтобы получить доступ к дополнительным возможностям.",,
+KEY_BASE_ACTIVATE_NAME,Text,,INACTIVE PHOENIX BASE,,,,,NIEAKTYWNA BAZA PHOENIX,ЗАБРОШЕННАЯ БАЗА ФЕНИКСА,,
+KEY_BASE_ACTIVATE_NOTIFICATION_ACTIVATED,Text,,Phoenix Base is already operational.,,,,,Baza Phoenix jest już operacyjna.,База Феникса уже активирована,,
+KEY_BASE_PING_SCAN_TOOLTIP,Text,,"Perform a Scan to detect some of the Points of Interest on the Geoscape within 2,000 km of the base (50% success rate). Takes 12 hours to complete. Need to have an aircraft within 4,000 km of the base.",,,,,"Wykonaj skan, aby wykryć część Punktów Zainteresowania na Geosferze w promieniu 2000 km od bazy (50% szans powodzenia). Trwa 12 godzin. Wymaga statku powietrznego w odległości do 4000 km od bazy.","Выполните Сканирование, чтобы обнаружить на Геоскейпе неразведанные локации в радиусе 2000 км от базы (вероятность успеха 50%). Процесс занимает 12 часов. Требуется наличие самолета в радиусе 4000 км от базы.",,
+KEY_BASE_PING_SCAN_OPTION,Text,,Initiate a Scan,,,,,Rozpocznij skan,Начать Сканирование,,
+KEY_BASE_RANSACK_TOOLTIP,Text,,"Permanently destroys the Phoenix base; receive resources as from demolishing every facility at the base (and a little extra, amount depending on Difficulty).",,,,,Trwale niszczy bazę Phoenix; otrzymujesz zasoby jak za rozbiórkę każdego obiektu w bazie (oraz niewielki dodatek zależny od poziomu trudności).,"Навсегда уничтожает базу Феникса - вы получите ресурсы, как при сносе всех строений на базе (а также небольшой бонус, размер которого зависит от уровня сложности).",,
+KEY_BASE_RANSACK_OPTION,Text,,Ransack,,,,,Splądruj,Грабеж,,
+KEY_BASE_OUTPOST_OPTION,Text,,Set up an Outpost,,,,,Załóż posterunek,Построить Аванпост,,
+KEY_BASE_OUTPOST_TOOLTIP,Text,,"You cannot build any facilities at an Outpost, nor receive any income or other advantages from its existing facilities. Aircraft and Units at the Outpost heal, repair and recover Stamina at half the rate they would at a regular Base with the corresponding facilities. Outposts can also help detect nearby Pandoran Colonies after an attack on a Haven. Outposts cannot be attacked and can later be upgraded to a regular Base costing half the resources and 3 personnel. Takes 24 hours to complete. Personnel with the Psycho-Sociology Affinity count as 3 Personnel toward the Personnel cost.",,,,,"W Posterunku nie możesz budować żadnych obiektów ani uzyskiwać dochodu czy innych korzyści z istniejących w nim obiektów. Statki powietrzne i jednostki w Posterunku leczą się, naprawiają i odzyskują wytrzymałość o połowę wolniej niż w zwykłej bazie z odpowiednimi obiektami. Posterunki pomagają również wykrywać pobliskie kolonie Pandoran po ataku na Ostoję. Posterunki nie mogą zostać zaatakowane i można je później ulepszyć do zwykłej bazy za połowę zasobów i 3 członków personelu. Budowa trwa 24 godziny. Personel z Powinowactwem Psychosocjologii liczy się jako 3 osoby w koszcie personelu.","На Аванпосте нельзя создавать строения, а также получать доход или иные преимущества от имеющихся. Восстановление здоровья, ремонт и восстановление выносливости находящихся там самолетов и юнитов происходят вдвое медленнее, чем на обычной базе с соответствующими строениями. Кроме того, Аванпосты помогают обнаруживать расположенные поблизости колонии Пандоранов после нападения на убежище. Аванпосты неуязвимы для атак. Впоследствии их можно перестроить в полноценную базу, затратив на это вдвое меньше ресурсов и 3 единицы персонала. Процесс занимает 24 часа.",,
+KEY_BASE_OUTPOST_UPGRADE_OPTION,Text,,Upgrade to regular Base,,,,,Ulepsz do zwykłej bazy,Перестроить в обычную Базу,,
+KEY_BASE_ACTIVATE_OPTION,Text,,Activate the Base,,,,,Aktywuj bazę,Активировать Базу,,
+KEY_BASE_OUTPOST_UPGRADE_TOOLTIP,Text,,Upgrade the Outpost to a regular Base. Takes 48 hours to complete. Personnel with the Psycho-Sociology Affinity count as 3 Personnel toward the Personnel cost.,,,,,Ulepsz Posterunek do zwykłej bazy. Trwa 48 godzin. Personel z Powinowactwem Psychosocjologii liczy się jako 3 osoby w koszcie personelu.,Перестроить Аванпост в обычную Базу. Процесс займет 48 часов.,,
+KEY_BASE_ACTIVATE_OPTION_TOOLTIP,Text,,Activate the Base. Any damaged Facilities will still need to be repaired after the activation. Takes 72 hours to complete. Personnel with the Psycho-Sociology Affinity count as 3 Personnel toward the Personnel cost.,,,,,Aktywuj bazę. Wszelkie uszkodzone obiekty nadal trzeba będzie naprawić po aktywacji. Trwa 72 godziny. Personel z Powinowactwem Psychosocjologii liczy się jako 3 osoby w koszcie personelu.,Активировать Базу. Поврежденные объекты все равно потребуется отремонтировать после активации. Процесс занимает 72 часа.,,
+KEY_BASE_ALREADY_LOOTED,Text,,You have already looted this place!,,,,,Już przeszukałeś to miejsce!,Вы уже обчистили это место!,,
+KEY_BASE_VISIT_TO_LOOT,Text,,Explore the base to get valuable loot!,,,,,"Eksploruj bazę, aby zdobyć cenne łupy!","Разведайте базу, чтобы получить ценную добычу!",,
+KEY_BASE_LOOT_YOU_FOUND,Text,,You found:,,,,,Znalazłeś:,Вы нашли:,,
+KEY_OUTPOST_ACTIVATED_TITLE,Text,,Outpost operational,,,,,Posterunek operacyjny,Аванпост активирован,,
+KEY_OUTPOST_ACTIVATED_DESCRIPTION,Text,,"You have finished building an Outpost. You cannot build any facilities at an Outpost, nor receive any income or other advantages from its existing facilities. Aircraft and Units at the Outpost heal, repair and recover Stamina at half the rate they would at a regular Base with the corresponding facilities. Outposts can also help detect nearby Pandoran Colonies after an attack on a Haven. Outposts cannot be attacked and can later be upgraded to a regular Base costing half the resources and 3 personnel. Personnel with the Psycho-Sociology Affinity count as 3 Personnel toward the Personnel cost.",,,,,"Ukończyłeś budowę Posterunku. W Posterunku nie możesz budować żadnych obiektów ani uzyskiwać dochodu czy innych korzyści z istniejących w nim obiektów. Statki powietrzne i jednostki w Posterunku leczą się, naprawiają i odzyskują wytrzymałość o połowę wolniej niż w zwykłej bazie z odpowiednimi obiektami. Posterunki pomagają również wykrywać pobliskie kolonie Pandoran po ataku na Ostoję. Posterunki nie mogą zostać zaatakowane i można je później ulepszyć do zwykłej bazy za połowę zasobów i 3 członków personelu. Personel z Powinowactwem Psychosocjologii liczy się jako 3 osoby w koszcie personelu.","Строительство Аванпоста завершено. На Аванпосте нельзя возводить строения, а также получать доход или иные преимущества от уже имеющихся. Находящиеся на Аванпосте самолеты и юниты восстанавливают здоровье, ремонтируются и восполняют выносливость вдвое медленнее, чем на обычной базе с соответствующими строениями. Кроме того, Аванпосты помогают обнаруживать расположенные поблизости колонии Пандоранов после нападения на убежище. Аванпосты неуязвимы для атак. Впоследствии их можно перестроить в обычную Базу, затратив на это вдвое меньше ресурсов и 3 единицы персонала.",,
+KEY_INCIDENT_START_OPTION,Text,,INITIATE INCIDENT RESOLUTION,,,,,ROZPOCZNIJ ROZWIĄZYWANIE INCYDENTU,РАССЛЕДОВАТЬ ИНЦИДЕНТ,,
+KEY_INCIDENT_START_OPTION_TOOLTIP,Text,,"Starts the Incident event. After choosing how to approach the Incident, aircraft must stay at the haven. Moving the aircraft before the Incident is resolved will result in failure.",,,,,Rozpoczyna wydarzenie incydentu. Po wybraniu podejścia do incydentu statek powietrzny musi pozostać w Ostoi. Przesunięcie statku przed rozwiązaniem incydentu zakończy się porażką.,Запускает событие «Инцидент». После выбора способа действий в отношении Инцидента самолет должен оставаться в Убежище. Перемещение самолета до завершения Инцидента приведет к провалу.,,
+KEY_AFFINITY_GEO_DESC_PSYCHO_SOCIOLOGY_OPTION_1,Text,,Geoscape Benefit: Haven Defense rewards +{0}%.,,,,,Korzyść na Geosferze: nagrody za Obronę Ostoi +{0}%.,Бонус Геоскейпа: Награда за защиту Убежища +{0}%,,
+KEY_AFFINITY_GEO_DESC_PSYCHO_SOCIOLOGY_OPTION_2,Text,,Geoscape Benefit: All operatives in the aircraft recover {0} Stamina after mission.,,,,,Korzyść na Geosferze: wszyscy operatorzy w statku powietrznym odzyskują {0} Wytrzymałości po misji.,Бонус Геоскейпа: Все бойцы в самолете после миссии восстановят Выносливость: {0},,
+KEY_AFFINITY_GEO_DESC_EXPLORATION_OPTION_1,Text,,Geoscape Benefit: Exploration is {0} hour(s) faster.,,,,,Korzyść na Geosferze: eksploracja trwa o {0} godz. krócej.,Бонус Геоскейпа: Разведка локаций быстрее на несколько часов: {0},,
+KEY_AFFINITY_GEO_DESC_EXPLORATION_OPTION_2,Text,,Geoscape Benefit: Chances of detecting Pandoran Colonies after an attack increased by {0}%.,,,,,Korzyść na Geosferze: szansa na wykrycie kolonii Pandoran po ataku zwiększona o {0}%.,Бонус Геоскейпа: Шанс обнаружить колонию Пандоранов после атаки выше на {0}%,,
+KEY_AFFINITY_GEO_DESC_OCCULT_OPTION_1,Text,,Geoscape Benefit: Receive a {0}-hour warning before an attack on a Phoenix Base.,,,,,Korzyść na Geosferze: otrzymujesz ostrzeżenie z {0}-godzinnym wyprzedzeniem przed atakiem na Bazę Phoenix.,Бонус Геоскейпа: Получение предупреждения об атаке на Базу Феникса за несколько часов: {0},,
+KEY_AFFINITY_GEO_DESC_OCCULT_OPTION_2,Text,,Geoscape Benefit: {0}% less penalty and {0}% more buff from flying in Mist.,,,,,Korzyść na Geosferze: o {0}% mniejsza kara i o {0}% większa premia za lot we Mgle.,"Бонус Геоскейпа: При полетах сквозь Туман штраф меньше на {0}%, бонус больше на {0}%",,
+KEY_AFFINITY_GEO_DESC_BIOTECH_OPTION_1,Text,,Geoscape Benefit: Operatives recover {0} HP after mission.,,,,,Korzyść na Geosferze: operatorzy odzyskują {0} PŻ po misji.,Бонус Геоскейпа: Бойцы восстановят несколько Хитов после миссии: {0},,
+KEY_AFFINITY_GEO_DESC_BIOTECH_OPTION_2,Text,,Geoscape Benefit: Haven Leaders visited by this character gain +{0} Rep toward the Phoenix Project.,,,,,Korzyść na Geosferze: przywódcy Ostoi odwiedzeni przez tę postać zyskują +{0} reputacji dla Projektu Phoenix.,Бонус Геоскейпа: посещение Убежища этим персонажем даст прирост репутации Проекта Феникс в глазах лидера Убежища: +{0},,
+KEY_AFFINITY_GEO_DESC_MACHINERY_OPTION_1,Text,,Geoscape Benefit: Vehicles recover {0} HP after mission.,,,,,Korzyść na Geosferze: pojazdy odzyskują {0} PŻ po misji.,Бонус Геоскейпа: Машины восстановят несколько Хитов после миссии: {0},,
+KEY_AFFINITY_GEO_DESC_MACHINERY_OPTION_2,Text,,Geoscape Benefit: {0}% less OPS HOURS loss.,,,,,Korzyść na Geosferze: utrata GODZIN OPERACYJNYCH mniejsza o {0}%.,Бонус Геоскейпа: Стоимость обслуживания самолета снижена на {0}%,,
+KEY_AFFINITY_GEO_DESC_COMPUTE_OPTION_1,Text,,Geoscape Benefit: Aircraft speed increased by {0}%.,,,,,Korzyść na Geosferze: prędkość statku powietrznego zwiększona o {0}%.,Бонус Геоскейпа: Скорость самолета увеличена на {0}%,,
+KEY_AFFINITY_GEO_DESC_COMPUTE_OPTION_2,Text,,Geoscape Benefit: Receive advance warning of possible attacks on Havens.,,,,,Korzyść na Geosferze: otrzymujesz wczesne ostrzeżenie o możliwych atakach na Ostoje.,Бонус Геоскейпа: Получение заблаговременных предупреждений о возможных нападениях на Убежища,,
+KEY_AFFINITY_TAC_DESC_PSYCHO_SOCIOLOGY_OPTION_1,Text,,Tactical Benefit: Allies recover +{0} WP when activating Recovery.,,,,,Korzyść taktyczna: sojusznicy odzyskują +{0} PW po aktywowaniu Odzyskania.,Тактический бонус: Союзники при активации Восстановления получат дополнительные Очки Воли: +{0},,
+KEY_AFFINITY_TAC_DESC_PSYCHO_SOCIOLOGY_OPTION_2,Text,,Tactical Benefit: {0} more friendly Haven defender(s) in Haven Defense missions.,,,,,Korzyść taktyczna: dodatkowi przyjaźni obrońcy Ostoi w misjach Obrony Ostoi: +{0}.,Тактический бонус: +{0} защитник(ов) дружественного Убежища в миссиях обороны Убежища.,,
+KEY_AFFINITY_TAC_DESC_EXPLORATION_OPTION_1,Text,,Tactical Benefit: Enemies are {0}% more likely to drop loot.,,,,,"Korzyść taktyczna: szansa, że wrogowie upuszczą łup, wzrasta o {0}%.",Тактический бонус: Шанс выпадения из врагов предметов больше на {0}%,,
+KEY_AFFINITY_TAC_DESC_EXPLORATION_OPTION_2,Text,,"Tactical Benefit: Gain immediate control of {0} friendly Haven defender at mission start, and +{1} WP when extracting civilians.",,,,,Korzyść taktyczna: zyskujesz natychmiastową kontrolę nad przyjaznymi obrońcami Ostoi ({0}) na początku misji oraz +{1} PW przy ewakuacji cywili.,"Тактический бонус: к вашему отряду при старте миссии присоединится несколько местных бойцов: {0}, а при эвакуации гражданского восстановится несколько Очков Воли: +{1}",,
+KEY_AFFINITY_TAC_DESC_OCCULT_OPTION_1,Text,,Tactical Benefit: Reduce Touched by the Void chance by {0}%.,,,,,Korzyść taktyczna: zmniejsza szansę na Dotknięcie Pustką o {0}%.,Тактический бонус: Шанс появления Благословленных Пустотой меньше на {0}%,,
+KEY_AFFINITY_TAC_DESC_OCCULT_OPTION_2,Text,,"Tactical Benefit: For all allies, effect of Stamina on Delirium increased by {0}%.",,,,,Korzyść taktyczna: dla wszystkich sojuszników wpływ Wytrzymałości na Delirium zwiększony o {0}%.,Тактический бонус: Для всех союзников влияние Выносливости на Сонное Безумие больше на {0}%,,
+KEY_AFFINITY_TAC_DESC_BIOTECH_OPTION_1,Text,,"Tactical Benefit: Gain passive ability: Using a Medkit or a Virophage Kit gives the target Ignore Pain status for {0} turn(s), allowing the target to ignore disabled limbs for that duration.",,,,,"Korzyść taktyczna: zyskujesz zdolność pasywną: użycie Apteczki lub Apteczki przeciwwirusowej nadaje celowi status Ignorowanie bólu na {0} tur(y), pozwalając mu ignorować wyłączone kończyny przez ten czas.",Тактический бонус: Пассивный навык: Использование на юните Аптечки (в том числе Вирофаговой) дает статус «Не так уж и больно» и возможность использовать выбитые конечности на несколько ходов: {0},,
+KEY_AFFINITY_TAC_DESC_BIOTECH_OPTION_2,Text,,Tactical Benefit: Gain passive ability: Using any healing item or ability restores up to {0} WP that the target had lost to Delirium; lasts only for the duration of the mission.,,,,,Korzyść taktyczna: zyskujesz zdolność pasywną: użycie dowolnego przedmiotu lub zdolności leczącej przywraca celowi do {0} PW utraconych przez Delirium; efekt utrzymuje się tylko do końca misji.,Тактический бонус: Пассивный навык: при лечении (аптечками или навыками) до конца миссии востанавливаются потерянные из-за Сонного Безумия Очки Воли: {0},,
+KEY_AFFINITY_TAC_DESC_MACHINERY_OPTION_1,Text,,"Tactical Benefit: Gain active ability: Overdrive - restore {0} AP to a Vehicle or Operative with Bionics, but giving a 50% vulnerability to all damage types until the end of next turn (1 AP, 3 WP)",,,,,"Korzyść taktyczna: zyskujesz zdolność aktywną: Przeciążenie – przywróć {0} PA pojazdowi lub operatorowi z bioniką, ale nałóż 50% podatności na wszystkie typy obrażeń do końca następnej tury (1 PA, 3 PW).","Тактический бонус: Активный навык: Перезагрузка - восстанавливает Очки Действия машины или юнита с аугментом: {0}. Но уязвимость ко всем типам урона становится больше на 50% до конца следующего хода (стоимость 1 Очко Действия, 3 Очка Воли)",,
+KEY_AFFINITY_TAC_DESC_MACHINERY_OPTION_2,Text,,Tactical Benefit: Gain passive ability: Using any healing item or ability restores up to {0} Armor on each body part of the target.,,,,,Korzyść taktyczna: zyskujesz zdolność pasywną: użycie dowolnego przedmiotu lub zdolności leczącej przywraca celowi do {0} Pancerza na każdej części ciała.,Тактический бонус: Пассивный навык: при лечении (аптечками или навыками) восстановится Броня на каждой части тела юнита: {0},,
+KEY_AFFINITY_TAC_DESC_COMPUTE_OPTION_1,Text,,Tactical Benefit: Gain passive ability: Ground vehicles with character inside gain +{0} Speed and +{1}% accuracy.,,,,,Korzyść taktyczna: zyskujesz zdolność pasywną: pojazdy naziemne z tą postacią w środku zyskują +{0} do Prędkości i +{1}% Celności.,Тактический бонус: Пассивный навык: машины с юнитом внутри получают прибавку к перемещению +{0} и точности +{1}%,,
+KEY_AFFINITY_TAC_DESC_COMPUTE_OPTION_2,Text,,"Tactical Benefit: For all Allies, Perception vs Pandorans increased by {0}% of the total amount of Delirium in the squad, up to +{1}.",,,,,"Korzyść taktyczna: dla wszystkich sojuszników Percepcja przeciwko Pandoranom wzrasta o {0}% łącznej ilości Delirium w drużynie, maksymalnie do +{1}.","Тактический бонус: У всех союзников Восприятие против Пандоранов увеличено на {0}% от общего количества Сонного Безумия на отряд, но не более чем на +{1}.",,
+KEY_AFFINITY_CHOICE_UI_HEADER,Text,,Affinity Benefits,,,,,Korzyści z powinowactwa,Бонусы Способностей,,
+KEY_AFFINITY_CHOICE_UI_GRANTED,Text,,{0} rank {1} granted.,,,,,Przyznano: {0} (ranga {1}).,{1}: получен уровень {0},,
+KEY_AFFINITY_CHOICE_UI_TRACK_GEOSCAPE,Text,,Geoscape,,,,,Geosfera,Геоскейп,,
+KEY_AFFINITY_CHOICE_UI_TRACK_TACTICAL,Text,,Tactical,,,,,Taktyka,Тактика,,
+KEY_AFFINITY_CHOICE_UI_SELECTED,Text,,Selected: {0},,,,,Wybrano: {0},Выбрано: {0},,
+KEY_AFFINITY_CHOICE_UI_OPTION_A,Text,,Option A: {0},,,,,Opcja A: {0},Опция А: {0},,
+KEY_AFFINITY_CHOICE_UI_OPTION_B,Text,,Option B: {0},,,,,Opcja B: {0},Опция Б: {0},,
+KEY_AFFINITY_OCCULT_BASE_ATTACK_WARNING,Text,,Occult warning: {0} is expected to be attacked in approximately {1} hour(s),,,,,Okultystyczne ostrzeżenie: {0} prawdopodobnie zostanie zaatakowana za około {1} godz.,Мистическое видение: ожидается атака на {0} через несколько часов: {1},,
+TFTV_KEY_MACHINERY_REPAIR_NAME,Text,,Machinery Repair,,,,,Naprawa maszyn,Ремонт механизмов,,
+TFTV_KEY_MACHINERY_REPAIR_OPTION1_DESC,Text,,Restore up to {bodyparthealamount} Hit Points to each damaged metallic body part. Cannot affect organic targets.,,,,,Przywraca do {bodyparthealamount} punktów życia każdej uszkodzonej metalowej części ciała. Nie działa na cele organiczne.,Восстановить несколько Хитов у каждой поврежденной металлической части тела: {bodyparthealamount}. Не действует на органику.,,
+TFTV_KEY_MACHINERY_REPAIR_OPTION2_DESC,Text,,Restore up to {bodyparthealamount} armor on each body part.,,,,,Przywraca do {bodyparthealamount} punktów pancerza na każdej części ciała.,Восстановить немного Брони у каждой части тела: {bodyparthealamount}.,,
+KEY_BASE_REWORK_JUST_A_GRUNT_NAME,Text,,Just a Grunt,,,,,Zwykły szeregowiec,Простой работяга,,
+KEY_BASE_REWORK_JUST_A_GRUNT_DESCRIPTION,Text,,"This character can't develop Affinities, contribute to Incident resolution, or be assigned to Research or Manufacturing.",,,,,"Ta postać nie może rozwijać Powinowactw, pomagać w rozwiązywaniu incydentów ani być przydzielona do Badań lub Produkcji.","Этот персонаж не может заключать партнерские соглашения, договора на урегулирование Инцидентов, заниматься Исследованиями или Производством.",,
+KEY_FIELD_OPERATIVES,Text,,FIELD OPERATIVES,,,,,OPERATORZY POLOWI,Бойцы,,
+KEY_BASE_RECRUITS_ROSTER_DESCRIPTION,Text,,"Assign personnel to Research, Manufacturing, or Training, or Deploy them.",,,,,"Przydziel personel do Badań, Produkcji albo Szkolenia lub wyślij w pole","Назначайте персонал на Исследования, Производство, Обучение, либо отправляйте их на Миссии.",,
+Danforth/KEY_BASE_RECRUITS_ROSTER_NAME,Text,,ASSIGNMENTS,,,,,PRZYDZIAŁY,НАЗНАЧЕНИЯ,,
+KEY_BASE_DISMISS_PERSON,Text,,"Dismiss operative from field duty, allowing them to be assigned to Research or Manufacturing, or Redeployed (cost 10 Phoenix SP per level above 1). All equipment will be put in storage.",,,,,"Odwołaj operatora ze służby polowej, co pozwoli przydzielić go do Badań lub Produkcji albo ponownie wysłać w pole (koszt: 10 PU Phoenix za każdy poziom powyżej 1). Cały ekwipunek trafi do magazynu.","Перевести бойца из боевого отряда в резерв, что позволяет назначать на Исследования, Производство или Переводить обратно в боевой отряд (стоит 10 Очков Умений за каждый уровень больше 1-ого). Все снаряжение отправится на склад.",,
+KEY_BASE_DISMISS_PERSON_PROMPT,Text,,"Are you sure you want to dismiss {0} from field duty? If you do their equipment will be placed in storage. They can then be assigned to Research or Manufacturing, or Redeployed (cost 10 Phoenix SP per level above 1).",,,,,"Czy na pewno chcesz odwołać {0} ze służby polowej? Jeśli to zrobisz, ekwipunek tej postaci trafi do magazynu. Będzie można ją wtedy przydzielić do Badań lub Produkcji albo ponownie wysłać w pole (koszt: 10 PU Phoenix za każdy poziom powyżej 1).","Вы уверены, что хотите снять с боевого дежурства {0}? Если да, все снаряжение будет отправлено на склад. Станет доступно назначение на Исследования, Производство или Перевод обратно в боевой отряд (стоит 10 Очков Умений за каждый уровень больше 1-ого).",,
+KEY_GEOSCAPE_SOLDIERS_TT,Text,,Phoenix operatives on active field duty,,,,,Operatorzy Phoenix w czynnej służbie polowej,Бойцы Феникса на боевом дежурстве,,
+KEY_SOLDIERS_COUNT_TT,Text,,PERSONNEL - recruited / living quarters capacity,,,,,PERSONEL – zrekrutowani / pojemność kwater,ПЕРСОНАЛ - всего людей/объем жилых помещений,,
 KEY_RESEARCH_TOTAL_TT,Text,,"Research per hour generated (+ Research from personnel assigned to Research)
 (Research slots used/Research slots available). Each Research Lab generates 2 Research and provides 1 Slot to which Personnel not on active field duty can be assigned. Each person assigned to Research generates 2 Research, or more if they have an Affinity: 6 for Biotech, 4 for Compute, Occult and Psycho-Sociology.
-The higher the number, the faster Technologies will be researched.",,,,,,"Получаемый бонус от Ученых в час (+ к Исследованиям за назначенный на Исследования персонал)
+The higher the number, the faster Technologies will be researched.",,,,,"Badania generowane na godzinę (+ Badania od personelu przydzielonego do Badań)
+(Zajęte stanowiska badawcze/Dostępne stanowiska badawcze). Każde Laboratorium badawcze generuje 2 pkt Badań i zapewnia 1 stanowisko, do którego można przydzielić personel niepełniący czynnej służby polowej. Każda osoba przydzielona do Badań generuje 2 pkt Badań lub więcej, jeśli ma Powinowactwo: 6 przy Biotechu, 4 przy Informatyce, Okultyzmie i Psychosocjologii.
+Im wyższa wartość, tym szybciej technologie zostaną zbadane.","Получаемый бонус от Ученых в час (+ к Исследованиям за назначенный на Исследования персонал)
 (Занято слотов Ученых/Всего слотов Ученых). Каждая Лаборатория дает +2 к Исследованиям и имеет 1 слот для назначения персонала, не занятого на боевом дежурстве. Каждый назначенный Ученый дает +4 к Исследованиям. 
 Чем больше число, тем быстрее Технологии будут исследованы.",,
 KEY_PRODUCTION_TOTAL_TT,Text,,"Manufacturing per hour generated (+ Manufacturing from personnel assigned to Manufacturing)
 (Manufacturing slots used/Manufacturing slots available). Each Fabrication Plant generates 2 Manufacturing and provides 1 Slot to which Personnel not on active field duty can be assigned. Each person assigned to Manufacturing generates 2 Manufacturing, or more if they have an Affinity: 6 for Machinery, 4 for Compute, Occult and Psycho-Sociology.
-The higher the number, the faster the production of Equipment, Armor, Ground Vehicles and aircraft.",,,,,,"Получаемый бонус от Инженеров в час (+ к Производству от персонала, назначенного на Производство)
+The higher the number, the faster the production of Equipment, Armor, Ground Vehicles and aircraft.",,,,,"Produkcja generowana na godzinę (+ Produkcja od personelu przydzielonego do Produkcji)
+(Zajęte stanowiska produkcyjne/Dostępne stanowiska produkcyjne). Każdy Zakład produkcyjny generuje 2 pkt Produkcji i zapewnia 1 stanowisko, do którego można przydzielić personel niepełniący czynnej służby polowej. Każda osoba przydzielona do Produkcji generuje 2 pkt Produkcji lub więcej, jeśli ma Powinowactwo: 6 przy Mechanice, 4 przy Informatyce, Okultyzmie i Psychosocjologii.
+Im wyższa wartość, tym szybciej powstają elementy wyposażenia, pancerze, pojazdy naziemne i statki powietrzne.","Получаемый бонус от Инженеров в час (+ к Производству от персонала, назначенного на Производство)
 (Занято слотов Инженеров/Всего слотов Инженеров). Каждый Завод дает +2 к Производству и имеет 1 слот для назначения персонала, не занятого на боевом дежурстве. Каждый назначенный Инженер дает +4 к Производству.
 Чем больше число, тем быстрее производство Снаряжения, Брони, Машин и Самолетов.",,
-TFTV_TBTV_OCCULT_AFFINITY_REDUCTION,Text,,Occult affinity: {0} reduces Touched by the Void chance by {1}.,,,,,,Способности к Мистике: благодаря {0} снижается вероятность появления Благославленных Пустотой на {1}.,,
-KEY_BASE_RECRUITS_SPAWNED,Text,,"New personnel have arrived. Can be assigned to Manufacturing or Research, or deployed.",,,,,,"Новый персонал прибыл. Доступно назначение Ученым, Инженером или в боевой отряд.",,
-TFTV_KEY_MACHINERY_OVERDRIVE_NAME,Text,,Overdrive,,,,,,Перезагрузка,,
-TFTV_KEY_MACHINERY_OVERDRIVE_DESC_R1,Text,,"Restore 1 AP to a Vehicle or Operative with Bionics, but give it a 50% vulnerability versus the configured damage types until its next turn. Costs 1 AP and 3 WP.",,,,,,"Восстановить 1 Очко Действия Машине или Бойцу с аугментом, но уязвимость ко всем типам урона станет больше на 50% до конца их следующего хода (стоимость 1 Очко Действия и 3 Очка Воли).",,
-TFTV_KEY_MACHINERY_OVERDRIVE_DESC_R2,Text,,"Restore 2 AP to a Vehicle or Operative with Bionics, but give it a 50% vulnerability versus the configured damage types until its next turn. Costs 1 AP and 3 WP.",,,,,,"Восстановить 2 Очка Действия Машине или Бойцу с аугментом, но уязвимость ко всем типам урона станет больше на 50% до конца их следующего хода (стоимость 1 Очко Действия и 3 Очка Воли).",,
-TFTV_KEY_MACHINERY_OVERDRIVE_DESC_R3,Text,,"Restore 3 AP to a Vehicle or Operative with Bionics, but give it a 50% vulnerability versus the configured damage types until its next turn. Costs 1 AP and 3 WP.",,,,,,"Восстановить 3 Очка Действия Машине или Бойцу с аугментом, но уязвимость ко всем типам урона станет больше на 50% до конца их следующего хода (стоимость 1 Очко Действия и 3 Очка Воли).",,
-TFTV_KEY_MACHINERY_OVERDRIVE_VULNERABILITY_NAME,Text,,Overdrive Vulnerability,,,,,,Уязвимость при Перезагрузке,,
-TFTV_KEY_MACHINERY_OVERDRIVE_VULNERABILITY_DESC,Text,,This unit is 50% more vulnerable to all types of Damage,,,,,,Этот юнит имеет уязвимость ко всем типам урона больше на 50%,,
-KEY_AFFINITY_INHERITANCE_TRANSFER_TO_RECIPIENT,Text,,Affinity Passed On: {0} -> {1},,,,,,Способности переданы: {0} -> {1},,
-KEY_AFFINITY_INHERITANCE_TRANSFER_BANKED,Text,,Affinity Passed On: {0} banked,,,,,,Способности сохранены: {0},,
+TFTV_TBTV_OCCULT_AFFINITY_REDUCTION,Text,,Occult affinity: {0} reduces Touched by the Void chance by {1}.,,,,,Powinowactwo Okultyzm: {0} zmniejsza szansę na Dotknięcie Pustką o {1}.,Способности к Мистике: благодаря {0} снижается вероятность появления Благославленных Пустотой на {1}.,,
+KEY_BASE_RECRUITS_SPAWNED,Text,,"New personnel have arrived. Can be assigned to Manufacturing or Research, or deployed.",,,,,Przybył nowy personel. Można go przydzielić do Produkcji lub Badań albo wysłać w pole.,"Новый персонал прибыл. Доступно назначение Ученым, Инженером или в боевой отряд.",,
+TFTV_KEY_MACHINERY_OVERDRIVE_NAME,Text,,Overdrive,,,,,Przeciążenie,Перезагрузка,,
+TFTV_KEY_MACHINERY_OVERDRIVE_DESC_R1,Text,,"Restore 1 AP to a Vehicle or Operative with Bionics, but give it a 50% vulnerability versus the configured damage types until its next turn. Costs 1 AP and 3 WP.",,,,,"Przywraca 1 PA pojazdowi lub operatorowi z bioniką, ale nakłada 50% podatności na skonfigurowane typy obrażeń do jego następnej tury. Kosztuje 1 PA i 3 PW.","Восстановить 1 Очко Действия Машине или Бойцу с аугментом, но уязвимость ко всем типам урона станет больше на 50% до конца их следующего хода (стоимость 1 Очко Действия и 3 Очка Воли).",,
+TFTV_KEY_MACHINERY_OVERDRIVE_DESC_R2,Text,,"Restore 2 AP to a Vehicle or Operative with Bionics, but give it a 50% vulnerability versus the configured damage types until its next turn. Costs 1 AP and 3 WP.",,,,,"Przywraca 2 PA pojazdowi lub operatorowi z bioniką, ale nakłada 50% podatności na skonfigurowane typy obrażeń do jego następnej tury. Kosztuje 1 PA i 3 PW.","Восстановить 2 Очка Действия Машине или Бойцу с аугментом, но уязвимость ко всем типам урона станет больше на 50% до конца их следующего хода (стоимость 1 Очко Действия и 3 Очка Воли).",,
+TFTV_KEY_MACHINERY_OVERDRIVE_DESC_R3,Text,,"Restore 3 AP to a Vehicle or Operative with Bionics, but give it a 50% vulnerability versus the configured damage types until its next turn. Costs 1 AP and 3 WP.",,,,,"Przywraca 3 PA pojazdowi lub operatorowi z bioniką, ale nakłada 50% podatności na skonfigurowane typy obrażeń do jego następnej tury. Kosztuje 1 PA i 3 PW.","Восстановить 3 Очка Действия Машине или Бойцу с аугментом, но уязвимость ко всем типам урона станет больше на 50% до конца их следующего хода (стоимость 1 Очко Действия и 3 Очка Воли).",,
+TFTV_KEY_MACHINERY_OVERDRIVE_VULNERABILITY_NAME,Text,,Overdrive Vulnerability,,,,,Podatność po Przeciążeniu,Уязвимость при Перезагрузке,,
+TFTV_KEY_MACHINERY_OVERDRIVE_VULNERABILITY_DESC,Text,,This unit is 50% more vulnerable to all types of Damage,,,,,Ta jednostka jest o 50% bardziej podatna na wszystkie typy obrażeń.,Этот юнит имеет уязвимость ко всем типам урона больше на 50%,,
+KEY_AFFINITY_INHERITANCE_TRANSFER_TO_RECIPIENT,Text,,Affinity Passed On: {0} -> {1},,,,,Przekazano powinowactwo: {0} -> {1},Способности переданы: {0} -> {1},,
+KEY_AFFINITY_INHERITANCE_TRANSFER_BANKED,Text,,Affinity Passed On: {0} banked,,,,,Przekazano powinowactwo: {0} (w zapasie),Способности сохранены: {0},,
 KEY_AFFINITY_PSYCHO_SOCIOLOGY_ALL_BENEFITS,Text,,"Geoscape Benefits (choose one globally):
 
 - Haven Defense rewards +15% per Affinity Rank
@@ -254,7 +261,22 @@ OR
 Base Duty Benefits (always active, do not scale with rank):
 
 - Generates 4 Research or 4 Manufacturing when assigned to a worker slot.
-- Counts as 3 Personnel when spent to set up an Outpost or to activate a Base.",,,,,,"Бонусы Геоскейпа (выберите один общий):
+- Counts as 3 Personnel when spent to set up an Outpost or to activate a Base.",,,,,"Korzyści na Geosferze (wybierz jedną globalnie):
+
+- Nagrody za Obronę Ostoi +15% za każdą rangę Powinowactwa
+LUB
+- Wszyscy operatorzy w statku powietrznym odzyskują 3 Wytrzymałości za każdą rangę Powinowactwa po misji.
+
+Korzyści taktyczne (wybierz jedną globalnie):
+
+- Sojusznicy odzyskują +2 PW za każdą rangę Powinowactwa po aktywowaniu Odzyskania.
+LUB
+- Jeden dodatkowy przyjazny obrońca Ostoi za każdą rangę Powinowactwa w misjach Obrony Ostoi.
+
+Korzyści ze służby w bazie (zawsze aktywne, nie skalują się z rangą):
+
+- Generuje 4 pkt Badań lub 4 pkt Produkcji po przydzieleniu do stanowiska roboczego.
+- Liczy się jako 3 osoby z personelu przy zakładaniu Posterunku lub aktywacji Bazy.","Бонусы Геоскейпа (выберите один общий):
 
 - Награда за защиту Убежища +15% за каждый уровень Способностей.
 ИЛИ
@@ -279,7 +301,21 @@ OR
 
 Base Duty Benefits (always active, do not scale with rank):
 
-- Can be trained up to Level 6.",,,,,,"Бонусы Геоскейпа (выберите один общий):
+- Can be trained up to Level 6.",,,,,"Korzyści na Geosferze (wybierz jedną globalnie):
+
+- Eksploracja jest o 1 godz. szybsza za każdą rangę Powinowactwa.
+LUB
+- Szanse na wykrycie kolonii Pandoran po ataku zwiększone o 15% za każdą rangę Powinowactwa.
+
+Korzyści taktyczne (wybierz jedną globalnie):
+
+- Wrogowie mają o 15% większą szansę na upuszczenie łupu za każdą rangę Powinowactwa.
+LUB
+- Zyskujesz natychmiastową kontrolę nad przyjaznymi obrońcami Ostoi na początku misji oraz PW przy ewakuacji cywili (po 1 za każdą rangę Powinowactwa).
+
+Korzyści ze służby w bazie (zawsze aktywne, nie skalują się z rangą):
+
+- Można szkolić do 6. poziomu.","Бонусы Геоскейпа (выберите один общий):
 
 - Разведка локаций на 1 час быстрее за каждый уровень Способностей.
 ИЛИ
@@ -305,7 +341,22 @@ OR
 Base Duty Benefits (always active, do not scale with rank):
 
 - Generates 4 Research or 4 Manufacturing when assigned to a worker slot.
-- Can be trained up to Level 5.",,,,,,"Бонусы Геоскейпа (выберите один общий):
+- Can be trained up to Level 5.",,,,,"Korzyści na Geosferze (wybierz jedną globalnie):
+
+- Otrzymujesz ostrzeżenie z wyprzedzeniem 1 dnia za każdą rangę Powinowactwa przed atakiem na Bazę Phoenix.
+LUB
+- O 15% mniejsza kara / większa premia za lot we Mgle za każdą rangę Powinowactwa.
+
+Korzyści taktyczne (wybierz jedną globalnie):
+
+- Zmniejsza szansę na Dotknięcie Pustką o 5% za każdą rangę Powinowactwa.
+LUB
+- Dla wszystkich sojuszników wpływ Wytrzymałości na Delirium zwiększony o 50% za każdą rangę Powinowactwa.
+
+Korzyści ze służby w bazie (zawsze aktywne, nie skalują się z rangą):
+
+- Generuje 4 pkt Badań lub 4 pkt Produkcji po przydzieleniu do stanowiska roboczego.
+- Można szkolić do 5. poziomu.","Бонусы Геоскейпа (выберите один общий):
 
 - Получать предупреждения об атаках на базы Феникса заранее (+1 день за каждый уровень Способностей).
 ИЛИ
@@ -330,7 +381,21 @@ OR
 
 Base Duty Benefits (always active, do not scale with rank):
 
-- Generates 6 Research when assigned to a Research slot (2 Manufacturing on a Manufacturing slot).",,,,,,"Бонусы Геоскейпа (выберите один общий):
+- Generates 6 Research when assigned to a Research slot (2 Manufacturing on a Manufacturing slot).",,,,,"Korzyści na Geosferze (wybierz jedną globalnie):
+
+- Operatorzy odzyskują 30 PŻ za każdą rangę Powinowactwa po misji.
+LUB
+- Przywódcy Ostoi odwiedzeni przez tę postać zyskują +15 reputacji dla Projektu Phoenix za każdą rangę Powinowactwa.
+
+Korzyści taktyczne (wybierz jedną globalnie):
+
+- Zyskujesz zdolność pasywną: użycie Apteczki lub Apteczki przeciwwirusowej nadaje celowi status Ignorowanie bólu na 1 turę za każdą rangę Powinowactwa, pozwalając mu ignorować wyłączone kończyny przez ten czas.
+LUB
+- Zyskujesz zdolność pasywną: użycie dowolnego przedmiotu lub zdolności leczącej przywraca celowi do 3 PW za każdą rangę Powinowactwa utraconych przez Delirium; efekt utrzymuje się tylko do końca misji.
+
+Korzyści ze służby w bazie (zawsze aktywne, nie skalują się z rangą):
+
+- Generuje 6 pkt Badań po przydzieleniu do stanowiska badawczego (2 pkt Produkcji na stanowisku produkcyjnym).","Бонусы Геоскейпа (выберите один общий):
 
 - Бойцы после миссии восстанавливают 30 Хитов за каждый уровень Способностей.
 ИЛИ
@@ -355,7 +420,21 @@ OR
 
 Base Duty Benefits (always active, do not scale with rank):
 
-- Generates 6 Manufacturing when assigned to a Manufacturing slot (2 Research on a Research slot).",,,,,,"Бонусы Геоскейпа (выберите один общий):
+- Generates 6 Manufacturing when assigned to a Manufacturing slot (2 Research on a Research slot).",,,,,"Korzyści na Geosferze (wybierz jedną globalnie):
+
+- Pojazdy odzyskują 150 PŻ za każdą rangę Powinowactwa po misji.
+LUB
+- Utrata GODZIN OPERACYJNYCH mniejsza o 25% za każdą rangę Powinowactwa.
+
+Korzyści taktyczne (wybierz jedną globalnie):
+
+- Zyskujesz zdolność aktywną: Przeciążenie – przywróć 1 PA za każdą rangę Powinowactwa pojazdowi lub operatorowi z bioniką, ale nałóż 50% podatności na wszystkie typy obrażeń do końca następnej tury (1 PA, 3 PW).
+LUB
+- Zyskujesz zdolność pasywną: użycie dowolnego przedmiotu lub zdolności leczącej przywraca celowi do 4 Pancerza za każdą rangę Powinowactwa na każdej części ciała.
+
+Korzyści ze służby w bazie (zawsze aktywne, nie skalują się z rangą):
+
+- Generuje 6 pkt Produkcji po przydzieleniu do stanowiska produkcyjnego (2 pkt Badań na stanowisku badawczym).","Бонусы Геоскейпа (выберите один общий):
 
 - Машины после миссии восстанавливают 150 Хитов за каждый уровень Способностей.
 ИЛИ
@@ -381,7 +460,22 @@ OR
 Base Duty Benefits (always active, do not scale with rank):
 
 - Generates 4 Research or 4 Manufacturing when assigned to a worker slot.
-- Can be trained up to Level 5.",,,,,,"Бонусы Геоскейпа (выберите один общий):
+- Can be trained up to Level 5.",,,,,"Korzyści na Geosferze (wybierz jedną globalnie):
+
+- Prędkość statku powietrznego zwiększona o 10% za każdą rangę Powinowactwa.
+LUB
+- Otrzymujesz ostrzeżenie z wyprzedzeniem 12 godz. za każdą rangę Powinowactwa przed możliwymi atakami na Ostoje.
+
+Korzyści taktyczne (wybierz jedną globalnie):
+
+- Zyskujesz zdolność pasywną: pojazdy naziemne z tą postacią w środku zyskują +3 do Prędkości i +10% Celności za każdą rangę Powinowactwa.
+LUB
+- Dla wszystkich sojuszników Percepcja przeciwko Pandoranom wzrasta o jedną trzecią łącznego Delirium drużyny za każdą rangę Powinowactwa, maksymalnie do +10 za każdą rangę Powinowactwa.
+
+Korzyści ze służby w bazie (zawsze aktywne, nie skalują się z rangą):
+
+- Generuje 4 pkt Badań lub 4 pkt Produkcji po przydzieleniu do stanowiska roboczego.
+- Można szkolić do 5. poziomu.","Бонусы Геоскейпа (выберите один общий):
 
 - Скорость самолета больше на 10% за каждый уровень Способностей.
 ИЛИ
@@ -392,11 +486,11 @@ Base Duty Benefits (always active, do not scale with rank):
 - Получить пассивный Навык: Машины с персонажем на борту получают +3 к перемещению и +10% к точности за каждый уровень Способностей.
 ИЛИ
 - У всех союзников Восприятие против Пандоранов увеличено на 1 за каждый уровень Способностей за каждые 3ед. общего количества Сонного Безумия на отряд, но не более чем на +10 за каждый уровень Способностей.",,
-ALISTAIR_ON_INCIDENTS_0_TITLE,Text,,Incident,,,,,,Инцидент,,
-ALISTAIR_ON_INCIDENTS_0_TEXT,Text,,"Director, we just learned of an incident taking place at a haven that we have visited previously. If we resolve it, perhaps we will learn something valuable, and it can't hurt to show the havens and the factions that we are trying to help.",,,,,,"Директор, мы только что узнали об Инциденте, произошедшем в Убежище, которое мы уже посещали. Если мы его разрешим, возможно, мы узнаем что-то ценное, к тому же не помешает показать Убежищам и Фракциям, что мы стараемся им помочь.",,
-ALISTAIR_ON_INCIDENTS_1_TITLE,Text,,Human Resources,,,,,,Человеческий Ресурс,,
-ALISTAIR_ON_INCIDENTS_1_TEXT,Text,,"Director, we desperately need additional personnel, individuals who have what it takes to be in the Phoenix Project: ingenuity, intellectual curiosity and courage. It turns out that resolving incidents like this one might be the best way to attract new members; wanting to join up after seeing us at work attracts exactly the kind of people we are looking for.",,,,,,"Директор, нам крайне необходимы дополнительные сотрудники, люди, обладающие качествами, необходимыми для участия в Проекте Феникс: изобретательностью, интеллектуальной любознательностью и смелостью. Оказывается, разрешение подобных Инцидентов может быть лучшим способом привлечения новых членов. Желание присоединиться к нам после демонстрации нашей работы появится именно у таких людей.",,
-TUTORIAL_PERSONNEL_TITLE0,Text,,Personnel Management,,,,,,Управление Персоналом,,
+ALISTAIR_ON_INCIDENTS_0_TITLE,Text,,Incident,,,,,Incydent,Инцидент,,
+ALISTAIR_ON_INCIDENTS_0_TEXT,Text,,"Director, we just learned of an incident taking place at a haven that we have visited previously. If we resolve it, perhaps we will learn something valuable, and it can't hurt to show the havens and the factions that we are trying to help.",,,,,"Dyrektorze, właśnie dowiedzieliśmy się o incydencie w ostoi, którą wcześniej odwiedziliśmy. Jeśli go rozwiążemy, być może nauczymy się czegoś cennego, a z pewnością nie zaszkodzi pokazać ostojom i frakcjom, że staramy się pomagać.","Директор, мы только что узнали об Инциденте, произошедшем в Убежище, которое мы уже посещали. Если мы его разрешим, возможно, мы узнаем что-то ценное, к тому же не помешает показать Убежищам и Фракциям, что мы стараемся им помочь.",,
+ALISTAIR_ON_INCIDENTS_1_TITLE,Text,,Human Resources,,,,,Zasoby ludzkie,Человеческий Ресурс,,
+ALISTAIR_ON_INCIDENTS_1_TEXT,Text,,"Director, we desperately need additional personnel, individuals who have what it takes to be in the Phoenix Project: ingenuity, intellectual curiosity and courage. It turns out that resolving incidents like this one might be the best way to attract new members; wanting to join up after seeing us at work attracts exactly the kind of people we are looking for.",,,,,"Dyrektorze, rozpaczliwie potrzebujemy dodatkowego personelu – ludzi, którzy mają to, czego wymaga służba w Projekcie Phoenix: pomysłowość, dociekliwość i odwagę. Okazuje się, że rozwiązywanie takich incydentów jak ten może być najlepszym sposobem na przyciągnięcie nowych członków; chęć dołączenia po zobaczeniu nas w akcji przyciąga dokładnie takich ludzi, jakich szukamy.","Директор, нам крайне необходимы дополнительные сотрудники, люди, обладающие качествами, необходимыми для участия в Проекте Феникс: изобретательностью, интеллектуальной любознательностью и смелостью. Оказывается, разрешение подобных Инцидентов может быть лучшим способом привлечения новых членов. Желание присоединиться к нам после демонстрации нашей работы появится именно у таких людей.",,
+TUTORIAL_PERSONNEL_TITLE0,Text,,Personnel Management,,,,,Zarządzanie personelem,Управление Персоналом,,
 TUTORIAL_PERSONNEL_TEXT0,Text,,"Personnel can be assigned to generate additional Research or Manufacturing. Each Research Lab or Fabrication Plant generates 2 Research or 2 Manufacturing and provides 1 worker slot. Each person assigned to a worker slot generates 2 Research or 2 Manufacturing.
 
 Personnel who have an Affinity may be better at this kind of work:
@@ -412,7 +506,22 @@ Psycho-Sociology Personnel are trained administrators: they count as 3 Personnel
 
 Personnel can also be deployed as regular Level 1 Operatives of the Class of your choosing.
 
-If you have a Training Facility you can train Personnel up to Level 4 before deploying them. Compute and Occult Personnel can be trained up to Level 5, and Exploration Personnel up to Level 6. They will gain +2 Strength, +1 Willpower and +1 Speed per level trained. Training costs 10 Phoenix SP per final level trained. Training takes time, which can be shortened by acquiring certain Technologies, and can be terminated early, in which case you will be refunded the corresponding Phoenix SP.",,,,,,"Персонал может быть назначен для ускорения Исследований или Производства. Каждая Исследовательская Лаборатория или Завод генерирует 2 единицы исследований или 2 единицы производства и предоставляет 1 слот для персонала. Каждый сотрудник, назначенный на слот для персонала, генерирует 4 единицы исследований или 4 единицы производства.
+If you have a Training Facility you can train Personnel up to Level 4 before deploying them. Compute and Occult Personnel can be trained up to Level 5, and Exploration Personnel up to Level 6. They will gain +2 Strength, +1 Willpower and +1 Speed per level trained. Training costs 10 Phoenix SP per final level trained. Training takes time, which can be shortened by acquiring certain Technologies, and can be terminated early, in which case you will be refunded the corresponding Phoenix SP.",,,,,"Personel można przydzielać do generowania dodatkowych Badań lub Produkcji. Każde Laboratorium badawcze lub Zakład produkcyjny generuje 2 pkt Badań albo 2 pkt Produkcji i zapewnia 1 stanowisko robocze. Każda osoba przypisana do stanowiska roboczego generuje 2 pkt Badań albo 2 pkt Produkcji.
+
+Personel z Powinowactwem może lepiej sprawdzać się w tej pracy:
+
+- Biotech: 6 pkt Badań (2 pkt Produkcji).
+- Mechanika: 6 pkt Produkcji (2 pkt Badań).
+- Informatyka, Okultyzm lub Psychosocjologia: 4 pkt Badań albo 4 pkt Produkcji.
+- Eksploracja: 2 pkt Badań albo 2 pkt Produkcji, tyle samo co personel bez Powinowactwa.
+
+Powinowactwo każdej osoby z personelu jest widoczne jako ikona w prawym górnym rogu jej wpisu na ekranie PRZYDZIAŁY. Korzyści z Powinowactwa podczas służby w bazie są zawsze aktywne i nie skalują się z rangą Powinowactwa.
+
+Personel z Powinowactwem Psychosocjologii to wyszkoleni administratorzy: liczą się jako 3 osoby z personelu przy zakładaniu Posterunku lub aktywacji Bazy.
+
+Personel można też wysłać w pole jako zwykłych operatorów 1. poziomu wybranej klasy.
+
+Jeśli dysponujesz Placówką szkoleniową, możesz wyszkolić personel przed wysłaniem w pole maksymalnie do 4. poziomu. Personel z Powinowactwem Informatyki lub Okultyzmu można szkolić do 5. poziomu, a z Powinowactwem Eksploracji do 6. poziomu. Zyskają oni +2 Siły, +1 Siły Woli i +1 Prędkości za każdy wyszkolony poziom. Szkolenie kosztuje 10 PU Phoenix za końcowy poziom wyszkolenia. Szkolenie wymaga czasu, który można skrócić poprzez zdobycie określonych technologii, i można je zakończyć wcześniej – w takim przypadku otrzymasz zwrot odpowiedniej liczby PU Phoenix.","Персонал может быть назначен для ускорения Исследований или Производства. Каждая Исследовательская Лаборатория или Завод генерирует 2 единицы исследований или 2 единицы производства и предоставляет 1 слот для персонала. Каждый сотрудник, назначенный на слот для персонала, генерирует 4 единицы исследований или 4 единицы производства.
 
 Персонал также может быть использован в качестве обычных бойцов 1-го уровня выбранного вами класса.
 
@@ -427,7 +536,7 @@ If you have a Training Facility you can train Personnel up to Level 4 before dep
 Вы также можете снять бойцов с боевого дежурства, чтобы добавить их в пул персонала. Ранее уволенных бойцов можно повторно отправить на поле боя, но вам придется заплатить 10 фракционных Очков Умений за каждый уровень персонажа выше 1. Также перед этим их можно обучить.
 
 Некоторые уволенные бойцы с перком «Простой работяга», как и наемники, не могут быть назначены на Исследования или Производство.",,
-TUTORIAL_PERSONNEL_TITLE1,Text,,Acquiring New Personnel,,,,,,Набор нового персонала,,
+TUTORIAL_PERSONNEL_TITLE1,Text,,Acquiring New Personnel,,,,,Pozyskiwanie nowego personelu,Набор нового персонала,,
 TUTORIAL_PERSONNEL_TEXT1,Text,,"You start the game with some Personnel, the number depending on difficulty (2 on Legend, 6 on Rookie).
 
 You gain new Personnel by resolving Incidents; special timed events that occur from time to time at previously visited havens. If the Operative leading the Incident has Rank 2 in an Affinity, one of the Personnel gained will have that same Affinity at Rank 1; if the leader has Rank 3, a second Personnel will also gain a different, randomly chosen Affinity at Rank 1.
@@ -436,7 +545,15 @@ On Hero difficulty and lower you also gain new Personnel periodically (1 on Hero
 
 You can also dismiss Operatives to add them to the Personnel pool. Previously Dismissed Operatives can be redeployed to the field, but you have to pay 10 Phoenix SP for each level of the Character above 1. They can also be trained before redeploying.
 
-Some Dismissed operatives that have the “Just a Grunt” perk, such as Mercenaries, can't be assigned to Research or Manufacturing.",,,,,,"Вы начинаете игру с определенным количеством персонала, число которого зависит от сложности (2 на уровне «Легенда», 6 на уровне «Новичок»).
+Some Dismissed operatives that have the “Just a Grunt” perk, such as Mercenaries, can't be assigned to Research or Manufacturing.",,,,,"Grę rozpoczynasz z pewną liczbą personelu, zależną od poziomu trudności (2 na Legendzie, 6 na Rekrucie).
+
+Nowy personel zdobywasz, rozwiązując Incydenty – specjalne wydarzenia czasowe, które pojawiają się co jakiś czas we wcześniej odwiedzonych ostojach. Jeśli operator prowadzący Incydent ma Powinowactwo na randze 2, jedna z pozyskanych osób otrzyma to samo Powinowactwo na randze 1; jeśli prowadzący ma rangę 3, druga osoba otrzyma również inne, losowo wybrane Powinowactwo na randze 1.
+
+Na poziomie trudności Bohater i niższych okresowo zyskujesz też nowy personel (1 na Bohaterze, 3 na Rekrucie). Możesz zmienić to ustawienie przy rozpoczęciu nowej gry.
+
+Możesz również odwoływać operatorów ze służby polowej, aby dodać ich do puli personelu. Wcześniej odwołanych operatorów można ponownie wysłać w pole, ale musisz zapłacić 10 PU Phoenix za każdy poziom postaci powyżej 1. Przed ponownym wysłaniem można ich również przeszkolić.
+
+Niektórych odwołanych operatorów z cechą „Zwykły szeregowiec”, takich jak Najemnicy, nie można przydzielić do Badań ani Produkcji.","Вы начинаете игру с определенным количеством персонала, число которого зависит от сложности (2 на уровне «Легенда», 6 на уровне «Новичок»).
 
 Вы получаете новых сотрудников, разрешая Инциденты: специальные временные события, которые происходят время от времени в ранее посещенных Убежищах.
 
@@ -445,7 +562,7 @@ Some Dismissed operatives that have the “Just a Grunt” perk, such as Mercena
 Вы также можете снять бойцов с боевого дежурства, чтобы добавить их в пул персонала. Ранее уволенных бойцов можно повторно отправить на поле боя, но вам придется заплатить 10 фракционных Очков Умений за каждый уровень персонажа выше 1. Также перед этим их можно обучить.
 
 Некоторые уволенные бойцы с перком «Простой работяга», как и наемники, не могут быть назначены на Исследования или Производство.",,
-TUTORIAL_ADDITIONAL_BASES_TITLE0,Text,,Additional Phoenix Bases,,,,,,Дополнительные Базы Феникса,,
+TUTORIAL_ADDITIONAL_BASES_TITLE0,Text,,Additional Phoenix Bases,,,,,Dodatkowe bazy Phoenix,Дополнительные Базы Феникса,,
 TUTORIAL_ADDITIONAL_BASES_TEXT0,Text,,"Bases can no longer be remotely activated. However, you can pay 30 Materials and 5 Tech to remotely initiate a low-quality Scan (same as the one from the Signal Harvester module, with each POI in range having a 50% chance of being revealed) from any Phoenix base that hasn’t been fully activated, provided you have an aircraft that is no further than 4,000 km from the base. The cost of each subsequent scan, even from a different base, will be increased by 30 Materials and 5 Tech.
 
 Once you arrive at a Phoenix Base for the first time, you can Explore it. There is a chance (10% or 20%, depending on whether the base is inside the Mist) that the base might be infested, forcing you to fight a mission to clear it. Upon completing the exploration you will receive some loot, the type and amount depending on difficulty level. You can override these settings on New Game start.
@@ -456,7 +573,17 @@ You then have the following options:
 2) Establish an Outpost (pay 200 Materials, 50 Tech and 1 Personnel, takes 24 hours). Outposts provide some repair and healing, cannot be attacked, and can help detect nearby Pandoran Colonies after an attack on a Haven, but their facilities don't generate anything and you can't build or demolish facilities at them. Outposts can be upgraded to Bases.
 3) Activate Base (pay 400 Materials, 100 Tech and 4 Personnel, takes 72 hours, cost reduced by price of setting up an Outpost if upgrading from it). Get the regular Phoenix base.
 
-Personnel with the Psycho-Sociology Affinity are trained administrators and count as 3 Personnel toward the Personnel cost of setting up an Outpost or activating a Base.",,,,,,"Базы больше нельзя активировать удалённо. Однако вы можете заплатить 30 материалов и 5 технологий, чтобы удалённо запустить Сканирование низкого разрешения (аналогично Сканированию с модулем для самолётов с Рынка, при этом вероятность обнаружения каждой неразведанной локации в зоне действия составляет 50%) с любой базы Феникса, которая ещё не полностью активирована, при условии, что у вас есть самолёт, находящийся не дальше 4000 км от базы. Стоимость каждого последующего Сканирования, даже с другой базы, будет увеличена на 30 материалов и 5 технологий. 
+Personnel with the Psycho-Sociology Affinity are trained administrators and count as 3 Personnel toward the Personnel cost of setting up an Outpost or activating a Base.",,,,,"Baz nie można już aktywować zdalnie. Możesz jednak zapłacić 30 Materiałów i 5 Techu, aby zdalnie rozpocząć skan niskiej jakości (taki sam jak z modułu Żniwiarz sygnałów – każdy Punkt Zainteresowania w zasięgu ma 50% szans na wykrycie) z dowolnej bazy Phoenix, która nie została w pełni aktywowana, pod warunkiem że masz statek powietrzny w odległości nie większej niż 4000 km od bazy. Koszt każdego kolejnego skanu, nawet z innej bazy, wzrośnie o 30 Materiałów i 5 Techu.
+
+Gdy dotrzesz do bazy Phoenix po raz pierwszy, możesz ją eksplorować. Istnieje szansa (10% lub 20%, w zależności od tego, czy baza znajduje się we Mgle), że baza będzie zainfestowana, co zmusi cię do rozegrania misji w celu jej oczyszczenia. Po ukończeniu eksploracji otrzymasz łupy, których rodzaj i ilość zależą od poziomu trudności. Możesz zmienić te ustawienia przy rozpoczęciu nowej gry.
+
+Następnie masz do wyboru następujące opcje:
+
+1) Splądruj bazę: zniszcz bazę i otrzymaj zasoby tak, jakbyś rozebrał każdy obiekt w bazie, łącznie z tymi, których normalnie nie można rozebrać. Ilość zasobów zależy od poziomu trudności i można ją zmienić przy rozpoczęciu nowej gry.
+2) Załóż Posterunek (koszt: 200 Materiałów, 50 Techu i 1 osoba z personelu; trwa 24 godziny). Posterunki zapewniają ograniczoną naprawę i leczenie, nie mogą być atakowane oraz pomagają wykrywać pobliskie kolonie Pandoran po ataku na Ostoję, ale ich obiekty nic nie generują i nie można w nich budować ani rozbierać obiektów. Posterunki można ulepszać do baz.
+3) Aktywuj bazę (koszt: 400 Materiałów, 100 Techu i 4 osoby z personelu; trwa 72 godziny; koszt jest pomniejszony o cenę założenia Posterunku w przypadku ulepszania z niego). Daje zwykłą bazę Phoenix.
+
+Personel z Powinowactwem Psychosocjologii to wyszkoleni administratorzy i liczą się jako 3 osoby w koszcie personelu przy zakładaniu Posterunku lub aktywacji Bazy.","Базы больше нельзя активировать удалённо. Однако вы можете заплатить 30 материалов и 5 технологий, чтобы удалённо запустить Сканирование низкого разрешения (аналогично Сканированию с модулем для самолётов с Рынка, при этом вероятность обнаружения каждой неразведанной локации в зоне действия составляет 50%) с любой базы Феникса, которая ещё не полностью активирована, при условии, что у вас есть самолёт, находящийся не дальше 4000 км от базы. Стоимость каждого последующего Сканирования, даже с другой базы, будет увеличена на 30 материалов и 5 технологий. 
 
 Впервые прибыв на Базу Феникса, вы сможете её Разведать. Существует вероятность (15% или 30%, в зависимости от того, находится ли База в Тумане), что База может быть заражена, и вам придётся выполнить миссию по её зачистке. После завершения Разведки вы получите добычу, тип и количество которой зависят от уровня сложности. Вы можете изменить эти настройки при начале новой игры. 
 
@@ -465,12 +592,16 @@ Personnel with the Psycho-Sociology Affinity are trained administrators and coun
 1) Разграбить Базу: уничтожить, снеся все строения на Базе, включая те, которые нельзя снести. Количество ресурсов зависит от уровня сложности и может быть изменено при начале новой игры. 
 2) Создать Аванпост (за 200 материалов, 50 технологий и 1 персонал, занимает 24 часа). Аванпосты обеспечивают некоторый ремонт и лечение, не могут быть атакованы и могут помочь обнаружить находящиеся поблизости колонии Пандоранов после нападений на Убежища, но их строения ничего не дают, и вы не можете строить или сносить эти строения. Аванпосты можно перестроить в Базы. 
 3) Активировать Базу (за 400 материалов, 100 технологий, 4 персонала, занимает 72 часа, стоимость уменьшается на стоимость создания Аванпоста, если производится его перестройка). Получите обычную Базу Феникса.",,
-TUTORIAL_INCIDENTS_TITLE0,Text,,Incidents,,,,,,Инциденты,,
+TUTORIAL_INCIDENTS_TITLE0,Text,,Incidents,,,,,Incydenty,Инциденты,,
 TUTORIAL_INCIDENTS_TEXT0,Text,,"Incidents are Geoscape Events that take time to resolve and are the primary way of securing new Personnel. You will get at least 2 Personnel for resolving an Incident successfully (among other rewards, such as Resources, Characters, Improved attitude from Faction and/or Haven Leader), and 1 Personnel if you attempt it but then move the aircraft away before it is completed.
 
 Every 4-6 days, an Incident will occur at a previously visited haven, inviting you to resolve it within the next 5 days.
 
-To initiate the Incident, you must travel to the haven with an aircraft with at least one Operative without the “Just a Grunt” perk.",,,,,,"Инциденты — это события на Геоскейпе, на разрешение которых требуется время, и они являются основным способом получения нового персонала. За успешное разрешение Инцидента вы получите как минимум 2-х новых сотрудников (помимо других наград, таких как ресурсы, персонажи, улучшенное отношения с Фракцией и/или Лидером Убежища), или 1-ого сотрудника, если попытаетесь это сделать, но затем переместите самолет до завершения инцидента. 
+To initiate the Incident, you must travel to the haven with an aircraft with at least one Operative without the “Just a Grunt” perk.",,,,,"Incydenty to wydarzenia na Geosferze, których rozwiązanie wymaga czasu i które są głównym sposobem pozyskiwania nowego personelu. Za pomyślne rozwiązanie Incydentu otrzymasz co najmniej 2 osoby z personelu (wśród innych nagród, takich jak zasoby, postacie oraz poprawa nastawienia frakcji i/lub Przywódcy Ostoi), a 1 osobę z personelu, jeśli podejmiesz próbę, ale odlecisz statkiem przed jej ukończeniem.
+
+Co 4–6 dni we wcześniej odwiedzonej ostoi pojawi się Incydent z propozycją rozwiązania go w ciągu najbliższych 5 dni.
+
+Aby rozpocząć Incydent, musisz polecieć do ostoi statkiem powietrznym z co najmniej jednym operatorem bez cechy „Zwykły szeregowiec”.","Инциденты — это события на Геоскейпе, на разрешение которых требуется время, и они являются основным способом получения нового персонала. За успешное разрешение Инцидента вы получите как минимум 2-х новых сотрудников (помимо других наград, таких как ресурсы, персонажи, улучшенное отношения с Фракцией и/или Лидером Убежища), или 1-ого сотрудника, если попытаетесь это сделать, но затем переместите самолет до завершения инцидента. 
 
 Каждые 4-6 дней в ранее посещенном Убежище будет происходить Инцидент, предлагающий вам разрешить его в течение следующих 5 дней.
 
@@ -481,14 +612,20 @@ Choose an Operative to lead. On success they gain that Approach’s Affinity, or
 
 A leader at Rank 2 passes their Affinity to one of the Personnel you gain; at Rank 3 a second gains a different one at random.
 
-Resolution time depends on whether the leader already has one of the chosen Approaches, and on how many Operatives are aboard. Cancel returns you to the Incident later.",,,,,,"Каждый Инцидент можно разрешить двумя разными способами. Один из вариантов будет соответствовать одному подходу, а другой позволит использовать два разных подхода. Вам нужно выбрать один из них. 
+Resolution time depends on whether the leader already has one of the chosen Approaches, and on how many Operatives are aboard. Cancel returns you to the Incident later.",,,,,"Każdy Incydent można rozwiązać na dwa sposoby: jeden wybór korzysta z pojedynczego podejścia, drugi pozwala wybrać między dwoma.
+
+Wybierz operatora, który poprowadzi działania. W razie sukcesu zyska on Powinowactwo odpowiadające temu podejściu albo awansuje w nim o jedną rangę.
+
+Dowódca o randze 2 przekazuje swoje Powinowactwo jednej z otrzymanych osób z personelu; na randze 3 druga osoba otrzymuje losowe, inne Powinowactwo.
+
+Czas rozwiązania zależy od tego, czy dowódca posiada już jedno z wybranych podejść, oraz od liczby operatorów na pokładzie. Opcja Anuluj pozwala wrócić do Incydentu później.","Каждый Инцидент можно разрешить двумя разными способами. Один из вариантов будет соответствовать одному подходу, а другой позволит использовать два разных подхода. Вам нужно выбрать один из них. 
 
 Вы также должны выбрать бойца, который возглавит команду. Успешное завершение Инцидента даст ведущему бойцу 1-й уровень Способностей, соответствующих выбранному подходу, или повысит его уровень этих Способностей. 
 
 Вы также можете отказаться продолжать, чтобы вернуться к Инциденту позже. 
 
 Время, необходимое для разрешения Инцидента, зависит от 1) наличия у ведущего бойца Способностей, соответствующих одному из выбранных подходов и 2) количества бойцов в самолете.",,
-TUTORIAL_AFFINITIES_TITLE0,Text,,Affinities,,,,,,Способности,,
+TUTORIAL_AFFINITIES_TITLE0,Text,,Affinities,,,,,Powinowactwa,Способности,,
 TUTORIAL_AFFINITIES_TEXT0,Text,,"- Affinities are gained and advanced in rank by resolving Incidents or inherited from a dead operative with an Affinity.
 - There are three ranks.
 - They grant Geoscape and Tactical benefits, and increase Incident resolution efficiency by 2 × rank when the Affinity matches the Approach taken to resolving the Incident.
@@ -498,7 +635,16 @@ TUTORIAL_AFFINITIES_TEXT0,Text,,"- Affinities are gained and advanced in rank by
 - Geoscape benefits apply to the aircraft on which the Character is currently a passenger, Benefits in Tactical grant an ability to the Character with the Affinity.
 - Each Character can have only one Affinity.
 - Affinities also decide how useful a Personnel is on base duty; the ASSIGNMENTS screen explains that in full.
-- Resolving an Incident with a leader of Rank 2 gives one of the Personnel gained the leader’s Affinity at Rank 1; with a leader of Rank 3, a second Personnel gains a different, randomly chosen Affinity at Rank 1.",,,,,,"- Способности получаются и усиливаются при расследовании Инцидентов или наследуются от погибшего бойца со Способностью. 
+- Resolving an Incident with a leader of Rank 2 gives one of the Personnel gained the leader’s Affinity at Rank 1; with a leader of Rank 3, a second Personnel gains a different, randomly chosen Affinity at Rank 1.",,,,,"- Powinowactwa zdobywa się i rozwija do wyższych rang poprzez rozwiązywanie Incydentów albo dziedziczy po zmarłym operatorze posiadającym Powinowactwo.
+- Istnieją trzy rangi.
+- Zapewniają one korzyści na Geosferze oraz korzyści taktyczne, a także zwiększają skuteczność rozwiązywania Incydentów o 2 × ranga, gdy Powinowactwo odpowiada podejściu wybranemu do rozwiązania Incydentu.
+- Każde Powinowactwo daje jedną korzyść na Geosferze i jedną korzyść taktyczną, wybieraną spośród dwóch opcji za każdym razem, gdy przyznawane jest Powinowactwo lub osiągana jest nowa ranga; wybór dotyczy wszystkich postaci posiadających to Powinowactwo.
+- Wszystkie korzyści są mnożone przez rangę Powinowactwa.
+- Premie z Powinowactw nie kumulują się — obowiązuje wyłącznie premia specjalisty o najwyższej randze.
+- Korzyści na Geosferze dotyczą statku powietrznego, na którego pokładzie postać aktualnie podróżuje, natomiast korzyści taktyczne zapewniają zdolność postaci posiadającej Powinowactwo.
+- Każda postać może mieć tylko jedno Powinowactwo.
+- Powinowactwo decyduje też o tym, jak przydatna jest dana osoba z personelu podczas służby w bazie; ekran PRZYDZIAŁY wyjaśnia to szczegółowo.
+- Rozwiązanie Incydentu z prowadzącym na randze 2 daje jednej z pozyskanych osób Powinowactwo prowadzącego na randze 1; z prowadzącym na randze 3 druga osoba otrzymuje inne, losowo wybrane Powinowactwo na randze 1.","- Способности получаются и усиливаются при расследовании Инцидентов или наследуются от погибшего бойца со Способностью. 
 - Всего существует 3 уровня.
 - Они дают бонусы Геоскейпа или Тактические бонусы, и повышают эффективность расследования Инцидентов на 2 за каждый уровень, когда Способность соответствует выбранному Способу расследования Инцидента.
 - Каждая способность дает доступ к 1 бонусу Геоскейпа и 1 Тактическому бонусу, из двух возможных в момент получения Способности или при ее усилении до следующего уровня. Выбор влияет на всех Персонажей с данной Способностью.
@@ -506,7 +652,7 @@ TUTORIAL_AFFINITIES_TEXT0,Text,,"- Affinities are gained and advanced in rank by
 - Бонусы Способностей не складываются — применяется один от самого высокоуровневого специалиста.
 - Бонусы Геоскейпа применяются к самолету, в котором летит соответствующий персонаж, Тактические Бонусы дают соответствующие Навыки своим персонажам.
 - Каждый персонаж может иметь только 1 Способность.",,
-KEY_BASE_EXPLORE_FIRST,Text,,Explore the base first to unlock these options.,,,,,,"Сначала Разведайте Базу, чтобы эти опции стали доступны.",,
+KEY_BASE_EXPLORE_FIRST,Text,,Explore the base first to unlock these options.,,,,,"Najpierw eksploruj bazę, aby odblokować te opcje.","Сначала Разведайте Базу, чтобы эти опции стали доступны.",,
 KEY_BASE_PERSONNEL_SELECT_TITLE,Text,,ASSIGN PERSONNEL,,,,,,,,
 KEY_BASE_PERSONNEL_SELECT_REQUIRED,Text,,{0} requires {1} Personnel. Pick who is posted to the site.,,,,,,,,
 KEY_BASE_PERSONNEL_SELECT_WARNING,Text,,Personnel posted to a site stay there for good. They leave the Phoenix Project roster and cannot normally be recovered.,,,,,,,,

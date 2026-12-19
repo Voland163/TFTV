@@ -639,6 +639,77 @@ namespace TFTV
 
             }
 
+            /// <summary>
+            /// The research state above changes the Hoplite and Cyclops templates (stun immunity until Ancient Automata is
+            /// researched, poison/paralysis/fire immunity). At tactical start it runs after the level's units exist, so a
+            /// tactical save loaded straight from the menu kept automata built from the unchanged templates: a Hoplite was
+            /// stunned by a hammer before the research (user, 2026-12-19). This brings the units on the map in line.
+            /// </summary>
+            public static void SyncLiveAutomataAbilities(TacticalLevelController controller)
+            {
+                try
+                {
+                    if (controller?.Map == null)
+                    {
+                        return;
+                    }
+
+                    TacticalActorDef hopliteActorDef = DefCache.GetDef<TacticalActorDef>("HumanoidGuardian_ActorDef");
+                    TacticalActorDef cyclopsActorDef = DefCache.GetDef<TacticalActorDef>("MediumGuardian_ActorDef");
+
+                    AbilityDef[] managed =
+                    {
+                        DefCache.GetDef<AbilityDef>("PoisonResistant_DamageMultiplierAbilityDef"),
+                        DefCache.GetDef<AbilityDef>("PoisonImmunity_DamageMultiplierAbilityDef"),
+                        DefCache.GetDef<AbilityDef>("ParalysisNotShockImmunity_DamageMultiplierAbilityDef"),
+                        DefCache.GetDef<AbilityDef>("FireImmunity_DamageMultiplierAbilityDef"),
+                        DefCache.GetDef<AbilityDef>("StunStatusImmunity_AbilityDef"),
+                    };
+
+                    int added = 0;
+                    int removed = 0;
+                    int units = 0;
+
+                    foreach (TacticalActor actor in controller.Map.GetActors<TacticalActor>())
+                    {
+                        TacticalActorDef actorDef = actor?.TacticalActorDef;
+
+                        if (actorDef == null || (actorDef != hopliteActorDef && actorDef != cyclopsActorDef))
+                        {
+                            continue;
+                        }
+
+                        units++;
+
+                        foreach (AbilityDef abilityDef in managed.Where(d => d != null))
+                        {
+                            bool should = actorDef.Abilities.Contains(abilityDef);
+                            bool has = actor.GetAbilityWithDef<Ability>(abilityDef) != null;
+
+                            if (should && !has)
+                            {
+                                actor.AddAbility(abilityDef, actor);
+                                added++;
+                            }
+                            else if (!should && has)
+                            {
+                                actor.RemoveAbility(abilityDef);
+                                removed++;
+                            }
+                        }
+                    }
+
+                    if (units > 0)
+                    {
+                        TFTVLogger.Always($"[Automata] {units} automata checked against the research state (researched {AutomataResearched}): {added} abilities added, {removed} removed");
+                    }
+                }
+                catch (Exception e)
+                {
+                    TFTVLogger.Error(e);
+                }
+            }
+
             //Checks research state on Geoscape End and then on Tactical Start
             public static void CheckResearchStateOnGeoscapeEndAndOnTacticalStart(GeoLevelController controller)
             {

@@ -116,6 +116,64 @@ namespace TFTV
 
         private static readonly MethodInfo DisplayValueMethod = typeof(UIAnimatedResourceController).GetMethod("DisplayValue", BindingFlags.NonPublic | BindingFlags.Instance);
 
+        // The mutagen tooltip is found once by its vanilla key and then kept by reference (user, 2026-12-19): found again
+        // by English text, it was lost after the first rewrite in any other language, so it stopped updating; and the
+        // vanilla text is put back when there is no income. The food tooltip belongs to TopInfoBar.ResourceTooltips,
+        // which rewrites it on every hover, so the meat processing lines are handed to it (FoodProcessingTooltipText).
+        private static UIModuleInfoBar _tooltipBar;
+        private static UITooltipText _mutagenTooltip;
+        private static LocalizedTextBind _mutagenTooltipVanilla;
+
+        private static UITooltipText FindTooltip(UIModuleInfoBar bar, ref UITooltipText cached, ref LocalizedTextBind vanilla, Func<UITooltipText, bool> isVanilla)
+        {
+            if (bar != _tooltipBar)
+            {
+                _tooltipBar = bar;
+                _mutagenTooltip = null;
+                _mutagenTooltipVanilla = null;
+            }
+
+            if (cached == null)
+            {
+                cached = bar.GetComponentsInChildren<UITooltipText>(true)
+                    .FirstOrDefault(utt => utt.TipKey != null && utt.TipKey.LocalizationKey != null && isVanilla(utt));
+                vanilla = cached?.TipKey;
+            }
+
+            return cached;
+        }
+
+        /// <summary>
+        /// The Pandoran meat lines for the food tooltip, or an empty string with no meat left to process.
+        /// </summary>
+        public static string FoodProcessingTooltipText(GeoPhoenixFaction faction)
+        {
+            try
+            {
+                if (faction == null || PandasForFoodProcessing < 1f)
+                {
+                    return string.Empty;
+                }
+
+                int foodProductionFacilitiesCount = CountFoodProductionFacilities(faction);
+
+                string processingPandoranMeat = new LocalizedTextBind() { LocalizationKey = "KEY_PANDORAN_MEAT_PROCESSING" }.Localize();
+                string pandoranMeatToProcess = new LocalizedTextBind() { LocalizationKey = "KEY_PANDORAN_MEAT_TO_PROCESS" }.Localize();
+                string pandoranMeatStorage = new LocalizedTextBind() { LocalizationKey = "KEY_PANDORAN_MEAT_STORAGE" }.Localize();
+                string pandoranMeatProcessingCapacity = new LocalizedTextBind() { LocalizationKey = "KEY_PANDORAN_MEAT_MAX_PROCESS" }.Localize();
+
+                return $"{processingPandoranMeat} " +
+                    $"\n{pandoranMeatToProcess} {(int)PandasForFoodProcessing}" +
+                    $"\n{pandoranMeatStorage} {StorageCapacity * foodProductionFacilitiesCount}" +
+                    $"\n{pandoranMeatProcessingCapacity} {ProcessingCapacity * foodProductionFacilitiesCount}";
+            }
+            catch (Exception e)
+            {
+                TFTVLogger.Error(e);
+                return string.Empty;
+            }
+        }
+
         public static void RefreshFoodAndMutagenProductionTooltupUI()
         {
             try
@@ -145,30 +203,6 @@ namespace TFTV
 
                 methodDisplayValue.Invoke(foodController, null);
 
-                if (PandasForFoodProcessing > 0)
-                {
-                    UITooltipText tooltipText = uIModuleInfoBar.GetComponentsInChildren<UITooltipText>()
-                        .FirstOrDefault(utt =>
-                            utt.TipKey != null
-                            && utt.TipKey.LocalizationKey != null
-                            && (utt.TipKey.LocalizeEnglish().Contains("FOOD") || utt.TipKey.LocalizeEnglish().Contains("Pandoran meat")));
-
-                    string processingPandoranMeat = new LocalizedTextBind() { LocalizationKey = "KEY_PANDORAN_MEAT_PROCESSING" }.Localize();
-                    string pandoranMeatToProcess = new LocalizedTextBind() { LocalizationKey = "KEY_PANDORAN_MEAT_TO_PROCESS" }.Localize();
-                    string pandoranMeatStorage = new LocalizedTextBind() { LocalizationKey = "KEY_PANDORAN_MEAT_STORAGE" }.Localize();
-                    string pandoranMeatProcessingCapacity = new LocalizedTextBind() { LocalizationKey = "KEY_PANDORAN_MEAT_MAX_PROCESS" }.Localize();
-
-                    string tipText = $"{processingPandoranMeat} " +
-                        $"\n{pandoranMeatToProcess} {(int)PandasForFoodProcessing}" +
-                        $"\n{pandoranMeatStorage} {StorageCapacity * foodProductionFacilitiesCount}" +
-                        $"\n{pandoranMeatProcessingCapacity} {ProcessingCapacity * foodProductionFacilitiesCount}";
-
-                    if (tooltipText != null)
-                    {
-                        tooltipText.TipKey = new LocalizedTextBind(tipText, true);
-                    }
-                }
-
                 UIAnimatedResourceController mutagenController = uIModuleInfoBar.MutagensController;
 
                 int mutationLabsCount = CountMutationLabs(controller.PhoenixFaction);
@@ -186,15 +220,22 @@ namespace TFTV
                     string maxExtractionPerDay = new LocalizedTextBind() { LocalizationKey = "KEY_MAX_EXTRACTION_PER_DAY_TFTV" }.Localize();
 
                     string tipText = $"{extractingMutagens}.\n{mutagenFromFacilities} {incomeFromLabs}\n{mutagenFromPandorans} {incomeFromCapturedPandas}\n{maxExtractionPerDay} {(int)(ProcessingCapacity * mutationLabsCount * TFTVVoidOmensExpansion.GeoscapeOmens.GetMutagenMultiplier())}";
-                    UITooltipText tooltipText = uIModuleInfoBar.GetComponentsInChildren<UITooltipText>()
-                        .FirstOrDefault(utt =>
-                            utt.TipKey != null
-                            && utt.TipKey.LocalizationKey != null
-                            && (utt.TipKey.LocalizationKey.Equals("KEY_MUTAGENS_RESOURCE_TT") || utt.TipKey.LocalizeEnglish().Contains("Extracting mutagens")));
+                    UITooltipText tooltipText = FindTooltip(uIModuleInfoBar, ref _mutagenTooltip, ref _mutagenTooltipVanilla,
+                        utt => utt.TipKey.LocalizationKey.Equals("KEY_MUTAGENS_RESOURCE_TT"));
 
                     if (tooltipText != null)
                     {
                         tooltipText.TipKey = new LocalizedTextBind(tipText, true);
+                    }
+                }
+                else
+                {
+                    UITooltipText mutagenTooltip = FindTooltip(uIModuleInfoBar, ref _mutagenTooltip, ref _mutagenTooltipVanilla,
+                        utt => utt.TipKey.LocalizationKey.Equals("KEY_MUTAGENS_RESOURCE_TT"));
+
+                    if (mutagenTooltip != null && _mutagenTooltipVanilla != null && mutagenTooltip.TipKey != _mutagenTooltipVanilla)
+                    {
+                        mutagenTooltip.TipKey = _mutagenTooltipVanilla;
                     }
                 }
             }
@@ -252,7 +293,7 @@ namespace TFTV
                 {
                     string warningText = new LocalizedTextBind() { LocalizationKey = "KEY_FOOD_PROCESSING_WARNING_TFTV" }.Localize();
 
-                    string warning = $"{warningText} {PandasForFoodProcessing + amount - capacity}";
+                    string warning = $"{warningText} {Mathf.CeilToInt(PandasForFoodProcessing + amount - capacity)}"; // whole food units, rounded up so a small waste never reads 0
 
                     return warning;
                 }

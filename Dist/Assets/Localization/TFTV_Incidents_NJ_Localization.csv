@@ -1,176 +1,250 @@
-﻿Key,Type,Desc,English
-TFTV_INCIDENT_15_TITLE_NJ,Text,Req: Haven leader rep > 50,The Walls Beneath
-TFTV_INCIDENT_15_DESC,Text,,"Director, we’ve received a request from [HavenName] security overseer—off the record. Personnel have reported noises beneath the oldest wing of the base: scratching, faint voices, and rhythmic banging. A schematic review revealed sublevels sealed during the haven’s early construction, likely predating New Jericho occupation. Officially, no one’s been down there in years. Unofficially… some believe something never left."
-TFTV_INCIDENT_15_CHOICE_0_E,Text,,Investigate the sealed sublevels.
-TFTV_INCIDENT_15_CHOICE_1_C_M,Text,,Conduct seismic and acoustic scans.
-TFTV_INCIDENT_15_CHOICE_2,Text,,Decline involvement. [END]
-TFTV_INCIDENT_15_OUTCOME_0_SUCCESS,Text,"Reward: Haven leader rep +12, 600 mat","[OperativeName] breached an old hatch and descended into forgotten corridors. The walls were marked with crude symbols—hand-drawn, ritualistic. At the end: a chamber with bones, candles, and remnants of military rations. The bodies had mutations, poorly hidden. Former New Jericho personnel, altered in secret—and left to rot."
-TFTV_INCIDENT_15_OUTCOME_1_SUCCESS,Text,"Reward: Haven leader rep +12, 600 mat","Acoustic scans picked up whisper-like patterns echoing through the sealed concrete—non-random, possibly language. One section shows signs of recent disturbance. Analysis suggests human activity within the last six months. West’s files make no mention of this level."
-TFTV_INCIDENT_15_OUTCOME_0_FAIL,Text,,"[OperativeName] reached the second sublevel before encountering unstable structure and collapsed halls. Still, the walls bore scratched symbols: half-military, half-religious. Something was worshipped down here."
-TFTV_INCIDENT_15_OUTCOME_1_FAIL,Text,,"Scans were inconclusive, but irregular heat signatures suggest recent passage. The haven’s commander thanked [OperativeName] and quietly doubled the guard near the lower sectors."
-TFTV_INCIDENT_16_TITLE_NJ,Text,Req: Melquiades first quest compeleted,Unwelcome Goods
-TFTV_INCIDENT_16_DESC,Text,,"Director, we’ve run into an old acquaintance—Staban Melquíades, the Anu-affiliated dealer in relics and curios. He’s attempting to set up a 'trade delegation' in [HavenName], offering rare tech, food concentrates, and something he calls ‘psionic insulation garments.’ The local authorities have rejected his permit outright, citing 'bio-contamination risk' and 'ideological infiltration.' Melquíades insists this is a simple business venture."
-TFTV_INCIDENT_16_CHOICE_0_P,Text,,Intervene on Melquíades’s behalf.
-TFTV_INCIDENT_16_CHOICE_1_C_M,Text,,Discreetly inspect the goods he’s offering.
-TFTV_INCIDENT_16_CHOICE_2,Text,,Stay out of it—this is between him and New Jericho. [END]
-TFTV_INCIDENT_16_OUTCOME_0_SUCCESS,Text,"Reward: +300 Mats, +300 Food",[OperativeName] negotiated a narrow compromise—Melquíades was allowed to sell non-biological goods outside the security perimeter. He swore this was only the beginning of ‘a glorious cross-cultural bazaar.’ The garrison commander muttered something about posting snipers trained on the booth.
-TFTV_INCIDENT_16_OUTCOME_1_SUCCESS,Text,"Reward: +100 Tech, +200 Research","His tech was surprisingly clean. Some gear may even predate the fall—old military sensor rigs, energy converters, rare materials. But one crate contained psionic-dampening cloth woven with organic filaments of unknown origin. Possibly Anu-grown. Melquíades claimed they were ‘ethically cultivated in living silence.’"
-TFTV_INCIDENT_16_OUTCOME_0_FAIL,Text,,"The talks broke down quickly. Melquíades gave a passionate speech about ‘commerce as the path to communion,’ which only deepened suspicion. He was politely escorted to the outer wall and warned never to return."
-TFTV_INCIDENT_16_OUTCOME_1_FAIL,Text,,"Most of the goods were junk or harmless scrap—but one box was sealed tight, marked with Anu script and reeking of chemical preservative. Melquíades refused to open it, citing ‘religious stipulations.’ [OperativeName] advised him to leave."
+﻿Key,Type,Desc,English,Polish
+TFTV_INCIDENT_15_TITLE_NJ,Text,Req: Haven leader rep > 50,The Walls Beneath,Ściany pod spodem
+TFTV_INCIDENT_15_DESC,Text,,"Director, we’ve received a request from [HavenName] security overseer—off the record. Personnel have reported noises beneath the oldest wing of the base: scratching, faint voices, and rhythmic banging. A schematic review revealed sublevels sealed during the haven’s early construction, likely predating New Jericho occupation. Officially, no one’s been down there in years. Unofficially… some believe something never left.","Dyrektorze, otrzymaliśmy prośbę od nadzorcy ochrony w ostoi [HavenName] — nieoficjalną. Personel zgłaszał odgłosy dochodzące spod najstarszego skrzydła bazy: drapanie, stłumione głosy i rytmiczne uderzenia. Przegląd planów ujawnił poziomy podziemne zapieczętowane jeszcze na wczesnym etapie budowy ostoi, prawdopodobnie przed jej zajęciem przez New Jericho. Oficjalnie nikt nie schodził tam od lat. Nieoficjalnie… niektórzy wierzą, że coś nigdy stamtąd nie odeszło."
+TFTV_INCIDENT_15_CHOICE_0_E,Text,,Investigate the sealed sublevels.,Zbadaj zapieczętowane poziomy podziemne.
+TFTV_INCIDENT_15_CHOICE_1_C_M,Text,,Conduct seismic and acoustic scans.,Przeprowadź skany sejsmiczne i akustyczne.
+TFTV_INCIDENT_15_CHOICE_2,Text,,Decline involvement. [END],Odmów zaangażowania. [END]
+TFTV_INCIDENT_15_OUTCOME_0_SUCCESS,Text,"Reward: Haven leader rep +12, 600 mat","[OperativeName] breached an old hatch and descended into forgotten corridors. The walls were marked with crude symbols—hand-drawn, ritualistic. At the end: a chamber with bones, candles, and remnants of military rations. The bodies had mutations, poorly hidden. Former New Jericho personnel, altered in secret—and left to rot.","Operator [OperativeName] sforsował stary właz i zszedł w zapomniane korytarze. Ściany znaczyły prymitywne symbole — rysowane ręcznie, rytualne. Na końcu znajdowała się komora z kośćmi, świecami i resztkami racji wojskowych. Ciała nosiły ślady mutacji, nieudolnie ukrytych. Byli członkowie personelu New Jericho, potajemnie odmienieni — i pozostawieni, by zgnili."
+TFTV_INCIDENT_15_OUTCOME_1_SUCCESS,Text,"Reward: Haven leader rep +12, 600 mat","Acoustic scans picked up whisper-like patterns echoing through the sealed concrete—non-random, possibly language. One section shows signs of recent disturbance. Analysis suggests human activity within the last six months. West’s files make no mention of this level.","Skany akustyczne zarejestrowały wzorce przypominające szepty niosące się echem przez zapieczętowany beton — nielosowe, być może stanowiące język. Jeden z odcinków nosi ślady niedawnego naruszenia. Analiza wskazuje na aktywność ludzką w ciągu ostatnich sześciu miesięcy. Akta Westa nie zawierają żadnej wzmianki o tym poziomie."
+TFTV_INCIDENT_15_OUTCOME_0_FAIL,Text,,"[OperativeName] reached the second sublevel before encountering unstable structure and collapsed halls. Still, the walls bore scratched symbols: half-military, half-religious. Something was worshipped down here.","Operator [OperativeName] dotarł na drugi poziom podziemny, zanim natrafił na niestabilną konstrukcję i zawalone korytarze. Mimo to na ścianach widniały wydrapane symbole: na wpół wojskowe, na wpół religijne. Coś było tu na dole czczone."
+TFTV_INCIDENT_15_OUTCOME_1_FAIL,Text,,"Scans were inconclusive, but irregular heat signatures suggest recent passage. The haven’s commander thanked [OperativeName] and quietly doubled the guard near the lower sectors.","Skany nie dały jednoznacznych wyników, ale nieregularne sygnatury cieplne wskazują na niedawne przejście. Dowódca ostoi podziękował operatorowi [OperativeName] i po cichu podwoił warty w pobliżu dolnych sektorów."
+TFTV_INCIDENT_16_TITLE_NJ,Text,Req: Melquiades first quest compeleted,Unwelcome Goods,Niepożądany towar
+TFTV_INCIDENT_16_DESC,Text,,"Director, we’ve run into an old acquaintance—Staban Melquíades, the Anu-affiliated dealer in relics and curios. He’s attempting to set up a 'trade delegation' in [HavenName], offering rare tech, food concentrates, and something he calls ‘psionic insulation garments.’ The local authorities have rejected his permit outright, citing 'bio-contamination risk' and 'ideological infiltration.' Melquíades insists this is a simple business venture.","Dyrektorze, wpadliśmy na starego znajomego — Stabana Melquíadesa, powiązanego z Anu handlarza relikwiami i osobliwościami. Próbuje zorganizować „delegację handlową” w ostoi [HavenName], oferując rzadką technologię, koncentraty żywnościowe i coś, co nazywa „odzieżą izolującą psionicznie”. Lokalne władze odrzuciły jego wniosek z miejsca, powołując się na „ryzyko skażenia biologicznego” i „infiltrację ideologiczną”. Melquíades upiera się, że to zwykłe przedsięwzięcie biznesowe."
+TFTV_INCIDENT_16_CHOICE_0_P,Text,,Intervene on Melquíades’s behalf.,Interweniuj w imieniu Melquíadesa.
+TFTV_INCIDENT_16_CHOICE_1_C_M,Text,,Discreetly inspect the goods he’s offering.,Dyskretnie zbadaj oferowane przez niego towary.
+TFTV_INCIDENT_16_CHOICE_2,Text,,Stay out of it—this is between him and New Jericho. [END],Nie mieszaj się w to — to sprawa między nim a New Jericho. [END]
+TFTV_INCIDENT_16_OUTCOME_0_SUCCESS,Text,"Reward: +300 Mats, +300 Food",[OperativeName] negotiated a narrow compromise—Melquíades was allowed to sell non-biological goods outside the security perimeter. He swore this was only the beginning of ‘a glorious cross-cultural bazaar.’ The garrison commander muttered something about posting snipers trained on the booth.,"Operator [OperativeName] wynegocjował wąski kompromis — Melquíadesowi pozwolono sprzedawać towary niebiologiczne poza strefą bezpieczeństwa. Przysięgał, że to dopiero początek „wspaniałego międzykulturowego bazaru”. Dowódca garnizonu mruknął coś o rozstawieniu snajperów z celownikami wycelowanymi w stragan."
+TFTV_INCIDENT_16_OUTCOME_1_SUCCESS,Text,"Reward: +100 Tech, +200 Research","His tech was surprisingly clean. Some gear may even predate the fall—old military sensor rigs, energy converters, rare materials. But one crate contained psionic-dampening cloth woven with organic filaments of unknown origin. Possibly Anu-grown. Melquíades claimed they were ‘ethically cultivated in living silence.’","Jego sprzęt był zaskakująco czysty. Część wyposażenia może nawet pochodzić sprzed Upadku — stare wojskowe zestawy czujników, konwertery energii, rzadkie materiały. Jedna ze skrzyń zawierała jednak tkaninę tłumiącą psionikę, tkaną z organicznych włókien nieznanego pochodzenia. Możliwe, że wyhodowanych przez Anu. Melquíades twierdził, że zostały „etycznie wyhodowane w żywej ciszy”."
+TFTV_INCIDENT_16_OUTCOME_0_FAIL,Text,,"The talks broke down quickly. Melquíades gave a passionate speech about ‘commerce as the path to communion,’ which only deepened suspicion. He was politely escorted to the outer wall and warned never to return.","Rozmowy szybko załamały się. Melquíades wygłosił płomienną mowę o „handlu jako drodze do komunii”, co tylko pogłębiło podejrzenia. Został uprzejmie odprowadzony do zewnętrznego muru i ostrzeżony, by nigdy nie wracał."
+TFTV_INCIDENT_16_OUTCOME_1_FAIL,Text,,"Most of the goods were junk or harmless scrap—but one box was sealed tight, marked with Anu script and reeking of chemical preservative. Melquíades refused to open it, citing ‘religious stipulations.’ [OperativeName] advised him to leave.","Większość towarów stanowiła rupiecie lub nieszkodliwy złom — lecz jedna skrzynka była szczelnie zapieczętowana, oznaczona pismem Anu i cuchnąca chemicznym konserwantem. Melquíades odmówił jej otwarcia, powołując się na „warunki religijne”. Operator [OperativeName] poradził mu opuścić ostoję."
 TFTV_INCIDENT_17_TITLE_NJ,Text,"Requirement: 
-have an operative with NJ background",Shadow of the Atom
-TFTV_INCIDENT_17_DESC,Text,,"Director, we went to [HavenName] on a tip from [RequirementOperativeName], a former New Jericho soldier. We arrived just as a black-ops unit returned from an undisclosed expedition. Several soldiers show clear signs of radiation exposure. One was stretchered and unconscious, another refused medical scans. The commanding officer insists it was a routine salvage mission, but the men are shaken. A junior logistics officer quietly reached out to us, claiming ‘something they brought back shouldn’t exist.’"
-TFTV_INCIDENT_17_CHOICE_0_P,Text,,Speak with the injured operatives off the record.
-TFTV_INCIDENT_17_CHOICE_1_C_M,Text,,Investigate the cargo brought in from the mission.
-TFTV_INCIDENT_17_CHOICE_2,Text,,Step back—this is New Jericho’s business. [END]
-TFTV_INCIDENT_17_OUTCOME_0_SUCCESS,Text,Reward: Extra personnel,"One of the wounded soldiers broke down. They were sent to recover something from a subterranean storage vault—sealed since before the Collapse. Inside: an intact tactical nuclear device, guarded by automated defenses. One of the squad cracked under pressure and may have opened the casing."
-TFTV_INCIDENT_17_OUTCOME_1_SUCCESS,Text,Reward: 250 Tech,"Buried beneath crates of salvaged electronics and rations, [OperativeName] found lead-lined shielding and an incomplete warhead assembly—its core removed. Containment protocols were improvised and unstable. The local commander told us to forget what we saw."
-TFTV_INCIDENT_17_OUTCOME_0_FAIL,Text,,"The soldiers were evasive, but their trauma was obvious. [OperativeName] couldn’t confirm what they found, but the fear was real."
-TFTV_INCIDENT_17_OUTCOME_1_FAIL,Text,,"[OperativeName] wasn’t permitted full access, but radiation traces on the outer containers were well above safe thresholds. Someone tried to clean the logs—half the shipping records are missing. Something dangerous is being hidden."
-TFTV_INCIDENT_18_TITLE_NJ,Text,Req: Training Facility,Friendly Fire
+have an operative with NJ background",Shadow of the Atom,Cień atomu
+TFTV_INCIDENT_17_DESC,Text,,"Director, we went to [HavenName] on a tip from [RequirementOperativeName], a former New Jericho soldier. We arrived just as a black-ops unit returned from an undisclosed expedition. Several soldiers show clear signs of radiation exposure. One was stretchered and unconscious, another refused medical scans. The commanding officer insists it was a routine salvage mission, but the men are shaken. A junior logistics officer quietly reached out to us, claiming ‘something they brought back shouldn’t exist.’","Dyrektorze, udaliśmy się do ostoi [HavenName] dzięki wskazówce od byłego żołnierza New Jericho, [RequirementOperativeName]. Przybyliśmy dokładnie wtedy, gdy jednostka do zadań specjalnych wracała z utajnionej ekspedycji. Kilku żołnierzy wykazuje wyraźne objawy napromieniowania. Jednego wyniesiono na noszach nieprzytomnego, inny odmówił badań lekarskich. Dowódca upiera się, że była to rutynowa misja odzysku sprzętu, ale ludzie są wstrząśnięci. Młodszy oficer logistyki po cichu się z nami skontaktował, twierdząc, że „coś, co przywieźli, nie powinno istnieć”."
+TFTV_INCIDENT_17_CHOICE_0_P,Text,,Speak with the injured operatives off the record.,Porozmawiaj nieoficjalnie z rannymi żołnierzami.
+TFTV_INCIDENT_17_CHOICE_1_C_M,Text,,Investigate the cargo brought in from the mission.,Zbadaj ładunek przywieziony z misji.
+TFTV_INCIDENT_17_CHOICE_2,Text,,Step back—this is New Jericho’s business. [END],Wycofaj się — to wewnętrzna sprawa New Jericho. [END]
+TFTV_INCIDENT_17_OUTCOME_0_SUCCESS,Text,Reward: Extra personnel,"One of the wounded soldiers broke down. They were sent to recover something from a subterranean storage vault—sealed since before the Collapse. Inside: an intact tactical nuclear device, guarded by automated defenses. One of the squad cracked under pressure and may have opened the casing.","Jeden z rannych żołnierzy załamał się. Wysłano ich, by odzyskali coś z podziemnego skarbca — zapieczętowanego jeszcze przed Upadkiem. W środku znajdował się nienaruszony taktyczny ładunek jądrowy, strzeżony przez automatyczne systemy obronne. Jeden z członków oddziału nie wytrzymał presji i mógł otworzyć obudowę."
+TFTV_INCIDENT_17_OUTCOME_1_SUCCESS,Text,Reward: 250 Tech,"Buried beneath crates of salvaged electronics and rations, [OperativeName] found lead-lined shielding and an incomplete warhead assembly—its core removed. Containment protocols were improvised and unstable. The local commander told us to forget what we saw.","Pod stertą skrzyń z odzyskaną elektroniką i racjami żywnościowymi operator [OperativeName] znalazł osłony wykładane ołowiem oraz niekompletny zespół głowicy bojowej — z wyjętym rdzeniem. Procedury zabezpieczenia były prowizoryczne i niestabilne. Lokalny dowódca kazał nam zapomnieć o tym, co widzieliśmy."
+TFTV_INCIDENT_17_OUTCOME_0_FAIL,Text,,"The soldiers were evasive, but their trauma was obvious. [OperativeName] couldn’t confirm what they found, but the fear was real.","Żołnierze odpowiadali wymijająco, ale ich trauma była oczywista. Operator [OperativeName] nie zdołał potwierdzić, co znaleźli, lecz ich strach był jak najbardziej realny."
+TFTV_INCIDENT_17_OUTCOME_1_FAIL,Text,,"[OperativeName] wasn’t permitted full access, but radiation traces on the outer containers were well above safe thresholds. Someone tried to clean the logs—half the shipping records are missing. Something dangerous is being hidden.","Operator [OperativeName] nie uzyskał pełnego dostępu, ale ślady promieniowania na zewnętrznych kontenerach znacznie przekraczały bezpieczne normy. Ktoś próbował wyczyścić dzienniki — brakuje połowy zapisów przewozowych. Ukrywane jest coś niebezpiecznego."
+TFTV_INCIDENT_18_TITLE_NJ,Text,Req: Training Facility,Friendly Fire,Bratobójczy ogień
 TFTV_INCIDENT_18_DESC,Text,,"A training facility at the New Jericho haven [HavenName] reports a serious incident: a recruit opened fire during a live-fire exercise, killing three of his squadmates.
-The suspect was subdued and detained, but his statements are incoherent. Local command suspects the use of mind-influence technology, possibly of Anu or Synedrion origin."
-TFTV_INCIDENT_18_CHOICE_0_B,Text,,Interrogate and examine the suspect.
-TFTV_INCIDENT_18_CHOICE_1_C_M,Text,,Access and analyze the facility’s security logs.
-TFTV_INCIDENT_18_CHOICE_2,Text,,Risking our relations with the factions is just not worth it. [END]
-TFTV_INCIDENT_18_OUTCOME_0_SUCCESS,Text,"Reward: NJ +4, Haven Leader + 8, Materials +400","At first, the trainee insists he was “possessed”—that a foreign voice guided his hand. Under sustained questioning, the narrative collapses. He breaks down, confessing that his victims had been hazing him for weeks."
+The suspect was subdued and detained, but his statements are incoherent. Local command suspects the use of mind-influence technology, possibly of Anu or Synedrion origin.","Ośrodek szkoleniowy w ostoi New Jericho [HavenName] zgłasza poważny incydent: podczas ćwiczeń z ostrą amunicją rekrut otworzył ogień, zabijając trzech kolegów z oddziału.
+Podejrzanego obezwładniono i zatrzymano, jednak jego zeznania są niespójne. Lokalne dowództwo podejrzewa użycie technologii kontroli umysłu, prawdopodobnie pochodzenia Anu lub Synedrionu."
+TFTV_INCIDENT_18_CHOICE_0_B,Text,,Interrogate and examine the suspect.,Przesłuchaj i zbadaj podejrzanego.
+TFTV_INCIDENT_18_CHOICE_1_C_M,Text,,Access and analyze the facility’s security logs.,Uzyskaj dostęp do dzienników bezpieczeństwa ośrodka i przeanalizuj je.
+TFTV_INCIDENT_18_CHOICE_2,Text,,Risking our relations with the factions is just not worth it. [END],Ryzykowanie relacji z frakcjami po prostu nie jest tego warte. [END]
+TFTV_INCIDENT_18_OUTCOME_0_SUCCESS,Text,"Reward: NJ +4, Haven Leader + 8, Materials +400","At first, the trainee insists he was “possessed”—that a foreign voice guided his hand. Under sustained questioning, the narrative collapses. He breaks down, confessing that his victims had been hazing him for weeks.","Początkowo rekrut upiera się, że był „opętany” — że obcy głos kierował jego ręką. Pod wpływem uporczywego przesłuchania ta wersja upada. Załamuje się i wyznaje, że jego ofiary znęcały się nad nim w ramach fali od tygodni."
 TFTV_INCIDENT_18_OUTCOME_1_SUCCESS,Text,"Reward: NJ +4, Haven Leader + 8, Materials +400","[OperativeName] discreetly hacks the haven’s archives, recovering several weeks of footage.
 The pattern is clear: the victims repeatedly followed the suspect into maintenance corridors and supply depots—blind spots without cameras.
-The night before the shooting, audio logs capture muffled confrontations and laughter."
+The night before the shooting, audio logs capture muffled confrontations and laughter.","Operator [OperativeName] dyskretnie włamuje się do archiwów ostoi, odzyskując nagrania z kilku tygodni.
+Wzorzec jest wyraźny: ofiary wielokrotnie szły za podejrzanym w korytarze techniczne i magazyny zaopatrzenia — martwe strefy bez kamer.
+Noc przed strzelaniną rejestry dźwięku uchwyciły stłumione utarczki i śmiech."
 TFTV_INCIDENT_18_OUTCOME_0_FAIL,Text,,"The interrogation proceeds aggressively. The subject becomes unresponsive, then catatonic.
-Medical examination reveals severe neural stress consistent with prior trauma, but no clear cause."
+Medical examination reveals severe neural stress consistent with prior trauma, but no clear cause.","Przesłuchanie przebiega agresywnie. Badany przestaje reagować, po czym popada w katatonię.
+Badanie lekarskie wykazuje ciężki stres neuronalny odpowiadający wcześniejszej traumie, lecz bez wyraźnej przyczyny."
 TFTV_INCIDENT_18_OUTCOME_1_FAIL,Text,,"The logs prove partially corrupted—some files overwritten, others intentionally erased.
-Only fragments remain: flickers of uniformed figures moving through blind spots, an argument cut off mid-sentence."
-TFTV_INCIDENT_19_TITLE_NJ,Text,,The Synedrion Detainees
+Only fragments remain: flickers of uniformed figures moving through blind spots, an argument cut off mid-sentence.","Dzienniki okazują się częściowo uszkodzone — część plików nadpisano, inne celowo usunięto.
+Pozostały jedynie strzępy: mignięcia umundurowanych postaci przemykających przez martwe strefy, kłótnia urwana w pół zdania."
+TFTV_INCIDENT_19_TITLE_NJ,Text,,The Synedrion Detainees,Zatrzymani z Synedrionu
 TFTV_INCIDENT_19_DESC,Text,,"Synedrion has complained that the New Jericho Internal Security Bureau in [HavenName] has detained several individuals without due process—allegedly for nothing more than sympathizing with Synedrion’s political ideas.
 The ISB chief rejects the accusation, claiming the detainees form part of a terrorist cell plotting to assassinate the haven’s leader.
-The leader, caught between Synedrion’s outrage and the ISB’s certainty, has invited the Phoenix Project to verify the evidence before the situation escalates into an inter-faction incident."
-TFTV_INCIDENT_19_CHOICE_0_P,Text,,"Assess the political atmosphere in the haven."
-TFTV_INCIDENT_19_CHOICE_1_C_M,Text,,"Recover erased data on the suspects."
-TFTV_INCIDENT_19_CHOICE_2,Text,,It's best not to get involved in anything involving the ISB. [END]
+The leader, caught between Synedrion’s outrage and the ISB’s certainty, has invited the Phoenix Project to verify the evidence before the situation escalates into an inter-faction incident.","Synedrion potępił fakt, że Biuro Bezpieczeństwa Wewnętrznego New Jericho w ostoi [HavenName] zatrzymało kilka osób bez należytego procesu — rzekomo wyłącznie za sympatyzowanie z ideami politycznymi Synedrionu.
+Szef BBW odrzuca to oskarżenie, twierdząc, że zatrzymani tworzą komórkę terrorystyczną planującą zamach na przywódcę ostoi.
+Przywódca, rozdarty między oburzeniem Synedrionu a pewnością siebie BBW, zaprosił Projekt Phoenix do zweryfikowania dowodów, zanim sytuacja przerodzi się w incydent międzyfrakcyjny."
+TFTV_INCIDENT_19_CHOICE_0_P,Text,,"Assess the political atmosphere in the haven.",Oceń atmosferę polityczną w ostoi.
+TFTV_INCIDENT_19_CHOICE_1_C_M,Text,,"Recover erased data on the suspects.",Odzyskaj usunięte dane na temat podejrzanych.
+TFTV_INCIDENT_19_CHOICE_2,Text,,It's best not to get involved in anything involving the ISB. [END],"Najlepiej nie mieszać się w nic, co ma związek z BBW. [END]"
 TFTV_INCIDENT_19_OUTCOME_0_SUCCESS,Text,Reward: extra personnel,"The atmosphere in [HavenName] is tense: the ISB patrols openly, while the haven’s leadership maintains a separate personal guard. Exchanges between the two verge on open hostility.
-The supposed Synedrion sympathizers appear isolated—few even know their names."
+The supposed Synedrion sympathizers appear isolated—few even know their names.","Atmosfera w ostoi [HavenName] jest napięta: BBW patroluje ulice jawnie, podczas gdy kierownictwo ostoi utrzymuje osobną gwardię przyboczną. Wymiana zdań między obiema stronami ociera się o jawną wrogość.
+Domniemani sympatycy Synedrionu wydają się odizolowani — mało kto zna choćby ich imiona."
 TFTV_INCIDENT_19_OUTCOME_1_SUCCESS,Text,Reward: extra personnel,"Most digital files concerning the suspects were purged days before the arrests.
 Fragments of metadata survive—enough to identify two of them as known petty criminals and occasional informants for the Bureau.
-Whether they were working for or against the ISB when the alleged plot was discovered remains unclear."
+Whether they were working for or against the ISB when the alleged plot was discovered remains unclear.","Większość cyfrowych akt dotyczących podejrzanych została wyczyszczona na kilka dni przed aresztowaniami.
+Przetrwały fragmenty metadanych — wystarczające, by zidentyfikować dwóch z nich jako znanych drobnych przestępców i okazjonalnych informatorów Biura.
+Pozostaje niejasne, czy w chwili wykrycia rzekomego spisku pracowali dla BBW, czy przeciwko niemu."
 TFTV_INCIDENT_19_OUTCOME_0_FAIL,Text,,"Attempts to gauge local sentiment meet with silence.
 Citizens are wary, unwilling to speak. The ISB monitors public channels closely, and even the haven’s guards seem uncertain whom they serve.
-[OperativeName] withdraws without clear findings, leaving behind an uneasy balance of fear and rumor."
+[OperativeName] withdraws without clear findings, leaving behind an uneasy balance of fear and rumor.","Próby wysondowania nastrojów społecznych napotykają mur milczenia.
+Obywatele są ostrożni i niechętni do rozmów. BBW uważnie monitoruje kanały publiczne, a nawet strażnicy ostoi wydają się niepewni, komu służą.
+Operator [OperativeName] wycofuje się bez jednoznacznych ustaleń, zostawiając za sobą kruchą równowagę strachu i plotek."
 TFTV_INCIDENT_19_OUTCOME_1_FAIL,Text,,"Most of the archive is encrypted with rotating security keys. Attempts to access the logs trigger a system lockdown, and the ISB chief personally intervenes to terminate the inspection.
-Later, official statements declare that the Phoenix Project “confirmed the legitimacy of the investigation.”"
+Later, official statements declare that the Phoenix Project “confirmed the legitimacy of the investigation.”","Większość archiwum jest zaszyfrowana rotacyjnymi kluczami bezpieczeństwa. Próby uzyskania dostępu do dzienników uruchamiają blokadę systemu, a szef BBW osobiście interweniuje, by zakończyć kontrolę.
+Później oficjalne komunikaty ogłaszają, że Projekt Phoenix „potwierdził zasadność śledztwa”."
 TFTV_INCIDENT_20_TITLE_NJ,Text,"Req: Haven leader rep >50, 
-Ancient Materials researched",The Antiquities of Fort Trident
+Ancient Materials researched",The Antiquities of Fort Trident,Starożytności Fortu Trident
 TFTV_INCIDENT_20_DESC,Text,,"The commander of [HavenName] contacts the Phoenix Project with a delicate request.
-A private collection of what appear to be extremely valuable antiquities has recently come into his possession. Before presenting them to Tobias West as a personal gift, he wishes to confirm that they are free from biological contamination."
-TFTV_INCIDENT_20_CHOICE_0_C,Text,,Conduct a scientific examination of the artifacts.
-TFTV_INCIDENT_20_CHOICE_1_E_P,Text,,Investigate how the artifacts came into the leader’s possession.
-TFTV_INCIDENT_20_CHOICE_2,Text,,This is none of our business. [END]
+A private collection of what appear to be extremely valuable antiquities has recently come into his possession. Before presenting them to Tobias West as a personal gift, he wishes to confirm that they are free from biological contamination.","Dowódca ostoi [HavenName] kontaktuje się z Projektem Phoenix z delikatną prośbą.
+W jego posiadanie trafiła niedawno prywatna kolekcja niezwykle cennych, jak się wydaje, starożytności. Zanim przekaże je Tobiasowi Westowi jako osobisty dar, pragnie upewnić się, że są wolne od skażenia biologicznego."
+TFTV_INCIDENT_20_CHOICE_0_C,Text,,Conduct a scientific examination of the artifacts.,Przeprowadź badanie naukowe artefaktów.
+TFTV_INCIDENT_20_CHOICE_1_E_P,Text,,Investigate how the artifacts came into the leader’s possession.,"Zbadaj, w jaki sposób artefakty trafiły w posiadanie przywódcy."
+TFTV_INCIDENT_20_CHOICE_2,Text,,This is none of our business. [END],To nie nasza sprawa. [END]
 TFTV_INCIDENT_20_OUTCOME_0_SUCCESS,Text,Reward: 150 Orichalcum,"The artifacts are undeniably ancient—older than any known human civilization.
 Their composition suggests deliberate manufacture, yet isotope dating places their origin long before Homo sapiens.
 Recognizing the potential ramifications, [OperativeName] quietly informs the haven leader that the objects are merely ossified remains of a long-dead Pandoran organism and should be disposed of safely.
-The leader accepts the report without question, grateful for Phoenix’s “swift containment.”"
+The leader accepts the report without question, grateful for Phoenix’s “swift containment.”","Artefakty są bezsprzecznie starożytne — starsze od jakiejkolwiek znanej cywilizacji ludzkiej.
+Ich skład wskazuje na celowe wytworzenie, lecz datowanie izotopowe umieszcza ich powstanie na długo przed pojawieniem się Homo sapiens.
+Rozumiejąc potencjalne konsekwencje, operator [OperativeName] po cichu informuje przywódcę ostoi, że przedmioty to jedynie skostniałe szczątki dawno martwego organizmu pandorańskiego i należy je bezpiecznie zutylizować.
+Przywódca przyjmuje raport bez pytań, wdzięczny Phoenix za „sprawną izolację zagrożenia”."
 TFTV_INCIDENT_20_OUTCOME_1_SUCCESS,Text,Reward: 250 Orichalcum,"Discreet questioning and record tracing reveal that the artifacts were gifts from a group of refugees recently granted haven residence.
 Tracking them down, [OperativeName] learns that one man claims descent from a member of the 1937 Antarctic expedition aboard the MV Pontus.
 He explains that the relics have been passed through his family for generations—kept hidden for fear of attracting attention.
 To protect the refugees, Phoenix certifies that the artifacts are uncontaminated.
-In gratitude, the old man quietly offers the operatives a more valuable piece from his great-great-grandfather’s collection."
+In gratitude, the old man quietly offers the operatives a more valuable piece from his great-great-grandfather’s collection.","Dyskretne wypytywanie i prześledzenie rejestrów ujawniają, że artefakty były prezentem od grupy uchodźców, którym niedawno przyznano prawo pobytu w ostoi.
+Po odnalezieniu ich operator [OperativeName] dowiaduje się, że jeden z mężczyzn twierdzi, iż pochodzi od członka antarktycznej ekspedycji z 1937 roku na pokładzie statku MV Pontus.
+Wyjaśnia, że relikty były przekazywane w jego rodzinie z pokolenia na pokolenie — ukrywane z obawy przed zwróceniem na siebie uwagi.
+Aby chronić uchodźców, Phoenix zaświadcza, że artefakty nie są skażone.
+W dowód wdzięczności starzec po cichu wręcza operatorom cenniejszy okaz z kolekcji swojego prapradziadka."
 TFTV_INCIDENT_20_OUTCOME_0_FAIL,Text,,"The examination yields inconclusive results. Unknown organic residues trigger minor contamination alarms, forcing an emergency sterilization of the lab.
-The commander, alarmed by the incident, orders the entire collection destroyed and files a complaint about [OperativeName]’s “reckless procedures.”"
+The commander, alarmed by the incident, orders the entire collection destroyed and files a complaint about [OperativeName]’s “reckless procedures.”","Badanie przynosi niejednoznaczne wyniki. Nieznane pozostałości organiczne uruchamiają pomniejsze alarmy skażenia, wymuszając awaryjną sterylizację laboratorium.
+Zaniepokojony incydentem dowódca nakazuje zniszczenie całej kolekcji i składa skargę na „lekkomyślne procedury” operatora [OperativeName]."
 TFTV_INCIDENT_20_OUTCOME_1_FAIL,Text,,"The inquiry draws unwanted attention. The haven’s security apparatus interprets [OperativeName]’s questions as political probing and cuts access to local records.
-The refugees vanish overnight, leaving only empty dormitories and a sense that the truth—whatever it was—has slipped once again beneath the ice."
-TFTV_INCIDENT_21_TITLE_NJ,Text,Req: Production Facility district,The Malfunctioning Factory
+The refugees vanish overnight, leaving only empty dormitories and a sense that the truth—whatever it was—has slipped once again beneath the ice.","Dochodzenie przyciąga niepożądaną uwagę. Aparat bezpieczeństwa ostoi interpretuje pytania operatora [OperativeName] jako polityczne szpiegowanie i odcina dostęp do lokalnych rejestrów.
+Uchodźcy znikają w ciągu jednej nocy, zostawiając po sobie jedynie puste dormitoria oraz poczucie, że prawda — czymkolwiek była — znów osunęła się pod lód."
+TFTV_INCIDENT_21_TITLE_NJ,Text,Req: Production Facility district,The Malfunctioning Factory,Niesprawna fabryka
 TFTV_INCIDENT_21_DESC,Text,,"A major industrial complex in [HavenName] has reported a growing number of accidents and equipment failures, causing significant delays in production quotas.
-The haven’s leader, under pressure from higher command, has requested assistance from the Phoenix Project to determine the cause."
-TFTV_INCIDENT_21_CHOICE_0_M,Text,,Inspect the machinery and production systems.
-TFTV_INCIDENT_21_CHOICE_1_B_P,Text,,Interview the workers and examine their condition.
-TFTV_INCIDENT_21_CHOICE_2,Text,,New Jericho should be able to handle this themselves. [END]
+The haven’s leader, under pressure from higher command, has requested assistance from the Phoenix Project to determine the cause.","Duży kompleks przemysłowy w ostoi [HavenName] zgłosił rosnącą liczbę wypadków oraz awarii sprzętu, powodujących znaczne opóźnienia w realizacji norm produkcyjnych.
+Przywódca ostoi, pod presją wyższego dowództwa, zwrócił się do Projektu Phoenix o pomoc w ustaleniu przyczyny."
+TFTV_INCIDENT_21_CHOICE_0_M,Text,,Inspect the machinery and production systems.,Skontroluj maszyny i systemy produkcyjne.
+TFTV_INCIDENT_21_CHOICE_1_B_P,Text,,Interview the workers and examine their condition.,Przeprowadź rozmowy z robotnikami i zbadaj ich stan.
+TFTV_INCIDENT_21_CHOICE_2,Text,,New Jericho should be able to handle this themselves. [END],New Jericho powinno poradzić sobie z tym samo. [END]
 TFTV_INCIDENT_21_OUTCOME_0_SUCCESS,Text,"Reward: +4 NJ, +8 Haven leader, +400 materials","[OperativeName] conducts a detailed inspection of the plant.
 While the control room is spotless and equipped with modern interfaces—the part of the facility the haven leader proudly tours—the factory floor tells a different story.
-Most of the machines are relics from the pre-Collapse era, hastily refitted and forced into production cycles they were never designed to sustain."
+Most of the machines are relics from the pre-Collapse era, hastily refitted and forced into production cycles they were never designed to sustain.","Operator [OperativeName] przeprowadza szczegółową inspekcję zakładu.
+Podczas gdy sterownia lśni czystością i jest wyposażona w nowoczesne interfejsy — to tę część obiektu przywódca ostoi z dumą pokazuje gościom — hala produkcyjna opowiada zupełnie inną historię.
+Większość maszyn to relikty sprzed Upadku, pospiesznie przerobione i zmuszane do cykli produkcyjnych, do których nigdy nie zostały zaprojektowane."
 TFTV_INCIDENT_21_OUTCOME_1_SUCCESS,Text,"Reward: +4 NJ, +8 Haven leader, +400 materials","[OperativeName] finds the workforce exhausted and malnourished. Shifts run sixteen hours or longer, with little rest between cycles.
-Most workers express loyalty to New Jericho, but their eyes betray fear more than conviction."
+Most workers express loyalty to New Jericho, but their eyes betray fear more than conviction.","Operator [OperativeName] zastaje załogę wyczerpaną i niedożywioną. Zmiany trwają szesnaście godzin lub dłużej, z minimalnym odpoczynkiem między cyklami.
+Większość robotników deklaruje lojalność wobec New Jericho, lecz w ich oczach widać raczej strach niż przekonanie."
 TFTV_INCIDENT_21_OUTCOME_0_FAIL,Text,,"The inspection is repeatedly interrupted by the haven’s overseers, citing safety protocols and “classified manufacturing processes.”
-[OperativeName] gathers little beyond surface impressions."
+[OperativeName] gathers little beyond surface impressions.","Inspekcję raz po raz przerywają nadzorcy ostoi, powołując się na procedury bezpieczeństwa oraz „tajne procesy produkcyjne”.
+Operator [OperativeName] nie zdołał zebrać wiele ponad powierzchowne wrażenia."
 TFTV_INCIDENT_21_OUTCOME_1_FAIL,Text,,"Attempts to speak with workers are quickly shut down by the plant’s foremen.
 Rumors spread that Phoenix agents are there to punish “inefficient citizens.”
-The workers become uncooperative."
-TFTV_INCIDENT_22_TITLE_NJ,Text,Requirement: nearby Synedrion Haven,The Negotiation Table
+The workers become uncooperative.","Próby rozmowy z robotnikami zostają szybko ucięte przez brygadzistów zakładu.
+Rozchodzą się plotki, że agenci Phoenix przybyli ukarać „niewydolnych obywateli”.
+Robotnicy przestają współpracować."
+TFTV_INCIDENT_22_TITLE_NJ,Text,Requirement: nearby Synedrion Haven,The Negotiation Table,Stół negocjacyjny
 TFTV_INCIDENT_22_DESC,Text,,"[HavenName] is attempting to finalize a trade treaty with a nearby Synedrion settlement of [RequirementHavenName], but progress has stalled.
 The haven’s leader requests Phoenix Project assistance, claiming that the Synedrion delegation keeps reopening issues already agreed upon.
-“They say they’re a real democracy,” the leader explains with visible irritation, “so apparently every clause must be reapproved by their entire population. We can’t negotiate with a crowd.”"
-TFTV_INCIDENT_22_CHOICE_0_M,Text,,Meet the Synedrion delegates under the pretext of discussing logistics automation.
-TFTV_INCIDENT_22_CHOICE_1_C_E,Text,,Gain access to the Synedrion delegation’s communications channel.
-TFTV_INCIDENT_22_CHOICE_2,Text,,They are more likely to hash out a deal without the involvement of a third party. [END]
+“They say they’re a real democracy,” the leader explains with visible irritation, “so apparently every clause must be reapproved by their entire population. We can’t negotiate with a crowd.”","Ostoja [HavenName] próbuje sfinalizować traktat handlowy z pobliską osadą Synedrionu [RequirementHavenName], jednak postępy utknęły w martwym punkcie.
+Przywódca ostoi prosi Projekt Phoenix o pomoc, twierdząc, że delegacja Synedrionu wciąż otwiera na nowo kwestie już uzgodnione.
+„Mówią, że są prawdziwą demokracją — wyjaśnia przywódca z wyraźną irytacją — więc najwyraźniej każdy punkt musi zostać ponownie zatwierdzony przez całą ich populację. Nie możemy negocjować z tłumem”."
+TFTV_INCIDENT_22_CHOICE_0_M,Text,,Meet the Synedrion delegates under the pretext of discussing logistics automation.,Spotkaj się z delegatami Synedrionu pod pretekstem omówienia automatyzacji logistyki.
+TFTV_INCIDENT_22_CHOICE_1_C_E,Text,,Gain access to the Synedrion delegation’s communications channel.,Uzyskaj dostęp do kanału komunikacyjnego delegacji Synedrionu.
+TFTV_INCIDENT_22_CHOICE_2,Text,,They are more likely to hash out a deal without the involvement of a third party. [END],Łatwiej będzie im wypracować porozumienie bez udziału strony trzeciej. [END]
 TFTV_INCIDENT_22_OUTCOME_0_SUCCESS,Text,"Reward: +4 NJ, +8 Haven leader, +400 materials","Outwardly, the Synedrion delegates appear articulate, and cooperative.
 Yet once the discussion turns to specifics—tonnage, supply routes, or even basic definitions—they falter.
-It becomes clear they are reciting from a prepared script, improvising when lines run out."
+It becomes clear they are reciting from a prepared script, improvising when lines run out.","Z pozoru delegaci Synedrionu sprawiają wrażenie elokwentnych i skłonnych do współpracy.
+Jednak gdy rozmowa schodzi na konkrety — tonaż, szlaki zaopatrzeniowe czy choćby podstawowe definicje — zaczynają się gubić.
+Staje się jasne, że recytują z przygotowanego wcześniej scenariusza i improwizują, gdy kończą się gotowe kwestie."
 TFTV_INCIDENT_22_OUTCOME_1_SUCCESS,Text,"Reward: +4 NJ, +8 Haven leader, +400 materials","[OperativeName] intercepts some communications between Synedrion delegation and [RequirementHavenName].
-Turns out the delegates are not negotiating of their own accord; every instruction, every response, is generated and transmitted by an administrative AI."
+Turns out the delegates are not negotiating of their own accord; every instruction, every response, is generated and transmitted by an administrative AI.","Operator [OperativeName] przechwytuje część łączności między delegacją Synedrionu a ostoją [RequirementHavenName].
+Okazuje się, że delegaci nie negocjują z własnej inicjatywy; każda instrukcja i każda odpowiedź są generowane oraz przesyłane przez administracyjną SI."
 TFTV_INCIDENT_22_OUTCOME_0_FAIL,Text,,"Attempts to engage the delegates are repeatedly postponed by procedural “consultations.”
 When [OperativeName] finally meets them, the conversation remains superficial, and every question is deflected with smiling vagueness.
-By the end of the day, the talks have achieved nothing except more meetings on the schedule."
+By the end of the day, the talks have achieved nothing except more meetings on the schedule.","Próby nawiązania rozmowy z delegatami są wielokrotnie odkładane z powodu proceduralnych „konsultacji”.
+Kiedy operator [OperativeName] wreszcie się z nimi spotyka, rozmowa pozostaje powierzchowna, a każde pytanie zostaje zbite uśmiechniętą ogólnikowością.
+Pod koniec dnia rozmowy nie przynoszą niczego poza kolejnymi spotkaniami w harmonogramie."
 TFTV_INCIDENT_22_OUTCOME_1_FAIL,Text,,"The hacking attempt triggers an alert in the Synedrion network.
 All external channels are locked, and the delegates suddenly become defensive, accusing Phoenix of espionage.
-The trade talks collapse within hours, replaced by formal protests and a chorus of automated out-of-office replies."
-TFTV_INCIDENT_23_TITLE_NJ,Text,Req: same haven as Synedrion Detainees,The Administrator’s Demise
+The trade talks collapse within hours, replaced by formal protests and a chorus of automated out-of-office replies.","Próba włamania uruchamia alarm w sieci Synedrionu.
+Wszystkie kanały zewnętrzne zostają zablokowane, a delegaci natychmiast przechodzą do defensywy, oskarżając Phoenix o szpiegostwo.
+Rozmowy handlowe załamują się w ciągu kilku godzin, zastąpione oficjalnymi protestami i chórem automatycznych odpowiedzi o nieobecności."
+TFTV_INCIDENT_23_TITLE_NJ,Text,Req: same haven as Synedrion Detainees,The Administrator’s Demise,Śmierć administratorki
 TFTV_INCIDENT_23_DESC,Text,,"The leader of [HavenName] has been found dead in her quarters—stabbed multiple times, the body carefully arranged in what appears to be a ritual pattern.
 The Internal Security Bureau blames Anu sympathizers.
-With the haven already on edge after the recent arrests of the Synedrion sympathizers, the Phoenix Project has been called in once again to conduct an independent investigation."
-TFTV_INCIDENT_23_CHOICE_0_C,Text,,Investigate the ISB chief and his recent activities.
-TFTV_INCIDENT_23_CHOICE_1_O_P,Text,,Search for the real murderer among the haven’s personnel.
-TFTV_INCIDENT_23_CHOICE_2,Text,,The Disciples might well be involved; better stay out of faction rivalry. [END]
+With the haven already on edge after the recent arrests of the Synedrion sympathizers, the Phoenix Project has been called in once again to conduct an independent investigation.","Przywódczyni ostoi [HavenName] została znaleziona martwa w swojej kwaterze — wielokrotnie pchnięta nożem, a jej ciało ułożono starannie w coś, co wygląda na rytualny wzór.
+Biuro Bezpieczeństwa Wewnętrznego obwinia sympatyków Anu.
+Ponieważ w ostoi już panuje napięcie po niedawnych aresztowaniach sympatyków Synedrionu, Projekt Phoenix został po raz kolejny wezwany do przeprowadzenia niezależnego śledztwa."
+TFTV_INCIDENT_23_CHOICE_0_C,Text,,Investigate the ISB chief and his recent activities.,Zbadaj szefa BBW i jego ostatnie działania.
+TFTV_INCIDENT_23_CHOICE_1_O_P,Text,,Search for the real murderer among the haven’s personnel.,Poszukaj prawdziwego mordercy wśród personelu ostoi.
+TFTV_INCIDENT_23_CHOICE_2,Text,,The Disciples might well be involved; better stay out of faction rivalry. [END],Uczniowie rzeczywiście mogą być w to zamieszani; lepiej trzymać się z dala od frakcyjnych rozgrywek. [END]
 TFTV_INCIDENT_23_OUTCOME_0_SUCCESS,Text,Reward: additional personnel,"[OperativeName] discreetly accesses the Bureau’s internal systems and personal records belonging to the ISB chief.
-The data shows a man consumed by bureaucracy and paranoia. He has been filing exhaustive loyalty reports on virtually every citizen, complaining incessantly about “civilian interference” and “administrative decay.”"
+The data shows a man consumed by bureaucracy and paranoia. He has been filing exhaustive loyalty reports on virtually every citizen, complaining incessantly about “civilian interference” and “administrative decay.”","Operator [OperativeName] dyskretnie uzyskuje dostęp do wewnętrznych systemów Biura oraz prywatnych akt szefa BBW.
+Dane ukazują człowieka pochłoniętego przez biurokrację i paranoję. Składał wyczerpujące raporty lojalnościowe na temat niemal każdego obywatela, nieustannie skarżąc się na „cywilne wtrącanie się” i „rozkład administracji”."
 TFTV_INCIDENT_23_OUTCOME_1_SUCCESS,Text,Reward: +4 NJ +8 Haven Leader + 400 Mats,"The last person seen near the Administrator’s quarters before the power outage was the communications officer.
 When confronted, her demeanor fractures. She insists she “didn’t do it,” speaking to someone not present in the room.
-As security moves in, she begins screaming, “He slouches! He slouches towards Bethlehem!” before collapsing in convulsions."
+As security moves in, she begins screaming, “He slouches! He slouches towards Bethlehem!” before collapsing in convulsions.","Ostatnią osobą widzianą w pobliżu kwatery Administratorki przed awarią zasilania była oficer łączności.
+Podczas konfrontacji jej opanowanie pęka. Upiera się, że „tego nie zrobiła”, zwracając się do kogoś nieobecnego w pomieszczeniu.
+Gdy wkracza ochrona, zaczyna krzyczeć: „On człapie! On człapie ku Betlejem!”, po czym osuwa się na ziemię w drgawkach."
 TFTV_INCIDENT_23_OUTCOME_0_FAIL,Text,,"The Bureau’s archives are heavily encrypted and closely monitored.
 The attempt to access them triggers a counter-surveillance sweep. Within hours, [OperativeName] is politely escorted out of the haven.
-The ISB releases a statement asserting that “foreign interference” has been detected and that the investigation is now closed."
+The ISB releases a statement asserting that “foreign interference” has been detected and that the investigation is now closed.","Archiwa Biura są silnie zaszyfrowane i ściśle monitorowane.
+Próba uzyskania do nich dostępu uruchamia kontrolę kontrwywiadowczą. W ciągu kilku godzin operator [OperativeName] zostaje uprzejmie wyproszony z ostoi.
+BBW wydaje oświadczenie, w którym twierdzi, że wykryto „obcą ingerencję”, a śledztwo zostało zamknięte."
 TFTV_INCIDENT_23_OUTCOME_1_FAIL,Text,,"The interviews lead nowhere. Witnesses contradict each other or simply refuse to talk.
 The murder weapon is never found, and the autopsy report is sealed before [OperativeName] can access it.
-The ISB announces that “an Anu extremist cell has been neutralized,” but no names are released."
-TFTV_INCIDENT_24_TITLE_NJ,Text,Req: nearby destroyed haven,Reclaiming the Ruins
+The ISB announces that “an Anu extremist cell has been neutralized,” but no names are released.","Przesłuchania prowadzą donikąd. Świadkowie zaprzeczają sobie nawzajem albo po prostu odmawiają zeznań.
+Narzędzia zbrodni nie udaje się odnaleźć, a raport z sekcji zwłok zostaje utajniony, zanim operator [OperativeName] zdoła do niego dotrzeć.
+BBW ogłasza, że „ekstremistyczna komórka Anu została zneutralizowana”, nie podaje jednak żadnych nazwisk."
+TFTV_INCIDENT_24_TITLE_NJ,Text,Req: nearby destroyed haven,Reclaiming the Ruins,Odzyskiwanie ruin
 TFTV_INCIDENT_24_DESC,Text,,"The New Jericho haven of [HavenName] is considering reclaiming a nearby destroyed haven.
 
 A reconnaissance team has already surveyed the site, and preliminary data has been gathered.
 
-Before committing personnel and resources, the haven leadership has asked the Phoenix Project to assess the findings and advise on the feasibility of reclamation."
-TFTV_INCIDENT_24_CHOICE_0_C,Text,,"Analyze the reconnaissance data."
-TFTV_INCIDENT_24_CHOICE_1_E_P,Text,,"Debrief the reconnaissance team in person."
-TFTV_INCIDENT_24_CHOICE_2,Text,,"We are not interested in New Jericho reclamation efforts; we need to deal with the Pandoravirus menace. [END]"
+Before committing personnel and resources, the haven leadership has asked the Phoenix Project to assess the findings and advise on the feasibility of reclamation.","Ostoja New Jericho [HavenName] rozważa odzyskanie pobliskiej zniszczonej ostoi.
+
+Zespół zwiadowczy zbadał już teren i zebrał wstępne dane.
+
+Zanim kierownictwo ostoi zaangażuje ludzi oraz zasoby, poprosiło Projekt Phoenix o ocenę ustaleń i opinię na temat wykonalności tego przedsięwzięcia."
+TFTV_INCIDENT_24_CHOICE_0_C,Text,,"Analyze the reconnaissance data.",Przeanalizuj dane zwiadowcze.
+TFTV_INCIDENT_24_CHOICE_1_E_P,Text,,"Debrief the reconnaissance team in person.",Przeprowadź osobistą odprawę z zespołem zwiadowczym.
+TFTV_INCIDENT_24_CHOICE_2,Text,,"We are not interested in New Jericho reclamation efforts; we need to deal with the Pandoravirus menace. [END]",Nie interesują nas wysiłki New Jericho na rzecz odbudowy — musimy zająć się zagrożeniem ze strony Pandorawirusa. [END]
 TFTV_INCIDENT_24_OUTCOME_0_SUCCESS,Text,Reward: +4 NJ +8 Haven Leader + 400 Mats,"Structural damage is extensive, environmental hazards persistent, and Pandoran presence likely.
 
-Even maintaining a secure perimeter—let alone restoring infrastructure—would require manpower far beyond what [HavenName] can realistically spare."
+Even maintaining a secure perimeter—let alone restoring infrastructure—would require manpower far beyond what [HavenName] can realistically spare.","Uszkodzenia konstrukcji są rozległe, zagrożenia środowiskowe trwałe, a obecność Pandoran wysoce prawdopodobna.
+
+Nawet utrzymanie bezpiecznego kordonu — nie mówiąc już o odbudowie infrastruktury — wymagałoby sił daleko wykraczających poza to, co ostoja [HavenName] może realnie wydzielić."
 TFTV_INCIDENT_24_OUTCOME_1_SUCCESS,Text,Reward: +4 NJ +8 Haven Leader + 400 Mats,"The recon team recounts their findings haltingly.
 
 The dead. The destruction. The silence.
 
-Seeing the ruins of the Old World is one thing—tragic, but distant. This is different."
+Seeing the ruins of the Old World is one thing—tragic, but distant. This is different.","Zespół zwiadowczy relacjonuje swoje ustalenia urywanymi zdaniami.
+
+Zmarli. Zniszczenie. Cisza.
+
+Oglądanie ruin Starego Świata to jedno — tragiczne, lecz odległe. To jest zupełnie inne."
 TFTV_INCIDENT_24_OUTCOME_0_FAIL,Text,,"The data is fragmented and inconsistent.
 
 Sensor feeds cut out intermittently, mapping files contradict each other, and several key telemetry logs are missing entirely.
 
 Any conclusions drawn would be speculative at best.
 
-Haven leadership files the report away, unresolved and increasingly frustrated."
+Haven leadership files the report away, unresolved and increasingly frustrated.","Dane są fragmentaryczne i niespójne.
+
+Odczyty z czujników urywają się okresowo, pliki mapujące przeczą sobie nawzajem, a kilku kluczowych dzienników telemetrycznych brakuje całkowicie.
+
+Wszelkie wyciągnięte wnioski byłyby w najlepszym razie spekulacją.
+
+Kierownictwo ostoi odkłada sprawę do archiwum, nierozstrzygniętą i z rosnącą frustracją."
 TFTV_INCIDENT_24_OUTCOME_1_FAIL,Text,,"The debrief goes poorly.
 
 Several members of the team shut down, unwilling or unable to articulate what they experienced.
 
-Others default to bravado and minimization, brushing aside details that clearly trouble them."
-TFTV_INCIDENT_25_TITLE_NJ,Text,,Black Streaks
+Others default to bravado and minimization, brushing aside details that clearly trouble them.","Odprawa przebiega źle.
+
+Kilku członków zespołu zamyka się w sobie, nie chcąc lub nie potrafiąc wyrazić słowami tego, czego doświadczyli.
+
+Inni uciekają w brawurę i bagatelizowanie, zbywając szczegóły, które wyraźnie ich niepokoją."
+TFTV_INCIDENT_25_TITLE_NJ,Text,,Black Streaks,Czarne smugi
 TFTV_INCIDENT_25_DESC,Text,,"A medical officer from the New Jericho haven of [HavenName] contacts the Phoenix Project with an urgent request.
 
 A lone survivor from a scouting patrol has been recovered in a near-catatonic state. His armor is streaked with a black, tar-like substance.
 
 The rest of the patrol is missing.
 
-Fearing a contagious agent, the medical staff has isolated the patient and halted further investigation pending Phoenix guidance."
-TFTV_INCIDENT_25_CHOICE_0_E,Text,,"Analyze the patrol’s mission data and trajectory."
-TFTV_INCIDENT_25_CHOICE_1_B_P,Text,,"Examine the patient and attempt communication."
-TFTV_INCIDENT_25_CHOICE_2,Text,,"It could be anything, we don't have time for this. [END]"
-TFTV_INCIDENT_25_OUTCOME_0_SUCCESS,Text,Reward: +4 NJ +8 Haven Leader + 400 Mats,"Phoenix aircraft perform a low-altitude flyby of the area where the survivor’s armor was likely contaminated. A depression filled with viscous black residue is located—thick, inert, and unremarkable under sensors. There are no signs of combat, no biological threats beyond known Pandoran activity, and no trace of the missing soldiers."
+Fearing a contagious agent, the medical staff has isolated the patient and halted further investigation pending Phoenix guidance.","Oficer medyczny z ostoi New Jericho [HavenName] kontaktuje się z Projektem Phoenix z pilną prośbą.
+
+Odnaleziono jedynego ocalałego z patrolu zwiadowczego w stanie bliskim katatonii. Jego pancerz pokrywają smugi czarnej, smolistej substancji.
+
+Reszta patrolu zaginęła.
+
+W obawie przed czynnikiem zakaźnym personel medyczny odizolował pacjenta i wstrzymał dalsze badania do czasu uzyskania wytycznych od Phoenix."
+TFTV_INCIDENT_25_CHOICE_0_E,Text,,"Analyze the patrol’s mission data and trajectory.",Przeanalizuj dane misji i trasę patrolu.
+TFTV_INCIDENT_25_CHOICE_1_B_P,Text,,"Examine the patient and attempt communication.",Zbadaj pacjenta i podejmij próbę kontaktu.
+TFTV_INCIDENT_25_CHOICE_2,Text,,"It could be anything, we don't have time for this. [END]","To może być cokolwiek, nie mamy na to czasu. [END]"
+TFTV_INCIDENT_25_OUTCOME_0_SUCCESS,Text,Reward: +4 NJ +8 Haven Leader + 400 Mats,"Phoenix aircraft perform a low-altitude flyby of the area where the survivor’s armor was likely contaminated. A depression filled with viscous black residue is located—thick, inert, and unremarkable under sensors. There are no signs of combat, no biological threats beyond known Pandoran activity, and no trace of the missing soldiers.","Maszyna Phoenix wykonuje przelot na niskim pułapie nad obszarem, w którym pancerz ocalałego najprawdopodobniej uległ zabrudzeniu. Zlokalizowano zagłębienie wypełnione lepką, czarną pozostałością — gęstą, obojętną i niczym niewyróżniającą się na odczytach czujników. Brak śladów walki, brak zagrożeń biologicznych poza znaną aktywnością Pandoran i brak jakiegokolwiek śladu po zaginionych żołnierzach."
 TFTV_INCIDENT_25_OUTCOME_1_SUCCESS,Text,Reward: +4 NJ +8 Haven Leader + 400 Mats,"It takes time to break through the survivor’s isolation. Gradually, fragments of memory surface.
 
 He describes a pool of black substance—liquid, but not water. From it, humanoid shapes would rise.
@@ -179,77 +253,137 @@ They dragged his teammates into the pool.
 
 Later, they emerged again, changed.
 
-Analysis confirms the black streaks on his armor are nothing more than dirt and organic residue."
+Analysis confirms the black streaks on his armor are nothing more than dirt and organic residue.","Przebicie się przez izolację ocalałego wymaga czasu. Stopniowo na powierzchnię wypływają strzępy wspomnień.
+
+Opisuje sadzawkę czarnej substancji — płynnej, lecz niebędącej wodą. Wyłaniały się z niej humanoidalne kształty.
+
+Wciągnęły jego towarzyszy do sadzawki.
+
+Później wyszli z niej z powrotem — odmienieni.
+
+Analiza potwierdza, że czarne smugi na jego pancerzu to nic więcej niż ziemia i osad organiczny."
 TFTV_INCIDENT_25_OUTCOME_0_FAIL,Text,,"The patrol data is incomplete.
 
 Several waypoints were never logged, and sensor telemetry cuts out during key moments of the mission.
 
 The flyby yields nothing conclusive.
 
-The terrain remains quiet, empty, and unhelpfully ordinary."
+The terrain remains quiet, empty, and unhelpfully ordinary.","Dane z patrolu są niekompletne.
+
+Kilku punktów trasy nigdy nie zarejestrowano, a telemetria czujników urywa się w kluczowych momentach misji.
+
+Przelot nie przynosi żadnych rozstrzygających wyników.
+
+Teren pozostaje cichy, pusty i irytująco zwyczajny."
 TFTV_INCIDENT_25_OUTCOME_1_FAIL,Text,,"The patient does not respond.
 
 Every attempt at communication triggers distress responses—elevated heart rate, violent shaking, and dissociation.
 
 The medical officer halts the session, citing risk of permanent psychological damage.
 
-The survivor remains alive, silent, and alone with whatever he remembers."
-TFTV_INCIDENT_26_TITLE_NJ,Text,"Requirement: haven with sat uplink, and nearby infested haven",Echoes Beyond the Signal
+The survivor remains alive, silent, and alone with whatever he remembers.","Pacjent nie reaguje.
+
+Każda próba nawiązania kontaktu wywołuje reakcje lękowe — przyspieszone tętno, gwałtowne drgawki i dysocjację.
+
+Oficer medyczny przerywa sesję, powołując się na ryzyko trwałego uszczerbku psychicznego.
+
+Ocalały pozostaje żywy, milczący i sam z tym, cokolwiek pamięta."
+TFTV_INCIDENT_26_TITLE_NJ,Text,"Requirement: haven with sat uplink, and nearby infested haven",Echoes Beyond the Signal,Echa spoza sygnału
 TFTV_INCIDENT_26_DESC,Text,,"A New Jericho haven reports fragments of strange transmissions intercepted by a satellite uplink.
 
 The signals are intermittent, distorted, and do not match any known human or Pandoran communication patterns.
 
-Local analysts are unable to determine their origin or meaning and have requested Phoenix Project assistance before the matter is escalated further."
-TFTV_INCIDENT_26_CHOICE_0_M,Text,,"Attempt to triangulate the origin of the transmissions."
-TFTV_INCIDENT_26_CHOICE_1_C_O,Text,,"Analyze the transmission structure and attempt interpretation."
-TFTV_INCIDENT_26_CHOICE_2,Text,,"It could be anything, there are countless strange signals out there. [END]"
+Local analysts are unable to determine their origin or meaning and have requested Phoenix Project assistance before the matter is escalated further.","Jedna z ostoi New Jericho zgłasza fragmenty dziwnych transmisji przechwyconych przez łącze satelitarne.
+
+Sygnały są przerywane, zniekształcone i nie pasują do żadnych znanych ludzkich ani pandorańskich wzorców łączności.
+
+Lokalni analitycy nie potrafią ustalić ich pochodzenia ani znaczenia i poprosili o wsparcie Projektu Phoenix, zanim sprawa zostanie przekazana wyżej."
+TFTV_INCIDENT_26_CHOICE_0_M,Text,,"Attempt to triangulate the origin of the transmissions.",Spróbuj przeprowadzić triangulację źródła transmisji.
+TFTV_INCIDENT_26_CHOICE_1_C_O,Text,,"Analyze the transmission structure and attempt interpretation.",Przeanalizuj strukturę transmisji i podejmij próbę interpretacji.
+TFTV_INCIDENT_26_CHOICE_2,Text,,"It could be anything, there are countless strange signals out there. [END]","To może być cokolwiek, w eterze krąży niezliczona liczba dziwnych sygnałów. [END]"
 TFTV_INCIDENT_26_OUTCOME_0_SUCCESS,Text,Reward: +4 NJ +8 Haven Leader + 400 Research,"Cross-referencing satellite telemetry with Phoenix Project data allows partial triangulation.
 
 The transmissions appear to originate from the vicinity of [RequirementHavenName], a haven that recently fell to Pandoran infestation.
 
 Curiously, the signal behaves as though it is being refracted—bent and distorted by localized interference that does not correspond to atmospheric or electromagnetic models.
 
-It is as if the space around the infested haven is allowing something else to bleed through the signal."
+It is as if the space around the infested haven is allowing something else to bleed through the signal.","Zestawienie telemetrii satelitarnej z danymi Projektu Phoenix pozwala na częściową triangulację.
+
+Transmisje zdają się pochodzić z okolic [RequirementHavenName], ostoi, która niedawno uległa pandorańskiej infestacji.
+
+Co ciekawe, sygnał zachowuje się tak, jakby ulegał załamaniu — zakrzywiany i zniekształcany przez lokalne zakłócenia nieodpowiadające modelom atmosferycznym ani elektromagnetycznym.
+
+Wygląda to tak, jakby przestrzeń wokół zainfestowanej ostoi pozwalała czemuś innemu przebijać się przez sygnał."
 TFTV_INCIDENT_26_OUTCOME_1_SUCCESS,Text,Reward: +4 NJ +8 Haven Leader + 400 Research,"After extensive filtering, portions of the transmission become unexpectedly clear.
 
 The signal resolves into a structured language, governed by syntax and repetition.
 
-Its meaning remains inaccessible, but one pattern appears again and again—regular, urgent, unmistakable. Like a warning, a call for help, or perhaps an emergency broadcast."
+Its meaning remains inaccessible, but one pattern appears again and again—regular, urgent, unmistakable. Like a warning, a call for help, or perhaps an emergency broadcast.","Po żmudnym filtrowaniu fragmenty transmisji stają się nieoczekiwanie wyraźne.
+
+Sygnał układa się w ustrukturyzowany język, rządzony składnią i powtórzeniami.
+
+Jego znaczenie pozostaje nieuchwytne, lecz jeden wzorzec powraca raz za razem — regularny, naglący, nieomylny. Jak ostrzeżenie, wołanie o pomoc albo komunikat alarmowy."
 TFTV_INCIDENT_26_OUTCOME_0_FAIL,Text,,"The triangulation attempt produces contradictory results.
 
 Each recalculation places the signal somewhere else, sometimes hundreds of kilometers apart.
 
 The uplink behaves inconsistently, as though the source itself cannot be fixed in space.
 
-New Jericho files the anomaly under “unresolved interference.”"
+New Jericho files the anomaly under “unresolved interference.”","Próba triangulacji daje sprzeczne rezultaty.
+
+Każde przeliczenie umieszcza sygnał gdzie indziej, czasem w odległości setek kilometrów od poprzedniego miejsca.
+
+Łącze zachowuje się niestabilnie, jakby samego źródła nie dało się osadzić w przestrzeni.
+
+New Jericho rejestruje anomalię jako „nierozstrzygnięte zakłócenia”."
 TFTV_INCIDENT_26_OUTCOME_1_FAIL,Text,,"Every attempt to stabilize the signal introduces further distortion.
 
 Filters collapse into static, and decoding routines begin to loop endlessly.
 
 At one point, the system briefly locks up, forcing a manual reset of the uplink.
 
-The data remains unreadable, leaving only fragments and an uneasy sense that something was missed."
-TFTV_INCIDENT_27_TITLE_NJ,Text,Req: haven survived Pandoran attack,Broken Chain
+The data remains unreadable, leaving only fragments and an uneasy sense that something was missed.","Każda próba ustabilizowania sygnału wprowadza kolejne zniekształcenia.
+
+Filtry załamują się w trzask szumów, a procedury dekodujące zapętlają się w nieskończoność.
+
+W pewnym momencie system zawiesza się na chwilę, wymuszając ręczny reset łącza.
+
+Dane pozostają nieczytelne, zostawiając jedynie strzępy i niepokojące wrażenie, że coś nam umknęło."
+TFTV_INCIDENT_27_TITLE_NJ,Text,Req: haven survived Pandoran attack,Broken Chain,Zerwany łańcuch
 TFTV_INCIDENT_27_DESC,Text,,"The inhabitants of the New Jericho haven of [HavenName] are still reeling after a recent Pandoran assault.
 
 The attack was repelled, but at a heavy cost. Many are dead or wounded, and key defensive installations were damaged.
 
-In the aftermath, it becomes apparent that the haven’s garrison commander is missing."
-TFTV_INCIDENT_27_CHOICE_0_C_M,Text,,"Review security footage and after-action reports."
-TFTV_INCIDENT_27_CHOICE_1_E,Text,,"Conduct a forensic investigation of the headquarters."
-TFTV_INCIDENT_27_CHOICE_2,Text,,Surely they can find the body themselves. [END]
+In the aftermath, it becomes apparent that the haven’s garrison commander is missing.","Mieszkańcy ostoi New Jericho [HavenName] wciąż nie otrząsnęli się po niedawnym ataku Pandoran.
+
+Atak odparto, ale ciężkim kosztem. Wielu zginęło lub odniosło rany, a kluczowe instalacje obronne zostały uszkodzone.
+
+Po bitwie wychodzi na jaw, że zaginął dowódca garnizonu ostoi."
+TFTV_INCIDENT_27_CHOICE_0_C_M,Text,,"Review security footage and after-action reports.",Przejrzyj nagrania z monitoringu i raporty po akcji.
+TFTV_INCIDENT_27_CHOICE_1_E,Text,,"Conduct a forensic investigation of the headquarters.",Przeprowadź oględziny kryminalistyczne sztabu.
+TFTV_INCIDENT_27_CHOICE_2,Text,,Surely they can find the body themselves. [END],Z pewnością potrafią sami odnaleźć ciało. [END]
 TFTV_INCIDENT_27_OUTCOME_0_SUCCESS,Text,Reward: +4 NJ +8 Haven Leader + 400 Mats,"The garrison commander vanished shortly before the attack began.
 
 He was not alone. At least two junior officers with direct responsibility for perimeter defenses are also unaccounted for.
 
-Their last recorded movements suggest no struggle, no alarm—only absence."
+Their last recorded movements suggest no struggle, no alarm—only absence.","Dowódca garnizonu zniknął tuż przed rozpoczęciem ataku.
+
+Nie był sam. Co najmniej dwóch młodszych oficerów bezpośrednio odpowiedzialnych za obronę perymetru również przepadło bez wieści.
+
+Ostatnie zarejestrowane ruchy nie wskazują na walkę ani alarm — jedynie na nagłą nieobecność."
 TFTV_INCIDENT_27_OUTCOME_1_SUCCESS,Text,Reward: +4 NJ +8 Haven Leader + 400 Mats,"A careful forensic sweep of headquarters uncovers a single anomaly.
 
 A ventilation duct cover in a restroom near the command offices is missing.
 
 Inside the duct, [OperativeName] identifies traces of dried organic residue.
 
-The material is consistent with secretions commonly associated with Triton activity."
+The material is consistent with secretions commonly associated with Triton activity.","Dokładne przeszukanie sztabu ujawnia pojedynczą anomalię.
+
+W toalecie w pobliżu biur dowództwa brakuje kratki szybu wentylacyjnego.
+
+Wewnątrz przewodu operator [OperativeName] identyfikuje ślady zaschniętej pozostałości organicznej.
+
+Materiał odpowiada wydzielinom powszechnie wiązanym z aktywnością Tritonów."
 TFTV_INCIDENT_27_OUTCOME_0_FAIL,Text,,"The data is incomplete.
 
 Several cameras were disabled during the attack, while others appear to have looped corrupted footage.
@@ -258,47 +392,79 @@ After-action reports contradict one another, filed hastily and under extreme str
 
 No clear sequence of events can be reconstructed.
 
-What happened before the attack remains lost in the confusion."
+What happened before the attack remains lost in the confusion.","Dane są niekompletne.
+
+Kilka kamer zostało wyłączonych podczas ataku, inne zaś najwyraźniej odtwarzały zapętlone, uszkodzone nagrania.
+
+Raporty po akcji przeczą sobie nawzajem, sporządzane w pośpiechu i pod skrajną presją.
+
+Nie sposób odtworzyć spójnego ciągu wydarzeń.
+
+To, co stało się przed atakiem, pozostaje pogrzebane w chaosie."
 TFTV_INCIDENT_27_OUTCOME_1_FAIL,Text,,"The investigation is hampered by extensive contamination.
 
 Emergency responders, medical teams, and repair crews moved freely through the headquarters before the site could be secured.
 
 Biological traces are degraded beyond usefulness, and structural damage obscures potential points of entry.
 
-The trail goes cold before it can even begin."
-TFTV_INCIDENT_28_TITLE_NJ,Text,Req: nearby liberated infested New Jericho haven,Clearance
+The trail goes cold before it can even begin.","Śledztwo utrudnia rozległe zatarcie śladów.
+
+Służby ratunkowe, zespoły medyczne i ekipy naprawcze poruszały się swobodnie po sztabie, zanim teren zdołano zabezpieczyć.
+
+Ślady biologiczne są zbyt zdegradowane, by na coś się przydały, a uszkodzenia konstrukcji zacierają potencjalne punkty wtargnięcia.
+
+Trop urywa się, zanim zdążył się na dobre zacząć."
+TFTV_INCIDENT_28_TITLE_NJ,Text,Req: nearby liberated infested New Jericho haven,Clearance,Dopuszczenie
 TFTV_INCIDENT_28_DESC,Text,,"Following the arrival of several refugee groups, medical screening at [HavenName] has identified multiple individuals testing positive for the Pandoravirus.
 
-All refugees have been placed under immediate quarantine."
-TFTV_INCIDENT_28_CHOICE_0_B,Text,,"Conduct a detailed examination of the quarantined refugees."
-TFTV_INCIDENT_28_CHOICE_1_C_M,Text,,"Review and assess New Jericho’s infection detection procedures."
-TFTV_INCIDENT_28_CHOICE_2,Text,,No matter what we do they are never leaving quarantine. [END]
-TFTV_INCIDENT_28_OUTCOME_0_SUCCESS,Text,Reward: Research +300,"Nearly all refugees — not just those that tested positive — exhibit one or more markers that could be associated with Pandoravirus exposure, but a reaction to the virus does not imply infection. It is also not possible to establish whether exposure occurred during the infestation of [RequirementHavenName], or long before it."
-TFTV_INCIDENT_28_OUTCOME_1_SUCCESS,Text,Reward: Research +300,"Though seemingly complex and thorough, New Jericho’s screening protocols are narrowly defined; detection focuses on specific biomarkers known to correlate with mutations or late-stage Pandoran adaptation, but which can also sometimes appear after an immune reaction."
+All refugees have been placed under immediate quarantine.","Po przybyciu kilku grup uchodźców badania przesiewowe w ostoi [HavenName] wykazały u wielu osób dodatni wynik testu na obecność Pandorawirusa.
+
+Wszyscy uchodźcy zostali natychmiast objęci kwarantanną."
+TFTV_INCIDENT_28_CHOICE_0_B,Text,,"Conduct a detailed examination of the quarantined refugees.",Przeprowadź szczegółowe badania uchodźców objętych kwarantanną.
+TFTV_INCIDENT_28_CHOICE_1_C_M,Text,,"Review and assess New Jericho’s infection detection procedures.",Przejrzyj i oceń procedury wykrywania zakażeń stosowane przez New Jericho.
+TFTV_INCIDENT_28_CHOICE_2,Text,,No matter what we do they are never leaving quarantine. [END],"Niezależnie od tego, co zrobimy, nigdy nie opuszczą kwarantanny. [END]"
+TFTV_INCIDENT_28_OUTCOME_0_SUCCESS,Text,Reward: Research +300,"Nearly all refugees — not just those that tested positive — exhibit one or more markers that could be associated with Pandoravirus exposure, but a reaction to the virus does not imply infection. It is also not possible to establish whether exposure occurred during the infestation of [RequirementHavenName], or long before it.","Niemal wszyscy uchodźcy — nie tylko ci z dodatnim wynikiem — wykazują jeden lub więcej markerów mogących wiązać się z ekspozycją na Pandorawirusa, jednak sama reakcja na wirusa nie oznacza zakażenia. Nie da się też ustalić, czy do ekspozycji doszło podczas infestacji ostoi [RequirementHavenName], czy na długo przed nią."
+TFTV_INCIDENT_28_OUTCOME_1_SUCCESS,Text,Reward: Research +300,"Though seemingly complex and thorough, New Jericho’s screening protocols are narrowly defined; detection focuses on specific biomarkers known to correlate with mutations or late-stage Pandoran adaptation, but which can also sometimes appear after an immune reaction.","Choć wydają się złożone i drobiazgowe, protokoły przesiewowe New Jericho są wąsko zdefiniowane; wykrywanie skupia się na konkretnych biomarkerach powiązanych z mutacjami lub późnym stadium adaptacji pandorańskiej, które jednak mogą również pojawiać się po zwykłej reakcji odpornościowej."
 TFTV_INCIDENT_28_OUTCOME_0_FAIL,Text,,"Several refugees refuse further examination, fearing the results will be used to justify permanent isolation.
 
 Stress responses interfere with testing, and cooperation deteriorates rapidly.
 
-The data remains inconclusive, and suspicion deepens on both sides of the quarantine barrier."
+The data remains inconclusive, and suspicion deepens on both sides of the quarantine barrier.","Kilku uchodźców odmawia dalszych badań, obawiając się, że wyniki posłużą jako uzasadnienie bezterminowej izolacji.
+
+Reakcje stresowe zakłócają testy, a gotowość do współpracy szybko zanika.
+
+Dane pozostają niejednoznaczne, a podejrzliwość narasta po obu stronach bariery kwarantanny."
 TFTV_INCIDENT_28_OUTCOME_1_FAIL,Text,,"The procedures are classified, fragmented across multiple departments, and inconsistently applied.
 
 Responsibility is diffused. No one can fully explain why one individual is isolated while another is cleared.
 
-What was meant to reassure instead reinforces the impression that certainty is being improvised."
-TFTV_INCIDENT_29_TITLE_NJ,Text,Req: nearby haven with both research and advanced training facility,Transferred
+What was meant to reassure instead reinforces the impression that certainty is being improvised.","Procedury są tajne, rozproszone między wieloma wydziałami i stosowane niekonsekwentnie.
+
+Odpowiedzialność jest rozmyta. Nikt nie potrafi w pełni wyjaśnić, dlaczego jedną osobę izoluje się, a inną dopuszcza dalej.
+
+To, co miało uspokajać, tylko utwierdza wrażenie, że pewność jest tu improwizowana."
+TFTV_INCIDENT_29_TITLE_NJ,Text,Req: nearby haven with both research and advanced training facility,Transferred,Przeniesieni
 TFTV_INCIDENT_29_DESC,Text,,"An instructor at a New Jericho school in [HavenName] contacts the Phoenix Project with a concern.
 
 Many of her students are orphans under the care of New Jericho. Over the past weeks, several have stopped attending classes.
 
-When questioned, the facility’s warden responds laconically that the children have been transferred to another haven."
-TFTV_INCIDENT_29_CHOICE_0_C,Text,,"Hack into the warden’s personal files and correspondence."
-TFTV_INCIDENT_29_CHOICE_1_E_P,Text,,"Speak with the remaining wards and orphanage personnel."
-TFTV_INCIDENT_29_CHOICE_2,Text,,We have more important things to do. [END]
+When questioned, the facility’s warden responds laconically that the children have been transferred to another haven.","Nauczycielka w szkole New Jericho w ostoi [HavenName] kontaktuje się z Projektem Phoenix, dzieląc się swoim niepokojem.
+
+Wielu jej uczniów to sieroty pozostające pod opieką New Jericho. W ciągu ostatnich tygodni kilkoro z nich przestało uczęszczać na zajęcia.
+
+Zapytana kierowniczka placówki odpowiada lakonicznie, że dzieci zostały przeniesione do innej ostoi."
+TFTV_INCIDENT_29_CHOICE_0_C,Text,,"Hack into the warden’s personal files and correspondence.",Włam się do prywatnych akt i korespondencji kierowniczki.
+TFTV_INCIDENT_29_CHOICE_1_E_P,Text,,"Speak with the remaining wards and orphanage personnel.",Porozmawiaj z pozostałymi podopiecznymi i personelem sierocińca.
+TFTV_INCIDENT_29_CHOICE_2,Text,,We have more important things to do. [END],Mamy ważniejsze sprawy na głowie. [END]
 TFTV_INCIDENT_29_OUTCOME_0_SUCCESS,Text,Reward: Extra personnel,"For the warden the transfers appear to be a bureaucratic obligation—tedious, poorly explained, and outside her core responsibilities.
 
 Cross-referencing medical and administrative logs reveals a pattern: all transferred wards underwent medical examinations within weeks of departure.
 
-Every transfer destination is the same: [RequirementHavenName], a New Jericho haven that houses a research complex and an advanced training facility."
+Every transfer destination is the same: [RequirementHavenName], a New Jericho haven that houses a research complex and an advanced training facility.","Dla kierowniczki przeniesienia wydają się biurokratycznym obowiązkiem — nużącym, słabo wyjaśnionym i wykraczającym poza jej główne zadania.
+
+Zestawienie rejestrów medycznych i administracyjnych ujawnia wzorzec: wszyscy przeniesieni podopieczni przeszli badania lekarskie w ciągu kilku tygodni przed wyjazdem.
+
+Miejsce docelowe każdego przeniesienia jest takie samo: [RequirementHavenName], ostoja New Jericho mieszcząca kompleks badawczy oraz zaawansowany ośrodek szkoleniowy."
 TFTV_INCIDENT_29_OUTCOME_1_SUCCESS,Text,Reward: Extra personnel,"Conversations with staff yield little; most repeat the official explanation without comment.
 
 The children, however, speak more freely.
@@ -307,18 +473,38 @@ Some talk in hushed, excited tones about a place they call the Royal Stables at 
 
 They describe better food, cleaner quarters, and a special training program.
 
-Their tone is reverent, almost awed."
+Their tone is reverent, almost awed.","Rozmowy z personelem przynoszą niewiele; większość powtarza oficjalne wyjaśnienie bez komentarza.
+
+Dzieci mówią jednak znacznie swobodniej.
+
+Niektóre ściszonym, podekscytowanym głosem opowiadają o miejscu w ostoi [RequirementHavenName], które nazywają Królewskimi Stajniami.
+
+Opisują lepsze jedzenie, czystsze kwatery i specjalny program szkoleniowy.
+
+W ich tonie pobrzmiewa cześć, niemal nabożny zachwyt."
 TFTV_INCIDENT_29_OUTCOME_0_FAIL,Text,,"The files are sparse and poorly organized.
 
 Large portions of the warden’s correspondence appear to have been archived automatically, beyond [OperativeName]’s reach.
 
 What remains suggests routine compliance rather than initiative.
 
-If there is intent behind the transfers, it is being generated elsewhere."
+If there is intent behind the transfers, it is being generated elsewhere.","Akta są skąpe i źle uporządkowane.
+
+Znaczna część korespondencji kierowniczki została najwyraźniej zarchiwizowana automatycznie, poza zasięgiem operatora [OperativeName].
+
+To, co pozostało, wskazuje raczej na rutynowe wykonywanie poleceń niż własną inicjatywę.
+
+Jeśli za tymi przeniesieniami kryje się jakiś zamiar, powstaje on gdzie indziej."
 TFTV_INCIDENT_29_OUTCOME_1_FAIL,Text,,"Staff grow defensive as questions continue.
 
 They insist that Phoenix has no jurisdiction over internal child welfare decisions.
 
 The wards fall silent, watching carefully to see who is listening.
 
-Whatever rumors exist retreat further out of reach."
+Whatever rumors exist retreat further out of reach.","W miarę kolejnych pytań personel przyjmuje postawę obronną.
+
+Utrzymują, że Phoenix nie ma żadnej jurysdykcji nad wewnętrznymi decyzjami dotyczącymi opieki nad dziećmi.
+
+Podopieczni milkną, rozglądając się uważnie, kto przysłuchuje się rozmowie.
+
+Jakiekolwiek krążyły tu plotki, usuwają się jeszcze głębiej poza nasz zasięg."

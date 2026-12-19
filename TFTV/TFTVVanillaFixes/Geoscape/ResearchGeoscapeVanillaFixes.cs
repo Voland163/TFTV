@@ -13,11 +13,166 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+using UnityEngine;
 
 namespace TFTV.TFTVVanillaFixes.Geoscape
 {
     internal class ResearchGeoscapeVanillaFixes
     {
+        /// <summary>
+        /// Vanilla bug: research speed bonuses never did anything. Pandoran Physiology (NJ_AlienPhysiology_ResearchDef, "Pandoran
+        /// related research speed increased by 25%") is the only research with one: a ResearchBonusResearchReward of +0.25 on
+        /// Alien_ResearchTagDef. GiveReward records it in GeoFactionStatModifiers.ResearchModifiers, but nothing in the game
+        /// reads it back (GetResearchModifier has no callers; checked in IL 2026-12-17).
+        ///
+        /// Now the faction's research points count GetResearchModifier(def) times on the research they go into, so 25% faster
+        /// on Alien-tagged research. Vivisections (PX_Alien_Live*) get the Alien bonus too if they lack the tag (user report:
+        /// Physiology is meant to speed up vivisections). Points left over after a research completes go back in plain points.
+        /// The hourly estimate the research screen shows gets the same factor. Log: [ResearchBonus].
+        /// </summary>
+        internal static class ResearchSpeedBonus
+        {
+            private static Research _boosting;
+            private static float _boostFactor = 1f;
+            private static readonly HashSet<string> Logged = new HashSet<string>();
+            private static ResearchTagDef _alienTag;
+
+            internal static float Factor(GeoFaction faction, ResearchDef def)
+            {
+                if (faction?.FactionStatModifiers == null || def == null)
+                {
+                    return 1f;
+                }
+
+                float factor = faction.FactionStatModifiers.GetResearchModifier(def);
+
+                if (_alienTag == null)
+                {
+                    _alienTag = TFTVMain.Main.DefCache.GetDef<ResearchTagDef>("Alien_ResearchTagDef");
+                }
+
+                if (_alienTag != null && def.Id != null && def.Id.StartsWith("PX_Alien_Live", StringComparison.Ordinal)
+                    && (def.Tags == null || !def.Tags.Contains(_alienTag))
+                    && faction.FactionStatModifiers.ResearchModifiers != null
+                    && faction.FactionStatModifiers.ResearchModifiers.TryGetValue(_alienTag, out float alien))
+                {
+                    factor += alien;
+                }
+
+                return Mathf.Max(0f, factor);
+            }
+
+            private static void LogOnce(GeoFaction faction, ResearchDef def, float factor)
+            {
+                if (Logged.Count < 200 && Logged.Add($"{faction.Def?.name}/{def.Id}"))
+                {
+                    TFTVLogger.Always($"[ResearchBonus] {faction.Def?.name}: {def.Id} researched x{factor:0.##} " +
+                        $"(tags {string.Join(", ", (def.Tags ?? new ResearchTagDef[0]).Where(t => t != null).Select(t => t.name))})");
+                }
+            }
+
+            [HarmonyPatch(typeof(Research), "AddProgressToCurrentResearch")]
+            internal static class Research_AddProgressToCurrentResearch_Patch
+            {
+                private static void Prefix(Research __instance, out Research __state)
+                {
+                    __state = _boosting;
+                    _boosting = __instance;
+                }
+
+                private static void Finalizer(Research __state)
+                {
+                    _boosting = __state;
+                }
+            }
+
+            [HarmonyPatch(typeof(Research), nameof(Research.AddResearchPoints))]
+            internal static class Research_AddResearchPoints_Patch
+            {
+                private static void Prefix(Research __instance, out Research __state)
+                {
+                    __state = _boosting;
+                    _boosting = __instance;
+                }
+
+                private static void Finalizer(Research __state)
+                {
+                    _boosting = __state;
+                }
+            }
+
+            [HarmonyPatch(typeof(Research), nameof(Research.AddProgressToResearch))]
+            internal static class Research_AddProgressToResearch_Patch
+            {
+                private static void Prefix(Research __instance, ResearchElement research, ref float progress, out float __state)
+                {
+                    __state = 1f;
+
+                    try
+                    {
+                        if (_boosting == null || progress <= 0f || research?.ResearchDef == null)
+                        {
+                            return;
+                        }
+
+                        if (__instance != _boosting)
+                        {
+                            // An ally getting a share of the boosted points (ContributeResearchToAllies): the plain share.
+                            if (_boostFactor > 0f && _boostFactor != 1f)
+                            {
+                                progress /= _boostFactor;
+                            }
+
+                            return;
+                        }
+
+                        float factor = Factor(__instance.Faction, research.ResearchDef);
+
+                        if (factor == 1f || factor <= 0f)
+                        {
+                            _boostFactor = 1f;
+                            return;
+                        }
+
+                        LogOnce(__instance.Faction, research.ResearchDef, factor);
+                        progress *= factor;
+                        _boostFactor = factor;
+                        __state = factor;
+                    }
+                    catch (Exception e)
+                    {
+                        TFTVLogger.Error(e);
+                    }
+                }
+
+                private static void Postfix(ref float __result, float __state)
+                {
+                    if (__state != 1f && __state > 0f)
+                    {
+                        // Leftover points (the research completed) go on to the next research as plain points.
+                        __result /= __state;
+                        _boostFactor = 1f;
+                    }
+                }
+            }
+
+            [HarmonyPatch(typeof(Research), "GetHourlyResearchProduction")]
+            internal static class Research_GetHourlyResearchProduction_Patch
+            {
+                private static void Postfix(Research __instance, ResearchDef def, ref float __result)
+                {
+                    try
+                    {
+                        __result *= Factor(__instance?.Faction, def);
+                    }
+                    catch (Exception e)
+                    {
+                        TFTVLogger.Error(e);
+                    }
+                }
+            }
+        }
+
         [HarmonyPatch(typeof(GeoAlienFaction), "OnResearchUpdated")]
         public static class AlienResearchQueueSeeder
         {

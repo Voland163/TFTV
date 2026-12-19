@@ -557,6 +557,15 @@ namespace TFTV.TFTVTacticalTempo
         {
             try
             {
+                // The game empties its situation cache (move areas among it) when an ability starts, not when one
+                // ends. Anything that re-selected the walker mid-walk could cache its move area then: a hint popup
+                // closed during a climb that an enemy sighting cut short left the berserker on the roof with no move
+                // area until another soldier moved (tester, Overrun, 2026-12-18). The area is worked out afresh.
+                if (walker.Actor != null && !walker.Actor.IsDead)
+                {
+                    view.TacticalLevel?.SituationCache?.Invalidate();
+                }
+
                 view.UpdateSquadMembersActionAndWillPoints();
 
                 TacticalViewState current = view.CurrentState;

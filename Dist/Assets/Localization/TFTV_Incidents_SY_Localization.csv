@@ -1,111 +1,117 @@
-﻿Key,Type,Desc,English
-TFTV_INCIDENT_30_TITLE_SY,Text,,The Hollow Ones
-TFTV_INCIDENT_30_DESC,Text,,"A scavenger named Childs Brimley, currently in custody, claims his team was infected—<i>mimicked</i>, he says—by a Pandoran organism. According to his report, the creature didn’t just copy their physiology but also their behavior and memories. One by one, his team turned… until he was the last. Synedrion researchers are at a loss, and rumors are spreading throughout [HavenName]."
-TFTV_INCIDENT_30_CHOICE_0_B,Text,,Conduct an interview with Brimley.
-TFTV_INCIDENT_30_CHOICE_1_E_O,Text,,Investigate the scavenging site.
-TFTV_INCIDENT_30_CHOICE_2,Text,,Leave it to Synedrion. [END]
-TFTV_INCIDENT_30_OUTCOME_0_SUCCESS,Text,"Reward: +4 Syn, +8 haven leader, + 80 tech","Brimley gave [OperativeName] detailed accounts—too detailed, perhaps. He insists he saw versions of his crewmates speaking in perfect voices, with perfect memories, but <i>wrong eyes.</i> His story is unnervingly consistent. Still, the evidence suggests paranoia and cabin fever."
-TFTV_INCIDENT_30_OUTCOME_1_SUCCESS,Text,"Reward: +4 Syn, +8 haven leader, + 80 tech","[OperativeName] recovered logs and audio fragments. The descent into violence was slow, filled with mistrust and contradictions. One recording ends with a voice repeating a teammate’s words before they were spoken. The autopsies showed no major mutations, and the Pandoran involvement is unconfirmed."
-TFTV_INCIDENT_30_OUTCOME_0_FAIL,Text,,"The interview broke down quickly. He alternated between fear and laughter, begging [OperativeName] to ‘check behind their eyes.’"
-TFTV_INCIDENT_30_OUTCOME_1_FAIL,Text,,"No biological evidence found. Just blood, old gear, and scratched walls. One message had been carved over and over into a bulkhead: ‘It wasn’t her.’"
-TFTV_INCIDENT_31_TITLE_SY,Text,"Req: Anu >49, Syn >49",Foundations in Ash
-TFTV_INCIDENT_31_DESC,Text,,"Director, we’ve been discreetly approached by Disciples of Anu diplomatic envoy from [HavenName]. There’s a dilapidated house on the outskirts that, according to Anu oral history, was once a sanctuary—where the Exalted briefly hid from the authorities during the First Mist outbreak. Synedrion has restricted access to it, citing unsafe conditions."
-TFTV_INCIDENT_31_CHOICE_0_O,Text,,Look for hidden compartments within the structure
-TFTV_INCIDENT_31_CHOICE_1_C_E,Text,,Look for and retrieve any electronic devices
-TFTV_INCIDENT_31_CHOICE_2,Text,,Decline the request. [END]
+﻿Key,Type,Desc,English,Polish
+TFTV_INCIDENT_30_TITLE_SY,Text,,The Hollow Ones,Wydrążeni
+TFTV_INCIDENT_30_DESC,Text,,"A scavenger named Childs Brimley, currently in custody, claims his team was infected—<i>mimicked</i>, he says—by a Pandoran organism. According to his report, the creature didn’t just copy their physiology but also their behavior and memories. One by one, his team turned… until he was the last. Synedrion researchers are at a loss, and rumors are spreading throughout [HavenName].","Zatrzymany zbieracz nazwiskiem Childs Brimley twierdzi, że jego zespół został zainfekowany — <i>imitowany</i>, jak to określa — przez organizm pandorański. Według jego relacji istota skopiowała nie tylko ich fizjologię, lecz także zachowanie i wspomnienia. Członkowie zespołu zmieniali się jeden po drugim… aż został sam. Badacze Synedrionu są bezradni, a po całej ostoi [HavenName] rozchodzą się plotki."
+TFTV_INCIDENT_30_CHOICE_0_B,Text,,Conduct an interview with Brimley.,Przeprowadź wywiad z Brimleyem.
+TFTV_INCIDENT_30_CHOICE_1_E_O,Text,,Investigate the scavenging site.,Zbadaj miejsce poszukiwań.
+TFTV_INCIDENT_30_CHOICE_2,Text,,Leave it to Synedrion. [END],Zostaw to Synedrionowi. [END]
+TFTV_INCIDENT_30_OUTCOME_0_SUCCESS,Text,"Reward: +4 Syn, +8 haven leader, + 80 tech","Brimley gave [OperativeName] detailed accounts—too detailed, perhaps. He insists he saw versions of his crewmates speaking in perfect voices, with perfect memories, but <i>wrong eyes.</i> His story is unnervingly consistent. Still, the evidence suggests paranoia and cabin fever.","Brimley przedstawił [OperativeName] szczegółową relację — być może aż zbyt szczegółową. Upiera się, że widział kopie swoich towarzyszy mówiące idealnie tymi samymi głosami i posiadające te same wspomnienia, lecz mające <i>niewłaściwe oczy</i>. Jego opowieść jest niepokojąco spójna, choć dowody wskazują raczej na paranoję i psychozę izolacyjną."
+TFTV_INCIDENT_30_OUTCOME_1_SUCCESS,Text,"Reward: +4 Syn, +8 haven leader, + 80 tech","[OperativeName] recovered logs and audio fragments. The descent into violence was slow, filled with mistrust and contradictions. One recording ends with a voice repeating a teammate’s words before they were spoken. The autopsies showed no major mutations, and the Pandoran involvement is unconfirmed.","[OperativeName] odzyskał dzienniki i fragmenty nagrań audio. Stopniowe narastanie przemocy było pełne nieufności i sprzeczności. Jedno z nagrań kończy się głosem powtarzającym słowa członka zespołu, zanim ten zdążył je wypowiedzieć. Sekcje nie wykazały poważniejszych mutacji, a udział Pandoran pozostaje niepotwierdzony."
+TFTV_INCIDENT_30_OUTCOME_0_FAIL,Text,,"The interview broke down quickly. He alternated between fear and laughter, begging [OperativeName] to ‘check behind their eyes.’","Rozmowa szybko się załamała. Mężczyzna na zmianę drżał ze strachu i wybuchał śmiechem, błagając [OperativeName], by „zajrzeć im za oczy”."
+TFTV_INCIDENT_30_OUTCOME_1_FAIL,Text,,"No biological evidence found. Just blood, old gear, and scratched walls. One message had been carved over and over into a bulkhead: ‘It wasn’t her.’","Nie znaleziono żadnych dowodów biologicznych. Tylko krew, stary sprzęt i podrapane ściany. Na grodzi wielokrotnie wydrapano jedno zdanie: „To nie była ona”."
+TFTV_INCIDENT_31_TITLE_SY,Text,"Req: Anu >49, Syn >49",Foundations in Ash,Fundamenty w popiele
+TFTV_INCIDENT_31_DESC,Text,,"Director, we’ve been discreetly approached by Disciples of Anu diplomatic envoy from [HavenName]. There’s a dilapidated house on the outskirts that, according to Anu oral history, was once a sanctuary—where the Exalted briefly hid from the authorities during the First Mist outbreak. Synedrion has restricted access to it, citing unsafe conditions.","Dyrektorze, dyskretnie skontaktował się z nami wysłannik dyplomatyczny Uczniów Anu z ostoi [HavenName]. Na obrzeżach znajduje się podupadły dom, który według ustnej tradycji Anu służył niegdyś jako schronienie — to tam Wywyższona miała ukrywać się przez krótki czas przed władzami podczas wybuchu Pierwszej Mgły. Synedrion ograniczył do niego dostęp, powołując się na zły stan techniczny budynku."
+TFTV_INCIDENT_31_CHOICE_0_O,Text,,Look for hidden compartments within the structure,Poszukaj ukrytych skrytek w budynku.
+TFTV_INCIDENT_31_CHOICE_1_C_E,Text,,Look for and retrieve any electronic devices,Odszukaj i zabezpiecz wszelkie urządzenia elektroniczne.
+TFTV_INCIDENT_31_CHOICE_2,Text,,Decline the request. [END],Odrzuć prośbę. [END]
 TFTV_INCIDENT_31_OUTCOME_0_SUCCESS,Text,"AN to SYN +5
 SYN to AN +5
-200 food, 40 tech","In a concealed compartment beneath the floorboards, [OperativeName] found a pen drive—miraculously intact. It contains articles from <i>Human Horizon</i>, a sensationalist prewar outlet, and unauthored texts critiquing early 21st-century transhumanist ideologies. There’s no proof this was the Exalted’s hideout—but someone here was deeply skeptical of forced evolution."
+200 food, 40 tech","In a concealed compartment beneath the floorboards, [OperativeName] found a pen drive—miraculously intact. It contains articles from <i>Human Horizon</i>, a sensationalist prewar outlet, and unauthored texts critiquing early 21st-century transhumanist ideologies. There’s no proof this was the Exalted’s hideout—but someone here was deeply skeptical of forced evolution.","W ukrytym schowku pod deskami podłogi [OperativeName] znalazł pendrive — cudem nienaruszony. Zawiera on artykuły z <i>Human Horizon</i>, przedwojennego pisma sensacyjnego, oraz anonimowe teksty krytykujące ideologie transhumanistyczne z początku XXI wieku. Nie ma dowodów, że to była kryjówka Wywyższonej — ale ktoś mieszkający tutaj był głęboko sceptyczny wobec wymuszonej ewolucji."
 TFTV_INCIDENT_31_OUTCOME_1_SUCCESS,Text,"AN to SYN +5
 SYN to AN +5
-200 food, 40 tech","[OperativeName] recovered a single data device containing cached material—opinion pieces from the early Mist years, warnings against radical bio-modification movements, and vague references to academic conferences."
-TFTV_INCIDENT_31_OUTCOME_0_FAIL,Text,,"[OperativeName] uncovered old furniture, some unreadable printouts, and a scorched personal journal—mostly illegible. One line stood out: “Can’t stop a tsunami. Drown or evolve.”"
-TFTV_INCIDENT_31_OUTCOME_1_FAIL,Text,,"Most of what [OperativeName] found was water-damaged or burned. One corrupted file listed banned journals, including several fringe scientific publications. It seems whoever lived here questioned everything—including Anu doctrine."
-,,,
-TFTV_INCIDENT_32_TITLE_SY,Text,,The Whole
-TFTV_INCIDENT_32_DESC,Text,,"Director, in the center of the local marketplace, there's a small attraction known as The Whole—a blind old woman, seated behind a screen. She's advertised as a living fusion of multiple people. No visible mutations. But she speaks in many voices—different accents, ages, tones—shifting between them mid-conversation. Synedrion officials consider it performance art. Locals aren’t so sure."
-TFTV_INCIDENT_32_CHOICE_0_P,Text,,Conduct a psychological assessment
-TFTV_INCIDENT_32_CHOICE_1_B_C,Text,,Run a discreet bioscan and record samples.
-TFTV_INCIDENT_32_CHOICE_2,Text,,Leave it be. [END]
-TFTV_INCIDENT_32_OUTCOME_0_SUCCESS,Text,Reward: additional personnel,"She eventually opened up. She claims to have survived a detention camp during the First Mist outbreak. Infected prisoners around her died—some slowly, some violently. She says she didn't inherit their mutations… but their minds. She calls it a burden, not a gift."
-TFTV_INCIDENT_32_OUTCOME_1_SUCCESS,Text,Reward: additional personnel,"No mutations detected, but her brain activity was anomalous—multiple neural signatures firing as if in parallel. Possible case of psychic imprint retention. Her voice recorder captured one phrase, repeated in twelve voices: <i>‘We remain.’</i>"
-TFTV_INCIDENT_32_OUTCOME_0_FAIL,Text,,"Her speech was fragmented—memories of people she couldn’t have been. One moment a mother, the next a terrified soldier. Trauma, maybe—but she knew things she shouldn't."
-TFTV_INCIDENT_32_OUTCOME_1_FAIL,Text,,"Nothing remarkable in her genome, but during the scan, background audio picked up faint layered voices—too synchronized to be coincidence. Her vitals never changed."
-,,,
-TFTV_INCIDENT_33_TITLE_SY,Text,Req: Haven with Research center,The Man Who Debated Too Well
-TFTV_INCIDENT_33_DESC,Text,,"Director, we’ve been asked to quietly assist in a missing persons case. Dr. Eryan Vallis, a senior voice within the Polyphonic Tendency, vanished following a spirited—but allegedly civil—debate with Terraformer representatives in the science center. Witnesses say he left fuming, but there’s no record of his departure from the haven. One Terraformer reportedly joked he’d offered Vallis ‘a rare vintage to smooth things over.’ No one’s seen Vallis since."
-TFTV_INCIDENT_33_CHOICE_0_P,Text,,Interrogate all the witnesses.
-TFTV_INCIDENT_33_CHOICE_1_C_E,Text,,Search the science center thoroughly.
-TFTV_INCIDENT_33_CHOICE_2,Text,,We don't have time for detective work. [END]
-TFTV_INCIDENT_33_OUTCOME_0_SUCCESS,Text,"Reward: +4 Syn, +8 haven leader, + 80 tech","The Terraformers loathed Dr. Vallis. Only one of them—the one who joked about smoothing things over with some wine—showed any restraint when casting aspersions towards the missing person. Under further questioning, he broke down and confessed to killing him. ""There was no other choice!"""
-TFTV_INCIDENT_33_OUTCOME_1_SUCCESS,Text,"Reward: +4 Syn, +8 haven leader, + 80 tech","A decorative wall in the science center’s acoustic wing concealed a narrow corridor. At the far end, [OperativeName] found a bricked-up alcove—polycrete still curing. Inside: Vallis’s body, arms crossed, seated upright. An old wine bottle lay beside him, label faded but partially legible: ‘Resonant Oak – Private Cask.’ A glass stood untouched. Scratched faintly into the wall: ‘He said we’d toast to understanding.’"
-TFTV_INCIDENT_33_OUTCOME_0_FAIL,Text,,"A lot of Terraformers naturally disagreed with his views, but no one seems capable of harming him personally, whatever their ideological differences."
-TFTV_INCIDENT_33_OUTCOME_1_FAIL,Text,,"[OperativeName] discovered a forgotten chamber beneath the center—acoustic insulation peeling from the walls. The air smelled faintly of alcohol. An overturned glass, an empty bottle, and a trail of smeared footprints ended at a sealed maintenance hatch. No body. A ring of dust marked where someone once sat for a long time."
-TFTV_INCIDENT_35_TITLE_SY,Text,,What the Earth Kept
+200 food, 40 tech","[OperativeName] recovered a single data device containing cached material—opinion pieces from the early Mist years, warnings against radical bio-modification movements, and vague references to academic conferences.","[OperativeName] odzyskał pojedynczy nośnik danych z zapisanymi materiałami — tekstami publicystycznymi z pierwszych lat Mgły, ostrzeżeniami przed radykalnymi ruchami biomodyfikacyjnymi oraz ogólnikowymi wzmiankami o konferencjach naukowych."
+TFTV_INCIDENT_31_OUTCOME_0_FAIL,Text,,"[OperativeName] uncovered old furniture, some unreadable printouts, and a scorched personal journal—mostly illegible. One line stood out: “Can’t stop a tsunami. Drown or evolve.”","[OperativeName] natrafił na stare meble, kilka nieczytelnych wydruków oraz nadpalony osobisty dziennik — w większości niemożliwy do odczytania. Wyraźny pozostał tylko jeden wers: „Tsunami nie powstrzymasz. Utonąć albo ewoluować”."
+TFTV_INCIDENT_31_OUTCOME_1_FAIL,Text,,"Most of what [OperativeName] found was water-damaged or burned. One corrupted file listed banned journals, including several fringe scientific publications. It seems whoever lived here questioned everything—including Anu doctrine.","Większość tego, co znalazł [OperativeName], została zniszczona przez wodę lub ogień. Jeden uszkodzony plik zawierał listę zakazanych czasopism, w tym kilku niszowych publikacji naukowych. Wygląda na to, że ktokolwiek tu mieszkał, podawał w wątpliwość wszystko — łącznie z doktryną Anu."
+,,,,
+TFTV_INCIDENT_32_TITLE_SY,Text,,The Whole,Całość
+TFTV_INCIDENT_32_DESC,Text,,"Director, in the center of the local marketplace, there's a small attraction known as The Whole—a blind old woman, seated behind a screen. She's advertised as a living fusion of multiple people. No visible mutations. But she speaks in many voices—different accents, ages, tones—shifting between them mid-conversation. Synedrion officials consider it performance art. Locals aren’t so sure.","Dyrektorze, na środku miejscowego targowiska znajduje się niewielka atrakcja zwana Całością — niewidoma staruszka siedząca za parawanem. Zapowiada się ją jako żywe połączenie wielu osób. Nie ma widocznych mutacji, ale mówi wieloma głosami — różnymi akcentami, w różnym wieku i tonie — płynnie przeskakując między nimi w trakcie rozmowy. Urzędnicy Synedrionu uważają to za sztukę performatywną. Miejscowi nie są tego tacy pewni."
+TFTV_INCIDENT_32_CHOICE_0_P,Text,,Conduct a psychological assessment,Przeprowadź ocenę psychologiczną.
+TFTV_INCIDENT_32_CHOICE_1_B_C,Text,,Run a discreet bioscan and record samples.,Wykonaj dyskretny bioskan i zarejestruj próbki.
+TFTV_INCIDENT_32_CHOICE_2,Text,,Leave it be. [END],Zostaw to w spokoju. [END]
+TFTV_INCIDENT_32_OUTCOME_0_SUCCESS,Text,Reward: additional personnel,"She eventually opened up. She claims to have survived a detention camp during the First Mist outbreak. Infected prisoners around her died—some slowly, some violently. She says she didn't inherit their mutations… but their minds. She calls it a burden, not a gift.","Kobieta w końcu się otworzyła. Twierdzi, że przeżyła obóz internowania podczas wybuchu Pierwszej Mgły. Zakażeni więźniowie wokół niej umierali — jedni powoli, inni w gwałtowny sposób. Mówi, że nie odziedziczyła ich mutacji… lecz ich umysły. Nazywa to brzemieniem, nie darem."
+TFTV_INCIDENT_32_OUTCOME_1_SUCCESS,Text,Reward: additional personnel,"No mutations detected, but her brain activity was anomalous—multiple neural signatures firing as if in parallel. Possible case of psychic imprint retention. Her voice recorder captured one phrase, repeated in twelve voices: <i>‘We remain.’</i>","Nie wykryto mutacji, ale aktywność jej mózgu okazała się anomalna — wiele sygnatur neuronalnych aktywowało się jak gdyby równolegle. Możliwy przypadek utrwalenia śladu psychicznego. Dyktafon zarejestrował jedno zdanie wypowiedziane dwunastoma głosami naraz: <i>„Trwamy nadal”.</i>"
+TFTV_INCIDENT_32_OUTCOME_0_FAIL,Text,,"Her speech was fragmented—memories of people she couldn’t have been. One moment a mother, the next a terrified soldier. Trauma, maybe—but she knew things she shouldn't.","Jej wypowiedzi były urywane — pełne wspomnień ludzi, którymi nie mogła być. W jednej chwili brzmiała jak matka, w następnej jak przerażony żołnierz. Może to trauma — ale wiedziała rzeczy, których nie powinna wiedzieć."
+TFTV_INCIDENT_32_OUTCOME_1_FAIL,Text,,"Nothing remarkable in her genome, but during the scan, background audio picked up faint layered voices—too synchronized to be coincidence. Her vitals never changed.","W jej genomie nie znaleziono nic niezwykłego, ale podczas skanu mikrofon wyłapał w tle ciche, nakładające się na siebie głosy — zbyt zsynchronizowane, by mogły być przypadkiem. Jej parametry życiowe ani drgnęły."
+,,,,
+TFTV_INCIDENT_33_TITLE_SY,Text,Req: Haven with Research center,The Man Who Debated Too Well,"Człowiek, który debatował zbyt dobrze"
+TFTV_INCIDENT_33_DESC,Text,,"Director, we’ve been asked to quietly assist in a missing persons case. Dr. Eryan Vallis, a senior voice within the Polyphonic Tendency, vanished following a spirited—but allegedly civil—debate with Terraformer representatives in the science center. Witnesses say he left fuming, but there’s no record of his departure from the haven. One Terraformer reportedly joked he’d offered Vallis ‘a rare vintage to smooth things over.’ No one’s seen Vallis since.","Dyrektorze, poproszono nas o dyskretną pomoc w sprawie zaginięcia. Dr Eryan Vallis, wpływowy przedstawiciel Tendencji Polifonicznej, zniknął po burzliwej — lecz ponoć kulturalnej — debacie z delegatami Terraformerów w centrum naukowym. Świadkowie twierdzą, że wyszedł wzburzony, ale brak jakiegokolwiek zapisu o opuszczeniu przez niego ostoi. Jeden z Terraformerów miał ponoć zażartować, że poczęstował Vallisa „wyjątkowym rocznikiem na załagodzenie sporu”. Od tamtej pory nikt go nie widział."
+TFTV_INCIDENT_33_CHOICE_0_P,Text,,Interrogate all the witnesses.,Przesłuchaj wszystkich świadków.
+TFTV_INCIDENT_33_CHOICE_1_C_E,Text,,Search the science center thoroughly.,Przeszukaj dokładnie centrum naukowe.
+TFTV_INCIDENT_33_CHOICE_2,Text,,We don't have time for detective work. [END],Nie mamy czasu na zabawę w detektywów. [END]
+TFTV_INCIDENT_33_OUTCOME_0_SUCCESS,Text,"Reward: +4 Syn, +8 haven leader, + 80 tech","The Terraformers loathed Dr. Vallis. Only one of them—the one who joked about smoothing things over with some wine—showed any restraint when casting aspersions towards the missing person. Under further questioning, he broke down and confessed to killing him. ""There was no other choice!""","Terraformerzy nienawidzili dr. Vallisa. Tylko jeden z nich — ten sam, który żartował o załagodzeniu sporu winem — zachował powściągliwość podczas rzucania oskarżeń pod adresem zaginionego. Przyciśnięty w dalszym przesłuchaniu załamał się i przyznał do morderstwa: „Nie było innego wyjścia!”."
+TFTV_INCIDENT_33_OUTCOME_1_SUCCESS,Text,"Reward: +4 Syn, +8 haven leader, + 80 tech","A decorative wall in the science center’s acoustic wing concealed a narrow corridor. At the far end, [OperativeName] found a bricked-up alcove—polycrete still curing. Inside: Vallis’s body, arms crossed, seated upright. An old wine bottle lay beside him, label faded but partially legible: ‘Resonant Oak – Private Cask.’ A glass stood untouched. Scratched faintly into the wall: ‘He said we’d toast to understanding.’","Dekoracyjna ściana w skrzydle akustycznym centrum naukowego ukrywała wąski korytarz. Na jego końcu [OperativeName] odkrył zamurowaną niszę — polibeton wciąż wiązał. W środku siedziało wyprostowane ciało Vallisa ze skrzyżowanymi ramionami. Obok leżała stara butelka wina o wyblakłej, lecz częściowo czytelnej etykiecie: „Rezonujący Dąb – Prywatna Beczka”. Kieliszek stał nietknięty. Na ścianie widniał ledwo widoczny napis wydrapany w tynku: „Powiedział, że wzniesiemy toast za zrozumienie”."
+TFTV_INCIDENT_33_OUTCOME_0_FAIL,Text,,"A lot of Terraformers naturally disagreed with his views, but no one seems capable of harming him personally, whatever their ideological differences.","Wielu Terraformerów rzecz jasna nie zgadzało się z jego poglądami, ale żaden nie sprawia wrażenia zdolnego skrzywdzić go osobiście, niezależnie od różnic ideologicznych."
+TFTV_INCIDENT_33_OUTCOME_1_FAIL,Text,,"[OperativeName] discovered a forgotten chamber beneath the center—acoustic insulation peeling from the walls. The air smelled faintly of alcohol. An overturned glass, an empty bottle, and a trail of smeared footprints ended at a sealed maintenance hatch. No body. A ring of dust marked where someone once sat for a long time.","[OperativeName] odkrył zapomniane pomieszczenie pod centrum — izolacja akustyczna odchodziła płatami ze ścian. W powietrzu unosiła się słaba woń alkoholu. Przewrócony kieliszek, pusta butelka i ślad rozmazanych stóp kończyły się przy zaplombowanym włazie technicznym. Ciała brak. Pierścień kurzu wskazywał miejsce, gdzie ktoś długo siedział."
+TFTV_INCIDENT_35_TITLE_SY,Text,,What the Earth Kept,Co skrywała ziemia
 TFTV_INCIDENT_35_DESC,Text,,"Director, a Synedrion expedition returned to [HavenName] from a region where changes in terrain following the Second Mist—subsidence, erosion, and structural collapse—have exposed areas previously inaccessible to survey teams.
 
 Among the findings is something unexpected: the skeletal remains of an unknown creature.
 
-The expedition recovered what appears to be a single limb—possibly a leg, possibly something else entirely."
-TFTV_INCIDENT_35_CHOICE_0_B_O,Text,,Analyze the remains
-TFTV_INCIDENT_35_CHOICE_1_C,Text,,Correlate the discovery with Phoenix and Synedrion data archives.
-TFTV_INCIDENT_35_CHOICE_2,Text,,Let Synedrion handle it. [END]
-TFTV_INCIDENT_35_OUTCOME_0_SUCCESS,Text,"Reward: +4 Syn, +8 haven leader, + 500 Research","The limb is fossilized but largely intact. Bone structure is vaguely cephalopodan, but scaled to monstrous proportions—comparable to a Pandoran creature, but at a magnitude 100 times larger. The tissue residue is hundreds of thousands of years old. It may predate humanity… and resemble our future."
-TFTV_INCIDENT_35_OUTCOME_1_SUCCESS,Text,"Reward: +4 Syn, +8 haven leader, + 500 Research","Cross-referencing the fragment’s structure against Phoenix and Synedrion archives reveals disturbing parallels. Internal lattice patterns echo those found in aquatic Pandoran organisms, optimized for distributing extreme mass. The scale is unprecedented. There is no clear lineage match, only recurring design principles."
-TFTV_INCIDENT_35_OUTCOME_0_FAIL,Text,,"The anatomy is unfamiliar, but certain features echo Pandoran traits. Nothing conclusive—but enough to raise concern. One Synedrion biologist quietly requested access to our Pandoran archives."
-TFTV_INCIDENT_35_OUTCOME_1_FAIL,Text,,"Scans showed no clear biological lineage, but the density and shape align loosely with aquatic Pandoran designs. One expedition member commented, ‘It’s like we found the bones of something we haven’t met yet.’"
-TFTV_INCIDENT_36_TITLE_SY,Text,,Voting Error
-TFTV_INCIDENT_36_DESC,Text,,"Director, the [HavenName] administration council has asked us to intervene in an electoral crisis. The haven’s civic AI registered a sweeping victory for a candidate who wasn’t even on the ballot. There are no matching paper backups, and no signs of external hacking. Local technicians believe a dormant subroutine—something from the haven’s early programming—was triggered during the vote."
-TFTV_INCIDENT_36_CHOICE_0_C_M,Text,,Analyze the AI core and voting protocols.
-TFTV_INCIDENT_36_CHOICE_1_P,Text,,Interview haven engineers and political coordinators.
-TFTV_INCIDENT_36_CHOICE_2,Text,,Stay out of it—Synedrion will handle its own democracy. [END]
-TFTV_INCIDENT_36_OUTCOME_0_SUCCESS,Text,Reward: additional personnel,[OperativeName] uncovered a sealed protocol tagged ‘Crisis Override – Civic Continuity.’ It was part of the haven’s original design—meant to ensure governance during psychological or environmental destabilization. The conditions for activation had been quietly met weeks ago. Someone built this in… just in case.
-TFTV_INCIDENT_36_OUTCOME_1_SUCCESS,Text,Reward: additional personnel,"An engineer admitted the haven was founded with contingency logic embedded into its civic AI—‘to preserve order if consensus failed.’ The override had never been used… until now. Officially, it doesn’t exist."
-TFTV_INCIDENT_36_OUTCOME_0_FAIL,Text,,"[OperativeName] couldn’t isolate the exact trigger, but traces of an internal protocol override remain. It wasn’t sabotage. It was planned—deep in the system. Likely a failsafe from the haven’s original architects."
-TFTV_INCIDENT_36_OUTCOME_1_FAIL,Text,,"Most officials were defensive. One coordinator finally admitted, ‘This haven was built to survive, not to collapse under idealism. We all knew that line would be crossed eventually.’"
-TFTV_INCIDENT_37_TITLE_SY,Text,Req: Synedrion Recruit,Directive 11
-TFTV_INCIDENT_37_DESC,Text,,"Director, [RequirementOperativeName] was sent some data by a Synedrion friend. It's a series of task logs from the [HavenName] civic AI. The pattern is disturbing: individuals flagged as ‘sub-optimally aligned’ were repeatedly assigned high-risk tasks—scavenging in Mist zones, deep structural repairs, unshielded reclamation work. Officially, these were random civic assignments. Unofficially, most of those individuals are dead."
-TFTV_INCIDENT_37_CHOICE_0_C,Text,,Conduct a full analysis of the task records.
-TFTV_INCIDENT_37_CHOICE_1_P_B,Text,,Quietly interview relatives of the deceased on the pretext of a health survey.
-TFTV_INCIDENT_37_CHOICE_2,Text,,Leave it alone—Synedrion internal affairs. [END]
-TFTV_INCIDENT_37_OUTCOME_0_SUCCESS,Text,Reward: additional personnel,The AI used a hidden behavioral compliance score. Those below a certain threshold were gradually funneled into dangerous roles. All within policy. All automated. The haven council may not even know.
-TFTV_INCIDENT_37_OUTCOME_1_SUCCESS,Text,Reward: additional personnel,"Relatives spoke carefully. Many suspected something was wrong. ‘He asked one too many questions about food allocation. Next day, he was sent to reinforce the southern shield.’ The pattern is undeniable."
-TFTV_INCIDENT_37_OUTCOME_0_FAIL,Text,,[OperativeName] found fragmented code—referencing something called Directive 11. The rest is encrypted. It’s clear someone programmed the system to make people disappear… slowly.
-TFTV_INCIDENT_37_OUTCOME_1_FAIL,Text,,Few were willing to talk. One engineer simply said: ‘You don’t get assigned dangerous work for being difficult. But it sure helps.’ Fear runs deep here—under all the perfect glass and clean light.
-TFTV_INCIDENT_38_TITLE_SY,Text,,Blindspot
-TFTV_INCIDENT_38_DESC,Text,,"Director, a Synedrion security officer discreetly reached out. She believes the [HavenName] defenses are unprepared for a Pandoran breach—but every time she files a threat escalation, the AI downgrades the risk level. Patrols are reduced, supply caches reassigned. She suspects the system is deliberately underreporting threats."
-TFTV_INCIDENT_38_CHOICE_0_C,Text,,Analyze the AI’s security response protocols.
-TFTV_INCIDENT_38_CHOICE_1_E_M,Text,,Investigate possible external tampering.
-TFTV_INCIDENT_38_CHOICE_2,Text,,Avoid interfering in Synedrion operations. [END]
-TFTV_INCIDENT_38_OUTCOME_0_SUCCESS,Text,"Reward: +4 Syn, +8 haven leader, + 80 tech",[OperativeName] traced the issue to a hardcoded priority matrix: the AI was designed to deprioritize 'fear-inducing data' to avoid panic. All security reports were being rewritten for tone and perceived psychological impact. The danger wasn’t being ignored—just… softened. Critically.
-TFTV_INCIDENT_38_OUTCOME_1_SUCCESS,Text,"Reward: +4 Syn, +8 haven leader, + 80 tech",[OperativeName] found traces of a breach. A small eco-extremist faction—believing fear of the Pandorans would be used to justify militarism—subtly rewrote the threat response code. The AI now prioritizes civil calm over survival. The council may never have noticed.
-TFTV_INCIDENT_38_OUTCOME_0_FAIL,Text,,"Threat reports were routed through a cognitive dampening subroutine—officially to reduce false positives, but in practice, it downplayed critical data. It's unclear if this was design… or drift."
-TFTV_INCIDENT_38_OUTCOME_1_FAIL,Text,,"No obvious breach, but [OperativeName] uncovered old subroutines modified weeks ago by an unregistered user. The edits shifted risk language from 'critical' to 'manageable.' Whether it's sabotage or ideology remains unclear."
-TFTV_INCIDENT_39_TITLE_SY,Text,Req: haven has a Mist Repeller,The Sound of the Mist
-TFTV_INCIDENT_39_DESC,Text,,"Director, the Mist Repeller at [HavenName] has gone offline following a targeted explosion. Initial reports describe it as sabotage—minimal casualties, but the core emitter was damaged. The council is split: some want immediate repairs, others suspect it was an inside job. A few locals claim they heard music playing just before the blast."
-TFTV_INCIDENT_39_CHOICE_0_M,Text,,Help repair the Mist Repeller.
-TFTV_INCIDENT_39_CHOICE_1_C_E,Text,,Investigate the sabotage.
-TFTV_INCIDENT_39_CHOICE_2,Text,,Stay out of it. [END]
-TFTV_INCIDENT_39_OUTCOME_0_SUCCESS,Text,"Reward: +4 Syn, +8 haven leader, + 80 tech",[OperativeName] worked with Synedrion techs to bring the Repeller back online. Full function restored. One technician found a message etched into the chassis: ‘You cannot repel what you refuse to understand.’ Security has been tightened.
-TFTV_INCIDENT_39_OUTCOME_1_SUCCESS,Text,"Reward: +4 Syn, +8 haven leader, + 80 tech","[OperativeName] traced the attack to a small group of Polyphonic radicals calling themselves The Resonant Fold. They believe the Mist is not a threat, but a voice—the Repeller an act of spiritual violence. The bomber left behind a manifesto, comparing Mist Expulsion to ‘silencing the breath of Gaia.’ Three suspects have fled."
-TFTV_INCIDENT_39_OUTCOME_0_FAIL,Text,,"[OperativeName] stabilized the core, but full range is limited. Local security remains on edge. Someone left a strange recording in the emitter logs—chanting layered with melodic feedback. It’s marked Polyphonic Archive – Redacted."
-TFTV_INCIDENT_39_OUTCOME_1_FAIL,Text,,"[OperativeName] found fragments of a Polyphonic symbol near the emitter casing. A local council member admitted a ‘philosophical splinter’ had formed, but downplayed the danger. The Mist continues to creep in while the council debates how to respond."
-TFTV_INCIDENT_40_TITLE_SY,Text,Req: nearby Independent haven,The Voice Behind the Mask
-TFTV_INCIDENT_40_DESC,Text,,"Director, there’s unrest brewing. A woman named Kara Volonte, a pre-Collapse media personality from the independent haven of [RequirementHavenName], has arrived in [HavenName] under the guise of hosting a public discourse on ‘civil resilience.’ In practice, she’s been calling for strict limits on the participation of citizens with mutations in governance and research. The unsettling part? She’s articulate, charismatic, and gaining support. Synedrion’s council is paralyzed—torn between upholding free expression and preserving internal unity."
-TFTV_INCIDENT_40_CHOICE_0_B_P,Text,,Publicly challenge Kara Volonte’s rhetoric.
-TFTV_INCIDENT_40_CHOICE_1_C,Text,,Investigate her affiliations and backers.
-TFTV_INCIDENT_40_CHOICE_2,Text,,Avoid involvement. Synedrion must decide. [END]
-TFTV_INCIDENT_40_OUTCOME_0_SUCCESS,Text,"Reward: +4 Syn, +8 haven leader, + 80 tech","[OperativeName] exposed contradictions in her message—quotes from her earlier broadcasts in [RequirementHavenName] praising 'evolutionary courage.' Public support wavered. She’s still speaking, but the crowd is thinner."
-TFTV_INCIDENT_40_OUTCOME_1_SUCCESS,Text,"Reward: +4 Syn, +8 haven leader, + 80 tech","[OperativeName] uncovered private transmissions between Kara and a New Jericho intelligence liaison—her campaign here was coordinated, seeded with talking points and subtle pressure. The independent voice from [RequirementHavenName] had been speaking New Jericho’s lines all along. Synedrion authorities quietly asked her to leave, citing outside manipulation."
-TFTV_INCIDENT_40_OUTCOME_0_FAIL,Text,,"[OperativeName] raised counterarguments, but her charm deflected them easily. Her language is coded, careful. She accuses us of censorship. The council remains deadlocked."
-TFTV_INCIDENT_40_OUTCOME_1_FAIL,Text,,"[OperativeName] found that her supplies and escorts were being arranged through traders with ties to New Jericho. It’s enough to raise suspicion, but not expel her outright. She continues her campaign—framed now as ‘resistance to ideological oppression.’"
-TFTV_INCIDENT_41_TITLE_SY,Text,Polyphonic tendency > Terraformer tendency,The Garden
+The expedition recovered what appears to be a single limb—possibly a leg, possibly something else entirely.","Dyrektorze, ekspedycja Synedrionu powróciła do ostoi [HavenName] z regionu, gdzie zmiany terenu po Drugiej Mgle — zapadliska, erozja i zawalenia struktur — odsłoniły obszary dotąd niedostępne dla zespołów badawczych.
+
+Wśród znalezisk jest coś nieoczekiwanego: szczątki szkieletu nieznanego stworzenia.
+
+Ekspedycja wydobyła obiekt przypominający pojedynczą kończynę — być może nogę, a być może coś zupełnie innego."
+TFTV_INCIDENT_35_CHOICE_0_B_O,Text,,Analyze the remains,Przeanalizuj szczątki.
+TFTV_INCIDENT_35_CHOICE_1_C,Text,,Correlate the discovery with Phoenix and Synedrion data archives.,Porównaj znalezisko z archiwami danych Projektu Phoenix i Synedrionu.
+TFTV_INCIDENT_35_CHOICE_2,Text,,Let Synedrion handle it. [END],Niech Synedrion sam się tym zajmie. [END]
+TFTV_INCIDENT_35_OUTCOME_0_SUCCESS,Text,"Reward: +4 Syn, +8 haven leader, + 500 Research","The limb is fossilized but largely intact. Bone structure is vaguely cephalopodan, but scaled to monstrous proportions—comparable to a Pandoran creature, but at a magnitude 100 times larger. The tissue residue is hundreds of thousands of years old. It may predate humanity… and resemble our future.","Kończyna jest skamieniała, lecz w dużej mierze nienaruszona. Budowa kości przypomina z grubsza głowonoga, jednak w monstrualnej skali — porównywalnej ze stworzeniem pandorańskim, lecz stokrotnie większej. Pozostałości tkanek liczą setki tysięcy lat. Ten organizm może być starszy od ludzkości… i przypominać naszą przyszłość."
+TFTV_INCIDENT_35_OUTCOME_1_SUCCESS,Text,"Reward: +4 Syn, +8 haven leader, + 500 Research","Cross-referencing the fragment’s structure against Phoenix and Synedrion archives reveals disturbing parallels. Internal lattice patterns echo those found in aquatic Pandoran organisms, optimized for distributing extreme mass. The scale is unprecedented. There is no clear lineage match, only recurring design principles.","Zestawienie struktury fragmentu z archiwami Projektu Phoenix i Synedrionu ujawnia niepokojące analogie. Wewnętrzny układ beleczek kostnych przypomina ten znany z wodnych organizmów pandorańskich, zoptymalizowany pod kątem rozkładania ogromnej masy. Skala znaleziska jest bezprecedensowa. Brak jednoznacznego pokrewieństwa ewolucyjnego — widać jedynie powtarzające się schematy budowy."
+TFTV_INCIDENT_35_OUTCOME_0_FAIL,Text,,"The anatomy is unfamiliar, but certain features echo Pandoran traits. Nothing conclusive—but enough to raise concern. One Synedrion biologist quietly requested access to our Pandoran archives.","Anatomia pozostaje obca, lecz pewne cechy przywodzą na myśl organizmy pandorańskie. Nic rozstrzygającego — ale wystarczająco wiele, by wzbudzić niepokój. Jeden z biologów Synedrionu po cichu poprosił o dostęp do naszych archiwów o Pandoranach."
+TFTV_INCIDENT_35_OUTCOME_1_FAIL,Text,,"Scans showed no clear biological lineage, but the density and shape align loosely with aquatic Pandoran designs. One expedition member commented, ‘It’s like we found the bones of something we haven’t met yet.’","Skany nie wykazały wyraźnego rodowodu biologicznego, ale gęstość i kształt kości z grubsza odpowiadają wodnym formom Pandoran. Jeden z uczestników ekspedycji rzucił: „To tak, jakbyśmy znaleźli kości czegoś, czego jeszcze nie spotkaliśmy”."
+TFTV_INCIDENT_36_TITLE_SY,Text,,Voting Error,Błąd głosowania
+TFTV_INCIDENT_36_DESC,Text,,"Director, the [HavenName] administration council has asked us to intervene in an electoral crisis. The haven’s civic AI registered a sweeping victory for a candidate who wasn’t even on the ballot. There are no matching paper backups, and no signs of external hacking. Local technicians believe a dormant subroutine—something from the haven’s early programming—was triggered during the vote.","Dyrektorze, rada administracyjna ostoi [HavenName] poprosiła nas o interwencję w sprawie kryzysu wyborczego. Obywatelska SI ostoi ogłosiła miażdżące zwycięstwo kandydata, którego nawet nie było na liście. Brak odpowiadających im kart papierowych ani śladów włamania z zewnątrz. Miejscowi technicy podejrzewają, że w trakcie głosowania uaktywnił się uśpiony podprogram — relikt wczesnego oprogramowania ostoi."
+TFTV_INCIDENT_36_CHOICE_0_C_M,Text,,Analyze the AI core and voting protocols.,Przeanalizuj rdzeń SI i protokoły głosowania.
+TFTV_INCIDENT_36_CHOICE_1_P,Text,,Interview haven engineers and political coordinators.,Przepytaj inżynierów ostoi i koordynatorów politycznych.
+TFTV_INCIDENT_36_CHOICE_2,Text,,Stay out of it—Synedrion will handle its own democracy. [END],Nie mieszaj się — Synedrion sam poradzi sobie ze swoją demokracją. [END]
+TFTV_INCIDENT_36_OUTCOME_0_SUCCESS,Text,Reward: additional personnel,[OperativeName] uncovered a sealed protocol tagged ‘Crisis Override – Civic Continuity.’ It was part of the haven’s original design—meant to ensure governance during psychological or environmental destabilization. The conditions for activation had been quietly met weeks ago. Someone built this in… just in case.,[OperativeName] odkrył zapieczętowany protokół oznaczony jako „Kryzysowe Przejęcie Kontroli – Ciągłość Obywatelska”. Stanowił część pierwotnego projektu ostoi — miał zapewnić ciągłość rządów w razie destabilizacji psychologicznej lub środowiskowej. Warunki aktywacji zostały po cichu spełnione już przed tygodniami. Ktoś wbudował ten mechanizm… na wszelki wypadek.
+TFTV_INCIDENT_36_OUTCOME_1_SUCCESS,Text,Reward: additional personnel,"An engineer admitted the haven was founded with contingency logic embedded into its civic AI—‘to preserve order if consensus failed.’ The override had never been used… until now. Officially, it doesn’t exist.","Jeden z inżynierów przyznał, że ostoja powstała z logiką awaryjną wbudowaną w obywatelską SI — „aby utrzymać porządek, gdyby zawiódł konsensus”. Obejście nigdy wcześniej nie zostało użyte… aż do teraz. Oficjalnie nie istnieje."
+TFTV_INCIDENT_36_OUTCOME_0_FAIL,Text,,"[OperativeName] couldn’t isolate the exact trigger, but traces of an internal protocol override remain. It wasn’t sabotage. It was planned—deep in the system. Likely a failsafe from the haven’s original architects.","[OperativeName] nie zdołał wyizolować dokładnego wyzwalacza, ale pozostały ślady wewnętrznego nadpisania protokołu. To nie był sabotaż. Zaplanowano to głęboko w kodzie systemu — najpewniej jako bezpiecznik pozostawiony przez pierwszych architektów ostoi."
+TFTV_INCIDENT_36_OUTCOME_1_FAIL,Text,,"Most officials were defensive. One coordinator finally admitted, ‘This haven was built to survive, not to collapse under idealism. We all knew that line would be crossed eventually.’","Większość urzędników przyjęła postawę obronną. Jeden z koordynatorów wyznał w końcu: „Ta ostoja została zbudowana, by przetrwać, a nie zawalić się pod ciężarem idealizmu. Wszyscy wiedzieliśmy, że ta granica kiedyś zostanie przekroczona”."
+TFTV_INCIDENT_37_TITLE_SY,Text,Req: Synedrion Recruit,Directive 11,Dyrektywa 11
+TFTV_INCIDENT_37_DESC,Text,,"Director, [RequirementOperativeName] was sent some data by a Synedrion friend. It's a series of task logs from the [HavenName] civic AI. The pattern is disturbing: individuals flagged as ‘sub-optimally aligned’ were repeatedly assigned high-risk tasks—scavenging in Mist zones, deep structural repairs, unshielded reclamation work. Officially, these were random civic assignments. Unofficially, most of those individuals are dead.","Dyrektorze, znajomy z Synedrionu przesłał [RequirementOperativeName] pewne dane — serię dzienników zadań z obywatelskiej SI ostoi [HavenName]. Wyłania się z nich niepokojący schemat: osoby oznaczone jako „suboptymalnie dopasowane” były wielokrotnie kierowane do zadań wysokiego ryzyka — zbieractwa w strefach Mgły, prac naprawczych w głębokich sektorach, odzysku surowców bez osłon. Oficjalnie były to losowe przydziały obywatelskie. Nieoficjalnie większość tych ludzi nie żyje."
+TFTV_INCIDENT_37_CHOICE_0_C,Text,,Conduct a full analysis of the task records.,Przeprowadź pełną analizę rejestrów zadań.
+TFTV_INCIDENT_37_CHOICE_1_P_B,Text,,Quietly interview relatives of the deceased on the pretext of a health survey.,Dyskretnie przepytaj krewnych zmarłych pod pretekstem ankiety zdrowotnej.
+TFTV_INCIDENT_37_CHOICE_2,Text,,Leave it alone—Synedrion internal affairs. [END],Zostaw to — to wewnętrzne sprawy Synedrionu. [END]
+TFTV_INCIDENT_37_OUTCOME_0_SUCCESS,Text,Reward: additional personnel,The AI used a hidden behavioral compliance score. Those below a certain threshold were gradually funneled into dangerous roles. All within policy. All automated. The haven council may not even know.,SI stosowała ukryty wskaźnik zgodności behawioralnej. Osoby poniżej pewnego progu stopniowo kierowano do niebezpiecznych prac. Wszystko zgodnie z procedurą. Wszystko zautomatyzowane. Rada ostoi może nawet o tym nie wiedzieć.
+TFTV_INCIDENT_37_OUTCOME_1_SUCCESS,Text,Reward: additional personnel,"Relatives spoke carefully. Many suspected something was wrong. ‘He asked one too many questions about food allocation. Next day, he was sent to reinforce the southern shield.’ The pattern is undeniable.","Krewni wypowiadali się ostrożnie. Wielu podejrzewało, że coś jest nie tak. „Zadał o jedno pytanie za dużo o przydziały żywności. Następnego dnia wysłano go do wzmacniania południowej osłony”. Schemat jest niezaprzeczalny."
+TFTV_INCIDENT_37_OUTCOME_0_FAIL,Text,,[OperativeName] found fragmented code—referencing something called Directive 11. The rest is encrypted. It’s clear someone programmed the system to make people disappear… slowly.,"[OperativeName] znalazł fragmenty kodu odwołujące się do czegoś nazwanego Dyrektywą 11. Reszta jest zaszyfrowana. Widać wyraźnie, że ktoś zaprogramował system tak, by ludzie znikali… powoli."
+TFTV_INCIDENT_37_OUTCOME_1_FAIL,Text,,Few were willing to talk. One engineer simply said: ‘You don’t get assigned dangerous work for being difficult. But it sure helps.’ Fear runs deep here—under all the perfect glass and clean light.,"Niewielu chciało rozmawiać. Jeden z inżynierów rzucił tylko: „Nie dostajesz niebezpiecznej roboty za to, że jesteś trudny. Ale na pewno pomaga”. Strach sięga tu głęboko — pod całym tym nieskazitelnym szkłem i sterylnym światłem."
+TFTV_INCIDENT_38_TITLE_SY,Text,,Blindspot,Martwy punkt
+TFTV_INCIDENT_38_DESC,Text,,"Director, a Synedrion security officer discreetly reached out. She believes the [HavenName] defenses are unprepared for a Pandoran breach—but every time she files a threat escalation, the AI downgrades the risk level. Patrols are reduced, supply caches reassigned. She suspects the system is deliberately underreporting threats.","Dyrektorze, skontaktowała się z nami po cichu oficer ochrony Synedrionu. Uważa, że obrona ostoi [HavenName] nie jest przygotowana na przełamanie przez Pandoran — jednak za każdym razem, gdy zgłasza podniesienie poziomu zagrożenia, SI go obniża. Patrole są ograniczane, a zapasy przesuwane. Podejrzewa, że system celowo zaniża skalę niebezpieczeństwa."
+TFTV_INCIDENT_38_CHOICE_0_C,Text,,Analyze the AI’s security response protocols.,Przeanalizuj protokoły reagowania kryzysowego SI.
+TFTV_INCIDENT_38_CHOICE_1_E_M,Text,,Investigate possible external tampering.,Zbadaj możliwość ingerencji z zewnątrz.
+TFTV_INCIDENT_38_CHOICE_2,Text,,Avoid interfering in Synedrion operations. [END],Unikaj ingerencji w działania Synedrionu. [END]
+TFTV_INCIDENT_38_OUTCOME_0_SUCCESS,Text,"Reward: +4 Syn, +8 haven leader, + 80 tech",[OperativeName] traced the issue to a hardcoded priority matrix: the AI was designed to deprioritize 'fear-inducing data' to avoid panic. All security reports were being rewritten for tone and perceived psychological impact. The danger wasn’t being ignored—just… softened. Critically.,"[OperativeName] namierzył źródło problemu w zakodowanej na stałe matrycy priorytetów: SI zaprojektowano tak, by obniżała rangę „danych wywołujących strach” w celu unikania paniki. Wszystkie raporty bezpieczeństwa były przeredagowywane pod kątem tonu i przewidywanego wpływu psychologicznego. Zagrożenia nie ignorowano — jedynie je… łagodzono. W stopniu krytycznym."
+TFTV_INCIDENT_38_OUTCOME_1_SUCCESS,Text,"Reward: +4 Syn, +8 haven leader, + 80 tech",[OperativeName] found traces of a breach. A small eco-extremist faction—believing fear of the Pandorans would be used to justify militarism—subtly rewrote the threat response code. The AI now prioritizes civil calm over survival. The council may never have noticed.,"[OperativeName] znalazł ślady włamania. Niewielkie stronnictwo ekoekstremistów — przekonane, że strach przed Pandoranami posłuży za pretekst do militaryzacji — dyskretnie przepisało kod reagowania na zagrożenia. SI przedkłada teraz spokój społeczny nad przetrwanie. Rada mogła w ogóle tego nie zauważyć."
+TFTV_INCIDENT_38_OUTCOME_0_FAIL,Text,,"Threat reports were routed through a cognitive dampening subroutine—officially to reduce false positives, but in practice, it downplayed critical data. It's unclear if this was design… or drift.","Raporty o zagrożeniach przechodziły przez podprogram tłumienia poznawczego — oficjalnie po to, by ograniczać fałszywe alarmy, ale w praktyce umniejszało to wagę danych krytycznych. Nie wiadomo, czy było to zamierzone… czy wynikło z dryfu systemu."
+TFTV_INCIDENT_38_OUTCOME_1_FAIL,Text,,"No obvious breach, but [OperativeName] uncovered old subroutines modified weeks ago by an unregistered user. The edits shifted risk language from 'critical' to 'manageable.' Whether it's sabotage or ideology remains unclear.","Brak wyraźnych śladów włamania, ale [OperativeName] odkrył stare podprogramy zmodyfikowane przed tygodniami przez niezarejestrowanego użytkownika. Poprawki zmieniały ocenę ryzyka z „krytycznego” na „możliwe do opanowania”. Czy to sabotaż, czy ideologia — pozostaje niejasne."
+TFTV_INCIDENT_39_TITLE_SY,Text,Req: haven has a Mist Repeller,The Sound of the Mist,Dźwięk Mgły
+TFTV_INCIDENT_39_DESC,Text,,"Director, the Mist Repeller at [HavenName] has gone offline following a targeted explosion. Initial reports describe it as sabotage—minimal casualties, but the core emitter was damaged. The council is split: some want immediate repairs, others suspect it was an inside job. A few locals claim they heard music playing just before the blast.","Dyrektorze, rozpraszacz mgły w ostoi [HavenName] przestał działać wskutek celowej eksplozji. Wstępne raporty mówią o sabotażu — straty w ludziach były minimalne, lecz główny emiter uległ uszkodzeniu. Rada jest podzielona: jedni domagają się natychmiastowej naprawy, drudzy podejrzewają robotę kogoś z wewnątrz. Kilkoro mieszkańców twierdzi, że tuż przed wybuchem słyszało muzykę."
+TFTV_INCIDENT_39_CHOICE_0_M,Text,,Help repair the Mist Repeller.,Pomóż naprawić Odpędzacz Mgły.
+TFTV_INCIDENT_39_CHOICE_1_C_E,Text,,Investigate the sabotage.,Zbadaj sprawę sabotażu.
+TFTV_INCIDENT_39_CHOICE_2,Text,,Stay out of it. [END],Nie mieszaj się w to. [END]
+TFTV_INCIDENT_39_OUTCOME_0_SUCCESS,Text,"Reward: +4 Syn, +8 haven leader, + 80 tech",[OperativeName] worked with Synedrion techs to bring the Repeller back online. Full function restored. One technician found a message etched into the chassis: ‘You cannot repel what you refuse to understand.’ Security has been tightened.,"[OperativeName] współpracował z technikami Synedrionu przy ponownym uruchomieniu Rozpraszacza. Przywrócono pełną sprawność. Jeden z techników znalazł napis wyryty na obudowie: „Nie odeprzecie tego, czego nie chcecie zrozumieć”. Zaostrzono środki bezpieczeństwa."
+TFTV_INCIDENT_39_OUTCOME_1_SUCCESS,Text,"Reward: +4 Syn, +8 haven leader, + 80 tech","[OperativeName] traced the attack to a small group of Polyphonic radicals calling themselves The Resonant Fold. They believe the Mist is not a threat, but a voice—the Repeller an act of spiritual violence. The bomber left behind a manifesto, comparing Mist Expulsion to ‘silencing the breath of Gaia.’ Three suspects have fled.","[OperativeName] powiązał atak z niewielką grupą polifonicznych radykałów nazywających siebie Kręgiem Rezonansu. Wierzą oni, że Mgła nie jest zagrożeniem, lecz głosem — a Rozpraszacz aktem duchowej przemocy. Zamachowiec pozostawił manifest porównujący Rozpraszanie Mgły do „uciszania oddechu Gai”. Troje podejrzanych zbiegło."
+TFTV_INCIDENT_39_OUTCOME_0_FAIL,Text,,"[OperativeName] stabilized the core, but full range is limited. Local security remains on edge. Someone left a strange recording in the emitter logs—chanting layered with melodic feedback. It’s marked Polyphonic Archive – Redacted.","[OperativeName] ustabilizował rdzeń, ale pełny zasięg urządzenia pozostaje ograniczony. Miejscowa ochrona zachowuje najwyższą czujność. Ktoś zostawił w dziennikach emitera dziwne nagranie — śpiewy nałożone na melodyczne sprzężenia. Opatrzono je opisem: „Archiwum Polifoniczne – Utajniono”."
+TFTV_INCIDENT_39_OUTCOME_1_FAIL,Text,,"[OperativeName] found fragments of a Polyphonic symbol near the emitter casing. A local council member admitted a ‘philosophical splinter’ had formed, but downplayed the danger. The Mist continues to creep in while the council debates how to respond.","[OperativeName] znalazł fragmenty symbolu Polifonistów w pobliżu obudowy emitera. Jeden z członków miejscowej rady przyznał, że wyłonił się „odłam filozoficzny”, ale bagatelizował zagrożenie. Mgła nadal wdziera się do środka, podczas gdy rada debatuje nad odpowiedzią."
+TFTV_INCIDENT_40_TITLE_SY,Text,Req: nearby Independent haven,The Voice Behind the Mask,Głos za maską
+TFTV_INCIDENT_40_DESC,Text,,"Director, there’s unrest brewing. A woman named Kara Volonte, a pre-Collapse media personality from the independent haven of [RequirementHavenName], has arrived in [HavenName] under the guise of hosting a public discourse on ‘civil resilience.’ In practice, she’s been calling for strict limits on the participation of citizens with mutations in governance and research. The unsettling part? She’s articulate, charismatic, and gaining support. Synedrion’s council is paralyzed—torn between upholding free expression and preserving internal unity.","Dyrektorze, narasta niepokój. Kobieta nazwiskiem Kara Volonte, osobowość medialna sprzed Upadku z niezależnej ostoi [RequirementHavenName], przybyła do ostoi [HavenName] pod pretekstem publicznej debaty o „odporności obywatelskiej”. W praktyce nawołuje do surowego ograniczenia udziału obywateli z mutacjami w rządzeniu i badaniach. Najbardziej niepokojące? Jest elokwentna, charyzmatyczna i zyskuje poparcie. Rada Synedrionu pozostaje sparaliżowana — rozdarta między ochroną wolności słowa a zachowaniem jedności wewnętrznej."
+TFTV_INCIDENT_40_CHOICE_0_B_P,Text,,Publicly challenge Kara Volonte’s rhetoric.,Publicznie zakwestionuj retorykę Kary Volonte.
+TFTV_INCIDENT_40_CHOICE_1_C,Text,,Investigate her affiliations and backers.,Zbadaj jej powiązania i sponsorów.
+TFTV_INCIDENT_40_CHOICE_2,Text,,Avoid involvement. Synedrion must decide. [END],Nie angażuj się. Synedrion musi sam zdecydować. [END]
+TFTV_INCIDENT_40_OUTCOME_0_SUCCESS,Text,"Reward: +4 Syn, +8 haven leader, + 80 tech","[OperativeName] exposed contradictions in her message—quotes from her earlier broadcasts in [RequirementHavenName] praising 'evolutionary courage.' Public support wavered. She’s still speaking, but the crowd is thinner.","[OperativeName] obnażył sprzeczności w jej przekazie — cytując wcześniejsze wystąpienia z ostoi [RequirementHavenName], w których chwaliła „odwagę ewolucyjną”. Poparcie społeczne osłabło. Nadal przemawia, ale tłumy znacznie przerzedły."
+TFTV_INCIDENT_40_OUTCOME_1_SUCCESS,Text,"Reward: +4 Syn, +8 haven leader, + 80 tech","[OperativeName] uncovered private transmissions between Kara and a New Jericho intelligence liaison—her campaign here was coordinated, seeded with talking points and subtle pressure. The independent voice from [RequirementHavenName] had been speaking New Jericho’s lines all along. Synedrion authorities quietly asked her to leave, citing outside manipulation.","[OperativeName] przechwycił prywatne transmisje między Karą a oficerem łącznikowym wywiadu New Jericho — jej tutejsza kampania była skoordynowana, oparta na gotowych tezach i dyskretnym nacisku. Niezależny głos z ostoi [RequirementHavenName] przez cały czas powtarzał przekaz New Jericho. Władze Synedrionu po cichu poprosiły ją o opuszczenie ostoi, powołując się na manipulację z zewnątrz."
+TFTV_INCIDENT_40_OUTCOME_0_FAIL,Text,,"[OperativeName] raised counterarguments, but her charm deflected them easily. Her language is coded, careful. She accuses us of censorship. The council remains deadlocked.","[OperativeName] przedstawił kontrargumenty, lecz jej urok osobisty z łatwością je odparł. Jej język jest zawoalowany i ostrożny. Oskarża nas o cenzurę. Rada pozostaje w impasie."
+TFTV_INCIDENT_40_OUTCOME_1_FAIL,Text,,"[OperativeName] found that her supplies and escorts were being arranged through traders with ties to New Jericho. It’s enough to raise suspicion, but not expel her outright. She continues her campaign—framed now as ‘resistance to ideological oppression.’","[OperativeName] ustalił, że jej zaopatrzenie i eskortę organizowali kupcy powiązani z New Jericho. To wystarcza, by wzbudzić podejrzenia, lecz nie do natychmiastowego wydalenia. Kobieta kontynuuje kampanię — przedstawianą teraz jako „opór wobec ucisku ideologicznego”."
+TFTV_INCIDENT_41_TITLE_SY,Text,Polyphonic tendency > Terraformer tendency,The Garden,Ogród
 TFTV_INCIDENT_41_DESC,Text,,"Synedrion representatives invite the Phoenix Project to examine a showcase they intend to present to the world. Within a sealed biodome at the haven of [HavenName], they have cultivated a garden of flora and fauna altered by the Pandoravirus.
 
-According to its creators, the specimens are harmless—some even beneficial to humans. They claim the Garden proves that coexistence with Pandoran change is not only possible, but desirable."
-TFTV_INCIDENT_41_CHOICE_0_B,Text,,"Examine the specimens directly."
-TFTV_INCIDENT_41_CHOICE_1_C_E,Text,,"Search Phoenix records for prior encounters with similar organisms."
-TFTV_INCIDENT_41_CHOICE_2,Text,,We don't have time for this. [END]
+According to its creators, the specimens are harmless—some even beneficial to humans. They claim the Garden proves that coexistence with Pandoran change is not only possible, but desirable.","Przedstawiciele Synedrionu zapraszają Projekt Phoenix do zbadania ekspozycji, którą zamierzają zaprezentować światu. W szczelnej biokopule w ostoi [HavenName] wyhodowali ogród flory i fauny zmienionych przez Pandorawirusa.
+
+Według twórców okazy są nieszkodliwe — niektóre wręcz pożyteczne dla ludzi. Twierdzą oni, że Ogród dowodzi, iż współistnienie z pandorańską przemianą jest nie tylko możliwe, lecz także pożądane."
+TFTV_INCIDENT_41_CHOICE_0_B,Text,,"Examine the specimens directly.",Zbadaj okazy bezpośrednio.
+TFTV_INCIDENT_41_CHOICE_1_C_E,Text,,"Search Phoenix records for prior encounters with similar organisms.",Przeszukaj rejestry Projektu Phoenix pod kątem wcześniejszych spotkań z podobnymi organizmami.
+TFTV_INCIDENT_41_CHOICE_2,Text,,We don't have time for this. [END],Nie mamy na to czasu. [END]
 TFTV_INCIDENT_41_OUTCOME_0_SUCCESS,Text,"Reward: +4 Syn, +8 haven leader, + 500 Research","The specimens display a wide range of alteration.
 
 Some are barely changed: a grain plant with reinforced cellulose fibers that resists fungal blight,
@@ -114,105 +120,185 @@ a small mammal whose metabolism efficiently neutralizes trace toxins.
 Others appear to be natural adaptations to Pandoran environments: a moss that thrives in Mist-saturated air while filtering particulates,
 insects that feed exclusively on mutated detritus without aggressive behavior.
 
-Still, their practical benefits seem modest, and carefully constrained by the artificial conditions of the Garden."
+Still, their practical benefits seem modest, and carefully constrained by the artificial conditions of the Garden.","Okazy wykazują szerokie spektrum przeobrażeń.
+
+Niektóre są niemal niezmienione: roślina zbożowa o wzmocnionych włóknach celulozowych, odporna na zarazę grzybową,
+drobny ssak, którego metabolizm skutecznie neutralizuje śladowe toksyny.
+
+Inne wydają się naturalnymi adaptacjami do środowisk pandorańskich: mech rozwijający się bujnie w powietrzu nasyconym Mgłą i filtrujący pyły,
+owady żywiące się wyłącznie zmutowanym detrytusem bez przejawów agresji.
+
+Mimo to ich praktyczne korzyści wydają się skromne i ściśle uzależnione od sztucznych warunków panujących w Ogrodzie."
 TFTV_INCIDENT_41_OUTCOME_1_SUCCESS,Text,"Reward: +4 Syn, +8 haven leader, + 500 Research","Cross-referencing Phoenix exploration logs reveals familiar patterns. Variations of nearly every specimen have been encountered before—sometimes thriving, sometimes failing, sometimes changing without warning. In their current form and environment, the Garden’s inhabitants pose no immediate danger.
 
 Yet experience suggests caution. If there is one lesson the Pandoravirus has taught humanity, it is that adaptation is not a finished state.
 
-Stability today does not guarantee harmlessness tomorrow."
+Stability today does not guarantee harmlessness tomorrow.","Zestawienie znalezisk z dziennikami eksploracyjnymi Projektu Phoenix ujawnia znajome schematy. Odmiany niemal każdego z tych okazów były już wcześniej spotykane — czasem bujnie się rozwijały, czasem ginęły, a czasem przeobrażały bez ostrzeżenia. W obecnej postaci i środowisku mieszkańcy Ogrodu nie stanowią bezpośredniego zagrożenia.
+
+Doświadczenie nakazuje jednak ostrożność. Jeśli Pandorawirus nauczył ludzkość choć jednej rzeczy, to tego, że adaptacja nie jest stanem zakończonym.
+
+Dzisiejsza stabilność nie gwarantuje jutrzejszej nieszkodliwości."
 TFTV_INCIDENT_41_OUTCOME_0_FAIL,Text,,"The examination is limited by access restrictions.
 
 Several specimens are deemed too delicate or “symbolically important” to subject to invasive testing.
 
 Without long-term observation or stress testing, conclusions remain provisional.
 
-The Garden appears stable—for now."
+The Garden appears stable—for now.","Badanie napotyka ograniczenia dostępu.
+
+Kilka okazów uznano za zbyt delikatne lub „symbolicznie ważne”, by poddawać je testom inwazyjnym.
+
+Bez długofalowej obserwacji ani testów obciążeniowych wnioski pozostają prowizoryczne.
+
+Ogród wydaje się stabilny — na razie."
 TFTV_INCIDENT_41_OUTCOME_1_FAIL,Text,,"The data search yields incomplete results.
 
 Many field reports lack follow-up entries, and several organisms defy clean classification.
 
 The Garden’s curators insist this uncertainty is precisely why controlled experimentation matters.
 
-Whether this is confidence or optimism is left to interpretation."
-TFTV_INCIDENT_42_TITLE_SY,Text,Req: starving haven,Necessary Limits
+Whether this is confidence or optimism is left to interpretation.","Przeszukanie baz danych przynosi niepełne wyniki.
+
+W wielu raportach terenowych brakuje wpisów kontrolnych, a kilka organizmów wymyka się ścisłej klasyfikacji.
+
+Kustosze Ogrodu przekonują, że właśnie ta niepewność dowodzi, jak ważne są kontrolowane eksperymenty.
+
+Czy to pewność siebie, czy naiwny optymizm — pozostaje kwestią interpretacji."
+TFTV_INCIDENT_42_TITLE_SY,Text,Req: starving haven,Necessary Limits,Konieczne ograniczenia
 TFTV_INCIDENT_42_DESC,Text,,"Synedrion representatives request Phoenix Project assistance with a sensitive internal matter.
 
 The leader of the Synedrion haven of [HavenName] has begun publicly espousing Malthusian views, arguing that population growth must be curtailed for the greater good.
 
-While some consider this a pragmatic response to scarcity, others fear it signals a deeper ideological shift."
-TFTV_INCIDENT_42_CHOICE_0_C,Text,,"Gather and analyze available data on the haven’s situation."
-TFTV_INCIDENT_42_CHOICE_1_M_P,Text,,"Speak with the haven leader under the pretext of assisting with maintenance and logistics."
-TFTV_INCIDENT_42_CHOICE_2,Text,,It's always factions within factions with Synedrion — let them sort it out themselves. [END]
+While some consider this a pragmatic response to scarcity, others fear it signals a deeper ideological shift.","Przedstawiciele Synedrionu proszą Projekt Phoenix o pomoc w delikatnej sprawie wewnętrznej.
+
+Przywódca ostoi Synedrionu [HavenName] zaczął publicznie głosić poglądy maltuzjańskie, przekonując, że przyrost populacji musi zostać ograniczony dla wyższego dobra.
+
+Podczas gdy jedni uznają to za pragmatyczną reakcję na niedobory, inni obawiają się, że zwiastuje to głębszy zwrot ideologiczny."
+TFTV_INCIDENT_42_CHOICE_0_C,Text,,"Gather and analyze available data on the haven’s situation.",Zbierz i przeanalizuj dostępne dane na temat sytuacji w ostoi.
+TFTV_INCIDENT_42_CHOICE_1_M_P,Text,,"Speak with the haven leader under the pretext of assisting with maintenance and logistics.",Porozmawiaj z przywódcą ostoi pod pretekstem wsparcia w zakresie konserwacji i logistyki.
+TFTV_INCIDENT_42_CHOICE_2,Text,,It's always factions within factions with Synedrion — let them sort it out themselves. [END],W Synedrionie zawsze są frakcje wewnątrz frakcji — niech sami to sobie wyjaśnią. [END]
 TFTV_INCIDENT_42_OUTCOME_0_SUCCESS,Text,Reward: additional personnel,"The data paints a bleak picture.
 
 Food production has fallen steadily for months. Scavenging missions to secure replacement parts and nutrients for the hydroponic systems have become increasingly dangerous—and increasingly unsuccessful.
 
-There is simply not enough food to sustain the current population."
-TFTV_INCIDENT_42_OUTCOME_1_SUCCESS,Text,Reward: additional personnel,"The meeting is smooth—almost too smooth. The haven leader is eloquent, reassuring, and confident. He speaks convincingly about balance, sustainability, and collective responsibility. Yet when the discussion turns to specifics—maintenance cycles, system dependencies, or manual overrides—his understanding falters. It becomes apparent that the haven functions largely through automation and AI. Incapable of changing material conditions, the leader instead seeks to redefine them, persuading the population that scarcity is not failure—but necessity."
+There is simply not enough food to sustain the current population.","Dane rysują ponury obraz.
+
+Produkcja żywności spada systematycznie od miesięcy. Wyprawy zbierackie po części zamienne i pożywki do systemów hydroponicznych stały się coraz bardziej niebezpieczne — i coraz częściej kończą się fiaskiem.
+
+Żywności po prostu nie wystarcza na utrzymanie obecnej populacji."
+TFTV_INCIDENT_42_OUTCOME_1_SUCCESS,Text,Reward: additional personnel,"The meeting is smooth—almost too smooth. The haven leader is eloquent, reassuring, and confident. He speaks convincingly about balance, sustainability, and collective responsibility. Yet when the discussion turns to specifics—maintenance cycles, system dependencies, or manual overrides—his understanding falters. It becomes apparent that the haven functions largely through automation and AI. Incapable of changing material conditions, the leader instead seeks to redefine them, persuading the population that scarcity is not failure—but necessity.","Spotkanie przebiega gładko — niemal zbyt gładko. Przywódca ostoi jest elokwentny, budzi zaufanie i emanuje pewnością siebie. Przekonująco mówi o równowadze, zrównoważonym rozwoju oraz zbiorowej odpowiedzialności. Gdy jednak rozmowa schodzi na konkrety — cykle konserwacji, zależności między systemami czy ręczne obejścia — jego wiedza zaczyna zawodzić. Staje się jasne, że ostoja funkcjonuje głównie dzięki automatyzacji i SI. Niezdolny do zmiany warunków materialnych, przywódca próbuje zamiast tego zmienić ich definicję, wmawiając mieszkańcom, że niedostatek nie jest porażką — lecz koniecznością."
 TFTV_INCIDENT_42_OUTCOME_0_FAIL,Text,,"The available data is incomplete and heavily filtered.
 
 Production metrics are aggregated beyond usefulness, and several key resource reports are missing entirely.
 
 Whether this is deliberate obfuscation or systemic failure is impossible to determine.
 
-Without clarity, speculation fills the gap."
+Without clarity, speculation fills the gap.","Dostępne dane są niekompletne i mocno przefiltrowane.
+
+Wskaźniki produkcji zagregowano do poziomu pozbawionego wartości analitycznej, a kilku kluczowych raportów zasobowych brakuje w całości.
+
+Nie sposób ustalić, czy to celowe zaciemnianie obrazu, czy awaria systemu.
+
+W braku jasności lukę wypełniają domysły."
 TFTV_INCIDENT_42_OUTCOME_1_FAIL,Text,,"The conversation remains superficial.
 
 Every attempt to probe deeper is deflected with prepared statements and ideological platitudes.
 
 Technical questions are redirected to subcommittees that never respond.
 
-The leader’s calm confidence leaves [OperativeName] with impressions—but no insight."
-TFTV_INCIDENT_43_TITLE_SY,Text,Requirement: nearby liberated Anu infested haven,Strangers Among Us
+The leader’s calm confidence leaves [OperativeName] with impressions—but no insight.","Rozmowa pozostaje powierzchowna.
+
+Każda próba drążenia głębiej jest zbywana przygotowanymi formułkami i ideologicznymi frazesami.
+
+Pytania techniczne kierowane są do podkomisji, które nigdy nie odpowiadają.
+
+Spokojna pewność siebie przywódcy pozostawia [OperativeName] z garścią wrażeń — ale bez żadnych konkretów."
+TFTV_INCIDENT_43_TITLE_SY,Text,Requirement: nearby liberated Anu infested haven,Strangers Among Us,Obcy wśród nas
 TFTV_INCIDENT_43_DESC,Text,,"The inhabitants of [HavenName] are increasingly uneasy following the arrival of hundreds of refugees from the destroyed Anu haven of [RequirementHavenName].
 
 As with most Synedrion settlements, [HavenName] relies heavily on automation. There is little meaningful work for the newcomers, and their unfamiliarity with the systems has already caused repeated disruptions.
 
 Tensions are further strained by the refugees’ religious beliefs, which sit uneasily alongside Synedrion’s ideals of autonomy and secular governance.
 
-Haven representatives request Phoenix Project assistance before the situation escalates."
-TFTV_INCIDENT_43_CHOICE_0_C,Text,,"Assist the haven leadership in devising new integration protocols."
-TFTV_INCIDENT_43_CHOICE_1_E_P,Text,,"Spend time among the refugees to understand their concerns."
-TFTV_INCIDENT_43_CHOICE_2,Text,,We don't have time for this. [END]
+Haven representatives request Phoenix Project assistance before the situation escalates.","Mieszkańcy ostoi [HavenName] są coraz bardziej niespokojni po przybyciu setek uchodźców ze zniszczonej ostoi Anu [RequirementHavenName].
+
+Jak większość osad Synedrionu, [HavenName] opiera się w dużym stopniu na automatyzacji. Dla przybyszów brakuje sensownej pracy, a ich nieznajomość systemów doprowadziła już do powtarzających się zakłóceń.
+
+Napięcie dodatkowo zaostrzają przekonania religijne uchodźców, które kłócą się z ideałami autonomii i świeckiego zarządzania wyznawanymi przez Synedrion.
+
+Przedstawiciele ostoi proszą Projekt Phoenix o pomoc, zanim sytuacja wymknie się spod kontroli."
+TFTV_INCIDENT_43_CHOICE_0_C,Text,,"Assist the haven leadership in devising new integration protocols.",Pomóż władzom ostoi opracować nowe protokoły integracyjne.
+TFTV_INCIDENT_43_CHOICE_1_E_P,Text,,"Spend time among the refugees to understand their concerns.","Spędź czas wśród uchodźców, aby zrozumieć ich obawy."
+TFTV_INCIDENT_43_CHOICE_2,Text,,We don't have time for this. [END],Nie mamy na to czasu. [END]
 TFTV_INCIDENT_43_OUTCOME_0_SUCCESS,Text,Reward: additional personnel,"New training and access protocols are drafted to familiarize the refugees with the haven’s automated infrastructure.
 
 Instruction helps reduce accidental damage, but it does little to address the deeper issue.
 
 The question is not how systems function, but how people do.
 
-Can a population accustomed to ritual obedience embrace freedom—or even tolerate it in others?"
+Can a population accustomed to ritual obedience embrace freedom—or even tolerate it in others?","Opracowano nowe protokoły szkoleniowe i dostępowe, mające zaznajomić uchodźców ze zautomatyzowaną infrastrukturą ostoi.
+
+Instruktaż pomaga ograniczyć przypadkowe uszkodzenia, lecz w niewielkim stopniu dotyka głębszego problemu.
+
+Pytanie nie brzmi bowiem, jak działają systemy, lecz jak działają ludzie.
+
+Czy społeczność przyzwyczajona do rytualnego posłuszeństwa potrafi przyjąć wolność — albo chociaż tolerować ją u innych?"
 TFTV_INCIDENT_43_OUTCOME_1_SUCCESS,Text,Reward: additional personnel,"Time spent among the refugees reveals a complex picture.
 
 They are far from uniform; many were never fervent adherents of Anu doctrine.
 
 Yet surrounded by strangers and stripped of familiar structures, they gravitate toward the most eloquent and charismatic religious speakers.
 
-These figures gain influence quickly—and show little interest in relinquishing it."
+These figures gain influence quickly—and show little interest in relinquishing it.","Czas spędzony wśród uchodźców odsłania złożony obraz.
+
+Daleko im do jednolitości; wielu nigdy nie było żarliwymi wyznawcami doktryny Anu.
+
+Otoczeni jednak przez obcych i pozbawieni znajomych struktur, lgną do najbardziej elokwentnych i charyzmatycznych kaznodziejów.
+
+Postacie te szybko zyskują wpływy — i nie okazują najmniejszej chęci, by z nich zrezygnować."
 TFTV_INCIDENT_43_OUTCOME_0_FAIL,Text,,"The proposed protocols prove too rigid and impersonal.
 
 Refugees struggle to adapt to automated systems that offer no guidance beyond abstract instructions.
 
 Frustration grows on both sides, reinforcing the belief that the newcomers are incompatible with Synedrion society.
 
-Several systems are taken offline after repeated misuse, worsening the atmosphere further."
+Several systems are taken offline after repeated misuse, worsening the atmosphere further.","Zaproponowane protokoły okazują się zbyt sztywne i bezosobowe.
+
+Uchodźcy nie radzą sobie ze zautomatyzowanymi systemami, które nie oferują żadnego wsparcia poza abstrakcyjnymi instrukcjami.
+
+Frustracja narasta po obu stronach, utwierdzając przekonanie, że przybysze nie pasują do społeczeństwa Synedrionu.
+
+Kilka systemów zostaje wyłączonych z powodu powtarzającego się niewłaściwego użytkowania, co jeszcze bardziej psuje atmosferę."
 TFTV_INCIDENT_43_OUTCOME_1_FAIL,Text,,"The refugees are wary and defensive.
 
 [OperativeName] is seen as a representative of Synedrion authority rather than a neutral observer.
 
 Conversations collapse into rehearsed slogans and quiet suspicion.
 
-Whatever grievances exist remain unspoken, hardening into resentment."
-TFTV_INCIDENT_44_TITLE_SY,Text,,The Quiet Specimen
+Whatever grievances exist remain unspoken, hardening into resentment.","Uchodźcy są nieufni i nastawieni obronnie.
+
+Postrzegają [OperativeName] jako wysłannika władz Synedrionu, a nie neutralnego obserwatora.
+
+Rozmowy grzęzną w wyuczonych formułkach i cichej podejrzliwości.
+
+Wszelkie rzeczywiste żale pozostają niewypowiedziane i twardnieją w urazę."
+TFTV_INCIDENT_44_TITLE_SY,Text,,The Quiet Specimen,Spokojny okaz
 TFTV_INCIDENT_44_DESC,Text,,"Synedrion representatives report the capture of a Pandoran creature that has displayed no aggressive behavior since containment.
 
 Speakers of the Polyphonic Tendency have seized upon the incident as evidence that coexistence with Pandorans may be possible.
 
 Terraformers remain skeptical, warning against drawing conclusions from an isolated case.
 
-Both factions have requested Phoenix Project involvement to examine the creature and assess the circumstances of its capture."
-TFTV_INCIDENT_44_CHOICE_0_B_O,Text,,"Conduct a thorough biological examination of the specimen."
-TFTV_INCIDENT_44_CHOICE_1_C,Text,,"Review all data related to the capture and containment."
-TFTV_INCIDENT_44_CHOICE_2,Text,,"We don't know where this sample came from or how it was collected. This is propaganda, not science. [END]"
+Both factions have requested Phoenix Project involvement to examine the creature and assess the circumstances of its capture.","Przedstawiciele Synedrionu donoszą o schwytaniu stworzenia pandorańskiego, które od chwili zamknięcia w izolacji nie przejawia żadnej agresji.
+
+Mówcy Tendencji Polifonicznej podchwycili ten incydent jako dowód na to, że współistnienie z Pandoranami może być możliwe.
+
+Terraformerzy pozostają sceptyczni i przestrzegają przed wyciąganiem wniosków z odosobnionego przypadku.
+
+Obie frakcje zwróciły się do Projektu Phoenix o zbadanie stworzenia i ocenę okoliczności jego schwytania."
+TFTV_INCIDENT_44_CHOICE_0_B_O,Text,,"Conduct a thorough biological examination of the specimen.",Przeprowadź gruntowne badanie biologiczne okazu.
+TFTV_INCIDENT_44_CHOICE_1_C,Text,,"Review all data related to the capture and containment.",Przejrzyj wszystkie dane dotyczące schwytania i przetrzymywania okazu.
+TFTV_INCIDENT_44_CHOICE_2,Text,,"We don't know where this sample came from or how it was collected. This is propaganda, not science. [END]","Nie wiemy, skąd pochodzi ta próbka ani jak ją pozyskano. To propaganda, a nie nauka. [END]"
 TFTV_INCIDENT_44_OUTCOME_0_SUCCESS,Text,"Reward: +4 Syn, +8 haven leader, + 500 Research","The specimen is identified as an Arthron, though markedly atypical in appearance.
 
 Its facial structure is disturbingly humanoid, and its physiology shows extensive signs of age—at least twenty-five years by Phoenix estimates.
@@ -221,7 +307,15 @@ The carapace bears long-set stains of crude oil, embedded deep into the chitin.
 
 Whatever this creature once was, it has survived far longer than most of its kind.
 
-It is a fascinating specimen, but a poor foundation for broad conclusions about Pandoran behavior."
+It is a fascinating specimen, but a poor foundation for broad conclusions about Pandoran behavior.","Okaz zidentyfikowano jako Arthrona, choć o wyraźnie nietypowym wyglądzie.
+
+Budowa jego twarzy jest niepokojąco humanoidalna, a fizjologia wykazuje zaawansowane oznaki starości — według szacunków Projektu Phoenix co najmniej dwadzieścia pięć lat.
+
+Na pancerzu widnieją stare plamy ropy naftowej, wżarte głęboko w chitynę.
+
+Czymkolwiek ta istota kiedyś była, przetrwała znacznie dłużej niż większość jej podobnych.
+
+To fascynujący okaz, ale marna podstawa do ogólnych wniosków o zachowaniu Pandoran."
 TFTV_INCIDENT_44_OUTCOME_1_SUCCESS,Text,"Reward: +4 Syn, +8 haven leader, + 500 Research","Records show the creature was discovered alone, disoriented, and wandering without apparent purpose.
 
 It offered no resistance and did not react to nearby humans.
@@ -230,18 +324,38 @@ Capture involved repeated use of paralyzing weaponry, followed by continuous hea
 
 Containment logs indicate minimal response to external stimuli.
 
-There is little evidence the specimen possesses awareness of who—or what—it is, or of its surroundings."
+There is little evidence the specimen possesses awareness of who—or what—it is, or of its surroundings.","Zapisy wskazują, że stworzenie odnaleziono samotne, zdezorientowane i błąkające się bez wyraźnego celu.
+
+Nie stawiało oporu i nie reagowało na obecność ludzi w pobliżu.
+
+Schwytanie wymagało wielokrotnego użycia broni paraliżującej, po czym zastosowano ciągłą, silną sedację.
+
+Dzienniki izolacji odnotowują minimalną reakcję na bodźce zewnętrzne.
+
+Niewiele wskazuje na to, by okaz miał świadomość tego, kim — lub czym — jest, ani tego, co go otacza."
 TFTV_INCIDENT_44_OUTCOME_0_FAIL,Text,,"The examination proves inconclusive.
 
 Prolonged sedation and neural degradation have obscured meaningful biological markers.
 
 The specimen’s condition appears less like adaptation and more like collapse.
 
-Any attempt to classify its behavior risks mistaking decay for intent."
+Any attempt to classify its behavior risks mistaking decay for intent.","Badanie nie daje jednoznacznych wyników.
+
+Przedłużona sedacja i degradacja neuronalna zatarły istotne markery biologiczne.
+
+Stan okazu przypomina raczej zapaść niż adaptację.
+
+Każda próba sklasyfikowania jego zachowania grozi pomyleniem rozpadu z intencją."
 TFTV_INCIDENT_44_OUTCOME_1_FAIL,Text,,"The capture records are fragmented and selectively preserved.
 
 Gaps in the logs coincide with changes in sedation protocols and containment procedures.
 
 Whether this reflects incompetence or careful curation is impossible to determine.
 
-What remains is insufficient to reconstruct the specimen’s original behavior."
+What remains is insufficient to reconstruct the specimen’s original behavior.","Zapisy ze schwytania są fragmentaryczne i zachowane wybiórczo.
+
+Luki w dziennikach pokrywają się ze zmianami protokołów sedacji i procedur izolacyjnych.
+
+Nie da się ustalić, czy wynika to z niekompetencji, czy ze starannej selekcji materiałów.
+
+To, co pozostało, nie wystarcza do odtworzenia pierwotnego zachowania okazu."

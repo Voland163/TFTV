@@ -160,6 +160,13 @@ namespace TFTV
                         {
                             TFTVLogger.Always($"Setting {geoCharacter.DisplayName} Stamina to Zero on broken limb");
                             TFTVCommonMethods.SetStaminaToZero(geoCharacter);
+
+                            // PsychoSociology's post-mission Stamina was given before this; it still counts.
+                            if (TFTVIncidents.AffinityGeoscapeEffects.PsychoSociologyStaminaGiven.TryGetValue(geoCharacter.Id, out float psycho) && psycho > 0f)
+                            {
+                                geoCharacter.Fatigue?.Stamina?.AddRestrictedToMax(psycho);
+                                TFTVLogger.Always($"{geoCharacter.DisplayName} keeps {psycho:0} Stamina from PsychoSociology after the broken-limb reset");
+                            }
                         }
                     }
 
@@ -205,6 +212,7 @@ namespace TFTV
                 }
 
                 charactersWithDisabledBodyParts = new Dictionary<int, List<string>>();
+                TFTVIncidents.AffinityGeoscapeEffects.PsychoSociologyStaminaGiven.Clear();
             }
             catch (Exception e)
             {

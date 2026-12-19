@@ -170,6 +170,7 @@ namespace TFTV
                 TFTVBaseDefenseGeoscape.Reclaim.RepairOnLoad(Controller);
                 TFTVUI.Geoscape.Facilities.CheckUnpoweredBasesOnGeoscapeStart();
                 AircraftReworkSpeedAndRange.Init(Controller);
+                AircraftReworkGeoscape.Scanning.CheckAllAircraftScannerAbilities(Controller);
                 if (BaseReworkCheck.BaseReworkEnabled)
                 {
                     RestoreAssignments(Controller);

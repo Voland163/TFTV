@@ -33,6 +33,62 @@ namespace TFTV.TFTVTacticalTempo
             internal TacticalActor Actor;
             internal Animator Animator;
             internal float SavedSpeed;
+            internal List<Behaviour> PausedAimDrivers;
+        }
+
+        /// <summary>Unit kinds whose aim drivers were reported this mission (diagnostic).</summary>
+        private static readonly HashSet<string> ReportedAimDrivers = new HashSet<string>();
+
+        /// <summary>
+        /// The game's aim drivers keep a frozen unit's upper body turning (playtest 2026-12-18: a Hoplite's torso kept
+        /// rotating during free aim, and frozen units' hit boxes kept being rebuilt). AimIKCharacterAiming sets the AimIK
+        /// axis from the aim bone's current rotation every LateUpdate, after the IK may have turned that bone, so with the
+        /// animation held still the correction feeds on itself. SetAimIKWeight sets the IK weight every Update. Both only
+        /// write IK settings, so switching them off holds the last settings without a jump in the pose; they are switched
+        /// back on at release.
+        /// </summary>
+        private static List<Behaviour> PauseAimDrivers(TacticalActor actor)
+        {
+            List<Behaviour> paused = null;
+            List<string> found = null;
+
+            foreach (Behaviour driver in actor.GetComponentsInChildren<Base.Utils.AimIKCharacterAiming>(false))
+            {
+                Pause(driver, ref paused, ref found);
+            }
+
+            foreach (Behaviour driver in actor.GetComponentsInChildren<UnityTools.SetAimIKWeight>(false))
+            {
+                Pause(driver, ref paused, ref found);
+            }
+
+            string kind = actor.TacticalActorDef != null ? actor.TacticalActorDef.name : actor.name;
+            if (ReportedAimDrivers.Add(kind))
+            {
+                List<string> ik = new List<string>();
+                foreach (RootMotion.FinalIK.IK component in actor.GetComponentsInChildren<RootMotion.FinalIK.IK>(false))
+                {
+                    RootMotion.FinalIK.IKSolver solver = component.GetIKSolver();
+                    ik.Add(component.GetType().Name + (component.enabled ? "" : " (off)") + (solver != null ? " weight " + solver.IKPositionWeight.ToString("0.##") : ""));
+                }
+
+                Log.Info("idle freeze aim drivers on " + kind + ": " + (found != null ? "paused " + string.Join(", ", found) : "none to pause")
+                    + "; IK: " + (ik.Count > 0 ? string.Join(", ", ik) : "none"));
+            }
+
+            return paused;
+        }
+
+        private static void Pause(Behaviour driver, ref List<Behaviour> paused, ref List<string> found)
+        {
+            if (driver == null || !driver.enabled)
+            {
+                return;
+            }
+
+            driver.enabled = false;
+            (paused ?? (paused = new List<Behaviour>())).Add(driver);
+            (found ?? (found = new List<string>())).Add(driver.GetType().Name + " on " + driver.name);
         }
 
         private static readonly Dictionary<TacticalActor, Frozen> FrozenActors = new Dictionary<TacticalActor, Frozen>();
@@ -43,6 +99,9 @@ namespace TFTV.TFTVTacticalTempo
             AbilitySelectedStateType != null ? AccessTools.Field(AbilitySelectedStateType, "_selectedAbility") : null;
 
         internal static bool Active => FrozenActors.Count > 0;
+
+        /// <summary>Whether the unit's idle is held still right now (its pose won't change until released).</summary>
+        internal static bool IsFrozen(TacticalActor actor) => actor != null && FrozenActors.ContainsKey(actor);
 
         /// <summary>After the attack is confirmed: how long the view may take to start it, and the longest hold.</summary>
         private const float AttackStartGraceSeconds = 0.5f;
@@ -294,7 +353,7 @@ namespace TFTV.TFTVTacticalTempo
                     }
 
                     SnapToStateStart(animator);
-                    FrozenActors[actor] = new Frozen { Actor = actor, Animator = animator, SavedSpeed = animator.speed };
+                    FrozenActors[actor] = new Frozen { Actor = actor, Animator = animator, SavedSpeed = animator.speed, PausedAimDrivers = PauseAimDrivers(actor) };
                     animator.speed = 0f;
                     count++;
                 }
@@ -413,6 +472,19 @@ namespace TFTV.TFTVTacticalTempo
 
         private static void Unfreeze(Frozen frozen)
         {
+            if (frozen.PausedAimDrivers != null)
+            {
+                foreach (Behaviour driver in frozen.PausedAimDrivers)
+                {
+                    if (driver != null)
+                    {
+                        driver.enabled = true;
+                    }
+                }
+
+                frozen.PausedAimDrivers = null;
+            }
+
             if (frozen.Animator == null)
             {
                 return;

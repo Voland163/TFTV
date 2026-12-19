@@ -457,6 +457,14 @@ namespace PRMBetterClasses.SkillModifications
                 {
                     return;
                 }
+
+                // Ancient automata run on their Will Points as energy (speed, Powered Up): Punisher doesn't drain them (user, 2026-12-19).
+                if (tacticalActor.GameTags.Contains(DefCache.GetDef<ClassTagDef>("HumanoidGuardian_ClassTagDef"))
+                    || tacticalActor.GameTags.Contains(DefCache.GetDef<ClassTagDef>("MediumGuardian_ClassTagDef")))
+                {
+                    return;
+                }
+
                 TacticalAbilityDef punisherAbilityDef = DefCache.GetDef<TacticalAbilityDef>("Punisher_AbilityDef");
                 if (death.Killer != null && death.Killer.GetAbilityWithDef<TacticalAbility>(punisherAbilityDef) != null)
                 {

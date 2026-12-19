@@ -113,6 +113,7 @@ namespace TFTV
                 TFTVPalaceMission.CheckPalaceMission();
                 TFTVAncients.CyclopsAbilities.CyclopsResistance.ResetCyclopsDefense();
                 TFTVAncientsGeo.AncientsResearch.CheckResearchStateOnGeoscapeEndAndOnTacticalStart(null);
+                TFTVAncientsGeo.AncientsResearch.SyncLiveAutomataAbilities(controller);
                 //  TFTVAncients.AncientDeployment.ImplementSpecialMission(controller);
             }
             catch (Exception e)
@@ -279,6 +280,7 @@ namespace TFTV
             TFTVVanillaFixes.Tactical.ColliderSeamFillers.AddFillers();
             TFTVVanillaFixes.Tactical.IglooDoorwayColliderTrim.Trim();
             TFTVVanillaFixes.Tactical.DeadPoseOnLoadTacticalVanillaFixes.CheckCorpsesLater(Controller);
+            TFTVVanillaFixes.Tactical.BrokenClimbLinks.SwitchOffLater(Controller);
 
             TFTVLogger.Always("Tactical start completed");
 
