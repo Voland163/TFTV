@@ -1,260 +1,406 @@
 ﻿Key,Type,Desc,English,Chinese (Simplified),French,German,Italian,Polish,Russian,Spanish,UI_Tester
 TFTV_INCIDENT_0_TITLE_AN,Text,"Requirements: Advanced Training Zone, 
-Haven Leader >24",The Divergent Dream,,,,,,,,
-TFTV_INCIDENT_0_DESC,Text,,"The Exarch of [HavenName], friendly to the Phoenix Project has contacted us about a neophyte Priest of Yearning, Nahia Girvane. She recently participated in a major communion rite, but her vision differed from the congregation’s. They fear that the Archierus of her order will expel her—or worse.",,,,,,,,
-TFTV_INCIDENT_0_CHOICE_0_O,Text,,Document her visions.,,,,,,,,
-TFTV_INCIDENT_0_CHOICE_1_B_C,Text,,Run a neural scan.,,,,,,,,
-TFTV_INCIDENT_0_CHOICE_2,Text,,Refuse involvement. [END],,,,,,,,
+Haven Leader >24",The Divergent Dream,,,,,Odmienny sen,,,
+TFTV_INCIDENT_0_DESC,Text,,"The Exarch of [HavenName], friendly to the Phoenix Project has contacted us about a neophyte Priest of Yearning, Nahia Girvane. She recently participated in a major communion rite, but her vision differed from the congregation’s. They fear that the Archierus of her order will expel her—or worse.",,,,,"Przyjazny Projektowi Phoenix Egzarcha ostoi [HavenName] skontaktował się z nami w sprawie neofitki, Kapłanki Tęsknoty imieniem Nahia Girvane. Niedawno uczestniczyła w wielkim obrzędzie komunii, lecz jej wizja różniła się od wizji zgromadzenia. Obawiają się, że Archierus jej zakonu wydali ją — albo gorzej.",,,
+TFTV_INCIDENT_0_CHOICE_0_O,Text,,Document her visions.,,,,,Udokumentuj jej wizje.,,,
+TFTV_INCIDENT_0_CHOICE_1_B_C,Text,,Run a neural scan.,,,,,Przeprowadź skan neuronowy.,,,
+TFTV_INCIDENT_0_CHOICE_2,Text,,Refuse involvement. [END],,,,,Odmów zaangażowania. [END],,,
 TFTV_INCIDENT_0_OUTCOME_0_SUCCESS,Text,"Reward: Nahia Grivane, LVL2 Priest","She described her vision as ‘the dawn of silence.’ A shattered city, billions walking into the sea. She’s too young to have experienced the First Mist—perhaps this is a genetic memory passed through mutation?
-There is no place for her at [HavenName] and she wishes to join the Phoenix Project.",,,,,,,,
+There is no place for her at [HavenName] and she wishes to join the Phoenix Project.",,,,,"Opisała swoją wizję jako „świt ciszy”. Zburzone miasto, miliardy ludzi wchodzących do morza. Jest zbyt młoda, by pamiętać Pierwszą Mgłę — czy to możliwe, że to pamięć genetyczna przekazana przez mutację?
+Nie ma już dla niej miejsca w [HavenName] i pragnie dołączyć do Projektu Phoenix.",,,
 TFTV_INCIDENT_0_OUTCOME_1_SUCCESS,Text,"Reward: Nahia Grivane, LVL2 Priest","The scan revealed an anomalous resistance to oneiric influence, possibly tied to a childhood concussion. Her neural patterns diverge significantly from those of her congregation.
-There is no place for her at [HavenName] and she wishes to join the Phoenix Project.",,,,,,,,
-TFTV_INCIDENT_0_OUTCOME_0_FAIL,Text,,"Her story was disjointed—images of collapsing stone, a black tide, a voice that wasn't hers. She’s afraid of what it means. She asked [OperativeName] not to tell the others.",,,,,,,,
-TFTV_INCIDENT_0_OUTCOME_1_FAIL,Text,,The examination failed to yield any significant results and the procedure has made Nahia scared and distrustful.,,,,,,,,
-TFTV_INCIDENT_1_TITLE_AN,Text,,The Molt Beneath the Flesh,,,,,,,,
-TFTV_INCIDENT_1_DESC,Text,,"Director, the mutated here are shedding skin in waves of pain and delirium. Some call it holy transformation. Others are dying. Synod followers have barred outsiders from interfering. A few junior priests claim this is sickness, but the Synod’s representatives claim it’s evolution.",,,,,,,,
-TFTV_INCIDENT_1_CHOICE_0_B,Text,,Treat and observe the molting victims.,,,,,,,,
-TFTV_INCIDENT_1_CHOICE_1_E_O,Text,,Collect samples and withdraw.,,,,,,,,
-TFTV_INCIDENT_1_CHOICE_2,Text,,Best not to interfere in Anu matters. [END],,,,,,,,
-TFTV_INCIDENT_1_OUTCOME_0_SUCCESS,Text,Reward: +4 Anu +8 Haven Leader,[OperativeName] saved lives and collected data pointing to failure of mutations to fully take hold. One priestess thanked us—then vanished.,,,,,,,,
-TFTV_INCIDENT_1_OUTCOME_1_SUCCESS,Text,Reward:  +200 Mutagens + 200 Research,Samples secured. Early analysis suggests exogenous instigation of an accelerated mutation cycle.,,,,,,,,
-TFTV_INCIDENT_1_OUTCOME_0_FAIL,Text,,[OperativeName] treated several before Synod loyalists intervened. Survivors are whispering of a ‘false evolution.’,,,,,,,,
-TFTV_INCIDENT_1_OUTCOME_1_FAIL,Text,,[OperativeName] got what we came for—but was seen. The Synod accused us of sacrilege and we had to return the samples to avoid a diplomatic incident.,,,,,,,,
-TFTV_INCIDENT_2_TITLE_AN,Text,,The Delusional Taxiarch,,,,,,,,
-TFTV_INCIDENT_2_DESC,Text,,"Director, a Taxiarch has sealed himself inside a meditation chamber, claiming to hear a voice ‘rising from the roots of the flesh.’ The Synod calls it a blessing. But others whisper he screams through the night, and that what he’s channeling may not be divine.",,,,,,,,
-TFTV_INCIDENT_2_CHOICE_0_B_P,Text,,Try to speak with the Taxiarch.,,,,,,,,
-TFTV_INCIDENT_2_CHOICE_1_E,Text,,Set up surveillance to gather data.,,,,,,,,
-TFTV_INCIDENT_2_CHOICE_2,Text,,Best not to interfere. [END],,,,,,,,
-TFTV_INCIDENT_2_OUTCOME_0_SUCCESS,Text,Reward: +4 Anu +8 Haven Leader,"[OperativeName] managed to calm him long enough to speak—if not to make sense. The Taxiarch appeared lucid, but his beliefs had collapsed. He claimed partial mutation was punishment, not salvation, and called the Pandoran creatures ‘the chosen.’ We’ve withdrawn. The Synod will handle the fallout.",,,,,,,,
-TFTV_INCIDENT_2_OUTCOME_1_SUCCESS,Text,Reward:  +8 Haven Leader +200 research,[OperativeName] captured hours of audio. His speech mimicked Pandoran patterns—though oddly articulate. He spoke of ‘the Creator’ and begged for a final stage he called ‘completion.’ The Synod remains silent.,,,,,,,,
-TFTV_INCIDENT_2_OUTCOME_0_FAIL,Text,,"He attacked [OperativeName] mid-sentence, issuing an inhuman hiss. We were expelled from the haven immediately.",,,,,,,,
-TFTV_INCIDENT_2_OUTCOME_1_FAIL,Text,,"The feed ended with a burst of static—and then silence. When the chamber was opened, the Taxiarch was dead. No cause could be determined.",,,,,,,,
-TFTV_INCIDENT_3_TITLE_AN,Text,Requirement: Rep with Anu >24,Echoes of Resonance,,,,,,,,
-TFTV_INCIDENT_3_DESC,Text,,A representative of the Blind Legate has extended an invitation—access to a sacred retreat close to the haven: a pre-Pandoravirus site where early disciples sought 'resonance of the flesh.' The Legate claims it still holds echoes of collective vision. They trust us enough to enter… if we're willing.,,,,,,,,
-TFTV_INCIDENT_3_CHOICE_0_E,Text,,Send a team to explore and document the retreat.,,,,,,,,
-TFTV_INCIDENT_3_CHOICE_1_M_O,Text,,"Attempt to recreate the experience of the early disciples, interacting with the devices they left behind",,,,,,,,
-TFTV_INCIDENT_3_CHOICE_2,Text,,Avoid religious entanglement. [END],,,,,,,,
-TFTV_INCIDENT_3_OUTCOME_0_SUCCESS,Text,Reward: +5 Anu ,"The retreat was intact—stone walls covered in hand-drawn neuro-symbolic patterns. [OperativeName] found logs describing synchronized trance rituals predating the first outbreak. The site was secured and sealed by a government agency shortly after the outbreak of the World War, and the members of the cult were prosecuted for ‘anti-patriotic subversion.’",,,,,,,,
-TFTV_INCIDENT_3_OUTCOME_1_SUCCESS,Text,Reward: +5 Anu ,"[OperativeName] emerged deeply affected but composed. Described feeling ‘connected to something vast, unfinished.’ Neural scans show brief cortical resonance.",,,,,,,,
-TFTV_INCIDENT_3_OUTCOME_0_FAIL,Text,,Our presence disturbed something. [OperativeName] suffered acute migraine mid-mapping. No physical cause.,,,,,,,,
-TFTV_INCIDENT_3_OUTCOME_1_FAIL,Text,,"[OperativeName] collapsed after exiting. No injuries—just repeating the words, ‘We never reached the same frequency.’ No memory of the event.",,,,,,,,
-TFTV_INCIDENT_4_TITLE_AN,Text,Requirements: Mutogs researched; rep with Anu>24. Haven has slums and affluent districts,The Dismembered,,,,,,,,
-TFTV_INCIDENT_4_DESC,Text,,"A series of grisly murders in the affluent district of [HavenName] has thrown the haven into turmoil. The victims—merchants, administrators, and priests—were found dismembered, with parts of their bodies missing. The Exarch has called upon the Phoenix Project to assist in the investigation.",,,,,,,,
-TFTV_INCIDENT_4_CHOICE_0_P,Text,,"Investigate the slums and speak with the common folk.",,,,,,,,
-TFTV_INCIDENT_4_CHOICE_1_B_O,Text,,"Conduct a detailed examination of the victims’ remains.",,,,,,,,
-TFTV_INCIDENT_4_CHOICE_2,Text,,This is a job for the local security forces [END],,,,,,,,
+There is no place for her at [HavenName] and she wishes to join the Phoenix Project.",,,,,"Skan ujawnił anomalną odporność na wpływ oniryczny, prawdopodobnie powiązaną ze wstrząśnieniem mózgu z dzieciństwa. Jej wzorce neuronowe znacząco odbiegają od wzorców jej zgromadzenia.
+Nie ma już dla niej miejsca w [HavenName] i pragnie dołączyć do Projektu Phoenix.",,,
+TFTV_INCIDENT_0_OUTCOME_0_FAIL,Text,,"Her story was disjointed—images of collapsing stone, a black tide, a voice that wasn't hers. She’s afraid of what it means. She asked [OperativeName] not to tell the others.",,,,,"Jej opowieść była niespójna — obrazy walących się kamieni, czarny przypływ, głos, który nie należał do niej. Boi się tego, co to oznacza. Poprosiła operatora [OperativeName], aby nie mówił o tym innym.",,,
+TFTV_INCIDENT_0_OUTCOME_1_FAIL,Text,,The examination failed to yield any significant results and the procedure has made Nahia scared and distrustful.,,,,,"Badanie nie przyniosło żadnych istotnych wyników, a sama procedura sprawiła, że Nahia stała się przestraszona i nieufna.",,,
+TFTV_INCIDENT_1_TITLE_AN,Text,,The Molt Beneath the Flesh,,,,,Wylinka pod ciałem,,,
+TFTV_INCIDENT_1_DESC,Text,,"Director, the mutated here are shedding skin in waves of pain and delirium. Some call it holy transformation. Others are dying. Synod followers have barred outsiders from interfering. A few junior priests claim this is sickness, but the Synod’s representatives claim it’s evolution.",,,,,"Dyrektorze, zmutowani tutaj mieszkańcy zrzucają skórę w falach bólu i delirium. Jedni nazywają to świętą przemianą. Inni umierają. Zwolennicy Synodu zakazali osobom z zewnątrz ingerowania. Kilku młodszych kapłanów twierdzi, że to choroba, lecz przedstawiciele Synodu utrzymują, że to ewolucja.",,,
+TFTV_INCIDENT_1_CHOICE_0_B,Text,,Treat and observe the molting victims.,,,,,Lecz i obserwuj ofiary linienia.,,,
+TFTV_INCIDENT_1_CHOICE_1_E_O,Text,,Collect samples and withdraw.,,,,,Zbierz próbki i wycofaj się.,,,
+TFTV_INCIDENT_1_CHOICE_2,Text,,Best not to interfere in Anu matters. [END],,,,,Lepiej nie mieszać się w sprawy Anu. [END],,,
+TFTV_INCIDENT_1_OUTCOME_0_SUCCESS,Text,Reward: +4 Anu +8 Haven Leader,[OperativeName] saved lives and collected data pointing to failure of mutations to fully take hold. One priestess thanked us—then vanished.,,,,,[OperativeName] uratował ludzkie życia i zebrał dane wskazujące na niepowodzenie pełnego utrwalenia się mutacji. Jedna z kapłanek podziękowała nam — a potem zniknęła.,,,
+TFTV_INCIDENT_1_OUTCOME_1_SUCCESS,Text,Reward:  +200 Mutagens + 200 Research,Samples secured. Early analysis suggests exogenous instigation of an accelerated mutation cycle.,,,,,Próbki zabezpieczone. Wstępna analiza sugeruje egzogenne wywołanie przyspieszonego cyklu mutacyjnego.,,,
+TFTV_INCIDENT_1_OUTCOME_0_FAIL,Text,,[OperativeName] treated several before Synod loyalists intervened. Survivors are whispering of a ‘false evolution.’,,,,,"[OperativeName] udzielił pomocy kilku osobom, zanim interweniowali lojaliści Synodu. Ocalali szepczą o „fałszywej ewolucji”.",,,
+TFTV_INCIDENT_1_OUTCOME_1_FAIL,Text,,[OperativeName] got what we came for—but was seen. The Synod accused us of sacrilege and we had to return the samples to avoid a diplomatic incident.,,,,,"[OperativeName] zdobył to, po co przyszliśmy — ale został zauważony. Synod oskarżył nas o świętokradztwo i musieliśmy zwrócić próbki, aby uniknąć incydentu dyplomatycznego.",,,
+TFTV_INCIDENT_2_TITLE_AN,Text,,The Delusional Taxiarch,,,,,Obłąkany Taxiarch,,,
+TFTV_INCIDENT_2_DESC,Text,,"Director, a Taxiarch has sealed himself inside a meditation chamber, claiming to hear a voice ‘rising from the roots of the flesh.’ The Synod calls it a blessing. But others whisper he screams through the night, and that what he’s channeling may not be divine.",,,,,"Dyrektorze, pewien Taxiarch zamknął się w komnacie medytacyjnej, twierdząc, że słyszy głos „wznoszący się z korzeni ciała”. Synod nazywa to błogosławieństwem. Inni jednak szepczą, że krzyczy przez całą noc i że to, przez co przemawia, może nie być boskie.",,,
+TFTV_INCIDENT_2_CHOICE_0_B_P,Text,,Try to speak with the Taxiarch.,,,,,Spróbuj porozmawiać z Taxiarchem.,,,
+TFTV_INCIDENT_2_CHOICE_1_E,Text,,Set up surveillance to gather data.,,,,,"Załóż obserwację, aby zebrać dane.",,,
+TFTV_INCIDENT_2_CHOICE_2,Text,,Best not to interfere. [END],,,,,Lepiej się nie mieszać. [END],,,
+TFTV_INCIDENT_2_OUTCOME_0_SUCCESS,Text,Reward: +4 Anu +8 Haven Leader,"[OperativeName] managed to calm him long enough to speak—if not to make sense. The Taxiarch appeared lucid, but his beliefs had collapsed. He claimed partial mutation was punishment, not salvation, and called the Pandoran creatures ‘the chosen.’ We’ve withdrawn. The Synod will handle the fallout.",,,,,"[OperativeName] zdołał uspokoić go na tyle długo, by porozmawiać — choć nie na tyle, by miało to sens. Taxiarch wydawał się przytomny, ale jego wiara legła w gruzach. Twierdził, że częściowa mutacja to kara, a nie zbawienie, i nazwał pandorańskie stworzenia „wybrańcami”. Wycofaliśmy się. Synod zajmie się następstwami.",,,
+TFTV_INCIDENT_2_OUTCOME_1_SUCCESS,Text,Reward:  +8 Haven Leader +200 research,[OperativeName] captured hours of audio. His speech mimicked Pandoran patterns—though oddly articulate. He spoke of ‘the Creator’ and begged for a final stage he called ‘completion.’ The Synod remains silent.,,,,,"[OperativeName] zarejestrował godziny nagrań dźwiękowych. Jego mowa naśladowała wzorce Pandoran — choć była dziwnie wyraźna. Mówił o „Stwórcy” i błagał o końcowy etap, który nazywał „dopełnieniem”. Synod milczy.",,,
+TFTV_INCIDENT_2_OUTCOME_0_FAIL,Text,,"He attacked [OperativeName] mid-sentence, issuing an inhuman hiss. We were expelled from the haven immediately.",,,,,"Zaatakował operatora [OperativeName] w pół zdania, wydając nieludzki syk. Zostaliśmy natychmiast wydaleni z ostoi.",,,
+TFTV_INCIDENT_2_OUTCOME_1_FAIL,Text,,"The feed ended with a burst of static—and then silence. When the chamber was opened, the Taxiarch was dead. No cause could be determined.",,,,,"Przekaz urwał się wybuchem szumu — a potem zapadła cisza. Gdy otwarto komnatę, Taxiarch nie żył. Nie udało się ustalić przyczyny zgonu.",,,
+TFTV_INCIDENT_3_TITLE_AN,Text,Requirement: Rep with Anu >24,Echoes of Resonance,,,,,Echa rezonansu,,,
+TFTV_INCIDENT_3_DESC,Text,,A representative of the Blind Legate has extended an invitation—access to a sacred retreat close to the haven: a pre-Pandoravirus site where early disciples sought 'resonance of the flesh.' The Legate claims it still holds echoes of collective vision. They trust us enough to enter… if we're willing.,,,,,"Przedstawiciel Ślepego Legata wystosował zaproszenie — dostęp do świętego sanktuarium w pobliżu ostoi: miejsca sprzed pojawienia się Pandorawirusa, w którym pierwsi uczniowie poszukiwali „rezonansu ciała”. Legat twierdzi, że wciąż skrywa ono echa zbiorowej wizji. Ufają nam na tyle, by nas wpuścić… jeśli tylko zechcemy.",,,
+TFTV_INCIDENT_3_CHOICE_0_E,Text,,Send a team to explore and document the retreat.,,,,,"Wyślij zespół, aby zbadał i udokumentował sanktuarium.",,,
+TFTV_INCIDENT_3_CHOICE_1_M_O,Text,,"Attempt to recreate the experience of the early disciples, interacting with the devices they left behind",,,,,"Spróbuj odtworzyć doświadczenie pierwszych uczniów, wchodząc w interakcję z pozostawionymi przez nich urządzeniami",,,
+TFTV_INCIDENT_3_CHOICE_2,Text,,Avoid religious entanglement. [END],,,,,Unikaj religijnych uwikłań. [END],,,
+TFTV_INCIDENT_3_OUTCOME_0_SUCCESS,Text,Reward: +5 Anu ,"The retreat was intact—stone walls covered in hand-drawn neuro-symbolic patterns. [OperativeName] found logs describing synchronized trance rituals predating the first outbreak. The site was secured and sealed by a government agency shortly after the outbreak of the World War, and the members of the cult were prosecuted for ‘anti-patriotic subversion.’",,,,,"Sanktuarium było nienaruszone — kamienne ściany pokryte ręcznie rysowanymi wzorami neurosymbolicznymi. [OperativeName] znalazł zapiski opisujące zsynchronizowane rytuały transowe sprzed pierwszego wybuchu. Miejsce zostało zabezpieczone i zapieczętowane przez agencję rządową wkrótce po wybuchu wojny światowej, a członków kultu ścigano za „działalność antypatriotyczną i wywrotową”.",,,
+TFTV_INCIDENT_3_OUTCOME_1_SUCCESS,Text,Reward: +5 Anu ,"[OperativeName] emerged deeply affected but composed. Described feeling ‘connected to something vast, unfinished.’ Neural scans show brief cortical resonance.",,,,,"[OperativeName] wyszedł głęboko poruszony, lecz opanowany. Opisał uczucie „połączenia z czymś ogromnym, niedokończonym”. Skany neuronowe wykazują krótkotrwały rezonans korowy.",,,
+TFTV_INCIDENT_3_OUTCOME_0_FAIL,Text,,Our presence disturbed something. [OperativeName] suffered acute migraine mid-mapping. No physical cause.,,,,,Nasza obecność coś zakłóciła. [OperativeName] doznał ostrej migreny w połowie mapowania. Brak przyczyn fizycznych.,,,
+TFTV_INCIDENT_3_OUTCOME_1_FAIL,Text,,"[OperativeName] collapsed after exiting. No injuries—just repeating the words, ‘We never reached the same frequency.’ No memory of the event.",,,,,[OperativeName] stracił przytomność po wyjściu. Żadnych obrażeń — powtarzał jedynie słowa: „Nigdy nie osiągnęliśmy tej samej częstotliwości”. Brak pamięci o wydarzeniu.,,,
+TFTV_INCIDENT_4_TITLE_AN,Text,Requirements: Mutogs researched; rep with Anu>24. Haven has slums and affluent districts,The Dismembered,,,,,Rozczłonkowani,,,
+TFTV_INCIDENT_4_DESC,Text,,"A series of grisly murders in the affluent district of [HavenName] has thrown the haven into turmoil. The victims—merchants, administrators, and priests—were found dismembered, with parts of their bodies missing. The Exarch has called upon the Phoenix Project to assist in the investigation.",,,,,"Seria makabrycznych morderstw w zamożnej dzielnicy [HavenName] pogrążyła ostoję w chaosie. Ofiary — kupcy, administratorzy i kapłani — zostały odnalezione rozczłonkowane, z brakującymi fragmentami ciał. Egzarcha wezwał Projekt Phoenix do pomocy w śledztwie.",,,
+TFTV_INCIDENT_4_CHOICE_0_P,Text,,"Investigate the slums and speak with the common folk.",,,,,Zbadaj slumsy i porozmawiaj ze zwykłymi mieszkańcami.,,,
+TFTV_INCIDENT_4_CHOICE_1_B_O,Text,,"Conduct a detailed examination of the victims’ remains.",,,,,Przeprowadź szczegółowe oględziny szczątków ofiar.,,,
+TFTV_INCIDENT_4_CHOICE_2,Text,,This is a job for the local security forces [END],,,,,To zadanie dla lokalnych sił porządkowych [END],,,
 TFTV_INCIDENT_4_OUTCOME_0_SUCCESS,Text,Reward: +4 Anu +8 Haven Leader + 400 food,"Resentment is simmering in the lower districts.
 To many, the killings are divine retribution—the return of justice in flesh and blood.
 One zealot, proud and trembling, claims to possess a “trophy” from one of the victims: a dried Arthron claw.
 Apparently at least some in the slums of [HavenName] believe their leaders are Pandorans in disguise.
-The Exarch appreciates [OperativeName]’s analysis.",,,,,,,,
+The Exarch appreciates [OperativeName]’s analysis.",,,,,"W niższych dzielnicach wrze uraza.
+Dla wielu zabójstwa są boską karą — powrotem sprawiedliwości w ciele i krwi.
+Pewien zelota, dumny i drżący, twierdzi, że posiada „trofeum” z jednej z ofiar: wysuszony szpon Arthrona.
+Najwyraźniej przynajmniej część mieszkańców slumsów [HavenName] wierzy, że ich przywódcy to Pandoranie w przebraniu.
+Egzarcha docenia analizę przeprowadzoną przez operatora [OperativeName].",,,
 TFTV_INCIDENT_4_OUTCOME_1_SUCCESS,Text,Reward: +4 Anu +8 Haven Leader + Mutog,"The autopsies reveal no consistent pattern in the mutilations—no ritual marks, no surgical precision, no clear motive.
 Yet the wounds bear signs of feeding. Tissue has been torn away, devoured by something with immense strength and no apparent need for tools.
-When confronted, the Exarch swears by the Dead God that all Mutogs are <i>now</i> accounted for.",,,,,,,,
+When confronted, the Exarch swears by the Dead God that all Mutogs are <i>now</i> accounted for.",,,,,"Sekcje zwłok nie ujawniają żadnego spójnego wzorca w okaleczeniach — żadnych znaków rytualnych, żadnej chirurgicznej precyzji, żadnego jasnego motywu.
+Jednak rany noszą ślady żerowania. Tkanka została oderwana i pożarta przez coś o ogromnej sile i bez widocznej potrzeby użycia narzędzi.
+Przyciśnięty do muru Egzarcha przysięga na Martwego Boga, że wszystkie Mutogi są <i>już</i> policzone.",,,
 TFTV_INCIDENT_4_OUTCOME_0_FAIL,Text,,"The slums are hostile and fearful. Most residents refuse to speak; others denounce the Phoenix operatives as blasphemers.
 A crowd gathers, chanting prayers for “purification.”
-[OperativeName] is forced to withdraw under escort, learning nothing—except that fear and faith have become indistinguishable.",,,,,,,,
+[OperativeName] is forced to withdraw under escort, learning nothing—except that fear and faith have become indistinguishable.",,,,,"Slumsy są wrogie i przerażone. Większość mieszkańców odmawia rozmowy; inni piętnują operatorów Phoenix jako bluźnierców.
+Zbiera się tłum, skandujący modlitwy o „oczyszczenie”.
+[OperativeName] zmuszony jest wycofać się pod eskortą, nie dowiadując się niczego — poza tym, że strach i wiara stały się nieodróżnialne.",,,
 TFTV_INCIDENT_4_OUTCOME_1_FAIL,Text,,"The examination is obstructed at every turn. Priests of the Circle of Life forbid invasive procedures, declaring the bodies “returned to the Flow.”
 By the time permission is granted, the remains have been cremated.
 The investigation ends with a sermon: “The flesh is not for comprehension, but for transcendence.”
-",,,,,,,,
-TFTV_INCIDENT_5_TITLE_AN,Text,Requirements: haven with >25k population,Seeds of Reformation,,,,,,,,
-TFTV_INCIDENT_5_DESC,Text,,"A schismatic sect has emerged in the slums of [HavenName], one of Anu's most populous havens. The sect preaches that true Ascendancy cannot be achieved through obedience to ritual or submission to the hierarchy of the Disciples. Fearing unrest or heresy spreading unchecked, the Exarch has requested Phoenix Project assistance.",,,,,,,,
-TFTV_INCIDENT_5_CHOICE_0_E_P,Text,,"Explore the slums and speak with recent converts.",,,,,,,,
-TFTV_INCIDENT_5_CHOICE_1_O,Text,,"Engage the sect’s leaders in theological debate.",,,,,,,,
-TFTV_INCIDENT_5_CHOICE_2,Text,,We ought to stay as far away from this as possible [END],,,,,,,,
+",,,,,"Badanie jest utrudniane na każdym kroku. Kapłani Kręgu Życia zakazują inwazyjnych procedur, ogłaszając, że ciała „powróciły do Przepływu”.
+Zanim zostaje wydana zgoda, szczątki zostają skremowane.
+Śledztwo kończy się kazaniem: „Ciało nie służy pojmowaniu, lecz transcendencji”.",,,
+TFTV_INCIDENT_5_TITLE_AN,Text,Requirements: haven with >25k population,Seeds of Reformation,,,,,Ziarna reformacji,,,
+TFTV_INCIDENT_5_DESC,Text,,"A schismatic sect has emerged in the slums of [HavenName], one of Anu's most populous havens. The sect preaches that true Ascendancy cannot be achieved through obedience to ritual or submission to the hierarchy of the Disciples. Fearing unrest or heresy spreading unchecked, the Exarch has requested Phoenix Project assistance.",,,,,"W slumsach [HavenName], jednej z najludniejszych ostoi Anu, pojawiła się schizmatycka sekta. Sekta głosi, że prawdziwego Wyniesienia nie można osiągnąć poprzez posłuszeństwo rytuałom ani podległość hierarchii Uczniów. Obawiając się niepokojów lub niekontrolowanego rozprzestrzenienia herezji, Egzarcha zwrócił się o pomoc do Projektu Phoenix.",,,
+TFTV_INCIDENT_5_CHOICE_0_E_P,Text,,"Explore the slums and speak with recent converts.",,,,,Przeszukaj slumsy i porozmawiaj z niedawnymi konwertytami.,,,
+TFTV_INCIDENT_5_CHOICE_1_O,Text,,"Engage the sect’s leaders in theological debate.",,,,,Wciągnij przywódców sekty w debatę teologiczną.,,,
+TFTV_INCIDENT_5_CHOICE_2,Text,,We ought to stay as far away from this as possible [END],,,,,Powinniśmy trzymać się od tego jak najdalej [END],,,
 TFTV_INCIDENT_5_OUTCOME_0_SUCCESS,Text,Extra personnel,"[OperativeName] spends some time in the lower district, speaking with artisans, traders, and refugees. The slums are filled not only with the dispossessed, but with skilled workers and small merchants—people who contribute to the haven yet remain excluded from advancement.
 
-The schism, led by one Brad Huxley, offers them dignity and a voice.",,,,,,,,
+The schism, led by one Brad Huxley, offers them dignity and a voice.",,,,,"[OperativeName] spędza trochę czasu w dolnej dzielnicy, rozmawiając z rzemieślnikami, handlarzami i uchodźcami. Slumsy wypełniają nie tylko wydziedziczeni, lecz także wykwalifikowani robotnicy i drobni kupcy — ludzie, którzy pracują na rzecz ostoi, a mimo to pozostają wykluczeni z awansu.
+
+Schizma, której przewodzi niejaki Brad Huxley, daje im godność i głos.",,,
 TFTV_INCIDENT_5_OUTCOME_1_SUCCESS,Text,Extra personnel,"The sect’s leader, Brad Huxley—a Synedrion exile—is articulate and pragmatic.
 
 He shows little interest in dismantling the Disciples of Anu. What he seeks is recognition.
 
-“Faith without dialogue becomes stagnation,” he says. “We only ask to be taken into account.”",,,,,,,,
+“Faith without dialogue becomes stagnation,” he says. “We only ask to be taken into account.”",,,,,"Przywódca sekty, Brad Huxley — wygnaniec z Synedrionu — jest elokwentny i pragmatyczny.
+
+Nie wykazuje większego zainteresowania obalaniem Uczniów Anu. Tym, czego szuka, jest uznanie.
+
+„Wiara bez dialogu staje się stagnacją” — mówi. „Prosimy jedynie, by brano nas pod uwagę”.",,,
 TFTV_INCIDENT_5_OUTCOME_0_FAIL,Text,,"[OperativeName]’s presence causes doors to close and conversations to die mid-sentence.
 
 Many believe the team has come as agents of the Disciples’ hierarchy.
 
-The slums retreat into silence, and whatever truths they hold remain carefully hidden.",,,,,,,,
+The slums retreat into silence, and whatever truths they hold remain carefully hidden.",,,,,"Obecność operatora [OperativeName] sprawia, że drzwi się zamykają, a rozmowy milkną w pół zdania.
+
+Wielu sądzi, że zespół przybył jako agenci hierarchii Uczniów.
+
+Slumsy pogrążają się w milczeniu, a wszelkie skrywane tam prawdy pozostają starannie ukryte.",,,
 TFTV_INCIDENT_5_OUTCOME_1_FAIL,Text,,"[OperativeName]’s arguments are met with thin smiles and sharper words.
 
 Scriptural references are dismantled, logic turned against itself.
 
-The debate collapses into cruel ridicule, and Phoenix withdraws amid quiet laughter.",,,,,,,,
+The debate collapses into cruel ridicule, and Phoenix withdraws amid quiet laughter.",,,,,"Argumenty operatora [OperativeName] spotykają się z chłodnymi uśmiechami i ostrzejszymi słowami.
+
+Odwołania do pism zostają rozbite w pył, a logika obrócona przeciwko sobie.
+
+Debata załamuje się w okrutną drwinę i zespół Phoenix wycofuje się wśród cichego śmiechu.",,,
 TFTV_INCIDENT_6_TITLE_AN,Text,"Requirements: Seeds of Reformation I completed, 
-same haven",Seeds of Reformation II,,,,,,,,
+same haven",Seeds of Reformation II,,,,,Ziarna reformacji II,,,
 TFTV_INCIDENT_6_DESC,Text,,"Tensions rise once more in the slums of [HavenName].
 
-The schismatic sect is accused of harboring a dangerous criminal and apostate—someone the Disciples of Anu believe must be surrendered immediately. Both the Exarch and the leader of the sect, Brad Huxley, seek the involvement of the Phoenix Project.",,,,,,,,
-TFTV_INCIDENT_6_CHOICE_0_O_P,Text,,"Convince Brad Huxley to deliver the fugitive to the Disciples.",,,,,,,,
-TFTV_INCIDENT_6_CHOICE_1_B,Text,,"Perform a thorough examination of the alleged apostate.",,,,,,,,
-TFTV_INCIDENT_6_CHOICE_2,Text,,Do not get involved [END],,,,,,,,
+The schismatic sect is accused of harboring a dangerous criminal and apostate—someone the Disciples of Anu believe must be surrendered immediately. Both the Exarch and the leader of the sect, Brad Huxley, seek the involvement of the Phoenix Project.",,,,,"Napięcie ponownie narasta w slumsach [HavenName].
+
+Schizmatycka sekta została oskarżona o ukrywanie groźnego przestępcy i apostaty — kogoś, kogo Uczniowie Anu uznają za konieczne natychmiast wydać. Zarówno Egzarcha, jak i przywódca sekty, Brad Huxley, zabiegają o udział Projektu Phoenix.",,,
+TFTV_INCIDENT_6_CHOICE_0_O_P,Text,,"Convince Brad Huxley to deliver the fugitive to the Disciples.",,,,,"Przekonaj Brada Huxleya, aby wydał zbiega Uczniom.",,,
+TFTV_INCIDENT_6_CHOICE_1_B,Text,,"Perform a thorough examination of the alleged apostate.",,,,,Przeprowadź dokładne badanie domniemanego apostaty.,,,
+TFTV_INCIDENT_6_CHOICE_2,Text,,Do not get involved [END],,,,,Nie angażować się [END],,,
 TFTV_INCIDENT_6_OUTCOME_0_SUCCESS,Text,Reward: +8 Anu +16 Haven Leader + 600 food,"Huxley fears losing face among his followers if he appears to simply submit to the Exarch’s demands, but he lacks the strength to resist Anu authority outright.
 
-With [OperativeName] overseeing the transfer of the fugitive, the surrender is framed as a matter of undeniable guilt rather than capitulation.",,,,,,,,
+With [OperativeName] overseeing the transfer of the fugitive, the surrender is framed as a matter of undeniable guilt rather than capitulation.",,,,,"Huxley obawia się utraty twarzy wśród swoich zwolenników, jeśli będzie wyglądało na to, że po prostu ulega żądaniom Egzarchy, lecz brakuje mu sił, by otwarcie sprzeciwić się władzy Anu.
+
+Gdy [OperativeName] nadzoruje przekazanie zbiega, wydanie zostaje przedstawione jako kwestia niepodważalnej winy, a nie kapitulacji.",,,
 TFTV_INCIDENT_6_OUTCOME_1_SUCCESS,Text,Reward: +8 Anu +16 Haven Leader + 400 mutagens,"The apostate is a Hiereus—an Anu warrior-priest—who passed the Water of Life ritual less than a week ago.
 
 Unlike most observed cases, the mutations have spread rapidly across nearly his entire body. The subject is barely coherent when the examination begins, and further neural deterioration becomes evident even before it concludes.
 
-Aggression escalates alongside the breakdown.",,,,,,,,
+Aggression escalates alongside the breakdown.",,,,,"Apostata jest Hiereusem — kapłanem-wojownikiem Anu — który przeszedł rytuał Wody Życia niecały tydzień temu.
+
+W przeciwieństwie do większości obserwowanych przypadków mutacje rozprzestrzeniły się gwałtownie niemal po całym jego ciele. Gdy badanie się rozpoczyna, badany ledwo mówi z sensem, a przed jego zakończeniem widoczna staje się dalsza degradacja neuronowa.
+
+Wraz z rozpadem narasta agresja.",,,
 TFTV_INCIDENT_6_OUTCOME_0_FAIL,Text,,"The discussion falters.
 
 Huxley grows defensive, sensing that [OperativeName]’s involvement makes his compromise too visible. Word spreads quickly that he is yielding under pressure.
 
-His followers begin to question his resolve, while Anu officials interpret the hesitation as defiance.",,,,,,,,
+His followers begin to question his resolve, while Anu officials interpret the hesitation as defiance.",,,,,"Rozmowa utyka w martwym punkcie.
+
+Huxley staje się defensywny, wyczuwając, że udział operatora [OperativeName] czyni jego kompromis zbyt widocznym. Szybko rozchodzi się wieść, że ugina się pod presją.
+
+Jego zwolennicy zaczynają wątpić w jego determinację, podczas gdy urzędnicy Anu odczytują to wahanie jako bunt.",,,
 TFTV_INCIDENT_6_OUTCOME_1_FAIL,Text,,"The examination is disrupted when the subject becomes violently unstable.
 
 An uncontrolled episode results in injuries and panic, confirming the worst fears of Anu authorities.
 
-The Disciples move swiftly, declaring the sect irresponsible for harboring the apostate and using the incident to justify immediate intervention.",,,,,,,,
-TFTV_INCIDENT_7_TITLE_AN,Text,Requirement: haven attacked by Forsaken; rep with Anu >24,The Forsaken Captive,,,,,,,,
+The Disciples move swiftly, declaring the sect irresponsible for harboring the apostate and using the incident to justify immediate intervention.",,,,,"Badanie zostaje przerwane, gdy pacjent wpada w gwałtowną niestabilność.
+
+Niekontrolowany atak kończy się obrażeniami i paniką, potwierdzając najgorsze obawy władz Anu.
+
+Uczniowie działają błyskawicznie, uznając sektę za nieodpowiedzialną za ukrywanie apostaty i wykorzystując incydent jako uzasadnienie natychmiastowej interwencji.",,,
+TFTV_INCIDENT_7_TITLE_AN,Text,Requirement: haven attacked by Forsaken; rep with Anu >24,The Forsaken Captive,,,,,Jeniec Porzuconych,,,
 TFTV_INCIDENT_7_DESC,Text,,"After a raid by the Forsaken on the Anu haven of [HavenName], one of the attackers is captured alive.
 
 The creature bears the same mutations as the faithful, but pushed far beyond the limits sanctioned by ritual or doctrine.
 
-The Taxiarch has ordered the captive restrained and requests Phoenix Project assistance in interrogating the prisoner.",,,,,,,,
-TFTV_INCIDENT_7_CHOICE_0_B,Text,,"Apply neurochemical stimulation to induce interaction.",,,,,,,,
-TFTV_INCIDENT_7_CHOICE_1_O_P,Text,,"Attempt to communicate with the captive directly.",,,,,,,,
-TFTV_INCIDENT_7_CHOICE_2,Text,,This is a waste of time [END],,,,,,,,
+The Taxiarch has ordered the captive restrained and requests Phoenix Project assistance in interrogating the prisoner.",,,,,"Po najeździe Porzuconych na ostoję Anu [HavenName] jeden z napastników zostaje schwytany żywcem.
+
+Stworzenie nosi te same mutacje co wierni, lecz posunięte daleko poza granice usankcjonowane przez rytuał lub doktrynę.
+
+Taxiarch nakazał skrępować jeńca i prosi Projekt Phoenix o pomoc w jego przesłuchaniu.",,,
+TFTV_INCIDENT_7_CHOICE_0_B,Text,,"Apply neurochemical stimulation to induce interaction.",,,,,"Zastosuj stymulację neurochemiczną, aby wywołać interakcję.",,,
+TFTV_INCIDENT_7_CHOICE_1_O_P,Text,,"Attempt to communicate with the captive directly.",,,,,Spróbuj nawiązać bezpośrednią komunikację z jeńcem.,,,
+TFTV_INCIDENT_7_CHOICE_2,Text,,This is a waste of time [END],,,,,To strata czasu [END],,,
 TFTV_INCIDENT_7_OUTCOME_0_SUCCESS,Text,"Reward: Mutant with 3 mutations, anti-social perk (can't participate in incidents)","The subject reacts with violent agitation at first, but carefully calibrated neurochemical stimulation gradually suppresses the frenzy.
 
 Slowly, signs of recognition emerge. The captive responds to gestures, tracks movement, and follows simple instructions.
 
-The Taxiarch allows the Phoenix Project to take custody of the subject—for further study.",,,,,,,,
+The Taxiarch allows the Phoenix Project to take custody of the subject—for further study.",,,,,"Obiekt początkowo reaguje gwałtownym pobudzeniem, ale starannie skalibrowana stymulacja neurochemiczna stopniowo tłumi szał.
+
+Powoli pojawiają się oznaki rozpoznawania otoczenia. Jeniec reaguje na gesty, śledzi ruch wzrokiem i wykonuje proste polecenia.
+
+Taxiarch pozwala Projektowi Phoenix przejąć opiekę nad obiektem — do dalszych badań.",,,
 TFTV_INCIDENT_7_OUTCOME_1_SUCCESS,Text,"Reward: Mutant with 3 mutations, anti-social perk (can't participate in incidents)","The captive responds eagerly to attention.
 
 He attempts to communicate, gesturing and vocalizing, but no coherent language remains.
 
 When shown images of [HavenName], he becomes visibly agitated, repeating the same sounds and motions again and again.
 
-The Taxiarch hesitates, then agrees to Phoenix Project custody.",,,,,,,,
+The Taxiarch hesitates, then agrees to Phoenix Project custody.",,,,,"Jeniec chętnie reaguje na poświęcaną mu uwagę.
+
+Próbuje się porozumiewać, gestykulując i wydając dźwięki, lecz nie pozostał w nim żaden spójny język.
+
+Gdy pokazano mu obrazy [HavenName], staje się wyraźnie pobudzony, powtarzając w kółko te same dźwięki i ruchy.
+
+Taxiarch waha się, po czym zgadza się na przekazanie go pod opiekę Projektu Phoenix.",,,
 TFTV_INCIDENT_7_OUTCOME_0_FAIL,Text,,"The stimulation backfires.
 
 Neural feedback sends the subject into uncontrollable spasms, triggering an extreme stress response.
 
-The captive dies shortly thereafter, his body collapsing into catastrophic organ failure.",,,,,,,,
+The captive dies shortly thereafter, his body collapsing into catastrophic organ failure.",,,,,"Stymulacja odnosi odwrotny skutek.
+
+Neuronowe sprzężenie zwrotne wpędza obiekt w niekontrolowane konwulsje, wywołując skrajną reakcję stresową.
+
+Jeniec umiera krótko potem, a jego ciało załamuje się w wyniku katastrofalnej niewydolności narządów.",,,
 TFTV_INCIDENT_7_OUTCOME_1_FAIL,Text,,"The attempt at communication has an unexpected effect.
 
 The captive’s agitation grows rapidly, his body reacting as if exposed to a profound psychological trigger.
 
-He begins to scream—wordless, sustained, unbearable—until sedation is forced.",,,,,,,,
+He begins to scream—wordless, sustained, unbearable—until sedation is forced.",,,,,"Próba komunikacji wywołuje nieoczekiwany skutek.
+
+Pobudzenie jeńca gwałtownie rośnie, a jego ciało reaguje tak, jakby zostało wystawione na głęboki bodziec psychologiczny.
+
+Zaczyna krzyczeć — bez słów, nieprzerwanie, nie do zniesienia — aż konieczne staje się podanie środków uspokajających.",,,
 TFTV_INCIDENT_8_TITLE_AN,Text,"Requirements:
 - haven has research district
-- relations with anu > 74",The Alleged Infiltrator,,,,,,,,
+- relations with anu > 74",The Alleged Infiltrator,,,,,Domniemany infiltrator,,,
 TFTV_INCIDENT_8_DESC,Text,,"The Anu haven of [HavenName] hosts a research facility overseen by an Anagnostes of some prominence.
 
 The Exarch claims that a Synedrion infiltrator has been captured—allegedly tasked with assassinating the Anagnostes.
 
-Given the Phoenix Project’s close ties with the Disciples of Anu and the sensitivity of the accusation, Phoenix has been asked to verify the claim before consequences ripple beyond the haven.",,,,,,,,
-TFTV_INCIDENT_8_CHOICE_0_C,Text,,"Review all available security files related to the case.",,,,,,,,
-TFTV_INCIDENT_8_CHOICE_1_B_P,Text,,"Interrogate the suspect directly.",,,,,,,,
-TFTV_INCIDENT_8_CHOICE_2,Text,,Better to stay out of it [END],,,,,,,,
+Given the Phoenix Project’s close ties with the Disciples of Anu and the sensitivity of the accusation, Phoenix has been asked to verify the claim before consequences ripple beyond the haven.",,,,,"W anuńskiej ostoi [HavenName] mieści się ośrodek badawczy nadzorowany przez znanego Anagnostesa.
+
+Egzarcha twierdzi, że schwytano infiltratora Synedrionu — rzekomo wysłanego, by dokonać zamachu na Anagnostesa.
+
+Biorąc pod uwagę bliskie więzi Projektu Phoenix z Uczniami Anu oraz drażliwość oskarżenia, Phoenix poproszono o zweryfikowanie zarzutu, zanim konsekwencje rozleją się poza ostoję.",,,
+TFTV_INCIDENT_8_CHOICE_0_C,Text,,"Review all available security files related to the case.",,,,,Przejrzyj wszystkie dostępne akta bezpieczeństwa związane ze sprawą.,,,
+TFTV_INCIDENT_8_CHOICE_1_B_P,Text,,"Interrogate the suspect directly.",,,,,Przesłuchaj podejrzanego bezpośrednio.,,,
+TFTV_INCIDENT_8_CHOICE_2,Text,,Better to stay out of it [END],,,,,Lepiej trzymać się od tego z daleka [END],,,
 TFTV_INCIDENT_8_OUTCOME_0_SUCCESS,Text,Reward: LVL6 Infiltrator,"The security files are extensive—and deeply unimpressive.
 
 They consist largely of handwritten testimonies, doctrinal annotations, and repeated references to “suspicious demeanor.”
 
 There is no meaningful attempt at evidence gathering.
 
-The sole concrete fact established is that the suspect—one Noah Serrin—arrived in [HavenName] from a Synedrion haven.",,,,,,,,
+The sole concrete fact established is that the suspect—one Noah Serrin—arrived in [HavenName] from a Synedrion haven.",,,,,"Akta bezpieczeństwa są obszerne — i wyjątkowo mało imponujące.
+
+Składają się głównie z odręcznych zeznań, adnotacji doktrynalnych i powtarzających się wzmianek o „podejrzanym zachowaniu”.
+
+Nie podjęto żadnej sensownej próby zebrania dowodów.
+
+Jedynym ustalonym konkretem jest to, że podejrzana — niejaka Noah Serrin — przybyła do [HavenName] z ostoi Synedrionu.",,,
 TFTV_INCIDENT_8_OUTCOME_1_SUCCESS,Text,Reward: LVL6 Infiltrator,"The suspect is Noah Serrin.
 
 She is in peak physical condition and entirely unremarkable.
 
 When questioned, she answers plainly, without hesitation or affect.
 
-There is no sign of deception, ideology, or intent—only a person whose presence seems to have been enough to justify suspicion.",,,,,,,,
+There is no sign of deception, ideology, or intent—only a person whose presence seems to have been enough to justify suspicion.",,,,,"Podejrzaną jest Noah Serrin.
+
+Jest w szczytowej formie fizycznej i zupełnie niepozorna.
+
+Podczas przesłuchania odpowiada prosto, bez wahania i bez emocji.
+
+Nie ma w niej śladu podstępu, ideologii ani złych zamiarów — to po prostu osoba, której sama obecność wystarczyła, by wzbudzić podejrzenia.",,,
 TFTV_INCIDENT_8_OUTCOME_0_FAIL,Text,,"The files are disorganized and partially inaccessible.
 
 Encryption is applied inconsistently, and several records appear to have been altered after the suspect’s arrest.
 
 Whether through incompetence or intent, the documentation cannot support—or refute—the Exarch’s claim.
 
-The paper trail leads nowhere.",,,,,,,,
+The paper trail leads nowhere.",,,,,"Akta są chaotyczne i częściowo niedostępne.
+
+Szyfrowanie zastosowano wybiórczo, a kilka zapisów wygląda na zmienione już po aresztowaniu.
+
+Niezależnie od tego, czy wynika to z niekompetencji, czy z celowego działania, dokumentacja nie może potwierdzić — ani obalić — twierdzeń Egzarchy.
+
+Ślad w dokumentach prowadzi donikąd.",,,
 TFTV_INCIDENT_8_OUTCOME_1_FAIL,Text,,"The interrogation yields nothing.
 
 The suspect responds politely but minimally, repeating herself until the questioning stalls.
 
 Attempts to provoke stress responses fail.
 
-The Anu observers interpret [OperativeName]’s inability to extract a confession as confirmation of guilt.",,,,,,,,
-TFTV_INCIDENT_9_TITLE_AN,Text,Requirements: Anu haven near liberated infested Synedrion haven ,Those Who Remain,,,,,,,,
+The Anu observers interpret [OperativeName]’s inability to extract a confession as confirmation of guilt.",,,,,"Przesłuchanie nic nie daje.
+
+Podejrzana odpowiada uprzejmie, lecz zdawkowo, powtarzając swoje słowa, aż przesłuchanie grzęźnie w miejscu.
+
+Próby wywołania reakcji stresowych zawodzą.
+
+Obserwatorzy Anu interpretują niezdolność operatora [OperativeName] do wydobycia przyznania się jako potwierdzenie winy.",,,
+TFTV_INCIDENT_9_TITLE_AN,Text,Requirements: Anu haven near liberated infested Synedrion haven ,Those Who Remain,,,,,"Ci, którzy zostają",,,
 TFTV_INCIDENT_9_DESC,Text,,"Hundreds of refugees from the Synedrion haven of [RequirementHavenName], recently lost to Pandoran infestation, have been living at the Anu haven of [HavenName].
 
 Some voices in Synedrion have expressed concern for the wellbeing of the refugees; are their political and religious rights being respected?
 
-The Exarch of [HavenName] has invited us to see the situation for ourselves.",,,,,,,,
-TFTV_INCIDENT_9_CHOICE_0_B,Text,,"Assess the living conditions of the Synedrion refugees",,,,,,,,
-TFTV_INCIDENT_9_CHOICE_1_C_P,Text,,"Take the opportunity to examine how the Disciples integrate newcomers.",,,,,,,,
-TFTV_INCIDENT_9_CHOICE_2,Text,,The Disciples' immigration policy is none of our concern. [END],,,,,,,,
+The Exarch of [HavenName] has invited us to see the situation for ourselves.",,,,,"Setki uchodźców z ostoi Synedrionu [RequirementHavenName], niedawno utraconej na rzecz pandorańskiej infestacji, mieszkają obecnie w anuńskiej ostoi [HavenName].
+
+Niektóre głosy w Synedrionie wyrażają troskę o los uchodźców; czy ich prawa polityczne i religijne są przestrzegane?
+
+Egzarcha [HavenName] zaprosił nas, abyśmy sami ocenili sytuację.",,,
+TFTV_INCIDENT_9_CHOICE_0_B,Text,,"Assess the living conditions of the Synedrion refugees",,,,,Oceń warunki życia uchodźców z Synedrionu,,,
+TFTV_INCIDENT_9_CHOICE_1_C_P,Text,,"Take the opportunity to examine how the Disciples integrate newcomers.",,,,,"Wykorzystaj okazję, by zbadać, jak Uczniowie integrują przybyszów.",,,
+TFTV_INCIDENT_9_CHOICE_2,Text,,The Disciples' immigration policy is none of our concern. [END],,,,,Polityka imigracyjna Uczniów to nie nasza sprawa [END],,,
 TFTV_INCIDENT_9_OUTCOME_0_SUCCESS,Text,Reward: extra personnel,"Initial impressions suggest resentment and cultural friction.
 
-Yet observation reveals something else entirely: The refugees are not acting as a bloc. Those with marketable skills—repair, cooking, gardening, etc.—have already found niches in the slums. Others are learning quickly, adapting to informal economies, trading favors, or simply enduring. The slums have absorbed these newcomers the same way they absorb everyone else: unevenly, impersonally, and without ceremony.",,,,,,,,
+Yet observation reveals something else entirely: The refugees are not acting as a bloc. Those with marketable skills—repair, cooking, gardening, etc.—have already found niches in the slums. Others are learning quickly, adapting to informal economies, trading favors, or simply enduring. The slums have absorbed these newcomers the same way they absorb everyone else: unevenly, impersonally, and without ceremony.",,,,,"Pierwsze wrażenia sugerują urazę i tarcia kulturowe.
+
+Jednak obserwacja ujawnia coś zupełnie innego: uchodźcy nie działają jako jednolity blok. Ci z przydatnymi umiejętnościami — naprawami, gotowaniem, ogrodnictwem itd. — znaleźli już swoje nisze w slumsach. Inni szybko się uczą, dostosowują do nieformalnej gospodarki, wymieniają przysługi lub po prostu trwają. Slumsy wchłonęły tych przybyszów tak samo, jak wchłaniają wszystkich innych: nierównomiernie, bezosobowo i bez ceregieli.",,,
 TFTV_INCIDENT_9_OUTCOME_1_SUCCESS,Text,Reward: extra personnel,"Religious newcomers follow paths shaped by ritual and obedience, while secular refugees drift into a different reality—one defined by improvisation and exchange.
 
 Both groups are almost universally confined to the slums, yet the boundary between them is porous.
 
 There is no formal integration process. No doctrine prescribes one.
 
-Whether by fortune or by design, the slums remain a place where one is free to swim—or to sink.",,,,,,,,
+Whether by fortune or by design, the slums remain a place where one is free to swim—or to sink.",,,,,"Religijni przybysze podążają ścieżkami wyznaczonymi przez rytuał i posłuszeństwo, podczas gdy świeccy uchodźcy dryfują ku innej rzeczywistości — zdefiniowanej przez improwizację i wymianę.
+
+Obie grupy są niemal całkowicie zamknięte w slumsach, lecz granica między nimi jest przepuszczalna.
+
+Nie ma żadnego formalnego procesu integracji. Żadna doktryna go nie nakazuje.
+
+Czy to z przypadku, czy z zamysłu, slumsy pozostają miejscem, gdzie każdy może pływać — albo utonąć.",,,
 TFTV_INCIDENT_9_OUTCOME_0_FAIL,Text,,"Conversations remain superficial.
 
 Complaints about conditions drown out subtler patterns.
 
-[OperativeName] withdraws with the impression that tensions are mounting—though no clear source can be identified.",,,,,,,,
-TFTV_INCIDENT_9_OUTCOME_1_FAIL,Text,,"It all looks like chaos and neglect; if there is some pattern or direction, it remains hidden from us.",,,,,,,,
-TFTV_INCIDENT_10_TITLE_AN,Text,,Voices in the Engine,,,,,,,,
+[OperativeName] withdraws with the impression that tensions are mounting—though no clear source can be identified.",,,,,"Rozmowy pozostają powierzchowne.
+
+Skargi na warunki życia zagłuszają subtelniejsze zależności.
+
+[OperativeName] wycofuje się z wrażeniem, że napięcia narastają — choć nie sposób wskazać żadnego konkretnego źródła.",,,
+TFTV_INCIDENT_9_OUTCOME_1_FAIL,Text,,"It all looks like chaos and neglect; if there is some pattern or direction, it remains hidden from us.",,,,,"Wszystko wygląda jak chaos i zaniedbanie; jeśli kryje się w tym jakiś wzór lub kierunek, pozostaje przed nami ukryty.",,,
+TFTV_INCIDENT_10_TITLE_AN,Text,,Voices in the Engine,,,,,Głosy w maszynowni,,,
 TFTV_INCIDENT_10_DESC,Text,,"Maintenance personnel at the power plant of [HavenName] report seeing shapes in the shadows and hearing voices where none should be.
 
 The reports are consistent enough that the workers insist the facility is haunted.
 
-The Exarch wishes to know whether this is a spiritual matter—or something else entirely.",,,,,,,,
-TFTV_INCIDENT_10_CHOICE_0_O,Text,,"Investigate the reported apparitions within the power plant.",,,,,,,,
-TFTV_INCIDENT_10_CHOICE_1_P_M,Text,,"Speak with the Skeouphylax responsible for maintaining the facility.",,,,,,,,
-TFTV_INCIDENT_10_CHOICE_2,Text,,We have better things to do than chase ghosts [END],,,,,,,,
+The Exarch wishes to know whether this is a spiritual matter—or something else entirely.",,,,,"Personel techniczny elektrowni w [HavenName] zgłasza widywanie kształtów w cieniach i słyszenie głosów tam, gdzie żadnych być nie powinno.
+
+Relacje są na tyle spójne, że pracownicy upierają się, iż obiekt jest nawiedzony.
+
+Egzarcha chce wiedzieć, czy to sprawa duchowa — czy coś zupełnie innego.",,,
+TFTV_INCIDENT_10_CHOICE_0_O,Text,,"Investigate the reported apparitions within the power plant.",,,,,Zbadaj zgłaszane zjawy na terenie elektrowni.,,,
+TFTV_INCIDENT_10_CHOICE_1_P_M,Text,,"Speak with the Skeouphylax responsible for maintaining the facility.",,,,,Porozmawiaj ze Skeouphylax odpowiedzialną za utrzymanie obiektu.,,,
+TFTV_INCIDENT_10_CHOICE_2,Text,,We have better things to do than chase ghosts [END],,,,,Mamy lepsze rzeczy do roboty niż ganianie za duchami [END],,,
 TFTV_INCIDENT_10_OUTCOME_0_SUCCESS,Text,"Reward: Anu +4, Haven leader +8, Research +200","Visual distortions and unexplained sounds are strongest near specific maintenance corridors and service shafts.
 
 A careful inspection reveals patches of organic growth—fungal in structure, probably originating in the Field of Transmutation.
 
 It thrives in areas exposed to heat, trace radiation, and persistent electrical discharge from the reactor systems.
 
-Subtle emissions from the growth interfere with perception, creating the illusion of movement and sound.",,,,,,,,
+Subtle emissions from the growth interfere with perception, creating the illusion of movement and sound.",,,,,"Zniekształcenia wzrokowe i niewyjaśnione dźwięki są najsilniejsze w pobliżu konkretnych korytarzy serwisowych i szybów technicznych.
+
+Dokładne oględziny ujawniają skupiska organicznej narośli — o grzybiczej strukturze, prawdopodobnie wywodzącej się z Pola Transmutacji.
+
+Rozwija się w miejscach narażonych na wysoką temperaturę, śladowe promieniowanie i ciągłe wyładowania elektryczne z układów reaktora.
+
+Subtelne emisje tej narośli zakłócają percepcję, wywołując iluzję ruchu i dźwięku.",,,
 TFTV_INCIDENT_10_OUTCOME_1_SUCCESS,Text,"Reward: Anu +4, Haven leader +8, Research +200","The Skeouphylax is guarded and evasive at first, reluctant to share the deeper aspects of her duties.
 
 Yet the ritualized way she maintains the plant—fixed routes, repeated gestures, and areas avoided without explicit explanation—reveals an unspoken structure.
 
 Following these patterns leads [OperativeName] to sections of the facility that are rarely inspected.
 
-In these neglected spaces, an unfamiliar organic presence is discovered, clinging to conduits and shielding.",,,,,,,,
+In these neglected spaces, an unfamiliar organic presence is discovered, clinging to conduits and shielding.",,,,,"Skeouphylax jest początkowo ostrożna i wymijająca, niechętna do dzielenia się głębszymi aspektami swoich obowiązków.
+
+Jednak zrytualizowany sposób, w jaki dogląda elektrowni — stałe trasy, powtarzane gesty oraz strefy omijane bez wyraźnego wyjaśnienia — ujawnia niewypowiedzianą strukturę.
+
+Podążanie tymi śladami prowadzi operatora [OperativeName] do rzadko kontrolowanych sekcji obiektu.
+
+W tych zaniedbanych przestrzeniach zostaje odkryta nieznana organiczna obecność, przywierająca do przewodów i osłon.",,,
 TFTV_INCIDENT_10_OUTCOME_0_FAIL,Text,,"The investigation yields little more than shadows and noise.
 
 Environmental conditions fluctuate constantly, obscuring any consistent source.
 
 The workers’ fear makes every anomaly feel intentional.
 
-The sense of presence remains—unexplained, unresolved.",,,,,,,,
+The sense of presence remains—unexplained, unresolved.",,,,,"Śledztwo przynosi niewiele więcej poza cieniami i szumem.
+
+Warunki środowiskowe nieustannie się wahają, zacierając wszelkie spójne źródło.
+
+Strach pracowników sprawia, że każda anomalia wydaje się celowa.
+
+Poczucie czyjejś obecności pozostaje — niewyjaśnione, nierozstrzygnięte.",,,
 TFTV_INCIDENT_10_OUTCOME_1_FAIL,Text,,"The Skeouphylax closes ranks.
 
 She insists that certain aspects of her work are not meant to be scrutinized by outsiders.
 
 Maintenance records are symbolic rather than practical, and technical details are obscured behind doctrine.
 
-If something inhabits the power plant, it remains unnamed—and untouched.",,,,,,,,
-TFTV_INCIDENT_11_TITLE_AN,Text,Requirement: Syn rep > 49,Protocol 67,,,,,,,,
+If something inhabits the power plant, it remains unnamed—and untouched.",,,,,"Skeouphylax zwiera szeregi.
+
+Nalega, że pewne aspekty jej pracy nie są przeznaczone do wglądu osób z zewnątrz.
+
+Dzienniki konserwacji mają charakter symboliczny, a nie praktyczny, zaś szczegóły techniczne skrywa doktryna.
+
+Jeśli coś zamieszkuje elektrownię, pozostaje nienazwane — i nietknięte.",,,
+TFTV_INCIDENT_11_TITLE_AN,Text,Requirement: Syn rep > 49,Protocol 67,,,,,Protokół 67,,,
 TFTV_INCIDENT_11_DESC,Text,,"Synedrion representatives request Phoenix Project assistance in locating a hacker believed to be operating from the slums of the Anu haven of [HavenName].
 
 Something has been taken—data of sufficient importance that its recovery has become a priority.
 
-How Synedrion narrowed the search to this particular haven remains unclear.",,,,,,,,
-TFTV_INCIDENT_11_CHOICE_0_M,Text,,"Monitor outgoing communications from the haven.",,,,,,,,
-TFTV_INCIDENT_11_CHOICE_1_E_O,Text,,"Explore the slums and speak with the locals under pretext of religious interest.",,,,,,,,
-TFTV_INCIDENT_11_CHOICE_2,Text,,We are not Synedrion's hounds [END],,,,,,,,
+How Synedrion narrowed the search to this particular haven remains unclear.",,,,,"Przedstawiciele Synedrionu proszą Projekt Phoenix o pomoc w zlokalizowaniu hakera, który prawdopodobnie działa ze slumsów anuńskiej ostoi [HavenName].
+
+Coś zostało wykradzione — dane na tyle ważne, że ich odzyskanie stało się priorytetem.
+
+W jaki sposób Synedrion zawęził poszukiwania akurat do tej ostoi, pozostaje niejasne.",,,
+TFTV_INCIDENT_11_CHOICE_0_M,Text,,"Monitor outgoing communications from the haven.",,,,,Monitoruj wychodzącą komunikację z ostoi.,,,
+TFTV_INCIDENT_11_CHOICE_1_E_O,Text,,"Explore the slums and speak with the locals under pretext of religious interest.",,,,,Przeszukaj slumsy i porozmawiaj z miejscowymi pod pretekstem zainteresowania religijnego.,,,
+TFTV_INCIDENT_11_CHOICE_2,Text,,We are not Synedrion's hounds [END],,,,,Nie jesteśmy psami gończymi Synedrionu [END],,,
 TFTV_INCIDENT_11_OUTCOME_0_SUCCESS,Text,"Reward: + 5 Syn, 100 tech","Traffic analysis reveals an unusual pattern: brief, irregular data bursts routed through public access relays. Most of the traffic is trivial—provocations, mockery, deliberately irritating intrusions into Synedrion networks. Tracking the source of the trolling leads [OperativeName] to a single terminal and its operator.
 
 The man appears amused rather than alarmed. “I know what you’re looking for,” he says.
 
 From his console, he initiates a final transmission addressed to Athena.
 
-The packet is labeled Protocol67Rev3b.",,,,,,,,
+The packet is labeled Protocol67Rev3b.",,,,,"Analiza ruchu sieciowego ujawnia nietypowy wzorzec: krótkie, nieregularne pakiety danych kierowane przez publiczne przekaźniki dostępowe. Większość ruchu jest trywialna — prowokacje, kpiny, celowo irytujące włamania do sieci Synedrionu. Namierzenie źródła trollingu prowadzi operatora [OperativeName] do pojedynczego terminala i jego operatora.
+
+Mężczyzna wydaje się raczej rozbawiony niż zaniepokojony. „Wiem, czego szukacie” — mówi.
+
+Ze swojej konsoli inicjuje ostatnią transmisję zaadresowaną do Ateny.
+
+Pakiet oznaczony jest jako Protocol67Rev3b.",,,
 TFTV_INCIDENT_11_OUTCOME_1_SUCCESS,Text,"Reward: + 5 Syn, 100 tech","The trail leads deep into the least regulated quarter of the slums—an area the Disciples show little interest in policing.
 
 Among chemical diversions and virtual indulgences, illicit data work is common enough to attract little attention.
@@ -265,116 +411,207 @@ One individual greets [OperativeName] without surprise.
 
 He demonstrates: the stolen material has already been transmitted, and the local storage wiped.
 
-Synedrion later confirms that Athena has received what was lost.",,,,,,,,
+Synedrion later confirms that Athena has received what was lost.",,,,,"Trop prowadzi głęboko do najmniej kontrolowanego kwartału slumsów — obszaru, którego pilnowaniem Uczniowie nie wykazują większego zainteresowania.
+
+Wśród chemicznych uciech i wirtualnych używek nielegalna obróbka danych jest na tyle powszechna, że nie przyciąga uwagi.
+
+Pewien osobnik wita operatora [OperativeName] bez zaskoczenia.
+
+„Słyszałem, jak nadchodzicie” — mówi. „Więc się tym zająłem”.
+
+Demonstruje: skradziony materiał został już przesłany, a lokalna pamięć wyczyszczona.
+
+Synedrion potwierdza później, że Atena otrzymała to, co zostało utracone.",,,
 TFTV_INCIDENT_11_OUTCOME_0_FAIL,Text,,"The data traffic is too diffuse to isolate.
 
 Encryption layers shift constantly, and civilian traffic overwhelms meaningful patterns.
 
 Whatever was taken remains out of reach.
 
-Synedrion advises continued discretion.",,,,,,,,
+Synedrion advises continued discretion.",,,,,"Ruch danych jest zbyt rozproszony, by go wyizolować.
+
+Warstwy szyfrowania nieustannie się zmieniają, a ruch cywilny przytłacza wszelkie znaczące wzorce.
+
+Cokolwiek zostało zabrane, pozostaje poza zasięgiem.
+
+Synedrion zaleca dalszą dyskrecję.",,,
 TFTV_INCIDENT_11_OUTCOME_1_FAIL,Text,,"Conversations go nowhere.
 
 Some locals pretend ignorance. Others offer misleading directions for a price.
 
 The slums absorb [OperativeName]’s attention without yielding results.
 
-By the time a credible lead emerges, the opportunity has passed.",,,,,,,,
-TFTV_INCIDENT_12_TITLE_AN,Text,Requirements: haven surived attack,First to Burn,,,,,,,,
+By the time a credible lead emerges, the opportunity has passed.",,,,,"Rozmowy prowadzą donikąd.
+
+Jedni mieszkańcy udają niewiedzę. Inni oferują mylące wskazówki za opłatą.
+
+Slumsy pochłaniają uwagę operatora [OperativeName], nie przynosząc żadnych rezultatów.
+
+Zanim pojawia się wiarygodny trop, okazja już mija.",,,
+TFTV_INCIDENT_12_TITLE_AN,Text,Requirements: haven surived attack,First to Burn,,,,,Pierwsi na spalenie,,,
 TFTV_INCIDENT_12_DESC,Text,,"[HavenName] has survived a Pandoran attack—but barely.
 
 The cost was severe: widespread destruction, heavy casualties, and damage to infrastructure.
 
-In the aftermath, the Exarch accuses the Taxiarch of failing to mount an effective defense. The Taxiarch, for his part, insists that events unfolded exactly as doctrine and necessity dictated.",,,,,,,,
-TFTV_INCIDENT_12_CHOICE_0_B_C,Text,,"Review command logs and reports on casualties.",,,,,,,,
-TFTV_INCIDENT_12_CHOICE_1_E,Text,,"Assess the haven’s defensive layout.",,,,,,,,
-TFTV_INCIDENT_12_CHOICE_2,Text,,Let's stay out of the blame game [END],,,,,,,,
+In the aftermath, the Exarch accuses the Taxiarch of failing to mount an effective defense. The Taxiarch, for his part, insists that events unfolded exactly as doctrine and necessity dictated.",,,,,"[HavenName] przetrwało pandorański atak — ale ledwo.
+
+Koszt był ogromny: rozległe zniszczenia, ciężkie straty w ludziach i uszkodzenia infrastruktury.
+
+Po wszystkim Egzarcha oskarża Taxiarcha o nieudolne zorganizowanie obrony. Taxiarch ze swojej strony upiera się, że wydarzenia potoczyły się dokładnie tak, jak nakazywały doktryna i konieczność.",,,
+TFTV_INCIDENT_12_CHOICE_0_B_C,Text,,"Review command logs and reports on casualties.",,,,,Przejrzyj dzienniki dowodzenia i raporty o ofiarach.,,,
+TFTV_INCIDENT_12_CHOICE_1_E,Text,,"Assess the haven’s defensive layout.",,,,,Oceń układ obronny ostoi.,,,
+TFTV_INCIDENT_12_CHOICE_2,Text,,Let's stay out of the blame game [END],,,,,Nie mieszajmy się we wzajemne oskarżenia [END],,,
 TFTV_INCIDENT_12_OUTCOME_0_SUCCESS,Text,"Reward: +4 Anu, + 8 Haven Leader, + 400 food","The initial attack carved a path of destruction through the slums. Security forces attempted to respond, but chaos spread quickly.
 
 Amid the confusion, a second group of attackers breached the walled upper districts from the opposite side.
 
-Communication delays and conflicting priorities hampered response.",,,,,,,,
+Communication delays and conflicting priorities hampered response.",,,,,"Pierwszy atak wyrąbał ścieżkę zniszczenia przez slumsy. Siły bezpieczeństwa próbowały zareagować, ale chaos rozprzestrzenił się błyskawicznie.
+
+Pośród zamieszania druga grupa napastników przełamała obwarowane górne dzielnice od przeciwnej strony.
+
+Opóźnienia w łączności i sprzeczne priorytety sparaliżowały reakcję.",,,
 TFTV_INCIDENT_12_OUTCOME_1_SUCCESS,Text,"Reward: +4 Anu, + 8 Haven Leader, + 400 food","The unwalled slums form the outer perimeter, surrounding the fortified upper districts.
 
 They are not merely neglected—they are intended to absorb the first impact of any attack.
 
 In theory, this delays attackers.
 
-In practice, it also entangles defenders, drawing them into narrow streets and collapsing structures.",,,,,,,,
+In practice, it also entangles defenders, drawing them into narrow streets and collapsing structures.",,,,,"Pozbawione murów slumsy tworzą zewnętrzny pierścień otaczający ufortyfikowane górne dzielnice.
+
+Nie są one jedynie zaniedbane — mają za zadanie przyjąć na siebie pierwsze uderzenie każdego ataku.
+
+W teorii opóźnia to napastników.
+
+W praktyce wiąże również obrońców, wciągając ich w wąskie uliczki i walące się budynki.",,,
 TFTV_INCIDENT_12_OUTCOME_0_FAIL,Text,,"The reports are contradictory and incomplete.
 
 Accounts differ sharply depending on rank and affiliation.
 
 Some emphasize heroism. Others emphasize inevitability.
 
-Taken together, they offer justification—but not clarity.",,,,,,,,
+Taken together, they offer justification—but not clarity.",,,,,"Raporty są sprzeczne i niekompletne.
+
+Relacje różnią się diametralnie w zależności od rangi i przynależności.
+
+Jedni podkreślają heroizm. Inni — nieuchronność.
+
+Razem wzięte oferują usprawiedliwienie — lecz nie jasność.",,,
 TFTV_INCIDENT_12_OUTCOME_1_FAIL,Text,,"Much of the defensive infrastructure has already been dismantled or repurposed for emergency repairs.
 
 Damage patterns overlap, obscuring original lines of engagement.
 
-Whatever logic once guided the haven’s defenses is now buried beneath the ruins.",,,,,,,,
+Whatever logic once guided the haven’s defenses is now buried beneath the ruins.",,,,,"Znaczna część infrastruktury obronnej została już rozebrana lub wykorzystana do doraźnych napraw.
+
+Ślady zniszczeń nakładają się na siebie, zacierając pierwotne linie starcia.
+
+Jakakolwiek logika kierowała niegdyś obroną ostoi, spoczywa teraz pogrzebana pod gruzami.",,,
 TFTV_INCIDENT_13_TITLE_AN,Text,"Requirements: 
-Anu haven within Mist + Synedrion Mist Repeller",Resonance,,,,,,,,
+Anu haven within Mist + Synedrion Mist Repeller",Resonance,,,,,Rezonans,,,
 TFTV_INCIDENT_13_DESC,Text,,"The inhabitants of the Anu haven of [HavenName] report persistent nausea, headaches, and disorientation.
 
 The Anagnostes has exhausted the prescribed cleansing rites, but the symptoms persist.
 
-No obvious contamination has been identified, and no single district appears uniquely affected.",,,,,,,,
-TFTV_INCIDENT_13_CHOICE_0_E,Text,,"Investigate whether the haven’s location plays a role.",,,,,,,,
-TFTV_INCIDENT_13_CHOICE_1_B_O,Text,,"Examine those reporting symptoms.",,,,,,,,
-TFTV_INCIDENT_13_CHOICE_2,Text,,"Nausea, headache or disorientation? Who <i>doesn't</i> feel it these days? [END]",,,,,,,,
+No obvious contamination has been identified, and no single district appears uniquely affected.",,,,,"Mieszkańcy anuńskiej ostoi [HavenName] zgłaszają uporczywe nudności, bóle głowy i dezorientację.
+
+Anagnostes wyczerpał już wszystkie przepisane rytuały oczyszczające, lecz objawy nie ustępują.
+
+Nie wykryto żadnego oczywistego skażenia, a żadna pojedyncza dzielnica nie wydaje się szczególnie dotknięta.",,,
+TFTV_INCIDENT_13_CHOICE_0_E,Text,,"Investigate whether the haven’s location plays a role.",,,,,"Zbadaj, czy położenie ostoi odgrywa w tym jakąś rolę.",,,
+TFTV_INCIDENT_13_CHOICE_1_B_O,Text,,"Examine those reporting symptoms.",,,,,Przebadaj osoby zgłaszające objawy.,,,
+TFTV_INCIDENT_13_CHOICE_2,Text,,"Nausea, headache or disorientation? Who <i>doesn't</i> feel it these days? [END]",,,,,"Nudności, ból głowy albo dezorientacja? Kto <i>nie</i> czuje tego w dzisiejszych czasach? [END]",,,
 TFTV_INCIDENT_13_OUTCOME_0_SUCCESS,Text,Reward: Research +300,"Mapping environmental influences reveals that [HavenName] lies within the effective range of a Synedrion Mist Repeller operating from [RequirementHavenName].
 
-While the device is not intended to affect humans, its long-term secondary effects remain poorly understood.",,,,,,,,
+While the device is not intended to affect humans, its long-term secondary effects remain poorly understood.",,,,,"Zmapowanie czynników środowiskowych ujawnia, że [HavenName] leży w zasięgu działania Odpędzacza Mgły Synedrionu pracującego w [RequirementHavenName].
+
+Choć urządzenie nie jest przeznaczone do oddziaływania na ludzi, jego długofalowe skutki uboczne pozostają słabo poznane.",,,
 TFTV_INCIDENT_13_OUTCOME_1_SUCCESS,Text,Reward: Research +300,"Examination of the affected individuals reveals a common factor.
 
 All display signs of mutation—some minor, some extensive.
 
-No single mutation correlates cleanly with symptom severity.",,,,,,,,
+No single mutation correlates cleanly with symptom severity.",,,,,"Badanie dotkniętych osób ujawnia wspólny czynnik.
+
+Wszystkie wykazują oznaki mutacji — niektóre drobne, inne rozległe.
+
+Żadna pojedyncza mutacja nie koreluje jednak jednoznacznie z nasileniem objawów.",,,
 TFTV_INCIDENT_13_OUTCOME_0_FAIL,Text,,"No unusual environmental factors can be isolated.
 
 The haven’s position, airflow, and terrain appear unremarkable.
 
-The symptoms resist explanation, reinforcing the belief that the cause is spiritual rather than material.",,,,,,,,
+The symptoms resist explanation, reinforcing the belief that the cause is spiritual rather than material.",,,,,"Nie udało się wyizolować żadnych nietypowych czynników środowiskowych.
+
+Położenie ostoi, przepływ powietrza i ukształtowanie terenu wydają się zupełnie zwyczajne.
+
+Objawy wymykają się wyjaśnieniu, wzmacniając przekonanie, że przyczyna ma charakter duchowy, a nie materialny.",,,
 TFTV_INCIDENT_13_OUTCOME_1_FAIL,Text,,"Many refuse examination, fearing the results will be used to question their worthiness.
 
 Others insist the pain is proof of Ascendancy’s cost.
 
-The data remains fragmented, filtered through belief and fear.",,,,,,,,
+The data remains fragmented, filtered through belief and fear.",,,,,"Wielu odmawia badania w obawie, że wyniki posłużą do podważenia ich wartości.
+
+Inni upierają się, że ból jest dowodem ceny Wyniesienia.
+
+Dane pozostają fragmentaryczne, przefiltrowane przez wiarę i strach.",,,
 TFTV_INCIDENT_14_TITLE_AN,Text,"Requirement: haven with >10k population and advanced training facility
-",The Piercing of the Veil,,,,,,,,
+",The Piercing of the Veil,,,,,Przebicie Zasłony,,,
 TFTV_INCIDENT_14_DESC,Text,,"The Exarch of [HavenName] invites the Phoenix Project to witness a sacred event known as the Piercing of the Veil.
 
 Before a gathered crowd, selected mutants demonstrate extraordinary abilities:
 bodies that heal in moments, minds that touch other minds, leaps beyond human limits, strength that defies anatomy.
 
-The ritual is presented as a glimpse of Ascendancy itself.",,,,,,,,
-TFTV_INCIDENT_14_CHOICE_0_P,Text,,"Observe the crowd and analyze the public reaction.",,,,,,,,
-TFTV_INCIDENT_14_CHOICE_1_B_O,Text,,"Speak privately with the participants of the ritual.",,,,,,,,
-TFTV_INCIDENT_14_CHOICE_2,Text,,We don't have time for a freak show [END],,,,,,,,
+The ritual is presented as a glimpse of Ascendancy itself.",,,,,"Egzarcha [HavenName] zaprasza Projekt Phoenix do obejrzenia świętego wydarzenia znanego jako Przebicie Zasłony.
+
+Przed zgromadzonym tłumem wybrani mutanci demonstrują niezwykłe zdolności:
+ciała, które goją się w kilka chwil, umysły dotykające innych umysłów, skoki przekraczające ludzkie granice, siłę przeczącą anatomii.
+
+Rytuał przedstawiany jest jako przebłysk samego Wyniesienia.",,,
+TFTV_INCIDENT_14_CHOICE_0_P,Text,,"Observe the crowd and analyze the public reaction.",,,,,Obserwuj tłum i przeanalizuj reakcję publiczności.,,,
+TFTV_INCIDENT_14_CHOICE_1_B_O,Text,,"Speak privately with the participants of the ritual.",,,,,Porozmawiaj na osobności z uczestnikami rytuału.,,,
+TFTV_INCIDENT_14_CHOICE_2,Text,,We don't have time for a freak show [END],,,,,Nie mamy czasu na pokaz osobliwości [END],,,
 TFTV_INCIDENT_14_OUTCOME_0_SUCCESS,Text,"Reward: Anu +4, Haven leader +8, +300 food","Awe dominates the crowd. Cries of devotion, tears, spontaneous prayer.
 
 Yet beneath the ecstasy, another emotion is present—quieter, harder to admit: Fear.
 
-Not only of what the mutants can do, but of the distance now revealed between them and those who cannot. Ascendancy promises unity, but the spectacle highlights separation. The crowd believes—but with unease.",,,,,,,,
+Not only of what the mutants can do, but of the distance now revealed between them and those who cannot. Ascendancy promises unity, but the spectacle highlights separation. The crowd believes—but with unease.",,,,,"Tłum ogarnia podziw. Okrzyki oddania, łzy, spontaniczne modlitwy.
+
+Lecz pod powierzchnią ekstazy kryje się jeszcze inne uczucie — cichsze, trudniejsze do przyznania: strach.
+
+Nie tylko przed tym, co potrafią mutanci, lecz także przed przepaścią ujawnioną teraz między nimi a tymi, którzy tego nie potrafią. Wyniesienie obiecuje jedność, lecz widowisko uwypukla podział. Tłum wierzy — ale z niepokojem.",,,
 TFTV_INCIDENT_14_OUTCOME_1_SUCCESS,Text,"Reward: Anu +4, Haven leader +8, +300 food","The participants speak with pride. Their abilities are real, hard-won, and often painful to acquire. Many express a genuine desire to help their unascended brethren.
 
 Yet beneath the confidence lies uncertainty. Isn't Ascendancy meant to be more than this?
 
 If there is enlightenment beyond the flesh, they have not found it.
 
-What if there is no hidden truth—only power, discipline, and devotion?",,,,,,,,
+What if there is no hidden truth—only power, discipline, and devotion?",,,,,"Uczestnicy mówią z dumą. Ich zdolności są prawdziwe, ciężko wywalczone i często zdobyte w bólu. Wielu wyraża szczere pragnienie niesienia pomocy swoim niewyniesionym braciom.
+
+Jednak pod pewnością siebie kryje się niepewność. Czy Wyniesienie nie miało być czymś więcej niż to?
+
+Jeśli istnieje oświecenie wykraczające poza ciało, jeszcze go nie odnaleźli.
+
+A co, jeśli nie ma żadnej ukrytej prawdy — tylko moc, dyscyplina i oddanie?",,,
 TFTV_INCIDENT_14_OUTCOME_0_FAIL,Text,,"The crowd’s reactions blur into noise.
 
 Ritual, chanting, movement—everything overlaps, making meaningful analysis difficult.
 
 What can be measured is enthusiasm, but its source remains unclear.
 
-Faith, fear, coercion, expectation—perhaps all at once.",,,,,,,,
+Faith, fear, coercion, expectation—perhaps all at once.",,,,,"Reakcje tłumu zlewają się w jeden szum.
+
+Rytuał, śpiewy, ruch — wszystko nakłada się na siebie, utrudniając rzetelną analizę.
+
+To, co da się zmierzyć, to entuzjazm, lecz jego źródło pozostaje niejasne.
+
+Wiara, strach, przymus, oczekiwanie — być może wszystko naraz.",,,
 TFTV_INCIDENT_14_OUTCOME_1_FAIL,Text,,"The participants are guarded.
 
 Questions about doubt or meaning are deflected with doctrine.
 
 Their words sound practiced, almost rehearsed.
 
-Whether conviction or self-protection drives them is impossible to tell.",,,,,,,,
+Whether conviction or self-protection drives them is impossible to tell.",,,,,"Uczestnicy są powściągliwi.
+
+Pytania o wątpliwości lub sens zbywają doktryną.
+
+Ich słowa brzmią jak wyuczone, niemal wyrecytowane z pamięci.
+
+Nie sposób stwierdzić, czy kieruje nimi przekonanie, czy samozachowawczość.",,,

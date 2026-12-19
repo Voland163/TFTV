@@ -24,7 +24,7 @@ Beispiel: Margareta besitzt 12 Willenskraft und 5 Delirium. Da sie über 36 Ausd
 Przykład: Margareta ma 12 Siły Woli i 5 Delirium. Ponieważ ma 36 Wytrzymałości, a każde 10 punktów Wytrzymałości zmniejsza wpływ Delirium o 1, efekt Delirium na Siłę Woli Margarety jest zmniejszony o 3. Dlatego ma dostępne 12-(5-3)=10 punktów Siły Woli.
 
 1) To jest rzeczywista Siła Woli postaci. Liczba w <color=#A020F0>() na fioletowo</color> oznacza, że Siła Woli jest zmniejszana przez Delirium.
-2) To pokazuje, ile Delirium ma postać względem maksymalnej ilości, jaką może posiadać, zależnie od postępu Onirycznego Delirium. Na początku gry postać nie może mieć Delirium przekraczającego jedną trzecią jej Siły Woli. W środkowej fazie gry limit rośnie do połowy, a pod koniec gry limit znika. <b>Zwracaj uwagę na wydarzenia Onirycznego Delirium, aby wiedzieć, kiedy limit się zmienia</b>.
+2) To pokazuje, ile Delirium ma postać względem maksymalnej ilości, jaką może posiadać, zależnie od postępu Onirycznego Delirium. Na początku gry postać nie może mieć Delirium powyżej 4. W środkowej fazie gry limit rośnie do 8, a pod koniec gry do 12. <b>Zwracaj uwagę na wydarzenia Onirycznego Delirium, aby wiedzieć, kiedy limit się zmienia</b>.
 3) Wytrzymałość zmniejsza wpływ Delirium na Siłę Woli: każde <color=#A020F0><b>-</b></color> oznacza, że efekt jest zmniejszony o 1.","Итак, пришло время разобраться со всеми этими фиолетовыми цифрами и черточками!
 
 Пример: у Маргарет 12 единиц Силы Воли и 5 единиц Сонного Безумия. Поскольку у Маргарет 36 единиц Выносливости, а каждые 10 единиц выносливости уменьшают эффект Сонного Безумия на 1, его влияние на Силу Воли Маргарет уменьшается на 3 (36 делим на 10 и округляем до целого числа вниз). Следовательно, у нее остается 12-5+3=10 единиц Силы Воли (то есть стартовые Очки Воли в миссиях). Посмотрим на цифры на этом скрине:
@@ -86,7 +86,7 @@ Les appareils sont de conception modulaire, et vous voudrez utiliser certains d'
 
 Truppmodule kosten nur die Hälfte der Ressourcen und benötigen lediglich die halbe Herstellungszeit eines Manticore im Basisspiel. Die Kosten aller Fluggeräte wurden entsprechend angepasst: Ein Manticore erfordert nun nur noch die Hälfte der Ressourcen und wird in der halben Zeit gefertigt.
 
-Fluggeräte sind modular aufgebaut. Es empfiehlt sich, einige für Abfangeinsätze (und Handel) auszurüsten und andere für Erkundungen – insbesondere wegen der Gefahr von Hinterhalten – sowie für den Transport von Einheiten zu taktischen Missionen einzusetzen.",,"W TFTV wszystkie statki powietrzne, poza sterowcem Anu, mają o 4 miejsca pasażerskie mniej niż w wersji Vanilla. Aby zwiększyć liczbę miejsc o 4, musisz wyposażyć statek w jeden z modułów pasażerskich. Początkowa Manticore ma moduł pasażerski FAR, który dodatkowo (bardzo powoli) regeneruje Wytrzymałość wszystkich osób na pokładzie. Aby produkować dodatkowe moduły FAR, musisz zbadać odpowiednią technologię, odblokowywaną po zbadaniu Archiwów Phoenix. W trakcie gry możesz odblokować jeszcze dwa dodatkowe moduły pasażerskie.
+Fluggeräte sind modular aufgebaut. Es empfiehlt sich, einige für Abfangeinsätze (und Handel) auszurüsten und andere für Erkundungen – insbesondere wegen der Gefahr von Hinterhalten – sowie für den Transport von Einheiten zu taktischen Missionen einzusetzen.",,"W TFTV wszystkie statki powietrzne, poza Tiamat Anu, mają o 4 miejsca pasażerskie mniej niż w wersji Vanilla. Aby zwiększyć liczbę miejsc o 4, musisz wyposażyć statek w jeden z modułów pasażerskich. Początkowa Manticore ma moduł pasażerski FAR-M, który dodatkowo (bardzo powoli) regeneruje Wytrzymałość wszystkich osób na pokładzie. Aby produkować dodatkowe moduły FAR-M, musisz zbadać odpowiednią technologię, odblokowywaną po zbadaniu Archiwów Phoenix. W trakcie gry możesz odblokować jeszcze trzy dodatkowe moduły pasażerskie.
 
 Moduły pasażerskie kosztują połowę zasobów i wymagają połowy czasu produkcji Mantikory z Vanilla. Koszt wszystkich statków w grze został z kolei obniżony o tę wartość. Dlatego Manticore kosztuje teraz tylko połowę zasobów i produkuje się dwa razy szybciej.
 
@@ -333,13 +333,13 @@ Augmentierte Körperteile sind IMMUN GEGEN BLUTEND und RESISTENT GEGEN VIRUSSCHA
 
 Zusätzlich reduziert jede bionische Augmentation das maximale Delirium, das eine Einheit haben kann, um ein Drittel, und entfernt bis zu dieser Menge bestehendes Delirium von der Einheit.
 
-Das Augmentieren einer Einheit setzt ihre Ausdauer auf null.",,"Masz właśnie augmentować swojego pierwszego żołnierza. Postać może mieć w ten sposób wymienione maksymalnie 2 CZĘŚCI CIAŁA.
+Das Augmentieren einer Einheit setzt ihre Ausdauer auf null.",,"Masz właśnie augmentować swojego pierwszego żołnierza. Postać może mieć w ten sposób wymienione maksymalnie 2 CZĘŚCI CIAŁA (domyślnie).
 
 Po zainstalowaniu augmentacji żołnierz nie będzie mógł wrócić do naturalnych kończyn. Jednak augmentowane części ciała MOŻNA WYMIENIAĆ na inne cybernetyczne warianty.
 
 Augmentowane części ciała są ODPORNE NA KRWAWIENIE oraz WYTRZYMAŁE NA OBRAŻENIA WIRUSOWE, TRUCIZNĘ I PARALIŻ. Uszkodzoną cybernetykę MOŻNA NAPRAWIĆ po walce kosztem Techu i Materiałów.
 
-Dodatkowo każda augmentacja bioniczna zmniejsza maksymalny poziom Delirium postaci o 1/3 i usuwa z postaci Delirium do tej wartości.
+Dodatkowo każda augmentacja bioniczna zmniejsza maksymalny poziom Delirium postaci o 4 i usuwa z postaci Delirium do tej wartości.
 
 Augmentowanie postaci obniży jej Wytrzymałość do zera.","Вы собираетесь аугментировать своего первого бойца. Персонажу можно заменить таким образом не более 2-х частей тела.
 
@@ -407,9 +407,9 @@ Your soldiers can no longer acquire Delirium. Those who already have it still ne
 Vos unités ne peuvent plus être corrompus. Cependant, ceux qui sont actuellement corrompus ont encore besoin d'un traitement.","Nach stundenlanger Forschung ist es uns endlich gelungen, einen Impfstoff zu entwickeln, der den Verderbnisstamm ein für alle Mal auslöscht. Während unsere Einheiten gegen die Krankheit immunisiert werden, verteilen unsere Fluggeräte den Wirkstoff über den Schlachtfeldern – um sicherzustellen, dass die Toten dort keine weitere Bedrohung mehr darstellen.
 
 Deine Einheiten können nicht länger verdorben werden.
-Einheiten, die bereits unter Verderbnis leiden, müssen jedoch weiterhin behandelt werden.",,"Po wielu godzinach badań wreszcie znaleźliśmy szczepionkę, która raz na zawsze wyeliminuje szczep skażenia. Gdy żołnierze są szczepieni przeciw chorobie, nasze samoloty rozprzestrzeniają ją nad polami bitew, zapewniając, że polegli nie będą już stanowić zagrożenia.
+Einheiten, die bereits unter Verderbnis leiden, müssen jedoch weiterhin behandelt werden.",,"Po wielu godzinach badań wreszcie znaleźliśmy szczepionkę, która raz na zawsze wyeliminuje szczep Delirium Onirycznego. Gdy żołnierze są szczepieni przeciw chorobie, nasze samoloty rozprzestrzeniają ją nad polami bitew, zapewniając, że polegli nie będą już stanowić zagrożenia.
 
-Twoi żołnierze nie mogą już zostać skażeni. Ci, którzy już są skażeni, nadal wymagają leczenia.","После многочасовых исследований мы, наконец, нашли вакцину, которая навсегда уничтожит штамм вируса. Пока бойцам делают прививки от этой болезни, наши самолеты распыляют ее над полями сражений, гарантируя, что мертвые больше не восстанут.
+Twoi żołnierze nie mogą już nabawić się Delirium. Ci, którzy już je mają, nadal wymagają leczenia.","После многочасовых исследований мы, наконец, нашли вакцину, которая навсегда уничтожит штамм вируса. Пока бойцам делают прививки от этой болезни, наши самолеты распыляют ее над полями сражений, гарантируя, что мертвые больше не восстанут.
 
 Ваши бойцы больше не подвержены заражению. Однако те, которые в настоящее время все еще заражены, нуждаются в лечении.","Tras horas de investigación, hemos encontrado una vacuna que eliminará la cepa de corrupción al fin. Mientras los soldados son inoculados contra la enfermedad, nuestros aviones la están esparciendo por los campos de batalla para garantizar que los muertos allí no representen una amenaza mayor.
  
@@ -473,7 +473,7 @@ Le Delirium a également d'autres effets <b>qui ne sont pas annulés par une mei
 Delirium reduziert die Willenskraft um denselben Betrag. Je niedriger die Willenskraft einer Einheit sinkt, desto anfälliger wird sie für Panik oder Gedankenkontrolle und desto weniger Fähigkeiten kann sie einsetzen.
 <b>Je 10 Punkte Ausdauer heben die Auswirkungen von 1 Punkt Delirium auf</b>.
 
-Delirium hat jedoch auch weitere Effekte, <b>die nicht durch hohe Ausdauer abgeschwächt werden</b>.",,"Twoi żołnierze zdobyli 1 punkt Delirium. Na początku gry Delirium jest ograniczone do jednej trzeciej Siły Woli postaci. Ten limit rośnie wraz z postępem gry.
+Delirium hat jedoch auch weitere Effekte, <b>die nicht durch hohe Ausdauer abgeschwächt werden</b>.",,"Twoi żołnierze zdobyli 1 punkt Delirium. Na początku gry Delirium jest ograniczone do 4. Ten limit rośnie wraz z postępem gry.
 
 Delirium zmniejsza Siłę Woli o równą wartość. Im niższa Siła Woli żołnierza, tym bardziej jest podatny na panikę lub kontrolę umysłu i tym mniej może korzystać ze swoich umiejętności. <b>Każde 10 punktów Wytrzymałości niweluje efekt 1 punktu Delirium</b>.
 
@@ -507,13 +507,13 @@ Augmentierte Körperteile sind IMMUN GEGEN BLUTEND und RESISTENT GEGEN VIRUSSCHA
 
 Zusätzlich reduziert jede bionische Augmentation das maximale Delirium einer Einheit um ein Drittel und entfernt bis zu dieser Menge vorhandenes Delirium.
 
-Das Augmentieren einer Einheit setzt ihre Ausdauer auf null.",,"Masz właśnie augmentować swojego pierwszego żołnierza. Postać może mieć w ten sposób wymienione maksymalnie 2 CZĘŚCI CIAŁA.
+Das Augmentieren einer Einheit setzt ihre Ausdauer auf null.",,"Masz właśnie augmentować swojego pierwszego żołnierza. Postać może mieć w ten sposób wymienione maksymalnie 2 CZĘŚCI CIAŁA (domyślnie).
 
 Po zainstalowaniu augmentacji żołnierz nie będzie mógł wrócić do naturalnych kończyn. Jednak augmentowane części ciała MOŻNA WYMIENIAĆ na inne cybernetyczne warianty.
 
 Augmentowane części ciała są ODPORNE NA KRWAWIENIE oraz WYTRZYMAŁE NA OBRAŻENIA WIRUSOWE, TRUCIZNĘ I PARALIŻ. Uszkodzoną cybernetykę MOŻNA NAPRAWIĆ po walce kosztem Techu i Materiałów.
 
-Dodatkowo każda augmentacja bioniczna zmniejsza maksymalny poziom Delirium postaci o 1/3 i usuwa z postaci Delirium do tej wartości.
+Dodatkowo każda augmentacja bioniczna zmniejsza maksymalny poziom Delirium postaci o 4 i usuwa z postaci Delirium do tej wartości.
 
 Augmentowanie postaci obniży jej Wytrzymałość do zera.","Вы собираетесь аугментировать своего первого бойца. Персонажу можно заменить таким образом не более 2-х частей тела.
 
@@ -547,7 +547,7 @@ Jede Augmentation reduziert das maximale Delirium einer Einheit um ein Drittel u
 
 Um eine Einheit zu augmentieren, gehe zum Reiter PERSONAL, wähle EINHEIT BEARBEITEN und anschließend AUGMENTIEREN.",,"Budowa laboratorium cybernetycznego została ukończona. Możesz teraz AUGMENTOWAĆ ŻOŁNIERZY, zastępując ich naturalne kończyny potężną cybernetyką.
 
-Każda augmentacja zmniejsza maksymalne Delirium postaci o 1/3 i natychmiast usuwa z niej tyle samo Delirium.
+Każda augmentacja zmniejsza maksymalne Delirium postaci o 4 i natychmiast usuwa z niej tyle samo Delirium.
 
 Aby augmentować żołnierza, przejdź do zakładki PERSONEL, wybierz EDYTUJ JEDNOSTKĘ, a następnie AUGMENTUJ.","Строительство вашей кибернетической лаборатории завершено. Теперь вы сможете аугментировать бойцов, заменяя их естественные конечности на мощные кибернетические.
 
@@ -708,12 +708,13 @@ Du kannst den <i>Basar auch aus der Ferne</i> nutzen und Einkäufe tätigen, <i>
 Targowisko oferuje:
 
 -Tanich żołnierzy fortuny ze średnim wyposażeniem, którzy <b>nie mogą otrzymywać mutacji ani bioniki</b>.
--Ręcznie robioną broń znaną jako Kaos Guns, o dobrych osiągach, ale małych magazynkach i drogiej amunicji, którą można kupić wyłącznie w Bazarze.
+-Ręcznie robioną broń znaną jako Kaos Guns, o dobrych osiągach, ale małych magazynkach i drogiej amunicji, którą można kupić wyłącznie na Targowisku.
 -Junkera, podstawowy pojazd naziemny ery po Upadku, oraz moduły do niego i innych pojazdów.
 -Dostęp do technologii frakcyjnych.
 
 Asortyment zmienia się mniej więcej co 3 dni i z czasem będzie stopniowo dostępnych więcej opcji.
-Zakupów w Bazarze można dokonywać zdalnie, bez pojazdu na miejscu.","Железо, бойцы, лучшие цены!
+Zakupów na Targowisku można dokonywać zdalnie, bez statku powietrznego na miejscu.
+","Железо, бойцы, лучшие цены!
 
 Рынок предлагает:
 

@@ -107,11 +107,11 @@ KEY_UI_EDIT_SCREEN_SAVELOAD_TIP,Text,,Saves the current loadout of the operative
 KEY_UI_EDIT_SCREEN_LOADLOAD_TIP,Text,,Loads the previously saved loadout for this operative.,,Charger l’équipement sauvegardé.,Lädt die zuvor gespeicherte Ausrüstung für diese Einheit.,,Wczytuje wcześniej zapisane wyposażenie dla tego operatora.,Загрузить ранее сохраненный набор экипировки данного бойца.,Carga la el conjunto de equipo previamente guardado para este operativo.,
 KEY_UI_DELIRIUM_EXPLANATION,Text,,Delirium is gained in Tactical missions. Current max Delirium is,,Le Delirium est accumulé lors des missions tactiques. Le maximum actuel de Delirium est de,Delirium wird in taktischen Missionen erworben. Derzeitiger Maximalwert für Delirium ist,,Delirium zdobywa się w misjach taktycznych. Obecne maksymalne Delirium wynosi,Заражение Сонным Безумием происходит во время миссий. Текущий максимум:,El Delirio se adquiere en misiones tácticas. El máximo de Delirio actual es,
 KEY_DELIRIUM_UI_MAX_TIP,Text,,-Our operatives can now be afflicted with a Delirium status up to 12,,"- Nos unités peuvent désormais être affectés par le statut Delirium, égal à leur Volonté.","<color=#a020f0>ONEIRISCHES DELIRIUM</color>
-• Unsere Einheiten können nun von einem Delirium-Zustand befallen werden, der ihrer Willenskraft entspricht.",,-Nasi operatorzy mogą teraz cierpieć na Delirium równe ich Sile Woli,- Уровень заражения Сонным Безумием у наших бойцов не может быть более 12,-Nuestros operativos ahora pueden ser afectados con una cantidad de Delirio igual a su Fuerza de Voluntad,
+• Unsere Einheiten können nun von einem Delirium-Zustand befallen werden, der ihrer Willenskraft entspricht.",,-Nasi operatorzy mogą teraz cierpieć na Delirium do poziomu 12,- Уровень заражения Сонным Безумием у наших бойцов не может быть более 12,-Nuestros operativos ahora pueden ser afectados con una cantidad de Delirio igual a su Fuerza de Voluntad,
 KEY_DELIRIUM_UI_MED_TIP,Text,,-Our operatives can now be afflicted with a Delirium status up to 8,,- Nos unités peuvent désormais être affectés par le statut Delirium jusqu’à la moitié de leur Volonté.,"<color=#a020f0>ONEIRISCHES DELIRIUM</color>
-• Unsere Einheiten können nun von einem Delirium-Zustand betroffen sein, der bis zu die Hälfte ihrer Willenskraft beträgt.",,-Nasi operatorzy mogą teraz cierpieć na Delirium do połowy swojej Siły Woli,- Уровень заражения Сонным Безумием у наших бойцов не может быть более 8,-Nuestros operativos ahora pueden ser afectados con una cantidad de Delirio igual a la mitad de su Fuerza de Voluntad,
+• Unsere Einheiten können nun von einem Delirium-Zustand betroffen sein, der bis zu die Hälfte ihrer Willenskraft beträgt.",,-Nasi operatorzy mogą teraz cierpieć na Delirium do poziomu 8,- Уровень заражения Сонным Безумием у наших бойцов не может быть более 8,-Nuestros operativos ahora pueden ser afectados con una cantidad de Delirio igual a la mitad de su Fuerza de Voluntad,
 KEY_DELIRIUM_UI_LOW_TIP,Text,,-Our operatives can now be afflicted with a Delirium status up to 4,,- Nos unités peuvent désormais être affectés par le statut Delirium jusqu’au tier de leur Volonté.,"<color=#a020f0>ONEIRISCHES DELIRIUM</color>
-• Unsere Einheiten können nun von einem Delirium-Zustand betroffen sein, der bis zu einem Drittel ihrer Willenskraft ausmacht.",,-Nasi operatorzy mogą teraz cierpieć na Delirium do jednej trzeciej swojej Siły Woli,- Уровень заражения Сонным Безумием у наших бойцов не может быть более 4,-Nuestros operativos ahora pueden ser afectados con una cantidad de Delirio igual a un tercio de su Fuerza de Voluntad,
+• Unsere Einheiten können nun von einem Delirium-Zustand betroffen sein, der bis zu einem Drittel ihrer Willenskraft ausmacht.",,-Nasi operatorzy mogą teraz cierpieć na Delirium do poziomu 4,- Уровень заражения Сонным Безумием у наших бойцов не может быть более 4,-Nuestros operativos ahora pueden ser afectados con una cantidad de Delirio igual a un tercio de su Fuerza de Voluntad,
 KEY_DELIRIUM_UI_VO_TIP,Text,,"-<i>Delirium capped only by Willpower, regardless of ODI level</i> Void Omen is in effect.",,"<i>Aucune limite au Delirium, quel que soit le niveau de Delirium</i>. L'Influence du Néant est en vigueur.","<color=#a020f0>ONEIRISCHES DELIRIUM</color>
 • <i>Keine Begrenzung des Deliriums, unabhängig vom ODI-Wert</i>. Omen der Leere ist aktiv.",,"-<i>Brak limitu Delirium, niezależnie od poziomu ODI</i> Znak Pustki jest aktywny."," -<i>Уровень заражения Сонным Безумием у наших бойцов ничем не ограничен - может превышать ИСБ (Индекс Сонного Безумия).</i>
 Действует Знамение Пустоты","-<i>No hay límite para el Delirio, sin importar el nivel de IDO</i>  Augurio del Vacío está en activo.",
@@ -266,13 +266,13 @@ TFTV_MARKETPLACE_AMMO_OUT_OF_STOCK,Text,,No more {0} available at the Marketplac
 KEY_HAVEN_INFO_STARVATION_PER_DAY,Text,,POPULATION ATTRITION,,DÉCLIN DÉMOGRAPHIQUE,,,UTRATA POPULACJI,СОКРАЩЕНИЕ НАСЕЛЕНИЯ,,
 KEY_HAVEN_INFO_UNDERFED_POPULATION,Text,,FOOD-INSECURE POPULATION,,POPULATION AFFAMÉE,,,POPULACJA ZAGROŻONA GŁODEM,ГОЛОДАЮЩЕЕ НАСЕЛЕНИЕ,,
 Haven Screen/KEY_HAVEN_MIST,Text,,INCREASES ATTRITION RATE AND THE RISK OF PANDORAN ATTACK,,ACCÉLÈRE LE DÉCLIN ET AUGMENTE LE RISQUE D'ATTAQUE PANDORIENNE,,,ZWIĘKSZA TEMPO UBYTKU LUDNOŚCI I RYZYKO ATAKU PANDORAN,ПОВЫШАЕТ УБЫЛЬ НАСЕЛЕНИЯ И РИСК НАПАДЕНИЯ ПАНДОРАНОВ,,
-KEY_UI_EDIT_SCREEN_TOGGLEFACE,Text,,SHOW FACE,,,,,,СНЯТЬ ШЛЕМ,,
-KEY_UI_EDIT_SCREEN_TOGGLEHELMET,Text,,SHOW HELMET,,,,,,НАДЕТЬ ШЛЕМ,,
-KEY_TFTV_FOOD_TOOLTIP_PRODUCED,Text,,Food produced: {0} per day,,,,,,,,
-KEY_TFTV_FOOD_TOOLTIP_CONSUMED,Text,,Food consumed: {0} per day,,,,,,,,
-KEY_TFTV_PERSONNEL_TOOLTIP_UNASSIGNED_NO_FOOD,Text,,"Unassigned personnel do not consume food. Only field operatives and personnel assigned to research, manufacturing or training need feeding.",,,,,,,,
-KEY_TFTV_MARKETPLACE_BUTTON_TOP,Text,,MARKET,,,,,,,,
-KEY_TFTV_MARKETPLACE_BUTTON_BOTTOM,Text,,PLACE,,,,,,,,
+KEY_UI_EDIT_SCREEN_TOGGLEFACE,Text,,SHOW FACE,,,,,POKAŻ TWARZ,СНЯТЬ ШЛЕМ,,
+KEY_UI_EDIT_SCREEN_TOGGLEHELMET,Text,,SHOW HELMET,,,,,POKAŻ HEŁM,НАДЕТЬ ШЛЕМ,,
+KEY_TFTV_FOOD_TOOLTIP_PRODUCED,Text,,Food produced: {0} per day,,,,,Produkcja żywności: {0} dziennie,,,
+KEY_TFTV_FOOD_TOOLTIP_CONSUMED,Text,,Food consumed: {0} per day,,,,,Zużycie żywności: {0} dziennie,,,
+KEY_TFTV_PERSONNEL_TOOLTIP_UNASSIGNED_NO_FOOD,Text,,"Unassigned personnel do not consume food. Only field operatives and personnel assigned to research, manufacturing or training need feeding.",,,,,"Nieprzydzielony personel nie zużywa żywności. Wyżywienia wymagają wyłącznie operatorzy polowi oraz personel przydzielony do badań, produkcji lub szkolenia.",,,
+KEY_TFTV_MARKETPLACE_BUTTON_TOP,Text,,MARKET,,,,,CZARNY,,,
+KEY_TFTV_MARKETPLACE_BUTTON_BOTTOM,Text,,PLACE,,,,,RYNEK,,,
 KEY_TFTV_HAVEN_RECRUITS_DETAILS_TITLE,Text,,RECRUIT DETAILS,,,,,,,,
 KEY_TFTV_HAVEN_RECRUITS_DETAILS_PLACEHOLDER,Text,,Select a recruit to view details.,,,,,,,,
 KEY_TFTV_HAVEN_RECRUITS_DELIRIUM,Text,,Delirium {0},,,,,,,,

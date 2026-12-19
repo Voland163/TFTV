@@ -134,8 +134,8 @@ KEY_OPTIONS_CHANGED_SETTING_WARNING0,Text,,Previous setting for,,Paramètre pré
 KEY_OPTIONS_CHANGED_SETTING_WARNING1,Text,,has already been implemented on starting or loading a game! PLEASE QUIT TO DESKTOP BEFORE STARTING OR LOADING A GAME,,a déjà été appliqué au lancement ou au chargement d’une partie ! VEUILLEZ QUITTER LE JEU AVANT DE COMMENCER OU DE CHARGER UNE PARTIE.,wird bereits beim Starten oder Laden eines Spiels aktiviert! BITTE VOR DEM STARTEN ODER LADEN EINES SPIELES ZUM DESKTOP ZURÜCKKEHREN,,zostało już zastosowane przy rozpoczęciu lub wczytywaniu gry! PRZED ROZPOCZĘCIEM LUB WCZYTANIEM GRY WYJDŹ DO PULPITU,"уже реализована при старте новой или загрузке сохраненной игры! ПОЖАЛУЙСТА, ВЫХОДИТЕ НА РАБОЧИЙ СТОЛ ПЕРЕД СТАРТОМ ИЛИ ЗАГРУЗКОЙ ИГРЫ",¡Ya se ha implementado al iniciar o cargar la partida! POR FAVOR SAL AL ESCRITORIO ANTES DE INCIAR O CARGAR LA PARTIDA,
 KEY_NoSecondChances,Text,,NO SECOND CHANCES,,AUCUNE SECONDE CHANCE,<color=#a020f0>KEINE ZWEITE CHANCE</color>,,BEZ DRUGIEJ SZANSY,БЕЗ ШАНСОВ!,SIN SEGUNDAS OPORTUNIDADES,
 KEY_NoSecondChances_DESCRIPTION,Text,,"If you fail a story mission, that is <i>it</i>; you may not retry it. On by default on ELDRITCH.",,"Si vous échouez une mission scénarisée, c’est <i>terminé</i> ; vous ne pourrez pas la recommencer. Activé par défaut en ELDRITCH.","Wenn du eine Story-Mission nicht schaffst, <i>war's das</i>. Du kannst sie nicht erneut versuchen. Standardmäßig auf ELDRITCH aktiviert.",,"Jeśli zawiedziesz w misji fabularnej, to <i>koniec</i>; nie możesz spróbować ponownie. Domyślnie włączone na ELDRITCH.","Если вы провалили сюжетную миссию, это <i>конец</i>, вы не сможете повторить ее. Включено по умолчанию на сложности ""ПОЛНОЕ БЕЗУМИЕ""","Si fracasas una misión principal, pues <i>es lo que hay</i>; no se puede reintentar. Activado por defecto en ETERMES.",
-KEY_HarshAttrition,Text,,HARSH ATTRITION (EXPERIMENTAL),,,,,,,,
-KEY_HarshAttrition_DESCRIPTION,Text,,"<b>Experimental.</b> Wounds hurt everyone longer, and disabling limbs no longer takes enemies out of the fight. A disabled arm no longer stops a weapon from being used: each one doubles the spread of two-handed weapons, both double one-handed ones, and melee damage drops the same way. A disabled head keeps half its Willpower but costs 10 Perception and adds a third to the spread of every weapon. Hits that get past armour leave a temporary malus on the part. Off on every difficulty.",,,,,,,,
+KEY_HarshAttrition,Text,,HARSH ATTRITION (EXPERIMENTAL),,,,,SUROWE WYNISZCZENIE (EKSPERYMENTALNE),,,
+KEY_HarshAttrition_DESCRIPTION,Text,,"<b>Experimental.</b> Wounds hurt everyone longer, and disabling limbs no longer takes enemies out of the fight. A disabled arm no longer stops a weapon from being used: each one doubles the spread of two-handed weapons, both double one-handed ones, and melee damage drops the same way. A disabled head keeps half its Willpower but costs 10 Perception and adds a third to the spread of every weapon. Hits that get past armour leave a temporary malus on the part. Off on every difficulty.",,,,,"<b>Opcja eksperymentalna.</b> Rany goją się dłużej, a unieruchomienie kończyn nie wyklucza już wrogów z walki. Okaleczona ręka nie blokuje użycia broni: każda podwaja rozrzut broni dwuręcznej, obie podwajają rozrzut broni jednoręcznej, a obrażenia wręcz spadają w ten sam sposób. Okaleczona głowa zachowuje połowę Siły Woli, ale obniża Percepcję o 10 i zwiększa rozrzut każdej broni o jedną trzecią. Trafienia przebijające pancerz nakładają tymczasową karę na trafioną część ciała. Wyłączone na każdym poziomie trudności.",,,
 KEY_LimitedDeploymentVO,Text,,PLAY WITH LIMITED DEPLOYMENT VOID OMEN,,INFLUENCE DU NÉANT : DÉPLOIEMENT LIMITÉ,EINSATZTEAMLIMIT BEI „OMEN DER LEERE“,,GRAJ ZE ZNAKIEM PUSTKI: OGRANICZONE ROZMIESZCZENIE,"ЗНАМЕНИЕ ПУСТОТЫ ""-2 БОЙЦА В ОТРЯДЕ""",JUEGA CON DESPLIEGUE LIMITADO – AUGURIOS DEL VACÍO,
 KEY_LimitedDeploymentVO_DESCRIPTION,Text,,"If you are finding the VOID OMEN reducing Maximum Deployment by 2 (and increasing soldier XP by 100%) unfun, you can turn it off here. This will prevent it from rolling and, if already rolled, will prevent it from having any effect.",,"Si vous trouvez que l'Influence du Néant', réduisant le Déploiement Maximum de 2 (et en augmentant l’XP des agents de 100%), n’est pas amusant, vous pouvez le désactiver ici. Cela empêchera son activation et, si l’effet a déjà été appliqué, il n’aura plus aucun impact.","Deaktiviert die Auswirkungen von „Omen der Leere“ (-2 Einsatzteamgröße, +100% EP). Verhindert das zukünftige Auftreten und deaktiviert den Effekt sofort, falls er bereits aktiv ist.",,"Jeśli ZNAK PUSTKI zmniejszający maksymalne rozmieszczenie o 2 (i zwiększający XP żołnierzy o 100%) psuje ci zabawę, możesz go tutaj wyłączyć. Uniemożliwi to jego wylosowanie, a jeśli już został wylosowany, pozbawi go efektu.","Если вы считаете, что Знамение Пустоты, уменьшающее размер отряда при высадке на 2 (и увеличивающее получаемый опыт солдата на 100%), это слишком жестко, вы можете отключить это здесь. Это предотвратит его появление, а если оно уже есть, то отключит его эффекты","Si te parece poco divertido que AUGURIOS DEL VACÍO, reduce el Despliegue Máximo en 2 (y aumente la EXP del soldado en un 100 %), puedes desactivarlo aquí. Esto evitará que se genere y, si ya se generó, que tenga algún efecto.",
 KEY_DeactivateTacticalAutoStandby,Text,,DEACTIVATE TACTICAL AUTO STANDBY,,STANDBY AUTOMATIQUE EN TACTIQUE,Automatisches Zugende im Taktikmodus deaktivieren,,WYŁĄCZ AUTOMATYCZNY TRYB CZUWANIA W TAKTYCE,Отключить автоматический режим ожидания юнита в Тактическом режиме,Desactivar el modo de espera automático en misiones tácticas,
@@ -243,50 +243,50 @@ Wir wünschen dir einen schnellen Ragequit und eine rasche Rückkehr zur Vernunf
 Życzymy szybkiego rage quitu i błyskawicznego powrotu do zmysłów. ","Вас предупредили: если вы все равно решите продолжить, не стоит жаловаться на отсутствие справедливости, баланса, нечестный рандом или на зря потраченное время.
 
 Побыстрее проходите фазу гнева, включайте режим «холодная ярость» - и в бой!",,
-KEY_ShowBaseReworkHints,Text,,TUTORIAL HINTS FOR AIRCRAFT REWORK,,,,,,СОВЕТЫ ПО НОВОЙ АВИАЦИИ,,
-KEY_ShowBaseReworkHints_DESCRIPTION,Text,,"When playing the AIRCRAFT REWORK BETA, turning this option ON will show context hints for new mechanics introduced by Part 3 of the AIRCRAFT REWORK relating to BASE ACTIVATION, PERSONNEL MANAGEMENT, INCIDENTS and AFFINITIES.",,,,,,"Играя в бета-версию новой авиации (AIRCRAFT REWORK BETA) включение этой опции позволит видеть контекстные подсказки по новым механикам, введенным в третьей части обновления и касающимся активации Баз, управления Персоналом, Инцидентов и Способностей.",,
-KEY_ShowMeleeThreatMarkers,Text,,SHOW MELEE THREAT MARKERS,,,,,,ВКЛЮЧИТЬ МАРКЕРЫ УГРОЗЫ БЛИЖНЕГО БОЯ,,
-KEY_ShowMeleeThreatMarkers_DESCRIPTION,Text,,"When hovering a move tile, highlights positions from which known melee enemies could attack the player unit on their next turn.",,,,,,"При перемещении курсора по плитке перемещения выделяются позиции, с которых известные враги ближнего боя могут атаковать юнита игрока в следующий ход.",,
-KEY_RansackResources,Text,,RESOURCES GAINED FROM RANSACKING,,,,,,"РЕСУРСЫ, ПОЛУЧАЕМЫЕ ПРИ ГРАБЕЖЕ",,
-KEY_RansackResources_DESCRIPTION,Text,,"Set the amount of resources gained from Ransacking a PHOENIX PROJECT base. By default, on Veteran you get 100% of the resources that you would obtain if demolishing every facility at the base, including those that can't normally be demolished.",,,,,,"Установить количество ресурсов, получаемых при Разграблении Базы Проекта Феникс. По умолчанию на уровне сложности «Ветеран» вы получаете 100% ресурсов, которые можно было бы добыть при сносе всех построек на базе, включая те, которые обычно не подлежат сносу.",,
-KEY_InitialLootLevel,Text,,LOOT FROM BASES,,,,,,ДОБЫЧА С БАЗ,,
-KEY_InitialLootLevel_DESCRIPTION,Text,,The number of items you will get after Exploring an abandoned PHOENIX PROJECT base.,,,,,,Количество находок при Разведке заброшенной базы Проекта Феникс.,,
-KEY_PersonnelInfluxLevel,Text,,FREE PERSONNEL EVERY 4 DAYS,,,,,,БЕСПЛАТНЫЙ ПЕРСОНАЛ КАЖДЫЕ 4 ДНЯ,,
-KEY_PersonnelInfluxLevel_DESCRIPTION,Text,,"The number of free Personnel you will receive every 4 days. By default, 1 on Hero, 2 on Veteran, 3 on Rookie and Story Mode.",,,,,,"Количество бесплатных персонажей, которое вы будете получать каждые 4 дня. По умолчанию: 1 на сложности «Герой», 2 на сложности «Ветеран», 3 на сложности «Новичок» и в режиме «Как книжку почитать».",,
-KEY_InitialManticoreLimit,Text,,MANTICORES THAT CAN BE FOUND,,,,,,ЗАБЫТЫЕ МАНТИКОРЫ,,
-KEY_InitialManticoreLimit_DESCRIPTION,Text,,Max number of damaged Manticores (aircraft) that can be found across all PHOENIX PROJECT base explorations.,,,,,,"Максимальное число поврежденных Мантикор (самолеты), которые можно найти в заброшенных базах Проекта Феникс.",,
-KEY_InitialScarabLimit,Text,,SCARABS THAT CAN BE FOUND,,,,,,ПОТЕРЯННЫЕ СКАРАБЕИ,,
-KEY_InitialScarabLimit_DESCRIPTION,Text,,Max number of damaged Scarabs (ground vehicle) that can be found across all PHOENIX PROJECT base explorations.,,,,,,"Максимальное число поврежденных Скарабеев (машины), которые можно найти в заброшенных базах Проекта Феникс.",,
-KEY_StartingEnemyForce,Text,,STARTING ENEMY FORCE,,,,,,НАЧАЛЬНЫЕ СИЛЫ ВРАГА,,
-KEY_StartingEnemyForce_DESCRIPTION,Text,,Controls how many enemies can appear at the beginning of the campaign. Higher settings make early missions more crowded and dangerous.,,,,,,"Определяет, сколько врагов создается в начале кампании, повышая опасность и насыщенность врагами ранние миссии.",,
-KEY_STARTING_ENEMY_FORCE_LIGHT,Text,,Light,,,,,,Мало,,
-KEY_STARTING_ENEMY_FORCE_STANDARD,Text,,Standard,,,,,,Обычно,,
-KEY_STARTING_ENEMY_FORCE_ELEVATED,Text,,Elevated,,,,,,Повышенно,,
-KEY_STARTING_ENEMY_FORCE_HEAVY,Text,,Heavy,,,,,,Много,,
-KEY_STARTING_ENEMY_FORCE_EXTREME,Text,,Extreme,,,,,,Очень много,,
-KEY_STARTING_ENEMY_FORCE_OVERWHELMING,Text,,Overwhelming,,,,,,Больше некуда,,
-KEY_STARTING_ENEMY_FORCE_CRUSHING,Text,,Crushing,,,,,,Полчища,,
-KEY_STARTING_ENEMY_FORCE_NIGHTMARE,Text,,Nightmare,,,,,,Они повсюду,,
-KEY_MaximumEnemyForce,Text,,MAXIMUM ENEMY FORCE,,,,,,МАКСИМАЛЬНЫЕ СИЛЫ ВРАГА,,
-KEY_MaximumEnemyForce_DESCRIPTION,Text,,Controls the maximum enemy deployment budget in the late campaign. Higher settings allow larger and more dangerous enemy forces once the campaign has escalated.,,,,,,"Определяет, сколько врагов будет в конце кампании, повышая опасность и насыщенность врагами поздние миссии.",,
-KEY_MAXIMUM_ENEMY_FORCE_LIMITED,Text,,Limited,,,,,,Немного,,
-KEY_MAXIMUM_ENEMY_FORCE_MODERATE,Text,,Moderate,,,,,,Средне,,
-KEY_MAXIMUM_ENEMY_FORCE_STRONG,Text,,Strong,,,,,,Сильно,,
-KEY_MAXIMUM_ENEMY_FORCE_SEVERE,Text,,Severe,,,,,,Больно,,
-KEY_MAXIMUM_ENEMY_FORCE_EXTREME,Text,,Extreme,,,,,,Очень больно,,
-KEY_MAXIMUM_ENEMY_FORCE_OVERWHELMING,Text,,Overwhelming,,,,,,Страдания,,
-KEY_MAXIMUM_ENEMY_FORCE_CATASTROPHIC,Text,,Catastrophic,,,,,,Катастрофа,,
-KEY_MAXIMUM_ENEMY_FORCE_APOCALYPTIC,Text,,Apocalyptic,,,,,,Это конец,,
-KEY_EnemyEscalationSpeed,Text,,ENEMY ESCALATION SPEED,,,,,,СКОРОСТЬ РАЗВИТИЯ ВРАГОВ,,
-KEY_EnemyEscalationSpeed_DESCRIPTION,Text,,Controls how quickly enemy deployment grows from its starting value to its maximum value. Higher settings make the campaign reach its full threat level sooner.,,,,,,"Определяет, как быстро враги развиваются от начальных сил до максимальных. Чем больше число, тем быстрее кампания станет максимально тяжелой.",,
-KEY_ENEMY_ESCALATION_SPEED_GRADUAL,Text,,Gradual,,,,,,Потихоньку,,
-KEY_ENEMY_ESCALATION_SPEED_MEASURED,Text,,Measured,,,,,,Медленно,,
-KEY_ENEMY_ESCALATION_SPEED_STEADY,Text,,Steady,,,,,,Нормально,,
-KEY_ENEMY_ESCALATION_SPEED_FAST,Text,,Fast,,,,,,Быстро,,
-KEY_ENEMY_ESCALATION_SPEED_RAPID,Text,,Rapid,,,,,,Ускоренно,,
-KEY_ENEMY_ESCALATION_SPEED_RUTHLESS,Text,,Ruthless,,,,,,Жестоко,,
-KEY_ENEMY_ESCALATION_SPEED_RELENTLESS,Text,,Relentless,,,,,,Безжалостно,,
-KEY_ENEMY_ESCALATION_SPEED_IMMEDIATE,Text,,Immediate,,,,,,Немедленно,,
+KEY_ShowBaseReworkHints,Text,,TUTORIAL HINTS FOR AIRCRAFT REWORK,,,,,WSKAZÓWKI SAMOUCZKA DO PRZEBUDOWY STATKÓW POWIETRZNYCH,СОВЕТЫ ПО НОВОЙ АВИАЦИИ,,
+KEY_ShowBaseReworkHints_DESCRIPTION,Text,,"When playing the AIRCRAFT REWORK BETA, turning this option ON will show context hints for new mechanics introduced by Part 3 of the AIRCRAFT REWORK relating to BASE ACTIVATION, PERSONNEL MANAGEMENT, INCIDENTS and AFFINITIES.",,,,,"Podczas gry w BETĘ PRZEBUDOWY STATKÓW POWIETRZNYCH włączenie tej opcji wyświetla wskazówki kontekstowe do nowych mechanik wprowadzonych w 3. części Przebudowy Statków Powietrznych, dotyczących AKTYWACJI BAZ, ZARZĄDZANIA PERSONELEM, INCYDENTÓW oraz POWINOWACTW.","Играя в бета-версию новой авиации (AIRCRAFT REWORK BETA) включение этой опции позволит видеть контекстные подсказки по новым механикам, введенным в третьей части обновления и касающимся активации Баз, управления Персоналом, Инцидентов и Способностей.",,
+KEY_ShowMeleeThreatMarkers,Text,,SHOW MELEE THREAT MARKERS,,,,,POKAŻ ZNACZNIKI ZAGROŻENIA WRĘCZ,ВКЛЮЧИТЬ МАРКЕРЫ УГРОЗЫ БЛИЖНЕГО БОЯ,,
+KEY_ShowMeleeThreatMarkers_DESCRIPTION,Text,,"When hovering a move tile, highlights positions from which known melee enemies could attack the player unit on their next turn.",,,,,"Po najechaniu na pole ruchu podświetla pozycje, z których znani wrogowie walczący wręcz mogliby zaatakować jednostkę gracza w swojej następnej turze.","При перемещении курсора по плитке перемещения выделяются позиции, с которых известные враги ближнего боя могут атаковать юнита игрока в следующий ход.",,
+KEY_RansackResources,Text,,RESOURCES GAINED FROM RANSACKING,,,,,ZASOBY Z SPLĄDROWANIA BAZY,"РЕСУРСЫ, ПОЛУЧАЕМЫЕ ПРИ ГРАБЕЖЕ",,
+KEY_RansackResources_DESCRIPTION,Text,,"Set the amount of resources gained from Ransacking a PHOENIX PROJECT base. By default, on Veteran you get 100% of the resources that you would obtain if demolishing every facility at the base, including those that can't normally be demolished.",,,,,"Określa ilość zasobów otrzymywanych za splądrowanie bazy PROJEKTU PHOENIX. Domyślnie na poziomie Weteran otrzymujesz 100% zasobów, jakie uzyskałbyś z rozbiórki każdej placówki w bazie, wliczając te, których normalnie nie można rozebrać.","Установить количество ресурсов, получаемых при Разграблении Базы Проекта Феникс. По умолчанию на уровне сложности «Ветеран» вы получаете 100% ресурсов, которые можно было бы добыть при сносе всех построек на базе, включая те, которые обычно не подлежат сносу.",,
+KEY_InitialLootLevel,Text,,LOOT FROM BASES,,,,,ŁUP Z BAZ,ДОБЫЧА С БАЗ,,
+KEY_InitialLootLevel_DESCRIPTION,Text,,The number of items you will get after Exploring an abandoned PHOENIX PROJECT base.,,,,,Liczba przedmiotów otrzymywanych po zbadaniu opuszczonej bazy PROJEKTU PHOENIX.,Количество находок при Разведке заброшенной базы Проекта Феникс.,,
+KEY_PersonnelInfluxLevel,Text,,FREE PERSONNEL EVERY 4 DAYS,,,,,DARMOWY PERSONEL CO 4 DNI,БЕСПЛАТНЫЙ ПЕРСОНАЛ КАЖДЫЕ 4 ДНЯ,,
+KEY_PersonnelInfluxLevel_DESCRIPTION,Text,,"The number of free Personnel you will receive every 4 days. By default, 1 on Hero, 2 on Veteran, 3 on Rookie and Story Mode.",,,,,"Liczba darmowych członków personelu otrzymywanych co 4 dni. Domyślnie: 1 na Bohaterze, 2 na Weteranie, 3 na Rekrucie i w Trybie Fabularnym.","Количество бесплатных персонажей, которое вы будете получать каждые 4 дня. По умолчанию: 1 на сложности «Герой», 2 на сложности «Ветеран», 3 на сложности «Новичок» и в режиме «Как книжку почитать».",,
+KEY_InitialManticoreLimit,Text,,MANTICORES THAT CAN BE FOUND,,,,,MAKSYMALNA LICZBA MANTIKOR DO ODNALEZIENIA,ЗАБЫТЫЕ МАНТИКОРЫ,,
+KEY_InitialManticoreLimit_DESCRIPTION,Text,,Max number of damaged Manticores (aircraft) that can be found across all PHOENIX PROJECT base explorations.,,,,,"Maksymalna liczba uszkodzonych Mantikor (statków powietrznych), jakie można znaleźć podczas eksploracji baz PROJEKTU PHOENIX.","Максимальное число поврежденных Мантикор (самолеты), которые можно найти в заброшенных базах Проекта Феникс.",,
+KEY_InitialScarabLimit,Text,,SCARABS THAT CAN BE FOUND,,,,,MAKSYMALNA LICZBA SKARABEUSZY DO ODNALEZIENIA,ПОТЕРЯННЫЕ СКАРАБЕИ,,
+KEY_InitialScarabLimit_DESCRIPTION,Text,,Max number of damaged Scarabs (ground vehicle) that can be found across all PHOENIX PROJECT base explorations.,,,,,"Maksymalna liczba uszkodzonych Skarabeuszy (pojazdów naziemnych), jakie można znaleźć podczas eksploracji baz PROJEKTU PHOENIX.","Максимальное число поврежденных Скарабеев (машины), которые можно найти в заброшенных базах Проекта Феникс.",,
+KEY_StartingEnemyForce,Text,,STARTING ENEMY FORCE,,,,,POCZĄTKOWE SIŁY WROGA,НАЧАЛЬНЫЕ СИЛЫ ВРАГА,,
+KEY_StartingEnemyForce_DESCRIPTION,Text,,Controls how many enemies can appear at the beginning of the campaign. Higher settings make early missions more crowded and dangerous.,,,,,"Określa, ilu wrogów może pojawić się na początku kampanii. Wyższe ustawienia sprawiają, że wczesne misje są bardziej zatłoczone i niebezpieczne.","Определяет, сколько врагов создается в начале кампании, повышая опасность и насыщенность врагами ранние миссии.",,
+KEY_STARTING_ENEMY_FORCE_LIGHT,Text,,Light,,,,,Niewielkie,Мало,,
+KEY_STARTING_ENEMY_FORCE_STANDARD,Text,,Standard,,,,,Standardowe,Обычно,,
+KEY_STARTING_ENEMY_FORCE_ELEVATED,Text,,Elevated,,,,,Podwyższone,Повышенно,,
+KEY_STARTING_ENEMY_FORCE_HEAVY,Text,,Heavy,,,,,Ciężkie,Много,,
+KEY_STARTING_ENEMY_FORCE_EXTREME,Text,,Extreme,,,,,Ekstremalne,Очень много,,
+KEY_STARTING_ENEMY_FORCE_OVERWHELMING,Text,,Overwhelming,,,,,Przytłaczające,Больше некуда,,
+KEY_STARTING_ENEMY_FORCE_CRUSHING,Text,,Crushing,,,,,Miażdżące,Полчища,,
+KEY_STARTING_ENEMY_FORCE_NIGHTMARE,Text,,Nightmare,,,,,Koszmarne,Они повсюду,,
+KEY_MaximumEnemyForce,Text,,MAXIMUM ENEMY FORCE,,,,,MAKSYMALNE SIŁY WROGA,МАКСИМАЛЬНЫЕ СИЛЫ ВРАГА,,
+KEY_MaximumEnemyForce_DESCRIPTION,Text,,Controls the maximum enemy deployment budget in the late campaign. Higher settings allow larger and more dangerous enemy forces once the campaign has escalated.,,,,,Określa maksymalny budżet rozmieszczania sił wroga w późnej fazie kampanii. Wyższe ustawienia pozwalają na większe i groźniejsze oddziały przeciwnika po eskalacji zagrożenia.,"Определяет, сколько врагов будет в конце кампании, повышая опасность и насыщенность врагами поздние миссии.",,
+KEY_MAXIMUM_ENEMY_FORCE_LIMITED,Text,,Limited,,,,,Ograniczone,Немного,,
+KEY_MAXIMUM_ENEMY_FORCE_MODERATE,Text,,Moderate,,,,,Umiarkowane,Средне,,
+KEY_MAXIMUM_ENEMY_FORCE_STRONG,Text,,Strong,,,,,Silne,Сильно,,
+KEY_MAXIMUM_ENEMY_FORCE_SEVERE,Text,,Severe,,,,,Poważne,Больно,,
+KEY_MAXIMUM_ENEMY_FORCE_EXTREME,Text,,Extreme,,,,,Ekstremalne,Очень больно,,
+KEY_MAXIMUM_ENEMY_FORCE_OVERWHELMING,Text,,Overwhelming,,,,,Przytłaczające,Страдания,,
+KEY_MAXIMUM_ENEMY_FORCE_CATASTROPHIC,Text,,Catastrophic,,,,,Katastrofalne,Катастрофа,,
+KEY_MAXIMUM_ENEMY_FORCE_APOCALYPTIC,Text,,Apocalyptic,,,,,Apokaliptyczne,Это конец,,
+KEY_EnemyEscalationSpeed,Text,,ENEMY ESCALATION SPEED,,,,,TEMPO ESKALACJI WROGA,СКОРОСТЬ РАЗВИТИЯ ВРАГОВ,,
+KEY_EnemyEscalationSpeed_DESCRIPTION,Text,,Controls how quickly enemy deployment grows from its starting value to its maximum value. Higher settings make the campaign reach its full threat level sooner.,,,,,"Określa, jak szybko siły wroga rosną od wartości początkowej do maksymalnej. Wyższe ustawienia sprawiają, że kampania szybciej osiąga pełny poziom zagrożenia.","Определяет, как быстро враги развиваются от начальных сил до максимальных. Чем больше число, тем быстрее кампания станет максимально тяжелой.",,
+KEY_ENEMY_ESCALATION_SPEED_GRADUAL,Text,,Gradual,,,,,Stopniowe,Потихоньку,,
+KEY_ENEMY_ESCALATION_SPEED_MEASURED,Text,,Measured,,,,,Wyważone,Медленно,,
+KEY_ENEMY_ESCALATION_SPEED_STEADY,Text,,Steady,,,,,Stałe,Нормально,,
+KEY_ENEMY_ESCALATION_SPEED_FAST,Text,,Fast,,,,,Szybkie,Быстро,,
+KEY_ENEMY_ESCALATION_SPEED_RAPID,Text,,Rapid,,,,,Gwałtowne,Ускоренно,,
+KEY_ENEMY_ESCALATION_SPEED_RUTHLESS,Text,,Ruthless,,,,,Bezwzględne,Жестоко,,
+KEY_ENEMY_ESCALATION_SPEED_RELENTLESS,Text,,Relentless,,,,,Nieubłagane,Безжалостно,,
+KEY_ENEMY_ESCALATION_SPEED_IMMEDIATE,Text,,Immediate,,,,,Natychmiastowe,Немедленно,,
 KEY_AircraftReworkBeta,Text,,AIRCRAFT REWORK BETA,,,,,,,,
 KEY_AircraftReworkBeta_DESCRIPTION,Text,,"Play this campaign with the AIRCRAFT REWORK BETA. The game runs with one setting at a time: starting a campaign with the other setting requires restarting Phoenix Point. Saves remember the setting they were made with.",,,,,,,,
 TFTV_AIRCRAFT_REWORK_NEW_GAME_PROMPT,Text,,"Would you like to try the AIRCRAFT REWORK BETA in this campaign?
@@ -316,8 +316,8 @@ TFTV_AIRCRAFT_REWORK_LEGACY_SAVE_PROMPT,Text,,"This save was made before TFTV re
 Was this campaign played with the AIRCRAFT REWORK BETA? (If your aircraft carried modules instead of Festering Skies air combat weapons, answer Yes.)
 
 Please answer carefully: playing a campaign with the wrong setting can break it. You will be asked every time you load a save made before this setting existed.",,,,,,,,
-KEY_PlayerDeploymentPhase,Text,,CHOOSE DEPLOYMENT POSITIONS,,,,,,,,
-KEY_PlayerDeploymentPhase_DESCRIPTION,Text,,"At the start of a mission, place your operatives anywhere in your deployment zone before enemies and other factions are deployed. They are then deployed around the positions you chose. Confirm with the End Turn button, which reads DEPLOY during placement; your first turn then carries on as normal. Even with this option off, it is used on base defense missions and whenever some operatives do not fit in the deployment zones. Not used in tutorials or when loading a save.",,,,,,,,
+KEY_PlayerDeploymentPhase,Text,,CHOOSE DEPLOYMENT POSITIONS,,,,,WYBIERZ POZYCJE ROZMIESZCZENIA,,,
+KEY_PlayerDeploymentPhase_DESCRIPTION,Text,,"At the start of a mission, place your operatives anywhere in your deployment zone before enemies and other factions are deployed. They are then deployed around the positions you chose. Confirm with the End Turn button, which reads DEPLOY during placement; your first turn then carries on as normal. Even with this option off, it is used on base defense missions and whenever some operatives do not fit in the deployment zones. Not used in tutorials or when loading a save.",,,,,"Na początku misji rozmieść swoich operatorów w dowolnym miejscu strefy rozmieszczenia, zanim pojawią się wrogowie i inne frakcje. Zostaną oni rozmieszczeni wokół wybranych pozycji. Zatwierdź przyciskiem Koniec Tury, który podczas rozstawiania zmienia opis na ROZMIEŚĆ; następnie pierwsza tura przebiega normalnie. Nawet gdy ta opcja jest wyłączona, mechanika działa w misjach obrony bazy oraz zawsze wtedy, gdy część operatorów nie mieści się w strefie rozmieszczenia. Nie działa w samouczkach ani przy wczytywaniu zapisu.",,,
 TFTV_DEPLOYMENT_PHASE_PROMPT,Text,,"<b>DEPLOYMENT</b>
 
 Enemies and other factions have not been deployed yet.
@@ -326,21 +326,35 @@ Select an operative: the green squares show where they can be placed. Select a s
 
 Anyone who did not fit waits in the RESERVE on the left: click their card, then a square to bring them in, or a deployed unit to swap places. Right-click a unit to send it to the reserve. Whoever is still in the reserve when you deploy sits this mission out.
 
-Press DEPLOY (the End Turn button) when ready. Everyone else is then deployed and your turn begins.",,,,,,,,
+Press DEPLOY (the End Turn button) when ready. Everyone else is then deployed and your turn begins.",,,,,"<b>ROZMIESZCZENIE</b>
+
+Wrogowie i inne frakcje nie zostali jeszcze rozmieszczeni.
+
+Wybierz operatora: zielone pola wskazują miejsca, gdzie można go ustawić. Kliknij pole, aby go tam przenieść. Ruch i umiejętności są zablokowane do momentu rozmieszczenia.
+
+Osoby, które się nie zmieściły, czekają w REZERWIE po lewej stronie: kliknij ich kartę, a potem pole, by wprowadzić je na mapę, lub rozmieszczoną jednostkę, by zamienić je miejscami. Kliknij jednostkę prawym przyciskiem myszy, by odesłać ją do rezerwy. Każdy, kto pozostanie w rezerwie w chwili zatwierdzenia rozmieszczenia, opuści tę misję.
+
+Naciśnij ROZMIEŚĆ (przycisk Koniec Tury), gdy będziesz gotowy. Wszyscy pozostali zostaną wtedy rozmieszczeni i rozpocznie się twoja tura.",,,
 TFTV_DEPLOYMENT_PHASE_PROMPT_NO_RESERVE,Text,,"<b>DEPLOYMENT</b>
 
 Enemies and other factions have not been deployed yet.
 
 Select an operative: the green squares show where they can be placed. Select a square to move them there. Moving and abilities are unavailable until you deploy.
 
-Press DEPLOY (the End Turn button) when ready. Everyone else is then deployed and your turn begins.",,,,,,,,
-TFTV_DEPLOYMENT_PHASE_CONFIRM,Text,,DEPLOY,,,,,,,,
-TFTV_DEPLOYMENT_PHASE_DONT_SHOW_AGAIN,Text,,Don't show again,,,,,,,,
-TFTV_DEPLOYMENT_RESERVE_TITLE,Text,,RESERVE,,,,,,,,
-TFTV_DEPLOYMENT_RESERVE_EMPTY,Text,,Everyone is deployed.,,,,,,,,
-TFTV_DEPLOYMENT_RESERVE_BENCH,Text,,BENCH: SELECT A UNIT,,,,,,,,
-TFTV_DEPLOYMENT_RESERVE_HINT,Text,,"Click a card, then a square to bring that unit in or a deployed unit to swap places. Right-click a unit to bench it. Controller: B cycles the reserve, then bench.",,,,,,,,
-TFTV_VANILLA_SAVE_REFUSED,Text,,"This save was not made with Terror from the Void, so it cannot be loaded while the mod is active. Please start a new game with TFTV.",,,,,,,,
+Press DEPLOY (the End Turn button) when ready. Everyone else is then deployed and your turn begins.",,,,,"<b>ROZMIESZCZENIE</b>
+
+Wrogowie i inne frakcje nie zostali jeszcze rozmieszczeni.
+
+Wybierz operatora: zielone pola wskazują miejsca, gdzie można go ustawić. Kliknij pole, aby go tam przenieść. Ruch i umiejętności są zablokowane do momentu rozmieszczenia.
+
+Naciśnij ROZMIEŚĆ (przycisk Koniec Tury), gdy będziesz gotowy. Wszyscy pozostali zostaną wtedy rozmieszczeni i rozpocznie się twoja tura.",,,
+TFTV_DEPLOYMENT_PHASE_CONFIRM,Text,,DEPLOY,,,,,ROZMIEŚĆ,,,
+TFTV_DEPLOYMENT_PHASE_DONT_SHOW_AGAIN,Text,,Don't show again,,,,,Nie pokazuj ponownie,,,
+TFTV_DEPLOYMENT_RESERVE_TITLE,Text,,RESERVE,,,,,REZERWA,,,
+TFTV_DEPLOYMENT_RESERVE_EMPTY,Text,,Everyone is deployed.,,,,,Wszyscy zostali rozmieszczeni.,,,
+TFTV_DEPLOYMENT_RESERVE_BENCH,Text,,BENCH: SELECT A UNIT,,,,,ŁAWKA REZERW: WYBIERZ JEDNOSTKĘ,,,
+TFTV_DEPLOYMENT_RESERVE_HINT,Text,,"Click a card, then a square to bring that unit in or a deployed unit to swap places. Right-click a unit to bench it. Controller: B cycles the reserve, then bench.",,,,,"Kliknij kartę, a potem pole, by wprowadzić jednostkę na mapę, lub rozmieszczoną jednostkę, by zamienić je miejscami. Kliknij jednostkę prawym przyciskiem myszy, by odesłać ją na ławkę rezerw. Kontroler: B przełącza między rezerwą a ławką.",,,
+TFTV_VANILLA_SAVE_REFUSED,Text,,"This save was not made with Terror from the Void, so it cannot be loaded while the mod is active. Please start a new game with TFTV.",,,,,"Ten zapis nie został utworzony z modem Terror from the Void, więc nie można go wczytać, gdy modyfikacja jest aktywna. Rozpocznij nową grę z TFTV.",,,
 TFTV_OPTIONS_TAB,Text,,TFTV,,,,,,,,
 TFTV_OPTIONS_PAGE_TACTICAL,Text,,TACTICAL,,,,,,,,
 TFTV_OPTIONS_PAGE_CAMPAIGN,Text,,CAMPAIGN,,,,,,,,
