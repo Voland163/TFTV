@@ -15,6 +15,8 @@ The user explicitly asked for changes after public `v1.1.4.7`. Discord has no ne
 - Updates Pandoran mission composition caps and Citadel Scylla participation.
 - Extends Vanilla bug fixes with current research, collision, free-aim, load and Mindfragger-rider fixes.
 - Records the Aircraft Rework incident retry, salvage-drone and laser-ammunition changes.
+- Completes the Aircraft Rework reference tables: every aircraft module now lists its unlock research and tier research, and every Drill lists its class-level, proficiency and research requirements.
+- Removes the parenthetical final-mission exclusion from the Revenant appearance sentence, as requested.
 
 ## By section
 
@@ -25,6 +27,10 @@ The user explicitly asked for changes after public `v1.1.4.7`. Discord has no ne
 **Human enemies** — added a concise Tactical AI subsection. Checked against `TFTVHumanEnemies.cs`, `TFTVAIClassSkills.cs`, `TFTVAISquad*.cs`, `TFTVAIBottleTest.cs` and related AI code.
 
 **Pandoran Evolution / Other changes / Appendix** — adds enemy composition limits, Fire, Suppression, Void Omens 20–37 and the new Vanilla tactical/geoscape fixes. Checked against `TFTVFire/*`, `TFTVSuppression/*`, `TFTVVoidOmensExpansion/*`, `TFTVVanillaFixes/*` and the Void Omen localization.
+
+**Aircraft Rework (Beta)** — added an unlock/tier column to all aircraft-module tables and a requirements column to all Drill rows. Checked against `TFTVAircraftRework/AircraftReworkDefs.cs`, `AircraftReworkHelpers.cs` and `TFTVDrills/DrillsUnlock.cs`.
+
+**Revenants** — removed the parenthetical final-mission exclusion from the appearance sentence at the user's request.
 
 ## Code vs changelog
 
