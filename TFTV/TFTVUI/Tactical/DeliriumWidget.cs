@@ -896,7 +896,19 @@ namespace TFTV.TFTVUI.Tactical
             try
             {
                 //  TFTVLogger.Always($"running hideODITooltipFailSafe");
-                _oDIWidget?.GetComponent<ODIWidgetTooltip>()?.HideTooltip();
+                // Unity's own null check: ?. lets a destroyed widget through (left over from the last mission, it threw
+                // at every idle end, 2026-12-20).
+                if (_oDIWidget == null)
+                {
+                    return;
+                }
+
+                ODIWidgetTooltip tooltip = _oDIWidget.GetComponent<ODIWidgetTooltip>();
+
+                if (tooltip != null)
+                {
+                    tooltip.HideTooltip();
+                }
             }
             catch (Exception e)
             {

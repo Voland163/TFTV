@@ -294,6 +294,7 @@
     <Compile Include="TFTVTacticalTempo\ConcurrentMovesPatches.cs" />
     <Compile Include="TFTVTacticalTempo\HurtReactions.cs" />
     <Compile Include="TFTVBashAnimProbe.cs" />
+    <Compile Include="TFTVAIJetJumpCache.cs" />
     <Compile Include="TFTVAIProfiler.cs" />
     <Compile Include="TFTVTacticalTempo\AIThinkBudget.cs" />
     <Compile Include="TFTVTacticalTempo\IdleFreeze.cs" />
@@ -357,6 +358,9 @@
     <Compile Include="TFTVVanillaFixes\Tactical\MeshHitboxVanillaOverlay.cs" />
     <Compile Include="TFTVVanillaFixes\Tactical\MeshHitboxPrebuild.cs" />
     <Compile Include="TFTVVanillaFixes\Tactical\MeshHitboxMarks.cs" />
+    <Compile Include="TFTVVanillaFixes\Tactical\MeshHitboxDecorations.cs" />
+    <Compile Include="TFTVVanillaFixes\Tactical\MeshHitboxBodyMode.cs" />
+    <Compile Include="TFTVVanillaFixes\Tactical\MeshHitboxStandardBody.cs" />
     <Compile Include="TFTVVanillaFixes\Tactical\PropColliderOverlay.cs" />
     <Compile Include="TFTVVanillaFixes\Tactical\PropDrawnColliders.cs" />
     <Compile Include="TFTVVanillaFixes\Tactical\CutoutShots.cs" />

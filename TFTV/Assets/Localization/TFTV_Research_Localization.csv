@@ -1323,7 +1323,7 @@ TFTV_HARSH_LIVEFIREWORM_BENEFITS,Text,,"Reveals Fireworms' Will Points, movement
 Improves Ablative vest, +10% Resistance vs blast and shock and +5 HP to each body part (only once for any worm vivisection).",,,,,,,,
 TFTV_HARSH_LIVEPOISONWORM_BENEFITS,Text,,"Reveals Poisonworms' Will Points, movement, Perception, Stealth, Accuracy and abilities in combat.
 Improves Ablative vest, +10% Resistance vs blast and shock and +5 HP to each body part (only once for any worm vivisection).",,,,,,,,
-TFTV_HARSH_HATCHINGSENTINEL_BENEFITS,Text,,"Reveals Hatching Sentinels' stats and abilities in combat, and their Hit Points and armor once one of the same kind has been killed or captured.",,,,,,,,
-TFTV_HARSH_MISTSENTINEL_BENEFITS,Text,,"Reveals Mist Sentinels' stats and abilities in combat, and their Hit Points and armor once one of the same kind has been killed or captured.",,,,,,,,
-TFTV_HARSH_TERRORSENTINEL_BENEFITS,Text,,"Reveals Terror Sentinels' stats and abilities in combat, and their Hit Points and armor once one of the same kind has been killed or captured.",,,,,,,,
-TFTV_HARSH_SPAWNERY_BENEFITS,Text,,"Reveals Spawneries' stats and abilities in combat, and their Hit Points and armor once one of the same kind has been killed or captured.",,,,,,,,
+TFTV_HARSH_HATCHINGSENTINEL_BENEFITS,Text,,"Reveals Hatching Sentinels' stats and abilities in combat, and their Hit Points and armor once one of the same kind has been killed.",,,,,,,,
+TFTV_HARSH_MISTSENTINEL_BENEFITS,Text,,"Reveals Mist Sentinels' stats and abilities in combat, and their Hit Points and armor once one of the same kind has been killed.",,,,,,,,
+TFTV_HARSH_TERRORSENTINEL_BENEFITS,Text,,"Reveals Terror Sentinels' stats and abilities in combat, and their Hit Points and armor once one of the same kind has been killed.",,,,,,,,
+TFTV_HARSH_SPAWNERY_BENEFITS,Text,,"Reveals Spawneries' stats and abilities in combat, and their Hit Points and armor once one of the same kind has been killed.",,,,,,,,

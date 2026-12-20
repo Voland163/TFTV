@@ -864,6 +864,25 @@ namespace TFTV
                         continue;
                     }
 
+                    // Within the gun's effective range only: beyond it the AI's own shot scoring (predicted damage) rates
+                    // the shot near nothing and it never fires. A haven defender cast it at a Siren 24.6 m away with a
+                    // 13 m gun, then ended its turn (2026-12-21).
+                    float effective = weapon.WeaponDef.EffectiveRange;
+
+                    if (effective > 0f && !float.IsInfinity(effective))
+                    {
+                        List<TacticalActorBase> inRange = targets.Where(t => Stances.FlatDistance(actor.Pos, t.Pos) <= effective + 0.5f).ToList();
+
+                        if (inRange.Count == 0)
+                        {
+                            Explain(actor, quickAim, $"no target within the {weapon.WeaponDef.name.Replace("_WeaponDef", "")}'s {effective:0} m effective range " +
+                                $"(nearest {targets.Min(t => Stances.FlatDistance(actor.Pos, t.Pos)):0.0} m)");
+                            continue;
+                        }
+
+                        targets = inRange;
+                    }
+
                     // It can be cast again before the next shot while uses are left this turn (2 per turn): with 9 AP
                     // and a 9 AP shotgun, two Quick Aims make two 4.5 AP shots of one (playtest 2026-12-14, Gloomfang).
                     TacticalAbility skill = SkillOf(actor, quickAim);

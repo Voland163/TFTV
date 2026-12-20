@@ -1403,6 +1403,9 @@ namespace TFTV.TFTVUI.Tactical
 
         private static Dictionary<TacticalActor, List<FactionObjective>> _pendingObjectivesTargets = new Dictionary<TacticalActor, List<FactionObjective>>();
 
+        /// <summary>The mission whose first Revenant has had its camera chase and announcement.</summary>
+        private static TacticalLevelController _revenantAnnouncedOn;
+
         private static void RunPendingObjectives()
         {
             try
@@ -1430,12 +1433,38 @@ namespace TFTV.TFTVUI.Tactical
             List<KeyValuePair<TacticalActor, List<FactionObjective>>> pending = _pendingObjectivesTargets.ToList();
             _pendingObjectivesTargets.Clear();
 
+            int shown = 0;
+
             for (int x = 0; x < pending.Count; x++)
             {
-                // Wait for x * 5f seconds
-                yield return new WaitForSeconds(x * 5f);
-
                 TacticalActor target = pending[x].Key;
+                if (target == null || target.TacticalActorView == null)
+                {
+                    continue;
+                }
+
+                List<FactionObjective> factionObjectives = pending[x].Value;
+
+                // Only the first Revenant of a mission gets the camera chase and the announcement: with VO30 there are
+                // up to three, and chasing each one was too much (user, 2026-12-21). Their objectives still show.
+                bool revenantTarget = factionObjectives.Any(o => o != null && (IsKillOrCaptureRevenantObjective(o)
+                    || o.Description.LocalizationKey == _captureAnyRevenant.MissionObjectiveData.Description.LocalizationKey));
+
+                if (revenantTarget)
+                {
+                    if (_revenantAnnouncedOn != null && _revenantAnnouncedOn == target.TacticalLevel)
+                    {
+                        TFTVLogger.Always($"[Objectives] {target.DisplayName}: no camera chase, a Revenant was already announced this mission");
+                        continue;
+                    }
+
+                    _revenantAnnouncedOn = target.TacticalLevel;
+                }
+
+                // Wait for shown * 5f seconds
+                yield return new WaitForSeconds(shown * 5f);
+                shown++;
+
                 if (target == null || target.TacticalActorView == null)
                 {
                     continue;
@@ -1450,8 +1479,6 @@ namespace TFTV.TFTVUI.Tactical
                   _targetUIActorElement.GetComponent<HealthbarUIActorElement>().ArmorBar.gameObject.SetActive(false);
                   _targetUIActorElement.SetHighlighted(true);*/
 
-
-                List<FactionObjective> factionObjectives = pending[x].Value;
 
                 List<string> description = new List<string>();
 

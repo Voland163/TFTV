@@ -5086,7 +5086,12 @@ namespace TFTV
             {
                 AIAbilityNumberOfTargetsConsiderationDef numberOfTargetsConsiderationDefSource = DefCache.GetDef<AIAbilityNumberOfTargetsConsiderationDef>("Siren_PsychicScreamNumberOfTargets_AIConsiderationDef");
 
+                // Screams count fighters only: Sirens screamed at haven civilians, a wasted turn (user, 2026-12-21).
+                TFTVLogger.Always($"[PsychicScream] AI counts screams' targets among {ActorType.Combatant} only (was {numberOfTargetsConsiderationDefSource.EnemyMask})");
+                numberOfTargetsConsiderationDefSource.EnemyMask = ActorType.Combatant;
+
                 AIAbilityNumberOfTargetsConsiderationDef newNumberOfTargetsConsideration = Helper.CreateDefFromClone(numberOfTargetsConsiderationDefSource, "{EBF0A605-B3DA-45C8-88CD-8CB9832B584E}", "PsychicScreamNumberOfTargets_AIConsiderationDef");
+                newNumberOfTargetsConsideration.EnemyMask = ActorType.Combatant;
                 AIActionMoveAndExecuteAbilityDef priestMoveAndScreamAIAction = DefCache.GetDef<AIActionMoveAndExecuteAbilityDef>("MoveAndDoPsychicScream_AIActionDef");
                 priestMoveAndScreamAIAction.Evaluations[0].Considerations[1].Consideration = newNumberOfTargetsConsideration;
                 newNumberOfTargetsConsideration.Ability = priestMoveAndScreamAIAction.AbilityToExecute;
@@ -5402,6 +5407,7 @@ namespace TFTV
 
                 AIAbilityNumberOfTargetsConsiderationDef newNumberOfTargetsConsideration = Helper.CreateDefFromClone(numberOfTargetsConsiderationDefSource, "{5C5D22BC-0E48-4697-9525-0AA7BBE0D06B}", abilityName);
                 newNumberOfTargetsConsideration.Ability = newScreamAbility;
+                newNumberOfTargetsConsideration.EnemyMask = ActorType.Combatant;
 
                 TacticalActorDef cyclops = DefCache.GetDef<TacticalActorDef>("MediumGuardian_ActorDef");
                 List<AbilityDef> cyclopsAbilities = new List<AbilityDef>(cyclops.Abilities.ToList());
