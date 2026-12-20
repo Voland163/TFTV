@@ -590,6 +590,19 @@ namespace TFTV.TFTVVanillaFixes.Tactical
                     }
                 }
 
+                // What BuildMeshes makes of each submesh's material: solid, blended, or which cut-out mask (the mask
+                // carries the texture, tiling and cutoff). Copies drawn with other materials must not share the meshes
+                // and their triangle-to-mask table (Codex review of PR #125).
+                Material[] partMaterials = drawn[f].GetComponent<Renderer>()?.sharedMaterials ?? new Material[0];
+                bool hasUVs = drawn[f].sharedMesh.HasVertexAttribute(UnityEngine.Rendering.VertexAttribute.TexCoord0);
+
+                for (int s = 0; s < drawn[f].sharedMesh.subMeshCount; s++)
+                {
+                    Material material = partMaterials.Length > 0 ? partMaterials[Math.Min(s, partMaterials.Length - 1)] : null;
+                    int mask = cutouts && hasUVs && CutoutShots.IsCutout(material) ? CutoutShots.MaskFor(material) : -1;
+                    key.Append(mask >= 0 ? "m" + mask : CutoutShots.IsTransparent(material) ? "t" : "s").Append(',');
+                }
+
                 key.Append('|');
             }
 
