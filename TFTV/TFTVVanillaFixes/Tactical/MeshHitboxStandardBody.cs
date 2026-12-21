@@ -407,7 +407,7 @@ namespace TFTV.TFTVVanillaFixes.Tactical
         {
             Dictionary<string, Transform> copies = new Dictionary<string, Transform>();
 
-            foreach (Transform t in actor.GetComponentsInChildren<Transform>(true))
+            foreach (Transform t in RigTransforms(actor))
             {
                 int arrow = t.name.IndexOf(AddonArrow, StringComparison.Ordinal);
 
@@ -651,6 +651,50 @@ namespace TFTV.TFTVVanillaFixes.Tactical
 
             return bones[name] = MadeBone(parent, name, parentRig.World.inverse * wanted.World);
         }
+
+        /// <summary>
+        /// The unit's own transforms, without its target dummy's. The dummy (CharacterTargetDummy, the posed copy the game
+        /// aims at) keeps a second skeleton under the unit with the same bone names, posed in its idle pose. Enemies are
+        /// set up while hidden, with no renderer on, so their standard body was skinned to the dummy's bones: it stood
+        /// upright while the unit crouched, and aiming at a crouched New Jericho soldier's face hit the torso and at his back
+        /// a leg (Blathergut, v1.1.4.47, 2026-12-21).
+        /// </summary>
+        private static IEnumerable<Transform> RigTransforms(TacticalActor actor)
+        {
+            List<Transform> dummyRoots = new List<Transform>();
+
+            try
+            {
+                CharacterTargetDummy dummy = actor.TargetDummy;
+                Transform model = dummy?.PosingModel?.Model != null ? dummy.PosingModel.Model.transform : null;
+                Transform rig = dummy?.AddonsManager != null ? dummy.AddonsManager.RigRootContainer : null;
+
+                foreach (Transform root in new[] { model, rig })
+                {
+                    if (root != null && root != actor.transform)
+                    {
+                        dummyRoots.Add(root);
+                    }
+                }
+            }
+            catch (Exception e)
+            {
+                Problem("dummyroots" + NameOf(actor), $"{NameOf(actor)}: couldn't find its target dummy's skeleton: {e.Message}");
+            }
+
+            Transform[] all = actor.GetComponentsInChildren<Transform>(true);
+            List<Transform> own = all.Where(t => t != null && !dummyRoots.Any(t.IsChildOf)).ToList();
+
+            if (_rigLogs < 6 && own.Count < all.Length)
+            {
+                _rigLogs++;
+                TFTVLogger.Always($"[MeshHitbox body] {NameOf(actor)}: {all.Length - own.Count} of {all.Length} transforms are its target dummy's, left out of the body's bones");
+            }
+
+            return own;
+        }
+
+        private static int _rigLogs;
 
         /// <summary>A bone of the civilian's the soldier lacks, made under one it has at the civilian's offset.</summary>
         private static Transform MadeBone(Transform parent, string name, Matrix4x4 local)

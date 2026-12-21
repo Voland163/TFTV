@@ -157,11 +157,13 @@ namespace TFTV.TFTVVanillaFixes.Tactical
                 return result;
             }
 
-            // The drawn rig first (the bones the armour meshes are skinned to), then anything else on the unit.
+            // The drawn rig first (the bones the armour meshes are skinned to: drawn ones, then hidden ones, as an enemy is set
+            // up before it is seen), then anything else on the unit, never its target dummy's skeleton (see RigTransforms).
             Dictionary<string, Transform> bones = new Dictionary<string, Transform>();
 
-            foreach (Transform t in hitbox.Pieces.Where(p => p.Skinned != null && IsOn(p.Renderer)).SelectMany(p => p.Skinned.bones ?? new Transform[0])
-                .Concat(actor.GetComponentsInChildren<Transform>(true)))
+            foreach (Transform t in hitbox.Pieces.Where(p => p.Skinned != null).OrderBy(p => IsOn(p.Renderer) ? 0 : 1)
+                .SelectMany(p => p.Skinned.bones ?? new Transform[0])
+                .Concat(RigTransforms(actor)))
             {
                 if (t != null && !bones.ContainsKey(t.name))
                 {
