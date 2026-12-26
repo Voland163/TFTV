@@ -36,6 +36,12 @@ namespace TFTV
     {
         private const float FallbackSoldierHealth = 150f;
 
+        /// <summary>
+        /// At least this much for a vehicle that can strike one of the side's units next turn. At x0.57 the Pure fired at anybody
+        /// else while an ASPIDA paralysed one of them each turn (user, 2026-12-25).
+        /// </summary>
+        private const float StrikerFactor = 0.9f;
+
         private static GameTagDef _vehicleTag;
         private static bool _tagLooked;
 
@@ -57,7 +63,7 @@ namespace TFTV
             SoldierHealthByFaction.Clear();
         }
 
-        private static bool IsVehicle(TacticalActorBase actor)
+        internal static bool IsVehicle(TacticalActorBase actor)
         {
             if (!_tagLooked)
             {
@@ -164,7 +170,10 @@ namespace TFTV
             }
 
             soldierHealth = SoldierHealth(vehicle.TacticalFaction);
-            return Mathf.Min(1f, Mathf.Sqrt(soldierHealth / vehicleHealth));
+            float factor = Mathf.Min(1f, Mathf.Sqrt(soldierHealth / vehicleHealth));
+
+            // It is about to strike somebody: no soaking up shots there, it has to be stopped.
+            return TFTVAISquadPlanner.StrikesUs(vehicle as TacticalActor) ? Mathf.Max(factor, StrikerFactor) : factor;
         }
 
         [HarmonyPatch(typeof(AIAttackPositionConsideration), "EvaluateWithShootAbility")]

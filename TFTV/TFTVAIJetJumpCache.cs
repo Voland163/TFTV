@@ -1,5 +1,6 @@
 using Base.AI;
 using Base.Core;
+using Base.Utils;
 using HarmonyLib;
 using PhoenixPoint.Tactical.AI;
 using PhoenixPoint.Tactical.Entities;
@@ -28,8 +29,12 @@ namespace TFTV
     /// Here the AI unit's own pre-decision step (TacAIActor.BeforeEvaluation, where the move-range precalc already waits)
     /// runs that same fill under the AI's per-frame budget. The cache is keyed by the ability and GetTargets returns it as
     /// it is, so the generator gets the very spots it would have computed: same choices, no stall. The cache is cleared
-    /// whenever an ability that changes the game starts (TacSituationCache.OnAbilityExecuting); a fill that saw a clear,
-    /// or a walker start, is dropped, and none starts while a unit walks (Tactical Tempo moves units at the same time).
+    /// whenever an ability that changes the game starts (TacSituationCache.OnAbilityExecuting); a fill that saw a clear
+    /// is dropped.
+    ///
+    /// Units walk while others decide (Tactical Tempo), and until 2026-12-26 nothing was filled then: 86,000 physics queries
+    /// in one 648 ms frame (agent battles, Anu against Pandorans). Now it is filled all the same, spots where a walker is or
+    /// is going are left out, and such a fill only holds for the decision it was made for.
     /// </summary>
     internal static class TFTVAIJetJumpCache
     {
@@ -39,6 +44,12 @@ namespace TFTV
         /// <summary>Times the situation cache was cleared, to tell whether a fill still holds.</summary>
         private static int _invalidations;
         private static int _logs;
+
+        /// <summary>Filled while somebody walked: to be worked out again at the unit's next decision.</summary>
+        private static readonly HashSet<JetJumpAbility> FilledAmongWalkers = new HashSet<JetJumpAbility>();
+
+        /// <summary>A spot this near a unit, or where one is going, can't be landed on.</summary>
+        private const float Taken = 0.9f;
 
         private static bool AnyWalking => AIMoves.AnyStillWalking || ConcurrentMoves.AnyWalkingOrStarting;
 
@@ -87,21 +98,23 @@ namespace TFTV
             float startWall = Time.realtimeSinceStartup;
             int startFrame = Time.frameCount;
             long ticks = 0;
+            bool walked = AnyWalking;
 
             try
             {
                 cache = actor.TacticalLevel?.SituationCache;
 
-                if (cache?.Cache == null || cache.Cache.ContainsKey(jump))
+                if (cache?.Cache == null)
                 {
                     yield break;
                 }
 
-                if (AnyWalking)
+                if (FilledAmongWalkers.Remove(jump))
                 {
-                    skipped = "a unit is walking";
+                    cache.Cache.Remove(jump);
                 }
-                else if (!jump.IsReadyForCaching())
+
+                if (cache.Cache.ContainsKey(jump) || !jump.IsReadyForCaching())
                 {
                     yield break;
                 }
@@ -143,9 +156,11 @@ namespace TFTV
                         break;
                     }
 
-                    if (_invalidations != startInvalidations || AnyWalking)
+                    walked |= AnyWalking;
+
+                    if (_invalidations != startInvalidations)
                     {
-                        skipped = _invalidations != startInvalidations ? "the situation changed" : "a unit started walking";
+                        skipped = "the situation changed";
                         break;
                     }
 
@@ -166,9 +181,34 @@ namespace TFTV
                     cache.Cache.Remove(jump);
                     skipped = skipped ?? "the situation changed";
                 }
+                else if (walked && skipped == null)
+                {
+                    LeaveOutTaken(actor, jump, cache);
+                }
             }
 
             Log(actor, jump, cache, skipped, Time.realtimeSinceStartup - startWall, Time.frameCount - startFrame, ticks);
+        }
+
+        private static void LeaveOutTaken(TacticalActor actor, JetJumpAbility jump, TacSituationCache cache)
+        {
+            try
+            {
+                FilledAmongWalkers.Add(jump);
+
+                if (!cache.Cache.TryGetValue(jump, out object value) || !(value is IEnumerable<TacticalAbilityTarget> spots))
+                {
+                    return;
+                }
+
+                List<Vector3> taken = actor.Map.GetActors<TacticalActor>(null).Where(a => a != null && a != actor && a.IsAlive).Select(a => a.Pos)
+                    .Concat(AIMoves.Destinations).ToList();
+                cache.Cache[jump] = spots.Where(s => !taken.Any(t => (t - s.PositionToApply).sqrMagnitude < Taken * Taken)).ToList().ToCached();
+            }
+            catch (Exception e)
+            {
+                TFTVLogger.Error(e);
+            }
         }
 
         /// <summary>The AI's own per-frame thinking time (Tactical Tempo raises it while nothing moves), at least 5 ms.</summary>

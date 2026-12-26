@@ -48,6 +48,7 @@ namespace TFTV.TFTVVanillaFixes.Tactical
                 try
                 {
                     PrebuildTick(__instance);
+                    HitShapesTick(__instance);
 
                     if (_showBoxes)
                     {
@@ -154,6 +155,72 @@ namespace TFTV.TFTVVanillaFixes.Tactical
                 .Concat(actor.Equipments?.Equipments?.Cast<TacticalItem>() ?? Enumerable.Empty<TacticalItem>())
                 .FirstOrDefault(i => i?.VisualRoot != null && renderer.transform.IsChildOf(i.VisualRoot.transform));
             return owner?.ItemDef?.name ?? "no part";
+        }
+
+        /// <summary>
+        /// The scenery drawn on the ray, nearest first, whether or not anything of it blocks shots: names the prop when a
+        /// target can be aimed at through something solid (a rock whose colliders don't cover it, 2026-12-23).
+        /// </summary>
+        private static string DrawnScenery(Ray ray)
+        {
+            List<KeyValuePair<float, string>> found = new List<KeyValuePair<float, string>>();
+
+            foreach (MeshRenderer renderer in UnityEngine.Object.FindObjectsOfType<MeshRenderer>())
+            {
+                Mesh mesh = renderer.enabled ? renderer.GetComponent<MeshFilter>()?.sharedMesh : null;
+
+                if (mesh == null || !renderer.bounds.IntersectRay(ray, out float near) || near > 60f
+                    || renderer.GetComponentInParent<TacticalActorBase>() != null)
+                {
+                    continue;
+                }
+
+                string name = $"{(renderer.transform.parent != null ? renderer.transform.parent.name + "/" : "")}{renderer.name}";
+                bool blocks = renderer.GetComponentsInChildren<Collider>(false).Any(c => c.enabled && !c.isTrigger
+                    && ((1 << c.gameObject.layer) & PhoenixPoint.Common.Utils.UnityLayers.BlockingAll.value) != 0);
+                string tail = blocks ? "" : " (no shot-blocking collider)";
+
+                if (!mesh.isReadable || mesh.vertexCount > 60000 || renderer.isPartOfStaticBatch)
+                {
+                    found.Add(new KeyValuePair<float, string>(near, $"~{near:0.0} m {name} (bounds only){tail}"));
+                    continue;
+                }
+
+                Vector3 origin = renderer.transform.InverseTransformPoint(ray.origin), end = renderer.transform.InverseTransformPoint(ray.origin + ray.direction);
+                Vector3 direction = end - origin;
+                Vector3[] vertices = mesh.vertices;
+                int[] triangles = mesh.triangles;
+                float best = float.MaxValue;
+
+                for (int t = 0; t + 2 < triangles.Length; t += 3)
+                {
+                    Vector3 a = vertices[triangles[t]], ab = vertices[triangles[t + 1]] - a, ac = vertices[triangles[t + 2]] - a;
+                    Vector3 p = Vector3.Cross(direction, ac);
+                    float det = Vector3.Dot(ab, p);
+
+                    if (Mathf.Abs(det) < 1e-12f)
+                    {
+                        continue;
+                    }
+
+                    Vector3 s = origin - a;
+                    float u = Vector3.Dot(s, p) / det;
+                    Vector3 q = Vector3.Cross(s, ab);
+                    float v = Vector3.Dot(direction, q) / det, d = Vector3.Dot(ac, q) / det;
+
+                    if (u >= 0f && v >= 0f && u + v <= 1f && d > 0.01f && d < best)
+                    {
+                        best = d;
+                    }
+                }
+
+                if (best < 60f)
+                {
+                    found.Add(new KeyValuePair<float, string>(best, $"{best:0.0} m {name}{tail}"));
+                }
+            }
+
+            return found.Count == 0 ? "nothing" : string.Join(" | ", found.OrderBy(x => x.Key).Take(8).Select(x => x.Value));
         }
 
         /// <summary>
@@ -457,7 +524,8 @@ namespace TFTV.TFTVVanillaFixes.Tactical
                 $"{(aiming ? "free aim, the game picks " + DescribeReceiver(_aimPicked) : "not in free aim, mouse ray")}; " +
                 $"mesh hit boxes {(_onThisMission ? "on" : "off (idle freeze off)")}; " +
                 $"ray meets: {string.Join(" | ", met)}{triangle}; " +
-                $"drawn meshes whose bounds the ray crosses: {string.Join(" | ", drawn.OrderBy(x => x).Take(8))}";
+                $"drawn meshes whose bounds the ray crosses: {string.Join(" | ", drawn.OrderBy(x => x).Take(8))}; " +
+                $"scenery drawn on the ray: {DrawnScenery(ray)}";
 
             try
             {

@@ -33,6 +33,9 @@ namespace TFTV.TFTVUI.Tactical
     /// see through the smoke, so it gets no Mist or fire silhouette (Blathergut, 2026-12-13: an Arthron in Mist on
     /// the next tile was painted solid red over the sniper's view); no line of fire still draws it at any range.
     ///
+    /// Only when asked for with the hit shapes key (H; user, 2026-12-23): its first press shows them, or holding it does,
+    /// see MeshHitboxPlayerView. While they are not shown the target search doesn't run either.
+    ///
     /// The game has an X-ray hook for units hidden from the camera (XRayComponent), but its renderer side
     /// (HighlightControllerComponent.EnableXRay) is empty. So the silhouette is drawn here: a command buffer on the
     /// tactical camera draws each body part's renderers again, after the scene, in translucent red with depth testing
@@ -101,7 +104,8 @@ namespace TFTV.TFTVUI.Tactical
 
         private static void Tick(TacticalView view)
         {
-            ShootAbility ability = Enabled ? AimedShot(view) : null;
+            bool wanted = Enabled && TFTVVanillaFixes.Tactical.MeshHitboxesTacticalVanillaFixes.HiddenEnemiesShown;
+            ShootAbility ability = wanted ? AimedShot(view) : null;
             TacticalActor shooter = ability?.TacticalActor;
 
             if (ability == null || shooter == null || shooter.TacticalFaction == null || !shooter.TacticalFaction.IsControlledByPlayer)
@@ -116,6 +120,13 @@ namespace TFTV.TFTVUI.Tactical
             {
                 bool changed = EnemiesChanged(view, shooter);
 
+                // Another shot or another spot: what was found for the last one doesn't hold.
+                if (ability != _ability || moved)
+                {
+                    Hidden.Clear();
+                    _search = null;
+                }
+
                 if (ability != _ability || moved || changed || Time.unscaledTime >= _nextSearch)
                 {
                     _nextSearch = Time.unscaledTime + ResearchSeconds;
@@ -127,6 +138,107 @@ namespace TFTV.TFTVUI.Tactical
                 _nextRefresh = Time.unscaledTime + RefreshSeconds;
                 Rebuild(view);
             }
+
+            if (_search != null && StepSearch(shooter))
+            {
+                Search search = _search;
+                _search = null;
+                _cachedInSight = search.InSight;
+                _cachedKey = search.Key;
+                _searchesReused = 0;
+                ApplyInSight(view, ability, shooter, search.InSight);
+                Rebuild(view);
+            }
+        }
+
+        /// <summary>A target search under way, a few enemies a frame.</summary>
+        private sealed class Search
+        {
+            public string Key;
+            public ShootAbility Ability;
+            public Vector3 Position;
+            public TacticalTargetData TargetData;
+            public List<TacticalAbilityTarget> Candidates;
+            public readonly HashSet<TacticalActorBase> InSight = new HashSet<TacticalActorBase>();
+            public int Next;
+            public int StartFrame;
+            public int Frames;
+            public double Ms;
+            public double WorstMs;
+        }
+
+        private static Search _search;
+
+        /// <summary>
+        /// The search's share of a frame. In one go it took 52-59 ms at the first press of the key in a mission (nearly
+        /// 22,000 physics queries, playtest 2026-12-24).
+        /// </summary>
+        private const double SearchMsPerFrame = 8.0;
+
+        /// <summary>
+        /// Whether the search can be split: the shot's targets are units, and nothing derived from ShootAbility looks for
+        /// them in its own way.
+        /// </summary>
+        private static bool CanSplit(ShootAbility ability)
+        {
+            MethodInfo method = AccessTools.Method(ability.GetType(), "GetTargets", new[] { typeof(TacticalTargetData), typeof(TacticalActorBase), typeof(Vector3) });
+            return method != null && method.DeclaringType == typeof(ShootAbility) && ability.Weapon != null
+                && ability.OriginTargetData != null && ability.OriginTargetData.TargetResult == TargetResult.Actor;
+        }
+
+        /// <summary>
+        /// Checks the next enemies as ShootAbility.GetTargets does, until the frame's share is used up. True once all are
+        /// done. The game's own search can't just be paused: it keeps every unit's target dummy (its hit boxes) on until
+        /// it ends, where the player's aim would meet them. Here they go off again before the frame goes on.
+        /// </summary>
+        private static bool StepSearch(TacticalActor shooter)
+        {
+            Search search = _search;
+
+            // Listing the candidates was this frame's share.
+            if (search.StartFrame == Time.frameCount)
+            {
+                return false;
+            }
+
+            if (search.Next < search.Candidates.Count)
+            {
+                System.Diagnostics.Stopwatch watch = System.Diagnostics.Stopwatch.StartNew();
+
+                using (new MultiForceDummyTargetableLock(shooter.Map.GetActors<TacticalActor>(null)))
+                {
+                    do
+                    {
+                        TacticalAbilityTarget target = search.Candidates[search.Next++];
+                        target.AttackType = search.Ability.AttackType;
+                        TacticalActorBase found = search.Ability.Weapon.TryGetShootTarget(target, search.Position, search.TargetData)?.GetTargetActor();
+
+                        if (found != null)
+                        {
+                            search.InSight.Add(found);
+                        }
+                    }
+                    while (search.Next < search.Candidates.Count && watch.Elapsed.TotalMilliseconds < SearchMsPerFrame);
+                }
+
+                double ms = watch.Elapsed.TotalMilliseconds;
+                search.Frames++;
+                search.Ms += ms;
+                search.WorstMs = Math.Max(search.WorstMs, ms);
+            }
+
+            if (search.Next < search.Candidates.Count)
+            {
+                return false;
+            }
+
+            if (search.Ms > SlowSearchMs || _reuseLogs < 20)
+            {
+                TFTVLogger.Always($"[HiddenOutline] target search for {search.Ability.Weapon?.WeaponDef?.name} took {search.Ms:0} ms over {search.Frames} frames, " +
+                    $"worst {search.WorstMs:0.0} ms ({search.InSight.Count} of {search.Candidates.Count} enemies in sight; {_searchesReused} searches skipped since the last one)");
+            }
+
+            return true;
         }
 
         /// <summary>What the search result depends on, as one string; null if it can't be told.</summary>
@@ -212,19 +324,24 @@ namespace TFTV.TFTVUI.Tactical
 
         private static readonly TacticalVoxelType[] ObscuringVoxels = { TacticalVoxelType.Mist, TacticalVoxelType.Fire };
 
-        private static void FindHidden(TacticalView view, ShootAbility ability, TacticalActor shooter)
+        private static List<TacticalActor> RevealedEnemies(TacticalView view, TacticalActor shooter)
         {
-            Hidden.Clear();
-
-            List<TacticalActor> revealed = (view.TacticalLevel?.Map?.GetActors<TacticalActor>() ?? Enumerable.Empty<TacticalActor>())
+            return (view.TacticalLevel?.Map?.GetActors<TacticalActor>() ?? Enumerable.Empty<TacticalActor>())
                 .Where(enemy => enemy != null && enemy != shooter && enemy.IsAlive && enemy.InPlay
                     && enemy.RelationTo(shooter) == FactionRelation.Enemy
                     && shooter.TacticalFaction.Vision.IsRevealed(enemy))
                 .ToList();
+        }
+
+        private static void FindHidden(TacticalView view, ShootAbility ability, TacticalActor shooter)
+        {
+            List<TacticalActor> revealed = RevealedEnemies(view, shooter);
 
             // A weapon that aims at a spot needs no line of sight, and its target search is far too slow to run here.
             if (AimsAtSpots(ability))
             {
+                Hidden.Clear();
+
                 foreach (TacticalActor enemy in revealed)
                 {
                     if (!IsAdjacent(shooter, enemy) && StandsInObscuringVoxel(enemy))
@@ -242,6 +359,13 @@ namespace TFTV.TFTVUI.Tactical
             string key = SearchKey(ability, shooter);
             HashSet<TacticalActorBase> inSight;
 
+            if (_search != null && key != null && _search.Key == key)
+            {
+                return;
+            }
+
+            _search = null;
+
             if (key != null && key == _cachedKey && _cachedInSight != null)
             {
                 inSight = _cachedInSight;
@@ -252,6 +376,23 @@ namespace TFTV.TFTVUI.Tactical
                     _reuseLogs++;
                     TFTVLogger.Always($"[HiddenOutline] {shooter.DisplayName}: nothing changed since the last search, reused it ({_searchesReused} reused in a row)");
                 }
+            }
+            else if (CanSplit(ability))
+            {
+                // What is drawn stays until the search ends. Only revealed enemies matter here, so only they are checked.
+                TacticalTargetData data = ability.OriginTargetData;
+                HashSet<TacticalActorBase> wanted = new HashSet<TacticalActorBase>(revealed);
+                System.Diagnostics.Stopwatch listing = System.Diagnostics.Stopwatch.StartNew();
+                List<TacticalAbilityTarget> candidates = ability.GetTargetActors(data, shooter, shooter.Pos)
+                    .Where(t => t != null && t.GetTargetActor() != null && wanted.Contains(t.GetTargetActor())).ToList();
+                double ms = listing.Elapsed.TotalMilliseconds;
+
+                _search = new Search
+                {
+                    Key = key, Ability = ability, Position = shooter.Pos, TargetData = data, Candidates = candidates,
+                    StartFrame = Time.frameCount, Frames = 1, Ms = ms, WorstMs = ms,
+                };
+                return;
             }
             else
             {
@@ -270,9 +411,17 @@ namespace TFTV.TFTVUI.Tactical
                 _cachedKey = key;
                 _searchesReused = 0;
             }
+
+            ApplyInSight(view, ability, shooter, inSight);
+        }
+
+        /// <summary>The revealed enemies out of the shot's reach, or behind Mist or fire, become the hidden ones.</summary>
+        private static void ApplyInSight(TacticalView view, ShootAbility ability, TacticalActor shooter, HashSet<TacticalActorBase> inSight)
+        {
+            Hidden.Clear();
             List<string> obscured = new List<string>();
 
-            foreach (TacticalActor enemy in revealed)
+            foreach (TacticalActor enemy in RevealedEnemies(view, shooter))
             {
                 if (!inSight.Contains(enemy))
                 {
@@ -532,6 +681,7 @@ namespace TFTV.TFTVUI.Tactical
 
             Detach();
             Hidden.Clear();
+            _search = null;
             _ability = null;
             _lastLogged = null;
             _nextRefresh = 0f;

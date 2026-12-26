@@ -4,6 +4,7 @@ using Base.Utils.Maths;
 using PhoenixPoint.Tactical.AI;
 using PhoenixPoint.Tactical.AI.Considerations;
 using PhoenixPoint.Tactical.Entities;
+using PhoenixPoint.Tactical.Entities.Weapons;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -198,29 +199,80 @@ namespace TFTV
                 return false;
             }
 
-            // Walking checks: nobody in range on foot, though someone may be nearer in a straight line.
-            nearest = Mathf.Max(nearest, def.MaxDistance + 0.1f);
+            float gain = NearestByLine(def, actor, actor.Pos) - nearest;
 
             // A second move in a turn has to bring it closer, as for the walking advances.
-            if (MovedThisTurn(actor) && nearest > NearestByLine(def, actor, actor.Pos) - MinAdvanceGain)
+            if (MovedThisTurn(actor) && gain < MinAdvanceGain)
             {
                 return true;
             }
 
-            score = FarScoreTop * def.MaxDistance / nearest;
+            // By how much of its move brings it closer. Divided by the distance, 50 m scored two thirds of what 33 m did, and the
+            // cover each spot has, which multiplies this, decided the rest: units 45 m from everybody went back and forth
+            // between good spots (playtest 2026-12-25).
+            float share = Mathf.Clamp01(gain / Mathf.Max(1f, actor.MaxMoveRange));
+            score = FarScoreTop * (gain < 0f ? FarAwayShare : Mathf.Lerp(FarHereShare, 1f, share));
             return true;
+        }
+
+        /// <summary>Of the best far score: a spot no nearer to anybody, and one further away.</summary>
+        private const float FarHereShare = 0.2f;
+        private const float FarAwayShare = 0.05f;
+
+        /// <summary>
+        /// A gunner closes in on those about as near as the nearest. Any enemy would do before, so Theia, with the Pure 19 m
+        /// away, ran past them at the player's squad (user, 2026-12-25).
+        /// </summary>
+        private const float AboutAsNear = 10f;
+
+        private static readonly Dictionary<KeyValuePair<TacticalActor, AIClosestEnemyConsiderationDef>, List<TacticalActorBase>> ToNearByFrame =
+            new Dictionary<KeyValuePair<TacticalActor, AIClosestEnemyConsiderationDef>, List<TacticalActorBase>>();
+        private static int _toNearFrame;
+
+        /// <summary>
+        /// The enemies the unit has a reason to get closer to: not those its side leaves alone (unless there are no others) and,
+        /// for a gunner, only those about as near as the nearest. Worked out once a frame.
+        /// </summary>
+        private static List<TacticalActorBase> EnemiesToNear(AIClosestEnemyConsiderationDef def, TacticalActor actor)
+        {
+            if (_toNearFrame != Time.frameCount)
+            {
+                _toNearFrame = Time.frameCount;
+                ToNearByFrame.Clear();
+            }
+
+            KeyValuePair<TacticalActor, AIClosestEnemyConsiderationDef> key = new KeyValuePair<TacticalActor, AIClosestEnemyConsiderationDef>(actor, def);
+
+            if (ToNearByFrame.TryGetValue(key, out List<TacticalActorBase> enemies))
+            {
+                return enemies;
+            }
+
+            enemies = actor.TacticalFaction.AIBlackboard.GetEnemies(actor.AIActor.GetEnemyMask(def.EnemyMask), true).Where(e => e != null).ToList();
+            List<TacticalActorBase> worth = enemies.Where(e => TFTVAILowThreatTargets.WorthNearing(actor, e)).ToList();
+
+            if (worth.Count > 0)
+            {
+                enemies = worth;
+            }
+
+            if (enemies.Count > 1 && !IsMeleeOnly(actor))
+            {
+                float nearest = enemies.Min(e => (e.Pos - actor.Pos).magnitude);
+                enemies = enemies.Where(e => (e.Pos - actor.Pos).magnitude <= nearest + AboutAsNear).ToList();
+            }
+
+            ToNearByFrame[key] = enemies;
+            return enemies;
         }
 
         private static float NearestByLine(AIClosestEnemyConsiderationDef def, TacticalActor actor, Vector3 pos)
         {
             float nearest = float.PositiveInfinity;
 
-            foreach (TacticalActorBase enemy in actor.TacticalFaction.AIBlackboard.GetEnemies(actor.AIActor.GetEnemyMask(def.EnemyMask), true))
+            foreach (TacticalActorBase enemy in EnemiesToNear(def, actor))
             {
-                if (enemy != null)
-                {
-                    nearest = Mathf.Min(nearest, (pos - enemy.Pos).magnitude);
-                }
+                nearest = Mathf.Min(nearest, (pos - enemy.Pos).magnitude);
             }
 
             return nearest;
@@ -232,7 +284,7 @@ namespace TFTV
             float best = 0f;
             bool found = false;
 
-            foreach (TacticalActorBase enemy in actor.TacticalFaction.AIBlackboard.GetEnemies(actor.AIActor.GetEnemyMask(def.EnemyMask), true))
+            foreach (TacticalActorBase enemy in EnemiesToNear(def, actor))
             {
                 float distance = (target.Pos - enemy.Pos).magnitude;
                 float score = 1f - (Mathf.Clamp(distance, def.MinDistance, def.MaxDistance) - def.MinDistance) / (def.MaxDistance - def.MinDistance);
@@ -267,7 +319,9 @@ namespace TFTV
                 && actor is TacticalActor gunner && target is TacAITarget gunnerTarget
                 && gunner.TacticalFaction?.AIBlackboard != null && gunner.AIActor != null && !IsMeleeOnly(gunner))
             {
-                result = Revisits(gunner, gunnerTarget.Pos) ? 0f : ScoreByLine(lineDef, gunner, gunnerTarget);
+                result = Revisits(gunner, gunnerTarget.Pos) || TFTVAICombatAbilities.PeekAndFallBackAI.AdvancesForNothing(gunner, gunnerTarget.Pos)
+                    ? 0f
+                    : TFTVAITurretSpots.TryScoreStop(gunner, gunnerTarget.Pos, out float stop) ? stop : ScoreByLine(lineDef, gunner, gunnerTarget);
                 return true;
             }
 
@@ -322,7 +376,49 @@ namespace TFTV
 
             best = Mathf.Clamp(best, 0f, 1f);
             result = Utl.Equals(best, 0f, 0.01f) ? 0.1f : best;
+
+            if (plainAdvance && TFTVAIVehicleTargets.IsVehicle(tacticalActor))
+            {
+                result *= StrikeNextTurn(tacticalActor, bestLength, spotEstimated);
+            }
+
             return true;
+        }
+
+        /// <summary>At the edge of what it can walk and still strike next turn, and past it; right next to somebody scores 1.</summary>
+        private const float StrikeEdgeScore = 0.7f;
+        private const float NoStrikeScore = 0.35f;
+
+        /// <summary>AP kept back: the walk is measured to a little over striking distance, and may be an estimate.</summary>
+        private const float StrikeMargin = 1f;
+        private const float EstimatedStrikeMargin = 2.5f;
+
+        private static readonly HashSet<TacticalActor> LoggedStrikers = new HashSet<TacticalActor>();
+
+        /// <summary>
+        /// Where a melee vehicle that can't strike this turn should stop: within reach of somebody next turn, the nearer the
+        /// better. The check above gives full marks to any spot within 7 m, so an Aspida stopped behind a planter a few AP
+        /// short of its strike, and the turn after walked past the soldier it was after (playtest 2026-12-25).
+        /// </summary>
+        private static float StrikeNextTurn(TacticalActor actor, float walk, bool estimated)
+        {
+            float full = actor.CharacterStats.ActionPoints.Max;
+            float strike = float.PositiveInfinity;
+
+            foreach (Weapon weapon in actor.Equipments.GetWeapons().Where(TFTVAICombatAbilities.MeleeReach.IsMelee))
+            {
+                strike = Mathf.Min(strike, actor.Equipments.GetAPToUseEquipment(weapon));
+            }
+
+            float reach = full - strike - (estimated ? EstimatedStrikeMargin : StrikeMargin);
+
+            if (LoggedStrikers.Add(actor))
+            {
+                TFTVLogger.Always($"[AI strike] {actor.DisplayName} can't strike yet: it looks for a spot at most {reach:0.#} AP of walking from " +
+                    $"somebody, to strike next turn ({full:0.#} AP, {strike:0.#} for the strike)");
+            }
+
+            return reach > 0f && walk <= reach ? Mathf.Lerp(1f, StrikeEdgeScore, Mathf.Clamp01(walk / reach)) : NoStrikeScore;
         }
 
         /// <summary>A second plain advance in a turn must shorten the walk to the nearest enemy by at least this much.</summary>
@@ -422,7 +518,7 @@ namespace TFTV
 
             Enemies.Clear();
 
-            foreach (TacticalActorBase enemy in tacticalActor.TacticalFaction.AIBlackboard.GetEnemies(tacticalActor.AIActor.GetEnemyMask(def.EnemyMask), true))
+            foreach (TacticalActorBase enemy in EnemiesToNear(def, tacticalActor))
             {
                 float radius = ownRadius + TacticalNavigationComponent.ExtendRangeWithNavAgentRadius(0f, enemy) + def.DestinationRadius;
                 Enemies.Add(new KeyValuePair<float, TacticalActorBase>((from - enemy.Pos).magnitude - radius, enemy));
@@ -521,6 +617,12 @@ namespace TFTV
         /// </summary>
         private const float MaxWalkSecondsPerDecision = 1f;
 
+        /// <summary>
+        /// Walks for a vehicle, which has to know where it can strike from. The Aspida's 300 took 0.15 s and left two spots in
+        /// three estimated (playtest 2026-12-25); the seconds above still apply.
+        /// </summary>
+        private const int MaxVehicleWalksPerDecision = 1200;
+
         /// <summary>Detour (walk / straight line) assumed for an enemy before any walk to it was measured.</summary>
         private const float DefaultDetour = 1.3f;
 
@@ -565,7 +667,7 @@ namespace TFTV
             length = 0f;
             WalkBudget budget = BudgetFor(actor);
 
-            if (budget.Walks < MaxWalksPerDecision && budget.WalkSeconds < MaxWalkSecondsPerDecision)
+            if (budget.Walks < (TFTVAIVehicleTargets.IsVehicle(actor) ? MaxVehicleWalksPerDecision : MaxWalksPerDecision) && budget.WalkSeconds < MaxWalkSecondsPerDecision)
             {
                 return false;
             }
@@ -681,6 +783,7 @@ namespace TFTV
             _mapBusy = 0;
             _estimates = 0;
             MeleeOnlyByFrame.Clear();
+            LoggedStrikers.Clear();
         }
     }
 }

@@ -255,6 +255,11 @@ namespace TFTV
                         TacticalActor actor = (TacticalActor)aiTarget.Actor;
                         TacAITarget target = (TacAITarget)aiTarget.Target;
 
+                        if (target is TFTVAISquadPlanner.Scouting.ScoutTarget)
+                        {
+                            return;
+                        }
+
                         //falling back moves to spots no enemy can see on purpose, which Cover() would cancel
                         if (__instance.ActionDef == TFTVAICombatAbilities.PeekAndFallBackAI.FallBackActionDef
                             || TFTVAICombatAbilities.ClassSkillsAI.IsCoverMove(__instance.ActionDef))
@@ -758,31 +763,24 @@ namespace TFTV
 
             }
         }
-        //reduces shoot eval score to almost zero if jamming field is active on the shooter
+        //takes the share of shots a Jamming Field makes fail off the score of the spots inside it
         internal class JammingFieldReduceShootScore
         {
 
             [HarmonyPatch(typeof(AIAttackPositionConsideration), "EvaluateWithShootAbility")] //VERIFIED
             internal static class AIAttackPositionConsideration_EvaluateWithShootAbility_patch
             {
-                // Resolved on first use: the AI scores every candidate position with this.
-                private static FumbleChanceStatusDef _jammingField;
-
                 public static void Postfix(AIAttackPositionConsideration __instance, IAIActor actor, IAITarget target, ref float __result)
                 {
                     try
                     {
                         if (__result > 0)
                         {
-                            if (_jammingField == null) _jammingField = DefCache.GetDef<FumbleChanceStatusDef>("E_FumbleChanceStatus [JammingFiled_AbilityDef]");
-                            FumbleChanceStatusDef jammingField = _jammingField;
+                            TacAITarget aiTarget = target as TacAITarget;
 
-                            TacticalActor tacActor = (TacticalActor)actor;
-                            if (tacActor != null && tacActor.Status.HasStatus(jammingField))
+                            if (aiTarget != null)
                             {
-
-                                __result *= 0.5f;
-                                //  TFTVLogger.Always($"{tacActor.name} result {__result} because jinxed");
+                                __result *= TFTVAIJammingField.GoesOff(actor as TacticalActor, aiTarget.Equipment as Weapon, aiTarget.Pos);
                             }
                         }
                     }
@@ -946,19 +944,15 @@ namespace TFTV
             {
                 try
                 {
-                    StandardDamageTypeEffectDef shredDamage = DefCache.GetDef<StandardDamageTypeEffectDef>("Shred_StandardDamageTypeEffectDef");
+                    // Compared a keyword with a damage type until 2026-12-24, so no shredder ever went first.
+                    Weapon shredder = tacticalActor.Equipments.GetWeapons().FirstOrDefault(TFTVAISquadPlanner.IsShreddingGun);
 
-                    foreach (Weapon weapon in tacticalActor.Equipments.GetWeapons())
+                    if (shredder != null)
                     {
-                        foreach (DamageKeywordPair damageKeywordPair in weapon.GetDamagePayload().DamageKeywords)
-                        {
-                            if (damageKeywordPair.DamageKeywordDef == shredDamage)
-                            {
-                                TFTVLogger.Always(tacticalActor.DisplayName + " has a shredding weapon " + weapon.DisplayName + " it should move first, to shred some armor");
-                                return true;
-                            }
-                        }
+                        TFTVLogger.Always(tacticalActor.DisplayName + " has a shredding weapon " + shredder.DisplayName + " it should move first, to shred some armor");
+                        return true;
                     }
+
                     return false;
                 }
                 catch (Exception e)
@@ -1028,15 +1022,25 @@ namespace TFTV
                 }
             }
 
+            private static readonly string[] ExplodingClassTags = { "Acidworm_ClassTagDef", "Poisonworm_ClassTagDef", "Fireworm_ClassTagDef", "SpiderDrone_ClassTagDef" };
+
+            /// <summary>A worm or a spider drone: it runs up to somebody and blows up.</summary>
+            internal static bool Explodes(TacticalActor actor)
+            {
+                return actor != null && ExplodingClassTags.Any(name => actor.HasGameTag(DefCache.GetDef<GameTagDef>(name)));
+            }
+
+            /// <summary>
+            /// They take armour off (a drone's blast shreds 10, an acidworm leaves acid) and are best spent before their side
+            /// closes in, so they act before the others (user, 2026-12-25; drones came after everyone's shots, fireworms too).
+            /// </summary>
             public static bool CheckWorms(TacticalActor actor, List<TacticalActor> enemies)//, List<TacticalActor> friendlies)
             {
                 try
                 {
-                    GameTagDef acidWormTag = DefCache.GetDef<GameTagDef>("Acidworm_ClassTagDef");
-                    GameTagDef poisonWormTag = DefCache.GetDef<GameTagDef>("Poisonworm_ClassTagDef");
                     float range = actor.MaxMoveRange + 2.5f;
 
-                    if (actor.HasGameTag(acidWormTag) || actor.HasGameTag(poisonWormTag))
+                    if (Explodes(actor))
                     {
                         foreach (TacticalActor enemy in enemies)
                         {
@@ -1831,6 +1835,7 @@ namespace TFTV
                                 return false;
                             }
 
+                            TFTVAISquadPlanner.UnitTask healTask = TFTVAISquadPlanner.HealTaskOf(obj);
                             TacticalAbilityTarget tacticalAbilityTarget = null;
                             HealAbility bestHeal = null;
                             float num = 0f;
@@ -1850,6 +1855,19 @@ namespace TFTV
                                 if (item.Actor is TacticalActor tacticalActor && !CheckActorSuitability(tacticalActor, obj))
                                 {
                                     num3 = 0;
+                                }
+
+                                // On a go meant for somebody else's wounds it treated its own (Cytherea, playtest 2026-12-25).
+                                if ((healTask == null || healTask.Patient != item.Actor) && num3 > 0f
+                                    && (TFTVAISquadPlanner.HealsForOthersNow(obj) || TFTVAICombatAbilities.ClassSkillsAI.OnlyAScratch(healAbility, item.Actor)))
+                                {
+                                    num3 = 0f;
+                                }
+
+                                // The squad's plan sent it to this patient with this heal.
+                                if (healTask != null && healTask.Patient == item.Actor && healTask.Heal == healAbility)
+                                {
+                                    num3 += Mathf.Max(1f, (float)item.Actor.Health.Max);
                                 }
 
                                 if (num3 > num)
@@ -1893,6 +1911,13 @@ namespace TFTV
                     {
                         try
                         {
+                            // A worm is gone after one explosion: an Anu priest walked out of cover and spent its willpower
+                            // on a fireworm that could be shot (agent battles 2026-12-26).
+                            if (TurnOrder.Explodes(actor))
+                            {
+                                return 0f;
+                            }
+
                             float score = 1f;
                             int hands = 2;
                             int legs = 2;
@@ -2445,6 +2470,12 @@ namespace TFTV
                 {
                     try
                     {
+                        if (actor.TacticalFaction != null && !actor.TacticalFaction.IsControlledByPlayer
+                            && ParalysedCaptureTargets.IgnoresParalysed(actor.TacticalFaction, target))
+                        {
+                            return false;
+                        }
+
                         TacticalFaction phoenix = actor.TacticalLevel.GetFactionByCommandName("px");
 
 
@@ -2532,22 +2563,51 @@ namespace TFTV
 
                     /// <summary>
                     /// The AI of this faction leaves this enemy alone: it is fully paralysed and either the faction is
-                    /// Phoenix's or a friend of it, or the enemy is a Pandoran and the faction isn't. Same rule as
-                    /// GetEnemies below; TFTV's squad planner uses it for its own target list.
+                    /// Phoenix's or a friend of it, or the enemy is a Pandoran and the faction isn't, or the faction knows
+                    /// of somebody else to fight: Synedrion and the Pure kept at a soldier who couldn't move (user,
+                    /// 2026-12-24). Same rule as GetEnemies below; TFTV's squad planner uses it for its own target list.
                     /// </summary>
                     internal static bool IgnoresParalysed(TacticalFaction faction, TacticalActor target)
                     {
-                        if (faction == null || target == null || IsPandoran(faction) || !target.HasStatus(ParalysedStatus))
+                        if (faction == null || target == null || !target.HasStatus(ParalysedStatus))
                         {
                             return false;
                         }
 
-                        return SparesParalysedEnemies(faction) || IsPandoran(target);
+                        if (!IsPandoran(faction) && (SparesParalysedEnemies(faction) || IsPandoran(target)))
+                        {
+                            return true;
+                        }
+
+                        return !faction.IsControlledByPlayer && target.TacticalFaction != null
+                            && faction.GetRelationTo(target.TacticalFaction) == FactionRelation.Enemy && KnowsAnother(faction);
+                    }
+
+                    private static readonly Dictionary<TacticalFaction, bool> KnowsAnotherByFrame = new Dictionary<TacticalFaction, bool>();
+                    private static int _knowsAnotherFrame;
+
+                    /// <summary>The faction sees an enemy that isn't paralysed.</summary>
+                    private static bool KnowsAnother(TacticalFaction faction)
+                    {
+                        if (_knowsAnotherFrame != UnityEngine.Time.frameCount)
+                        {
+                            _knowsAnotherFrame = UnityEngine.Time.frameCount;
+                            KnowsAnotherByFrame.Clear();
+                        }
+
+                        if (!KnowsAnotherByFrame.TryGetValue(faction, out bool knows))
+                        {
+                            KnowsAnotherByFrame[faction] = knows = faction.Vision.GetKnownActors(KnownState.Revealed, FactionRelation.Enemy, false)
+                                .OfType<TacticalActor>().Any(a => a.IsAlive && a.Status != null && !a.HasStatus(ParalysedStatus));
+                        }
+
+                        return knows;
                     }
 
                     /// <summary>
-                    /// Phoenix and its friends ignore every fully paralysed enemy. Every other faction except the
-                    /// Pandorans ignores fully paralysed Pandorans (a paralysed soldier can still be finished off).
+                    /// Phoenix and its friends ignore every fully paralysed enemy, and every other faction except the
+                    /// Pandorans ignores fully paralysed Pandorans. Any faction ignores a paralysed enemy while it sees
+                    /// one that isn't (with nobody else left, a paralysed soldier can still be finished off).
                     /// </summary>
                     [HarmonyPatch(typeof(AIBlackboard), nameof(AIBlackboard.GetEnemies), new Type[] { typeof(ActorType), typeof(bool) })]
                     public static class AIBlackboard_GetEnemies_patch
@@ -2556,7 +2616,7 @@ namespace TFTV
                         {
                             try
                             {
-                                if (____faction == null || IsPandoran(____faction))
+                                if (____faction == null)
                                 {
                                     return;
                                 }
@@ -2573,7 +2633,8 @@ namespace TFTV
 
                     /// <summary>
                     /// A self-centred blast (the spider drone's explosion) still catches a paralysed Pandoran standing
-                    /// next to another enemy. Such a position scores nothing.
+                    /// next to another enemy. Such a position scores nothing. For the factions that only leave paralysed
+                    /// enemies alone as not worth the trouble, it scores nothing unless it catches somebody else too.
                     /// </summary>
                     [HarmonyPatch(typeof(AIAttackPositionConsideration), "EvaluateWithAbility")]
                     public static class AIAttackPositionConsideration_EvaluateWithAbility_patch
@@ -2587,10 +2648,7 @@ namespace TFTV
                                     return;
                                 }
 
-                                if (!SparesParalysedEnemies(tacActor.TacticalFaction))
-                                {
-                                    return;
-                                }
+                                bool spares = SparesParalysedEnemies(tacActor.TacticalFaction);
 
                                 TacticalAbility ability = tacActor.GetAbilityWithDef<TacticalAbility>(abilityDef);
 
@@ -2599,13 +2657,33 @@ namespace TFTV
                                     return;
                                 }
 
+                                if (!spares && !tacActor.TacticalLevel.Map.GetTacActors<TacticalActor>(tacActor.TacticalFaction, FactionRelation.Enemy).Any(a => a.HasStatus(ParalysedStatus)))
+                                {
+                                    return;
+                                }
+
+                                bool paralysed = false, others = false;
+
                                 foreach (TacticalActorBase hit in AIUtil.GetAffectedTargetsByDamageAbility(tacActor, tacAITarget.Pos, damageDealer))
                                 {
-                                    if (hit is TacticalActor hitActor && !CheckValidParalyzedTarget(tacActor, hitActor))
+                                    if (!(hit is TacticalActor hitActor))
                                     {
-                                        __result = 0f;
-                                        return;
+                                        continue;
                                     }
+
+                                    if (!CheckValidParalyzedTarget(tacActor, hitActor))
+                                    {
+                                        paralysed = true;
+                                    }
+                                    else if (hitActor.IsAlive && tacActor.RelationTo(hitActor) == FactionRelation.Enemy)
+                                    {
+                                        others = true;
+                                    }
+                                }
+
+                                if (paralysed && (spares || !others))
+                                {
+                                    __result = 0f;
                                 }
                             }
                             catch (Exception e)

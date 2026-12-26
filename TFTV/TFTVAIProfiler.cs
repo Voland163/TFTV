@@ -47,6 +47,9 @@ namespace TFTV
             internal float PrecalcWall;
             internal readonly Dictionary<string, Stat> Actions = new Dictionary<string, Stat>();
             internal readonly Dictionary<string, Stat> Considerations = new Dictionary<string, Stat>();
+
+            /// <summary>By def while deciding: reading a def's name makes a new string, over 200,000 times a turn.</summary>
+            internal readonly Dictionary<UnityEngine.Object, Stat> ConsiderationsByDef = new Dictionary<UnityEngine.Object, Stat>();
             internal readonly Dictionary<string, Stat> Generators = new Dictionary<string, Stat>();
         }
 
@@ -162,6 +165,13 @@ namespace TFTV
 
             try
             {
+                foreach (KeyValuePair<UnityEngine.Object, Stat> pair in d.ConsiderationsByDef)
+                {
+                    Stat named = Get(d.Considerations, pair.Key.name);
+                    named.Ticks += pair.Value.Ticks;
+                    named.Count += pair.Value.Count;
+                }
+
                 float wall = Time.realtimeSinceStartup - d.StartWall;
                 int frames = Time.frameCount - d.StartFrame;
                 double compute = faction.TotalTimeElapsedMS / 1000.0;
@@ -227,6 +237,10 @@ namespace TFTV
                         + " s turn (" + (_turnWall > 0 ? (_turnFrames / _turnWall).ToString("0") : "?") + " fps); AI compute "
                         + _turnCompute.ToString("0.0") + " s; move-range precalc waits " + _turnPrecalc.ToString("0.0") + " s");
                     LogTables("  turn ", TurnActions, TurnConsiderations, TurnGenerators, 12, 15, 8);
+                    TFTVAIShotMemo.LogTurn(faction);
+#if AGENT_TEST
+                    TFTVAgentTestShots.LogTurn(faction);
+#endif
                 }
             }
             catch (Exception e)
@@ -396,7 +410,18 @@ namespace TFTV
                     return;
                 }
 
-                Stat stat = Get(d.Considerations, __instance?.BaseDef?.name);
+                UnityEngine.Object def = __instance?.BaseDef;
+                if (def is null)
+                {
+                    return;
+                }
+
+                if (!d.ConsiderationsByDef.TryGetValue(def, out Stat stat))
+                {
+                    stat = new Stat();
+                    d.ConsiderationsByDef[def] = stat;
+                }
+
                 stat.Ticks += Stopwatch.GetTimestamp() - __state;
                 stat.Count++;
             }

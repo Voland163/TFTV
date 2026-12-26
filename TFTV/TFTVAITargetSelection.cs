@@ -118,7 +118,7 @@ namespace TFTV
         }
 
         /// <summary>Spare distance beyond the blast radius, for scatter and the blast catching the shooter's edge.</summary>
-        private const float OwnBlastMargin = 1f;
+        internal const float OwnBlastMargin = 1f;
 
         /// <summary>
         /// The radius of a weapon's blast, 0 if it has none. Only area payloads (Sphere, Parabola) explode: AoeRadius is
@@ -208,6 +208,7 @@ namespace TFTV
                 try
                 {
                     DropHavenSide(scoredTargets, out _, out _);
+                    TFTVAISquadPlanner.NoPointlessHops(scoredTargets);
                 }
                 catch (Exception e)
                 {
@@ -234,6 +235,12 @@ namespace TFTV
                         return true;
                     }
 
+                    if (TFTVAISquadPlanner.Scouting.Picks(options, out AIScoredTarget scouting))
+                    {
+                        __result = scouting;
+                        return false;
+                    }
+
                     if (DropHavenSide(options, out TacticalActorBase attacker, out AIScoredTarget onPerson))
                     {
                         TFTVLogger.Always($"TFTV AI haven attackers: {attacker.DisplayName} leaves the haven's structures and civilians: it can go after {TargetActor(onPerson)?.DisplayName} ({onPerson.Action?.ActionDef?.name})");
@@ -242,6 +249,29 @@ namespace TFTV
                     if (options.Count == 0)
                     {
                         return true;
+                    }
+
+                    TFTVAISquadPlanner.SupportOnly(options);
+                    TFTVAISquadPlanner.TurretsFirst(options);
+                    TFTVAICombatAbilities.SpiderDroneLauncherAI.DronesFirst(options);
+                    TFTVAISquadPlanner.DemolitionLast(options);
+                    TFTVAISquadPlanner.ShotBeforePost(options);
+                    TFTVAISquadPlanner.SnipersHold(options);
+                    TFTVAISquadPlanner.ReloadRatherThanFlee(options);
+                    TFTVAISquadPlanner.NotFromTooFar(options);
+                    TFTVAISquadPlanner.NoShortLeaps(options);
+                    TFTVAISquadPlanner.NoIdleSteps(options);
+
+                    if (options.Count == 0)
+                    {
+                        // Null ends its turn too.
+                        __result = scoredTargets.FirstOrDefault(s => s?.Action?.ActionDef is AIActionEndCharacterTurnDef);
+                        return false;
+                    }
+
+                    if (TFTVAISquadPlanner.KeepTask(options))
+                    {
+                        TFTVLogger.Always($"[AI plan] {(options[0].Actor as TacticalActorBase)?.DisplayName} keeps to its task");
                     }
 
                     float best = options.Max(s => s.Score);
@@ -254,7 +284,14 @@ namespace TFTV
                         .Take(considered)
                         .ToList();
 
-                    __result = WeightedPick(pool);
+                    __result = BestSpotFor(options, WeightedPick(pool));
+
+                    if (__result.Action?.ActionDef is AIActionMoveAndAttackDef)
+                    {
+                        TFTVAIHitChance.LogStepsBack(__result.Actor as TacticalActor, __result.Target as TacAITarget);
+                        TFTVAICrowdedSpots.Log(__result.Actor as TacticalActor, __result.Target as TacAITarget);
+                    }
+
                     return false;
                 }
                 catch (Exception e)
@@ -263,6 +300,40 @@ namespace TFTV
                     return true;
                 }
             }
+        }
+
+        /// <summary>
+        /// The random draw decides what to do and to whom; the spot to do it from is the best one scored for that. The draw
+        /// also chose between spots for the same shot, so a unit fired from the worse one and then walked its leftover AP to
+        /// the better one, two metres closer behind the next cover (playtest 2026-12-24, Sigma and Orion).
+        /// </summary>
+        private static AIScoredTarget BestSpotFor(List<AIScoredTarget> options, AIScoredTarget picked)
+        {
+            TacticalActorBase target = TargetActor(picked);
+
+            // A plain advance goes to its best spot: a worse one near by was the first of many small steps.
+            if (target == null && picked.Action?.ActionDef is AIActionMoveToPositionDef move && move.name.StartsWith("Advance"))
+            {
+                return options.Where(o => o.Action?.ActionDef == move).OrderByDescending(o => o.Score).First();
+            }
+
+            if (target == null || !(picked.Target is TacAITarget pickedTarget))
+            {
+                return picked;
+            }
+
+            AIScoredTarget best = picked;
+
+            foreach (AIScoredTarget option in options)
+            {
+                if (option.Score > best.Score && option.Action?.ActionDef == picked.Action?.ActionDef && TargetActor(option) == target
+                    && option.Target is TacAITarget optionTarget && optionTarget.Equipment == pickedTarget.Equipment)
+                {
+                    best = option;
+                }
+            }
+
+            return best;
         }
 
         private static AIScoredTarget WeightedPick(List<AIScoredTarget> pool)

@@ -147,7 +147,8 @@ namespace TFTV.TFTVVanillaFixes.Tactical
         }
 
         //Prevents AI from consindering unseen enemies when evaluating attacks with explosives/cone weapons
-        private static bool CheckVisibility(TacticalActorBase tacticalActorBase, TacticalActor tacticalActor, DamagePayload damagePayload)
+        /// <summary>known: this shot's friends and known enemies, listed once for all its targets.</summary>
+        private static bool CheckVisibility(TacticalActorBase tacticalActorBase, TacticalActor tacticalActor, DamagePayload damagePayload, ref HashSet<TacticalActorBase> known)
         {
             try
             {
@@ -158,19 +159,13 @@ namespace TFTV.TFTVVanillaFixes.Tactical
                         return true;
                     }
 
-                    if (tacticalActor.TacticalFaction.GetAllAliveFriendlyActors<TacticalActorBase>(tacticalActor).Contains(tacticalActorBase))
+                    if (known == null)
                     {
-                        return true;
+                        known = new HashSet<TacticalActorBase>(tacticalActor.TacticalFaction.GetAllAliveFriendlyActors<TacticalActorBase>(tacticalActor));
+                        known.UnionWith(tacticalActor.TacticalFaction.AIBlackboard.GetEnemies(ActorType.All, true));
                     }
 
-                    if (tacticalActor.TacticalFaction.AIBlackboard.GetEnemies(ActorType.All, true).Contains(tacticalActorBase))
-                    {
-                        return true;
-                    }
-                    else
-                    {
-                        return false;
-                    }
+                    return known.Contains(tacticalActorBase);
                 }
 
                 return true;
@@ -189,10 +184,11 @@ namespace TFTV.TFTVVanillaFixes.Tactical
             {
 
                 DamagePayload damagePayload = sourceWeapon.GetDamagePayload();
+                HashSet<TacticalActorBase> known = null;
 
                 foreach (TacticalActorBase actorBase in results)
                 {
-                    if (CheckVisibility(actorBase, sourceActor, damagePayload))
+                    if (CheckVisibility(actorBase, sourceActor, damagePayload, ref known))
                     {
                         yield return actorBase;
                     }

@@ -95,7 +95,7 @@ namespace TFTV.TFTVUI.Tactical
                     Color color = NegativeColor;
                     string widgetObjectName = "AncientsWidget";
 
-                    Resolution resolution = Screen.currentResolution;
+                    Resolution resolution = Data.GameResolution;
                     float resolutionFactorWidth = Mathf.Max((float)resolution.width / 1920f, 1);
                     float resolutionFactorHeight = Mathf.Max((float)resolution.height / 1080f, 1);
 

@@ -142,7 +142,7 @@ namespace TFTV
 
                     if (TFTVAICombatAbilities.PeekAndFallBackAI.IsGun(weapon))
                     {
-                        if (distance > weapon.WeaponDef.EffectiveRange + enemy.MaxMoveRange * 0.5f)
+                        if (distance > weapon.WeaponDef.EffectiveRange + TFTVAILowThreatTargets.NextTurnReach(enemy) * 0.5f)
                         {
                             continue;
                         }
@@ -163,7 +163,7 @@ namespace TFTV
                         }
                     }
                     else if (_meleeTag != null && weapon.WeaponDef.Tags.Contains(_meleeTag)
-                        && distance <= enemy.MaxMoveRange * 0.8f + 1.5f)
+                        && distance <= TFTVAILowThreatTargets.NextTurnReach(enemy) * 0.8f + 1.5f)
                     {
                         return true;
                     }

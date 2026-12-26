@@ -421,6 +421,7 @@ namespace TFTV
                 {
                     TFTVDeliriumPerks.ImplementDeliriumPerks(actor, __instance);
                     TFTVEconomyExploitsFixes.AddReinforcementTagToImplementNoDropsOption(actor, __instance);
+                    TFTVHumanEnemies.RestoreSkillsAfterLoad(actor);
                     TFTVHumanEnemies.GiveRankAndNameToHumaoidEnemy(actor, __instance);
                     TFTVTouchedByTheVoid.Umbra.UmbraTactical.UmbraEverywhereVoidOmenImplementation(actor, __instance);
                     TFTVBaseDefenseTactical.Objectives.AddScatterObjectiveTagForBaseDefense(actor, __instance);

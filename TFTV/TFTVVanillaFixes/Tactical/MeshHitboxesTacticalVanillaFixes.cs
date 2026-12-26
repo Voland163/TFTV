@@ -57,8 +57,6 @@ namespace TFTV.TFTVVanillaFixes.Tactical
         private const int MaxSlowBakeLogs = 20;
         private const int MaxProblemLogs = 30;
 
-        private const MeshColliderCookingOptions Cooking = MeshColliderCookingOptions.EnableMeshCleaning | MeshColliderCookingOptions.WeldColocatedVertices;
-
         private sealed class Piece
         {
             public Renderer Renderer;
@@ -102,6 +100,15 @@ namespace TFTV.TFTVVanillaFixes.Tactical
             /// <summary>The bone a standard body capsule rides on (its shape, in Baked, is in this bone's space).</summary>
             public Transform Bone;
 
+            /// <summary>Why the box is off, for the log (see ReportLost).</summary>
+            public string Why;
+
+            /// <summary>The shape last given to the collider.</summary>
+            public Mesh Given;
+
+            /// <summary>Switched on by the last bake.</summary>
+            public bool LeftOn;
+
             /// <summary>Only used by the standard body (its capsules, and the hands cut from the glove meshes).</summary>
             public bool StandardOnly;
         }
@@ -137,6 +144,7 @@ namespace TFTV.TFTVVanillaFixes.Tactical
                 Hitboxes.Clear();
                 DecorationVertices.Clear();
                 Shrunk.Clear();
+                GameShapes.Clear();
                 Costs.Clear();
                 MissionCosts.Clear();
                 _setupMs = 0;
@@ -257,6 +265,19 @@ namespace TFTV.TFTVVanillaFixes.Tactical
         /// <summary>Vanilla colliders shrunk while the part's mesh hit box is on, with what to put back.</summary>
         private static readonly Dictionary<Collider, Action> Shrunk = new Dictionary<Collider, Action>();
 
+        /// <summary>The size each of those had before, in its own space.</summary>
+        private static readonly Dictionary<Collider, Bounds> GameShapes = new Dictionary<Collider, Bounds>();
+
+        /// <summary>
+        /// For whoever wants the game's own hit box and not what is left of it. The AI's hit chance measured the shrunk ones, so
+        /// that all of a unit was a point (playtest 2026-12-25).
+        /// </summary>
+        internal static bool TryGameShape(Collider c, out Bounds shape)
+        {
+            shape = default;
+            return c != null && Shrunk.ContainsKey(c) && GameShapes.TryGetValue(c, out shape);
+        }
+
         private static void ShrinkVanilla(Collider c)
         {
             if (c == null || Shrunk.ContainsKey(c))
@@ -268,22 +289,33 @@ namespace TFTV.TFTVVanillaFixes.Tactical
             {
                 case CapsuleCollider capsule:
                     float radius = capsule.radius, height = capsule.height;
+                    Vector3 across = Vector3.one * radius * 2f;
+                    across[capsule.direction] = Mathf.Max(radius * 2f, height);
+                    GameShapes[c] = new Bounds(capsule.center, across);
                     capsule.radius = 0.001f;
                     capsule.height = 0.002f;
                     Shrunk[c] = () => { capsule.radius = radius; capsule.height = height; };
                     break;
                 case BoxCollider box:
                     Vector3 size = box.size;
+                    GameShapes[c] = new Bounds(box.center, size);
                     box.size = Vector3.one * 0.001f;
                     Shrunk[c] = () => box.size = size;
                     break;
                 case SphereCollider sphere:
                     float sphereRadius = sphere.radius;
+                    GameShapes[c] = new Bounds(sphere.center, Vector3.one * sphereRadius * 2f);
                     sphere.radius = 0.001f;
                     Shrunk[c] = () => sphere.radius = sphereRadius;
                     break;
                 case MeshCollider mesh:
                     Mesh shared = mesh.sharedMesh;
+
+                    if (shared != null)
+                    {
+                        GameShapes[c] = shared.bounds;
+                    }
+
                     mesh.sharedMesh = null;
                     Shrunk[c] = () => mesh.sharedMesh = shared;
                     break;
@@ -590,7 +622,6 @@ namespace TFTV.TFTVVanillaFixes.Tactical
                 go.transform.SetParent(host.transform, false);
                 MeshCollider collider = go.AddComponent<MeshCollider>();
                 collider.convex = false;
-                collider.cookingOptions = Cooking;
                 collider.enabled = false;
 
                 hitbox.Pieces.Add(new Piece { Renderer = renderer, Skinned = skinned, Item = item, Host = host, Hosts = hosts, Collider = collider, Mesh = mesh,
@@ -727,8 +758,7 @@ namespace TFTV.TFTVVanillaFixes.Tactical
 
                 if (rebaked)
                 {
-                    piece.Collider.sharedMesh = null;
-                    piece.Collider.sharedMesh = piece.Mesh;
+                    GiveShape(piece, piece.Mesh);
                 }
 
                 return;
@@ -759,8 +789,7 @@ namespace TFTV.TFTVVanillaFixes.Tactical
             t.localPosition = Vector3.zero;
             t.localRotation = Quaternion.identity;
             t.localScale = Vector3.one;
-            piece.Collider.sharedMesh = null;
-            piece.Collider.sharedMesh = piece.Mesh;
+            GiveShape(piece, piece.Mesh);
             piece.LastToHost = toHost;
 
             if (!piece.Skewed && Reported.Add("skewed " + piece.Renderer.name))
@@ -845,8 +874,7 @@ namespace TFTV.TFTVVanillaFixes.Tactical
         /// <summary>The collider's shape, and the magenta overlay's when it is shown (Ctrl+Shift+F11).</summary>
         private static void SetShape(Piece piece, Mesh mesh)
         {
-            piece.Collider.sharedMesh = null;
-            piece.Collider.sharedMesh = mesh;
+            GiveShape(piece, mesh);
             MeshFilter overlay = piece.Collider.GetComponent<MeshFilter>();
 
             if (overlay != null)
@@ -870,19 +898,175 @@ namespace TFTV.TFTVVanillaFixes.Tactical
 
         private static void Bake(Hitbox hitbox)
         {
-            hitbox.LastBake = Time.realtimeSinceStartup;
+            BakeRun run = null;
+            _batching = true;
 
-            if (hitbox.Pieces.Count == 0)
+            try
+            {
+                run = BeginBake(hitbox);
+            }
+            finally
+            {
+                _batching = false;
+                HandOutShapes();
+            }
+
+            EndBake(run);
+        }
+
+        /// <summary>
+        /// A collider given a new mesh makes the physics engine's form of it on the spot, one after another: a burst at the
+        /// Hoplites (9,900 triangles in a torso) cost up to 100 ms a bullet (audit 2026-12-23). So while a unit's, or
+        /// several units', boxes are redone the new shapes are only noted; then Physics.BakeMesh, which may run on any
+        /// thread, readies them all at once, and the colliders take them ready made. It uses a new MeshCollider's cooking
+        /// options, and a collider set to others would make its own again: hence none are set (see PropDrawnColliders).
+        /// </summary>
+        private static bool _batching;
+        private static readonly List<Piece> NewShapes = new List<Piece>();
+        private static double _cookMs, _handOutMs, _vanillaMs, _syncMs;
+
+        private static void GiveShape(Piece piece, Mesh mesh)
+        {
+            piece.Given = mesh;
+            NewShapes.Add(piece);
+
+            if (!_batching)
+            {
+                HandOutShapes();
+            }
+        }
+
+        private static void HandOutShapes()
+        {
+            if (NewShapes.Count == 0)
             {
                 return;
             }
 
             Stopwatch watch = Stopwatch.StartNew();
+
+            try
+            {
+                // Only meshes of our own: the game's rigid meshes, which others may be using, are left to the collider.
+                int[] ids = NewShapes
+                    .Where(p => p.Given != null && p.Given.vertexCount > 0 && (p.Skinned != null || p.Capsule || p.Given == p.Moved))
+                    .Select(p => p.Given.GetInstanceID()).Distinct().ToArray();
+
+                // Let go of first: a shape must not be made again on another thread while a collider is using it.
+                foreach (Piece piece in NewShapes)
+                {
+                    if (piece.Collider != null)
+                    {
+                        piece.Collider.sharedMesh = null;
+                    }
+                }
+
+                if (ids.Length > 1)
+                {
+                    System.Threading.Tasks.Parallel.For(0, ids.Length, i => Physics.BakeMesh(ids[i], false));
+                }
+            }
+            catch (Exception e)
+            {
+                // The colliders make their own as they get them.
+                Problem("parallel cooking", $"readying shapes on several threads failed ({e.GetType().Name}: {e.Message})");
+            }
+
+            _cookMs += watch.Elapsed.TotalMilliseconds;
+            watch.Restart();
+
+            foreach (Piece piece in NewShapes)
+            {
+                if (piece.Collider != null)
+                {
+                    piece.Collider.sharedMesh = piece.Given;
+                }
+            }
+
+            _meshesRebuilt += NewShapes.Count;
+            NewShapes.Clear();
+            _handOutMs += watch.Elapsed.TotalMilliseconds;
+        }
+
+        private static bool HasShape(Piece piece) => piece.Collider.sharedMesh != null && piece.Collider.bounds.size.sqrMagnitude > 1e-8f;
+
+        private static int _secondTries;
+
+        /// <summary>
+        /// Switches a box on; false, and off again, if it has no shape. On first, then the question: a collider that was off
+        /// and had a shape before says it has none when it is given it again, and only has it once it is on. Asked while off,
+        /// the box stayed off for good, with the game's own colliders back: every target's from the second press of H, whose
+        /// colliders the game switches off in between (Naeris, Cytherea, 2026-12-23).
+        /// </summary>
+        private static bool SwitchOn(Hitbox hitbox, Piece piece)
+        {
+            piece.Collider.enabled = true;
+
+            if (HasShape(piece))
+            {
+                return true;
+            }
+
+            if (piece.Given != null)
+            {
+                piece.Collider.sharedMesh = null;
+                piece.Collider.sharedMesh = piece.Given;
+
+                if (_secondTries++ < 10)
+                {
+                    TFTVLogger.Always($"[MeshHitbox lost] {NameOf(hitbox.Actor)} {piece.Renderer.name}: no shape once on, given it again: {(HasShape(piece) ? "has it now" : "still none")}");
+                }
+
+                if (HasShape(piece))
+                {
+                    return true;
+                }
+            }
+
+            piece.Collider.enabled = false;
+            piece.Why = $"its collider has no shape (its mesh {(piece.Given != null ? $"has {piece.Given.vertexCount} vertices, bounds {piece.Given.bounds}" : "is gone")})";
+            return false;
+        }
+
+        private const int MaxLostLogs = 40;
+        private static readonly HashSet<string> LostReported = new HashSet<string>();
+
+        /// <summary>
+        /// Diagnostic: a living unit's standard body part that is off though its slot's hit colliders are on, and why, once
+        /// per unit, part and reason. Apart from Problem, whose limit had long been reached when this happened.
+        /// </summary>
+        private static void ReportLost(Hitbox hitbox, Piece piece)
+        {
+            if (LostReported.Count < MaxLostLogs && LostReported.Add($"{hitbox.Actor.GetInstanceID()} {piece.Renderer?.name} {piece.Why}"))
+            {
+                TFTVLogger.Always($"[MeshHitbox lost] {NameOf(hitbox.Actor)} {piece.Item?.ItemDef?.name} {(piece.Renderer != null ? piece.Renderer.name : "(renderer gone)")}: {piece.Why}");
+            }
+        }
+
+        /// <summary>A unit's boxes being redone: between the new shapes noted and the colliders switched on with them.</summary>
+        private sealed class BakeRun
+        {
+            public Hitbox Hitbox;
+            public readonly List<Piece> Ready = new List<Piece>();
+            public readonly List<string> Off = new List<string>();
+            public int Baked;
+            public double Ms;
+        }
+
+        private static BakeRun BeginBake(Hitbox hitbox)
+        {
+            hitbox.LastBake = Time.realtimeSinceStartup;
+
+            if (hitbox.Pieces.Count == 0)
+            {
+                return null;
+            }
+
+            Stopwatch watch = Stopwatch.StartNew();
             bool alive = hitbox.Actor.IsAlive;
+            BakeRun run = new BakeRun { Hitbox = hitbox };
             int baked = 0;
-            int on = 0;
-            List<string> off = new List<string>();
-            Bounds? all = null;
+            List<string> off = run.Off;
 
             foreach (Piece piece in hitbox.Pieces)
             {
@@ -891,10 +1075,28 @@ namespace TFTV.TFTVVanillaFixes.Tactical
                     continue;
                 }
 
+                if (piece.LeftOn && !piece.Collider.enabled && !UserOff && alive)
+                {
+                    piece.Why = "had been switched off since the last bake, by something else";
+                    ReportLost(hitbox, piece);
+                }
+
+                piece.LeftOn = false;
+                piece.Why = null;
+
                 if (piece.Renderer == null)
                 {
                     piece.Collider.enabled = false;
+                    piece.Why = "its renderer is gone";
                     continue;
+                }
+
+                if (piece.Skinned != null && piece.Mesh == null)
+                {
+                    piece.Mesh = new Mesh { name = piece.Renderer.name + "_TFTVHitbox" };
+                    piece.Baked = null;
+                    piece.Why = "its shape's mesh was gone, made again";
+                    ReportLost(hitbox, piece);
                 }
 
                 // A part has more than one collider set and which is on changes (at entering play none is on yet), so
@@ -914,6 +1116,8 @@ namespace TFTV.TFTVVanillaFixes.Tactical
                 if (!alive || !IsOn(piece.Host) || !InUse(piece))
                 {
                     piece.Collider.enabled = false;
+                    piece.Why = !IsOn(piece.Host) ? null : !IsOn(piece.Renderer)
+                        ? $"its renderer is off (enabled {piece.Renderer.enabled}, object active {piece.Renderer.gameObject.activeInHierarchy})" : "not in use";
 
                     if (alive && !(BodyMode && piece.Covered) && !(piece.StandardOnly && !BodyMode))
                     {
@@ -971,11 +1175,47 @@ namespace TFTV.TFTVVanillaFixes.Tactical
                 catch (Exception e)
                 {
                     piece.Collider.enabled = false;
+                    piece.Why = $"can't make its shape: {e}";
                     Problem("bake " + piece.Renderer.name, $"{NameOf(hitbox.Actor)} {piece.Renderer.name}: can't make a hit box ({e.GetType().Name}: {e.Message}), it keeps the vanilla one");
                     continue;
                 }
 
-                piece.Collider.enabled = true;
+                run.Ready.Add(piece);
+            }
+
+            run.Baked = baked;
+            run.Ms = watch.Elapsed.TotalMilliseconds;
+            return run;
+        }
+
+        private static void EndBake(BakeRun run)
+        {
+            if (run == null)
+            {
+                return;
+            }
+
+            Stopwatch watch = Stopwatch.StartNew();
+            Hitbox hitbox = run.Hitbox;
+            bool alive = hitbox.Actor.IsAlive;
+            int baked = run.Baked;
+            int on = 0;
+            List<string> off = run.Off;
+            Bounds? all = null;
+
+            foreach (Piece piece in run.Ready)
+            {
+                if (piece.Collider == null || piece.Renderer == null)
+                {
+                    continue;
+                }
+
+                if (!SwitchOn(hitbox, piece))
+                {
+                    continue;
+                }
+
+                piece.LeftOn = true;
                 on++;
                 Bounds b = piece.Collider.bounds;
 
@@ -998,12 +1238,23 @@ namespace TFTV.TFTVVanillaFixes.Tactical
                 }
             }
 
+            if (alive && BodyMode)
+            {
+                foreach (Piece piece in hitbox.Pieces)
+                {
+                    if (piece.StandardOnly && piece.Why != null && piece.Collider != null && !piece.Collider.enabled)
+                    {
+                        ReportLost(hitbox, piece);
+                    }
+                }
+            }
+
             if (all.HasValue)
             {
                 hitbox.Radius = all.Value.extents.magnitude;
             }
 
-            _meshesRebuilt += baked;
+            double beforeVanilla = watch.Elapsed.TotalMilliseconds;
 
             // Replaced parts: the vanilla colliders go to nothing while the part's mesh hit box is on, back otherwise.
             // The pieces of a part can carry different lists (the standard torso also takes the unit's stray hit colliders,
@@ -1038,6 +1289,8 @@ namespace TFTV.TFTVVanillaFixes.Tactical
             }
 
             watch.Stop();
+            _vanillaMs += watch.Elapsed.TotalMilliseconds - beforeVanilla;
+            double ms = run.Ms + watch.Elapsed.TotalMilliseconds;
 
             if (off.Count > 0 && on == 0 && alive && !hitbox.ReportedOff)
             {
@@ -1045,10 +1298,10 @@ namespace TFTV.TFTVVanillaFixes.Tactical
                 TFTVLogger.Always($"[MeshHitbox] {NameOf(hitbox.Actor)}: no mesh hit box on, off: {string.Join(", ", off.Take(8))}");
             }
 
-            if (watch.Elapsed.TotalMilliseconds > SlowBakeMs && _slowBakeLogs < MaxSlowBakeLogs)
+            if (ms > SlowBakeMs && _slowBakeLogs < MaxSlowBakeLogs)
             {
                 _slowBakeLogs++;
-                TFTVLogger.Always($"[MeshHitbox] baking {baked} of {hitbox.Pieces.Count} meshes of {NameOf(hitbox.Actor)} took {watch.Elapsed.TotalMilliseconds:0.0} ms");
+                TFTVLogger.Always($"[MeshHitbox] baking {baked} of {hitbox.Pieces.Count} meshes of {NameOf(hitbox.Actor)} took {ms:0.0} ms, readying the shapes apart");
             }
         }
 
@@ -1121,6 +1374,7 @@ namespace TFTV.TFTVVanillaFixes.Tactical
 
             Stopwatch watch = Stopwatch.StartNew();
             int meshesBefore = _meshesRebuilt;
+            _cookMs = _handOutMs = _vanillaMs = _syncMs = 0;
             bool busy;
             _loose = !source.StartsWith("shot", StringComparison.Ordinal);
 
@@ -1143,7 +1397,9 @@ namespace TFTV.TFTVVanillaFixes.Tactical
             if (ms > SlowCallMs && _slowCallLogs < MaxSlowCallLogs)
             {
                 _slowCallLogs++;
-                TFTVLogger.Always($"[MeshHitbox cost] slow {source}: {ms:0.0} ms, {meshes} meshes rebuilt");
+                TFTVLogger.Always($"[MeshHitbox cost] slow {source}: {ms:0.0} ms, {meshes} meshes rebuilt; " +
+                    $"readying them {_cookMs:0.0}, handing them out {_handOutMs:0.0}, the game's own colliders {_vanillaMs:0.0}, telling physics {_syncMs:0.0}, " +
+                    $"the rest (posing) {ms - _cookMs - _handOutMs - _vanillaMs - _syncMs:0.0}");
             }
         }
 
@@ -1226,6 +1482,41 @@ namespace TFTV.TFTVVanillaFixes.Tactical
             float now = Time.realtimeSinceStartup;
             bool moved = false;
             Gone.Clear();
+            List<BakeRun> runs = new List<BakeRun>();
+            _batching = true;
+
+            try
+            {
+                moved = BeginNear(origin, direction, length, minInterval, skip, now, runs);
+            }
+            finally
+            {
+                _batching = false;
+                HandOutShapes();
+            }
+
+            runs.ForEach(EndBake);
+
+            foreach (TacticalActor actor in Gone)
+            {
+                Hitboxes.Remove(actor);
+            }
+
+            // Moved colliders reach raycasts only at the next physics step unless synced; the cast follows at once.
+            if (moved)
+            {
+                Stopwatch watch = Stopwatch.StartNew();
+                Physics.SyncTransforms();
+                _syncMs += watch.Elapsed.TotalMilliseconds;
+            }
+
+            return moved;
+        }
+
+        /// <summary>The units near the line: their boxes put back in place or redone (finished by EndBake); whether there were any.</summary>
+        private static bool BeginNear(Vector3 origin, Vector3 direction, float length, float minInterval, TacticalActorBase skip, float now, List<BakeRun> runs)
+        {
+            bool moved = false;
 
             foreach (KeyValuePair<TacticalActor, Hitbox> entry in Hitboxes)
             {
@@ -1262,23 +1553,12 @@ namespace TFTV.TFTVVanillaFixes.Tactical
                     continue;
                 }
 
-                Bake(hitbox);
+                runs.Add(BeginBake(hitbox));
 
                 if (hitbox.Pieces.Count == 0)
                 {
                     Gone.Add(actor);
                 }
-            }
-
-            foreach (TacticalActor actor in Gone)
-            {
-                Hitboxes.Remove(actor);
-            }
-
-            // Moved colliders reach raycasts only at the next physics step unless synced; the cast follows at once.
-            if (moved)
-            {
-                Physics.SyncTransforms();
             }
 
             return moved;

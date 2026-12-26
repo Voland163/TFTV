@@ -1,80 +1,135 @@
 ﻿using Base.Audio;
 using Base.Core;
-using Base.Eventus;
+using Base.Levels;
 using HarmonyLib;
 using PhoenixPoint.Tactical.Levels;
 using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace TFTV.TFTVVanillaFixes.Tactical
 {
-    internal class AudioTacticalVanillaFixes
+    /// <summary>
+    /// The Ancient tracks (Wwise switch MusicPlaylist = ProtocivPlaylist, picked by the game from the same
+    /// MissionTypeAncientSite tags checked here) are too loud next to the rest of the tactical music.
+    ///
+    /// Only the value sent to Wwise is lowered. AudioManager's own music level stays exactly what the player chose,
+    /// because that is what the options slider shows and what the game saves to the options every time the pause
+    /// menu closes. Nothing has to be remembered or put back: the level sent is always worked out from the player's.
+    /// </summary>
+    internal static class AudioTacticalVanillaFixes
     {
-        private static bool _musicVolumeAncientMapAdjusted = false;
-        private static float _musicVolumeBeforeAncientMap = 1f;
+        // The music volume curve in Wwise is a plain gain, so 0.25 is about 12 dB quieter.
+        private const float AncientMapMusicFactor = 0.25f;
 
-        [HarmonyPatch(typeof(AudioManager), "PlayEvent")] //VERIFIED
-        public static class AudioManager_PlayEvent_patch
+        // The Ancient level whose music is being held down, or null.
+        private static Level _reducedForLevel = null;
+
+        private static bool MusicReduced => !ReferenceEquals(_reducedForLevel, null);
+
+        /// <summary>
+        /// Called from TFTVMain for every state change of every level, before the game's own listeners.
+        /// </summary>
+        internal static void OnLevelStateChanged(Level level, Level.State state)
         {
-            public static void Prefix(AudioManager __instance, AudioEventData eventData, BaseEventContext context)
+            try
+            {
+                Level reduceFor;
+
+                if (state == Level.State.Playing)
+                {
+                    // The mission is set while the level loads, and the music starts after it begins playing.
+                    reduceFor = IsAncientMap(level) ? level : null;
+                }
+                else if ((state == Level.State.NotLoaded || state == Level.State.Uninitialized) && ReferenceEquals(level, _reducedForLevel))
+                {
+                    reduceFor = null;
+                }
+                else
+                {
+                    // A level that ends goes through Loaded and Unloading first. The music is only told to stop in
+                    // Unloading, so lifting the reduction earlier would let its last seconds play at full volume.
+                    return;
+                }
+
+                bool wasReduced = MusicReduced;
+                _reducedForLevel = reduceFor;
+
+                if (wasReduced == MusicReduced)
+                {
+                    return;
+                }
+
+                AudioManager audioManager = GameUtl.GameComponent<AudioManager>();
+
+                if (audioManager == null)
+                {
+                    return;
+                }
+
+                SendMusicLevel(audioManager);
+
+                float playerLevel = audioManager.GetAudioLevel(MixerKey.Music);
+
+                TFTVLogger.Always(MusicReduced
+                    ? $"[AncientMusic] reduced: player's level {playerLevel}, playing at {playerLevel * AncientMapMusicFactor}"
+                    : $"[AncientMusic] reduction removed: playing at the player's level {playerLevel}");
+            }
+            catch (Exception e)
+            {
+                TFTVLogger.Error(e);
+            }
+        }
+
+        private static bool IsAncientMap(Level level)
+        {
+            TacticalLevelController controller = level != null ? level.GetComponent<TacticalLevelController>() : null;
+
+            return controller != null && controller.TacMission != null && TFTVAncients.CheckIfAncientMap(controller);
+        }
+
+        private static void SendMusicLevel(AudioManager audioManager)
+        {
+            float playerLevel = audioManager.GetAudioLevel(MixerKey.Music);
+
+            audioManager.MusicVolumeRTPC?.SetGlobalValue(MusicReduced ? playerLevel * AncientMapMusicFactor : playerLevel);
+        }
+
+        // SetAudioLevel and InitAudioLevels are the only places where the game sends the music level to Wwise.
+        [HarmonyPatch(typeof(AudioManager), nameof(AudioManager.SetAudioLevel), new Type[] { typeof(MixerKey), typeof(float) })]
+        public static class AudioManager_SetAudioLevel_AncientMusic_patch
+        {
+            public static void Postfix(AudioManager __instance, MixerKey mixer)
             {
                 try
                 {
-                    if (GameUtl.CurrentLevel() != null && GameUtl.CurrentLevel().GetComponent<TacticalLevelController>() != null)
+                    if (MusicReduced && mixer == MixerKey.Music)
                     {
-                        TacticalLevelController controller = GameUtl.CurrentLevel().GetComponent<TacticalLevelController>();
-
-                        if (TFTVAncients.CheckIfAncientMap(controller) && !_musicVolumeAncientMapAdjusted)
-                        {
-                            //if (eventData.Event.Name == "TacticalMusicEnemyTurn" || eventData.Event.Name == "TacticalMusicPlayerTurn")
-                            //  {
-                            if (__instance.MasterVolumeRTPC.GetGlobalValue() > 0.25f && __instance.MusicVolumeRTPC.GetGlobalValue() > 0.25f)
-                            {
-                                // remember the player's level: master * 4 is not the inverse of this duck
-                                _musicVolumeBeforeAncientMap = __instance.GetAudioLevel(MixerKey.Music);
-                                __instance.SetAudioLevel(MixerKey.Music, __instance.MasterVolumeRTPC.GetGlobalValue() * 0.25f);
-                                _musicVolumeAncientMapAdjusted = true;
-
-                                //  AKRESULT result = AkSoundEngine.SetRTPCValue(eventData.Event.Id, 0.01f, __instance.MusicVolumeRTPC.Id);
-                                // AKRESULT aKRESULT = AkSoundEngine.SetRTPCValue("", eventData.Event.Id, 0.01f);
-
-                                TFTVLogger.Always($"Ancients map: music reduced to {__instance.MasterVolumeRTPC.GetGlobalValue()}");
-                            }//AKRESULT: {result}");
-                        }
-                        else if (!TFTVAncients.CheckIfAncientMap(controller) && _musicVolumeAncientMapAdjusted)
-                        {
-                            __instance.SetAudioLevel(MixerKey.Music, _musicVolumeBeforeAncientMap);
-
-                            _musicVolumeAncientMapAdjusted = false;
-
-                            TFTVLogger.Always($"resetting music to {__instance.MasterVolumeRTPC.GetGlobalValue()}");
-                        }
-
-                        //  AkSoundEngine
-                        //  }
-                        return;
+                        SendMusicLevel(__instance);
                     }
-
-                    if (_musicVolumeAncientMapAdjusted)
-                    {
-                        __instance.SetAudioLevel(MixerKey.Music, _musicVolumeBeforeAncientMap);
-
-                        _musicVolumeAncientMapAdjusted = false;
-                        TFTVLogger.Always($"resetting music to {__instance.MasterVolumeRTPC.GetGlobalValue()}");
-                    }
-
-
                 }
                 catch (Exception e)
                 {
                     TFTVLogger.Error(e);
-                    throw;
                 }
             }
         }
 
+        [HarmonyPatch(typeof(AudioManager), nameof(AudioManager.InitAudioLevels))]
+        public static class AudioManager_InitAudioLevels_AncientMusic_patch
+        {
+            public static void Postfix(AudioManager __instance)
+            {
+                try
+                {
+                    if (MusicReduced)
+                    {
+                        SendMusicLevel(__instance);
+                    }
+                }
+                catch (Exception e)
+                {
+                    TFTVLogger.Error(e);
+                }
+            }
+        }
     }
 }

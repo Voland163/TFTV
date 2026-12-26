@@ -109,6 +109,14 @@ namespace TFTV.TFTVVanillaFixes.Tactical
                 TFTVLogger.Error(e);
             }
 
+            // Bionic arms and legs aren't tagged as bionics, only torsos and helmets are (NJ_Jugg_BIO_*, NJ_Exo_BIO_*,
+            // SY_Shinobi_BIO_*): they got the standard body, thinner than the drawn limb, and shots at a Pure's shoulder,
+            // arm or thigh went past it (user, 2026-12-23, marks 1-3).
+            if (item.ItemDef?.name != null && item.ItemDef.name.IndexOf("_BIO_", StringComparison.OrdinalIgnoreCase) >= 0)
+            {
+                return true;
+            }
+
             // Anu enemies' mutated parts aren't tagged as mutations.
             return renderers.Any(r => r != null && r.name.IndexOf("_Mutant_", StringComparison.OrdinalIgnoreCase) >= 0);
         }
@@ -386,7 +394,6 @@ namespace TFTV.TFTVVanillaFixes.Tactical
                 go.transform.SetParent(host.transform, false);
                 MeshCollider collider = go.AddComponent<MeshCollider>();
                 collider.convex = false;
-                collider.cookingOptions = Cooking;
                 collider.enabled = false;
 
                 hitbox.Pieces.Add(new Piece
@@ -470,7 +477,6 @@ namespace TFTV.TFTVVanillaFixes.Tactical
                 go.transform.SetParent(source.Host.transform, false);
                 MeshCollider collider = go.AddComponent<MeshCollider>();
                 collider.convex = false;
-                collider.cookingOptions = Cooking;
                 collider.enabled = false;
 
                 hitbox.Pieces.Add(new Piece
@@ -543,8 +549,7 @@ namespace TFTV.TFTVVanillaFixes.Tactical
             t.localPosition = Vector3.zero;
             t.localRotation = Quaternion.identity;
             t.localScale = Vector3.one;
-            piece.Collider.sharedMesh = null;
-            piece.Collider.sharedMesh = piece.Mesh;
+            GiveShape(piece, piece.Mesh);
             piece.LastToHost = toHost;
             return true;
         }

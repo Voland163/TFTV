@@ -37,6 +37,9 @@ namespace TFTV.TFTVVanillaFixes.Tactical
     ///    bottom rail went through it (marks 3, 4).
     ///  - NJ_IND_MetalWall_LoCov_B_1x: a metal panel with diagonal slots you can see through; its three convex colliders fill
     ///    the slots (about 5 cm wide, 0.30-0.45 m up), so bullets aimed through them stopped (third round, mark 1).
+    ///  - GEN_Prop_Rock_A to _F (user, 2026-12-23): the big ones block shots with one to eight convex pieces that leave wedges
+    ///    of the drawn rock uncovered (rock B: 0.15-0.3 m2 seen from the side), so a head behind the rock's edge could be aimed
+    ///    at and hit through it (ambush map, marks 1 and 2). Rocks with no blocking collider (pebbles, far scenery) stay so.
     ///  - Every alien cover prop (ALN_LoCov_, ALN_HiCov_, ALN_Cover_; user: "everything, we want maximum fidelity"): organic
     ///    shapes wrapped in a pile of convex pieces. Measured in the nest levels, the share of collision sticking out more
     ///    than 10 cm past what is drawn: tube coral 21-34%, brain coral 17-30%, tentacles 19%, rocky coral 5-11%, spines 2-3%
@@ -69,10 +72,13 @@ namespace TFTV.TFTVVanillaFixes.Tactical
             "NJR_LC_CrateSmall_Rusty_1x1_A",
             "GEN_LoCov_MetalFence_3x_A",
             "NJ_IND_MetalWall_LoCov_B_1x",
+            "GEN_Prop_Rock_",
             "ALN_LoCov_",
             "ALN_HiCov_",
             "ALN_Cover_",
         };
+
+        private const int IgnoreNavigationLayer = 26;
 
         private static int BlockingMask => PhoenixPoint.Common.Utils.UnityLayers.BlockingAll.value;
 
@@ -221,6 +227,9 @@ namespace TFTV.TFTVVanillaFixes.Tactical
         }
 
         private static readonly List<Undo> Undos = new List<Undo>();
+
+        /// <summary>The drawn collision in use, some of it gone if its prop broke.</summary>
+        internal static IEnumerable<Collider> Drawn => Undos.Select(u => (Collider)u.Collider);
 
         /// <summary>Ctrl+Shift+F7: puts every swapped prop back as the game made it, or swaps them again.</summary>
         internal static void Toggle()
@@ -518,6 +527,13 @@ namespace TFTV.TFTVVanillaFixes.Tactical
             if (blocking.Count == 0)
             {
                 return "no shot-blocking collider on";
+            }
+
+            // The first collider's object gets the drawn shape and keeps its layer. Some rocks (GEN_Prop_Rock_F) have it on the
+            // layer movement ignores and their obstacle pieces below it: take one of those, or units could walk through.
+            if (blocking[0].gameObject.layer == IgnoreNavigationLayer && root.name.StartsWith("GEN_Prop_Rock_", StringComparison.Ordinal))
+            {
+                blocking = blocking.OrderBy(c => c.gameObject.layer == IgnoreNavigationLayer ? 1 : 0).ToList();
             }
 
             List<MeshFilter> drawn = DrawnMeshes(root);

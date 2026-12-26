@@ -143,6 +143,25 @@ namespace TFTV
             }
 
             /// <summary>
+            /// The side's vehicles hear of it once one of their own is fighting and somebody has been seen: the ASPIDA drove to a
+            /// random waypoint in round one of every battle, away from the Pure the others were backing off from (agent battles
+            /// 2026-12-26). Soldiers still have to notice for themselves.
+            /// </summary>
+            internal static void AlertVehicles(TacticalFaction faction, List<TacticalActor> actors)
+            {
+                if (faction == null || faction.IsControlledByPlayer || !actors.Any(a => a != null && a.IsAlive && a.AIActor?.IsAlerted == true)
+                    || !faction.Vision.GetKnownActors(KnownState.Revealed, FactionRelation.Enemy, false).Any(e => e is TacticalActor && e.IsAlive))
+                {
+                    return;
+                }
+
+                foreach (TacticalActor vehicle in actors.Where(a => a != null && TFTVAIVehicleTargets.IsVehicle(a) && TryAlert(a)).ToList())
+                {
+                    TFTVLogger.Always($"TFTV AI alert: {vehicle.DisplayName} is told about the enemies its side has seen");
+                }
+            }
+
+            /// <summary>
             /// Backstop for units that enter play later or come back from mind control: before one of them is
             /// evaluated, it is alerted.
             /// </summary>

@@ -12,6 +12,8 @@ using PhoenixPoint.Tactical.AI.Considerations;
 using PhoenixPoint.Tactical.AI.TargetGenerators;
 using PhoenixPoint.Tactical.Entities;
 using PhoenixPoint.Tactical.Entities.Abilities;
+using PhoenixPoint.Tactical.Entities.Effects;
+using PhoenixPoint.Tactical.Entities.Equipments;
 using PhoenixPoint.Tactical.Entities.Statuses;
 using PhoenixPoint.Tactical.Entities.Weapons;
 using PhoenixPoint.Tactical.Levels;
@@ -68,6 +70,7 @@ namespace TFTV
             NestAndAmbush.CreateDefs();
             Stalking.CreateDefs();
             DashUse.CreateDefs();
+            TFTVAIDashShots.CreateDefs();
             FiringLine.CreateDefs();
             Rescuees.CreateDefs();
             EmptyGunRetreat.CreateDefs();
@@ -228,6 +231,14 @@ namespace TFTV
 
             private static WeaponDef _launcher;
 
+            /// <summary>
+            /// Spider Drone Pack, which level 6 infiltrators get: up to three launches for 3 AP and 3 WP, against 2 AP for one.
+            /// It is the same launch, so it only takes over at the shot, and positions that leave the AP for it score higher.
+            /// </summary>
+            private static ShootAbilityDef _pack;
+            private const float PackWorth = 1.5f;
+            private const float PackWillPointReserve = 0.5f;
+
             // Why the launcher went unused, tallied over one actor's turn and flushed by
             // LogTurnDiagnostics. Fired once and then three turns of nothing is very hard to explain
             // from the outside, so the AI says which check it tripped over.
@@ -244,6 +255,7 @@ namespace TFTV
                 try
                 {
                     _launcher = DefCache.GetDef<WeaponDef>(LauncherWeaponDefName);
+                    _pack = DefCache.GetDef<ShootAbilityDef>("DeployDronePack_ShootAbilityDef");
 
                     // The launcher isn't reachable through the stock gun generator, and giving it
                     // GunWeapon_TagDef would drag it into overwatch/return fire/suppression weapon
@@ -337,7 +349,8 @@ namespace TFTV
 
                     TacticalActorBase targetActor = aiTarget.Actor;
 
-                    if (targetActor == null || !targetActor.IsAlive || actor.RelationTo(targetActor) != FactionRelation.Enemy)
+                    if (targetActor == null || !targetActor.IsAlive || actor.RelationTo(targetActor) != FactionRelation.Enemy
+                        || TFTVAILowThreatTargets.LeftAlone(actor.TacticalFaction, targetActor))
                     {
                         return 0f;
                     }
@@ -370,6 +383,11 @@ namespace TFTV
                     float coverage = Mathf.Clamp(LoneEnemyScore + ScorePerExtraEnemy * (enemiesInReach - 1), 0f, MaxCoverageScore);
                     float score = Mathf.Clamp(coverage * AIUtil.GetEnemyWeight(actor.TacticalFaction.AIBlackboard, targetActor), 0f, 1f);
 
+                    if (score > 0f && Pack(actor, weapon, (float)actor.CharacterStats.ActionPoints - aiTarget.PathLength) != null)
+                    {
+                        score = Mathf.Min(1f, score * PackWorth);
+                    }
+
                     if (score > _bestScore)
                     {
                         _bestScore = score;
@@ -381,6 +399,66 @@ namespace TFTV
                 {
                     TFTVLogger.Error(e);
                     throw;
+                }
+            }
+
+            /// <summary>The unit's Spider Drone Pack if it can pay for it with that much AP and has two drones or more to launch.</summary>
+            private static ShootAbility Pack(TacticalActor actor, Weapon launcher, float ap)
+            {
+                ShootAbility pack = _pack == null ? null : actor.GetAbilityWithDef<ShootAbility>(_pack);
+
+                if (pack == null || pack.ActionPointCost > ap + 0.01f
+                    || launcher.GetNumberOfShots(_pack.AttackType, _pack.ExecutionsCount) < 2)
+                {
+                    return null;
+                }
+
+                float willPoints = actor.CharacterStats.WillPoints;
+                return willPoints - pack.WillPointCost >= (float)actor.CharacterStats.WillPoints.Max * PackWillPointReserve - 0.01f ? pack : null;
+            }
+
+            /// <summary>Asked once the unit has walked to where it launches from.</summary>
+            [HarmonyPatch(typeof(AIActionMoveAndAttack), "GetAttackAbility")]
+            internal static class AIActionMoveAndAttack_GetAttackAbility_DronePack_patch
+            {
+                public static void Postfix(AIActionMoveAndAttack __instance, TacticalActorBase actor, TacAITarget aiTarget, ref TacticalAbility __result)
+                {
+                    try
+                    {
+                        if (ActionDef == null || __instance.BaseDef != ActionDef || !(actor is TacticalActor infiltrator)
+                            || !(aiTarget?.Equipment is Weapon launcher) || !IsLauncher(launcher))
+                        {
+                            return;
+                        }
+
+                        ShootAbility pack = Pack(infiltrator, launcher, infiltrator.CharacterStats.ActionPoints);
+
+                        if (pack == null)
+                        {
+                            return;
+                        }
+
+                        // The pack is the unit's own ability: it fires whatever launcher is in hand.
+                        if (infiltrator.Equipments.SelectedEquipment != launcher)
+                        {
+                            infiltrator.Equipments.SetSelectedEquipment(launcher);
+                        }
+
+                        if (pack.IsEnabled(IgnoredAbilityDisabledStatesFilter.IgnoreNoValidTargetsAndEquipmentNotSelected))
+                        {
+                            TFTVLogger.Always($"TFTV AI: {actor.DisplayName} uses Spider Drone Pack, "
+                                + $"{launcher.GetNumberOfShots(_pack.AttackType, _pack.ExecutionsCount)} launches");
+                            __result = pack;
+                        }
+                        else
+                        {
+                            TFTVLogger.Always($"TFTV AI: {actor.DisplayName} can't use Spider Drone Pack: {pack.GetDisabledState()}");
+                        }
+                    }
+                    catch (Exception e)
+                    {
+                        TFTVLogger.Error(e);
+                    }
                 }
             }
 
@@ -513,6 +591,37 @@ namespace TFTV
                 return true;
             }
 
+            internal static bool IsLauncher(Weapon weapon) => _launcher != null && weapon.WeaponDef == _launcher;
+
+            /// <summary>It carries drones it can launch now: they come before anything else it could fire.</summary>
+            internal static bool DronesReady(TacticalActor actor)
+            {
+                return _launcher != null && actor?.Equipments != null && actor.Equipments.GetWeapons().Any(w => w != null && w.WeaponDef == _launcher
+                    && w.IsUsable && w.HasCharges && (float)actor.CharacterStats.ActionPoints >= Stances.ShotCostNow(actor, w) - 0.01f);
+            }
+
+            /// <summary>
+            /// At the final pick: a launch comes before other shots, watching and moving, and before reloading something else.
+            /// Zemira reloaded the crossbow with a launch on offer, and had no AP left to walk to it (playtest 2026-12-24).
+            /// </summary>
+            internal static void DronesFirst(List<AIScoredTarget> options)
+            {
+                if (ActionDef == null || !options.Any(o => o.Action?.ActionDef == ActionDef))
+                {
+                    return;
+                }
+
+                options.RemoveAll(o =>
+                {
+                    AIActionDef def = o.Action?.ActionDef;
+                    Weapon weapon = (o.Target as TacAITarget)?.Equipment as Weapon;
+
+                    return def != ActionDef && (def is AIActionOverwatchDef || def is AIActionMoveToPositionDef
+                        || (def is AIActionReloadDef && weapon?.WeaponDef != _launcher)
+                        || (def is AIActionMoveAndAttackDef && !TFTVAILowThreatTargets.ExpectsKill(weapon, (o.Target as TacAITarget)?.Actor)));
+                });
+            }
+
             private static int CountEnemiesWithin(TacticalActor actor, Vector3 position, float radius)
             {
                 int count = 0;
@@ -594,10 +703,10 @@ namespace TFTV
         internal static class BashAI
         {
             /// <summary>
-            /// Bash is a fallback, not a plan: half the weight of shooting, so the AI only reaches for
-            /// it when it can't shoot the target or the shot is worth very little.
+            /// The same as shooting: both are scored by the damage they do for the same AP (user, 2026-12-26). At half of it a
+            /// Heavy next to somebody in armour would have gone on firing.
             /// </summary>
-            private const float WeightFractionOfShooting = 0.5f;
+            private const float WeightFractionOfShooting = 1f;
 
             /// <summary>
             /// Shock is most of a bash's payload and armour does not stop it, so counting it in full is
@@ -614,6 +723,9 @@ namespace TFTV
 
             internal static AIActionMoveAndAttackDef ActionDef;
             internal static AIAttackPositionConsiderationDef ConsiderationDef;
+
+            /// <summary>The one on foot and those that jump first (ClassSkillsAI.CreateJumps).</summary>
+            internal static readonly HashSet<BaseDef> ActionDefs = new HashSet<BaseDef>();
 
             internal static void CreateDefs()
             {
@@ -682,6 +794,7 @@ namespace TFTV
                     // MoveAndStrike would veto the action outright.
                     RemoveConsiderations(ActionDef, typeof(AICanUseEquipmentConsiderationDef), typeof(AIHasEquipmentConsiderationDef));
 
+                    ActionDefs.Add(ActionDef);
                     AddActionToTemplate(SoldierAITemplate, ActionDef);
                 }
                 catch (Exception e)
@@ -701,9 +814,114 @@ namespace TFTV
                     && b.BashAbilityDef.BashWith == BashAbilityDef.BashingWith.SelectedEquipmentOrBareHands);
             }
 
+            /// <summary>Whether the AI could hit somebody with this: in its hands and not a mount, a melee weapon has its own strike.</summary>
+            private static bool CanBashWith(TacticalActor actor, BashAbility bash, Equipment item)
+            {
+                return item != null && item.IsUsable && !item.GameTags.Contains(actor.TacticalLevel.SharedData.SharedGameTags.MountedTag)
+                    && !TFTVLimbHitMalus.IsMeleeWeapon(item as Weapon) && item.HasEnoughHandsToUse()
+                    && (item.HandsToUse <= 1 || item.FindTransform(bash.BashAbilityDef.BashPoint) != null);
+            }
+
             /// <summary>
-            /// Scores the bash the way AIAttackPositionConsideration scores a melee weapon, but against
-            /// the actor's bash ability rather than against the weapon in the AI target.
+            /// The damage of an ordinary bash before armour. It isn't on the payload, whose keyword list is empty: the game works
+            /// it out from Endurance and the weight of what is in hand as the blow lands. Read off the payload every bash came
+            /// to 0, so in a hundred battles no unit ever used one (found 2026-12-26). Null for a bash with damage of its own,
+            /// such as Takedown's.
+            /// </summary>
+            private static float? DamageWith(TacticalActor actor, BashAbility bash, Equipment item, out MeleeBashDamageEffectDef effect)
+            {
+                effect = bash.GetDamagePayload().TryGetDamageEffectDef() as MeleeBashDamageEffectDef;
+
+                return effect == null ? (float?)null
+                    : MeleeBashDamageEffect.GetDamageValue(actor, item, effect.EnduranceToDamageCoefficient, effect.MeleeWeaponTagDef)
+                        * TFTVLimbHitMalus.GetMeleeDamageMultiplier(actor, item);
+            }
+
+            /// <summary>How many blows it takes without breaking: it loses a share of the damage each time.</summary>
+            private static int BlowsLeft(Equipment item, float damage, MeleeBashDamageEffectDef effect)
+            {
+                float loss = Mathf.Floor(damage * effect.DamageAmountForTheEquipment) - (float)item.GetArmor();
+                return loss <= 0f ? 99 : Mathf.FloorToInt(((float)item.GetHealth() - 1f) / loss);
+            }
+
+            private sealed class Club
+            {
+                internal Equipment Item;
+                internal float Damage;
+                internal int Blows;
+            }
+
+            private static int _clubFrame = -1;
+            private static readonly Dictionary<TacticalActor, Club> Clubs = new Dictionary<TacticalActor, Club>();
+
+            /// <summary>What it hits hardest with, of what a blow wouldn't break; null if nothing. Damage 0 for a bash with its own.</summary>
+            private static Club BestClub(TacticalActor actor, BashAbility bash)
+            {
+                if (_clubFrame != Time.frameCount)
+                {
+                    _clubFrame = Time.frameCount;
+                    Clubs.Clear();
+                }
+
+                if (Clubs.TryGetValue(actor, out Club best))
+                {
+                    return best;
+                }
+
+                foreach (Equipment item in actor.Equipments.GetWeapons().Cast<Equipment>().Append(actor.Equipments.SelectedEquipment).Where(e => CanBashWith(actor, bash, e)))
+                {
+                    float? damage = DamageWith(actor, bash, item, out MeleeBashDamageEffectDef effect);
+                    int blows = damage.HasValue ? BlowsLeft(item, damage.Value, effect) : 99;
+
+                    // What it holds already, if it makes no difference.
+                    if (blows > 0 && (best == null || damage.GetValueOrDefault() > best.Damage
+                        || (damage.GetValueOrDefault() == best.Damage && item == actor.Equipments.SelectedEquipment)))
+                    {
+                        best = new Club { Item = item, Damage = damage.GetValueOrDefault(), Blows = blows };
+                    }
+                }
+
+                Clubs[actor] = best;
+                return best;
+            }
+
+            /// <summary>
+            /// What one blow takes off this target. The part it lands on is picked at random, and its armour counts once.
+            /// </summary>
+            private static float EstimateBlow(TacticalActor actor, BashAbility bash, Club club, TacticalActorBase target)
+            {
+                if (club.Damage <= 0f)
+                {
+                    return EstimateDamage(bash, target);
+                }
+
+                DamagePayload payload = bash.GetDamagePayload();
+                float damage = club.Damage * (payload.DamageType != null ? target.GetDamageMultiplierFor(payload.DamageType, payload) : 1f);
+                List<ItemSlot> parts = (target as TacticalActor)?.BodyState?.GetHealthSlots().ToList();
+
+                return parts != null && parts.Count > 0
+                    ? parts.Average(p => Mathf.Max(0f, damage - (float)p.GetArmor()))
+                    : Mathf.Max(0f, damage - (float)target.GetArmor());
+            }
+
+            /// <summary>The blows that cost as much as one attack with its gun: what a shot's score is for.</summary>
+            private static int BlowsPerShot(TacticalActor actor, float cost)
+            {
+                List<Weapon> guns = actor.Equipments.GetWeapons().Where(w => w?.WeaponDef != null && SuppressAI.CanFire(w)).ToList();
+                return guns.Count == 0 ? 3 : Mathf.Max(1, Mathf.RoundToInt(guns.Min(w => actor.Equipments.GetAPToUseEquipment(w)) / cost));
+            }
+
+            /// <summary>Those that fight from where they are don't go out for it.</summary>
+            private const float StepAside = 2f;
+
+            private static bool StaysBack(TacticalActor actor)
+            {
+                return NestAndAmbush.IsSniper(actor) || NestAndAmbush.IsNested(actor) || Stances.HoldsPosition(actor) || Rescuees.IsDefending(actor);
+            }
+
+            /// <summary>
+            /// Scored as a shot is, so that the two can be told apart: damage out of the same 500, for the AP of one attack with
+            /// the gun, by how much the enemy is worth. Then the spot: it ends its move next to an enemy.
             /// </summary>
             internal static float Score(TacticalActor actor, TacAITarget aiTarget, AIAttackPositionConsiderationDef considerationDef)
             {
@@ -711,39 +929,55 @@ namespace TFTV
                 {
                     TacticalActorBase targetActor = aiTarget.Actor;
 
-                    if (targetActor == null || !targetActor.IsAlive || actor.RelationTo(targetActor) != FactionRelation.Enemy)
+                    if (targetActor == null || !targetActor.IsAlive || actor.Equipments == null || actor.RelationTo(targetActor) != FactionRelation.Enemy
+                        || NestAndAmbush.HasStoodOff(actor))
                     {
                         return 0f;
                     }
 
                     BashAbility bashAbility = GetBashAbility(actor);
+                    Club club = bashAbility != null ? BestClub(actor, bashAbility) : null;
 
-                    if (bashAbility == null
-                        || !bashAbility.IsEnabled(IgnoredAbilityDisabledStatesFilter.IgnoreNoValidTargetsAndEquipmentNotSelected))
+                    // With a rocket pack selected a bash is off, but it will have the gun in hand by then.
+                    if (club == null || (!bashAbility.IsEnabled(IgnoredAbilityDisabledStatesFilter.IgnoreNoValidTargetsAndEquipmentNotSelected)
+                        && CanBashWith(actor, bashAbility, actor.Equipments.SelectedEquipment)))
                     {
                         return 0f;
                     }
 
-                    if (aiTarget.PathLength > actor.GetMaxMoveAndActRange(bashAbility, aiTarget.MoveAbility))
+                    bool jumps = aiTarget.MoveAbility is JetJumpAbility;
+                    float path = Stances.IsOwnTile(actor, aiTarget.Pos) ? 0f : aiTarget.PathLength;
+                    float factor = aiTarget.MoveAbility?.DistanceToAPFactor ?? actor.TacticalNav.DistanceToAPFactor;
+                    float walk = factor > 0f ? path / factor : path;
+                    float cost = Mathf.Max(0.1f, bashAbility.ActionPointCost);
+                    int blows = Mathf.Min(club.Blows, Mathf.FloorToInt((AP(actor) - walk) / cost + 0.01f));
+
+                    if (blows <= 0 || (StaysBack(actor) && (jumps || path > StepAside)) || TFTVAILowThreatTargets.HadItsShare(actor, targetActor))
                     {
                         return 0f;
                     }
 
-                    if (!bashAbility.GetTargetsAt(aiTarget.Pos).Any(t => t.Actor == targetActor))
+                    float blow = EstimateBlow(actor, bashAbility, club, targetActor);
+
+                    if (blow < MinUsefulDamage || !bashAbility.GetTargetsAt(aiTarget.Pos).Any(t => t.Actor == targetActor))
                     {
                         return 0f;
                     }
 
-                    float damage = EstimateDamage(bashAbility, targetActor);
+                    float damage = blow * Mathf.Min(blows, BlowsPerShot(actor, cost));
 
-                    if (damage < MinUsefulDamage)
+                    if (damage >= (float)targetActor.GetHealth())
                     {
-                        return 0f;
+                        damage = Mathf.Max(damage, targetActor.GetHealth().IntMax);
                     }
 
-                    float damageFactor = Mathf.Clamp01(damage / considerationDef.MaxDamage);
+                    float spot = TFTVAICrowdedSpots.Factor(actor, targetActor, aiTarget.Pos)
+                        * Mathf.Lerp(0.8f, 1f, Mathf.Clamp01(Stances.CoverAt(actor, aiTarget.Pos)))
+                        * (1f - 0.1f * Mathf.Clamp01(walk / Mathf.Max(1f, actor.CharacterStats.ActionPoints.Max)))
+                        * (Stances.CrossesOverwatch(actor, aiTarget.Pos) ? OverwatchFactor : 1f);
 
-                    return Mathf.Clamp01(damageFactor * AIUtil.GetEnemyWeight(actor.TacticalFaction.AIBlackboard, targetActor));
+                    return Mathf.Clamp01(Mathf.Min(damage, considerationDef.MaxDamage) / considerationDef.MaxDamage
+                        * AIUtil.GetEnemyWeight(actor.TacticalFaction.AIBlackboard, targetActor) * spot);
                 }
                 catch (Exception e)
                 {
@@ -751,6 +985,53 @@ namespace TFTV
                     throw;
                 }
             }
+
+            private const float OverwatchFactor = 0.4f;
+
+            /// <summary>
+            /// For the plan: the blows it could land on this enemy this turn, walking there first, and what each takes off it.
+            /// The plan knew nothing of them, so it sent units at somebody far off while they went and bashed the one next to
+            /// them (2026-12-26).
+            /// </summary>
+            internal static bool TryExpect(TacticalActor actor, TacticalActor target, float ap, out float blow, out int blows, out float path)
+            {
+                blow = path = 0f;
+                blows = 0;
+
+                if (ActionDef == null || actor.Equipments == null || NestAndAmbush.HasStoodOff(actor)
+                    || ((IAIActor)actor).ActionsTemplateDef?.ActionDefs.Contains(ActionDef) != true)
+                {
+                    return false;
+                }
+
+                BashAbility bash = GetBashAbility(actor);
+                Club club = bash != null ? BestClub(actor, bash) : null;
+
+                if (club == null || (!bash.IsEnabled(IgnoredAbilityDisabledStatesFilter.IgnoreNoValidTargetsAndEquipmentNotSelected)
+                    && CanBashWith(actor, bash, actor.Equipments.SelectedEquipment)))
+                {
+                    return false;
+                }
+
+                path = MeleeReach.PathCost(actor, target);
+
+                if (float.IsInfinity(path) || float.IsNaN(path) || (StaysBack(actor) && path > StepAside))
+                {
+                    return false;
+                }
+
+                blows = Mathf.Min(club.Blows, Mathf.FloorToInt((ap - path / Mathf.Max(0.01f, actor.TacticalNav.DistanceToAPFactor)) / Mathf.Max(0.1f, bash.ActionPointCost) + 0.01f));
+                blow = blows > 0 ? EstimateBlow(actor, bash, club, target) : 0f;
+                return blow >= MinUsefulDamage;
+            }
+
+            /// <summary>Whether an enemy it knows of is near enough to jump next to, before every landing spot is worked out.</summary>
+            internal static bool EnemyInJumpReach(TacticalActor actor, float range)
+            {
+                return !StaysBack(actor) && Stances.KnownEnemies(actor).Any(e => Stances.FlatDistance(actor.Pos, e.Pos) <= range + 2f);
+            }
+
+            private static float AP(TacticalActor actor) => actor.CharacterStats.ActionPoints;
 
             /// <summary>
             /// What the bash would actually do to this target. Unlike GetPayloadAiDamageScore, which
@@ -780,18 +1061,25 @@ namespace TFTV
                 {
                     try
                     {
-                        if (ActionDef == null || __instance.BaseDef != ActionDef)
+                        if (!ActionDefs.Contains(__instance.BaseDef))
                         {
                             return true;
                         }
 
-                        BashAbility bashAbility = GetBashAbility(actor as TacticalActor);
+                        TacticalActor basher = actor as TacticalActor;
+                        BashAbility bashAbility = GetBashAbility(basher);
                         __result = bashAbility;
 
-                        if (bashAbility != null && aiTarget?.Actor != null)
+                        if (bashAbility != null && aiTarget?.Actor != null && BestClub(basher, bashAbility) is Club club)
                         {
-                            TFTVLogger.Always($"TFTV AI: {actor.DisplayName} is bashing {aiTarget.Actor.DisplayName}, " +
-                                $"estimated {EstimateDamage(bashAbility, aiTarget.Actor):f0} damage past armour");
+                            if (basher.Equipments.SelectedEquipment != club.Item)
+                            {
+                                basher.Equipments.SetSelectedEquipment(club.Item);
+                            }
+
+                            TFTVLogger.Always($"[AI bash] {actor.DisplayName} bashes {aiTarget.Actor.DisplayName} with {club.Item.TacticalItemDef.name}: " +
+                                $"{club.Damage:0} damage, about {EstimateBlow(basher, bashAbility, club, aiTarget.Actor):0} past armour; " +
+                                $"the gun has {(float)club.Item.GetHealth():0} HP, good for {club.Blows} such blows");
                         }
 
                         return false;
@@ -1121,7 +1409,10 @@ namespace TFTV
                 {
                     foreach (TacticalActorBase known in controller.TacticalFaction.Vision.GetKnownActors(KnownState.Revealed, FactionRelation.Enemy, false))
                     {
-                        enemies.Add(known);
+                        if (!(known is TacticalActor soldier && TFTVArtOfCrab.TargetCulling.BadTargets.ParalysedCaptureTargets.IgnoresParalysed(controller.TacticalFaction, soldier)))
+                        {
+                            enemies.Add(known);
+                        }
                     }
                 }
                 catch (Exception e)
@@ -1286,6 +1577,12 @@ namespace TFTV
             /// <summary>The long-range gun each actor last fired this turn.</summary>
             private static readonly Dictionary<TacticalActor, Weapon> ShotThisTurn = new Dictionary<TacticalActor, Weapon>();
             private static readonly HashSet<TacticalActor> FellBackThisTurn = new HashSet<TacticalActor>();
+
+            /// <summary>Everyone who has shot or thrown anything this turn.</summary>
+            private static readonly HashSet<TacticalActor> AttackedThisTurn = new HashSet<TacticalActor>();
+
+            /// <summary>Whom each of them attacked last this turn.</summary>
+            private static readonly Dictionary<TacticalActor, TacticalActorBase> LastTarget = new Dictionary<TacticalActor, TacticalActorBase>();
             private static readonly HashSet<string> FallBackLogged = new HashSet<string>();
 
             internal static void CreateDefs()
@@ -1524,7 +1821,8 @@ namespace TFTV
                     float cost = shoot != null ? Mathf.Min(shoot.ActionPointCost, actor.Equipments.GetAPToUseEquipment(weapon))
                         : actor.Equipments.GetAPToUseEquipment(weapon);
 
-                    if (shoot == null || cost <= 0f || actor.CharacterStats.ActionPoints < cost - 0.01f
+                    // A free shot (Starting Volley) counts too.
+                    if (shoot == null || actor.CharacterStats.ActionPoints < cost - 0.01f
                         || !shoot.IsEnabled(IgnoredAbilityDisabledStatesFilter.IgnoreNoValidTargetsFilter))
                     {
                         return null;
@@ -1559,9 +1857,23 @@ namespace TFTV
                 return false;
             }
 
-            internal static void RecordShot(ShootAbility ability)
+            /// <summary>Goes up with every shot of the side on the move.</summary>
+            internal static int ShotsFired { get; private set; }
+
+            internal static void RecordShot(ShootAbility ability, TacticalActorBase target)
             {
                 TacticalActor actor = ability.TacticalActor;
+
+                if (actor?.TacticalFaction != null && actor.TacticalFaction.IsPlayingTurn)
+                {
+                    AttackedThisTurn.Add(actor);
+                    ShotsFired++;
+
+                    if (target != null)
+                    {
+                        LastTarget[actor] = target;
+                    }
+                }
 
                 // Overwatch shots land on the enemy's turn and don't count.
                 if (actor?.TacticalFaction != null && actor.TacticalFaction.IsPlayingTurn && ability.Weapon != null && IsLongRangeGun(ability.Weapon))
@@ -1571,6 +1883,58 @@ namespace TFTV
             }
 
             internal static bool HasShotThisTurn(TacticalActor actor) => ShotThisTurn.ContainsKey(actor);
+
+            /// <summary>The long-range gun it last fired this turn, or null.</summary>
+            internal static Weapon LastGunFired(TacticalActor actor) => ShotThisTurn.TryGetValue(actor, out Weapon weapon) ? weapon : null;
+
+            private const float CoverGainWorthAWalk = 0.2f;
+            private const float ShuffleDistance = 3f;
+
+            /// <summary>
+            /// A gunner that has attacked this turn only spends its leftover AP on a plain advance to reach clearly better
+            /// cover. It used to fire and then walk two metres nearer, behind something it could just as well have fired
+            /// from, or out into the open (user, 2026-12-24). Units without a long-range gun still close in, but not by a tile
+            /// or two: a flamethrower's owner took three separate one-tile walks after its rocket (playtest 2026-12-24).
+            /// Never nearer to whom it fired at, better cover or not: Theia fired at Infinity from 38 m and then walked 6 m up to
+            /// it, where it could have gone first and fired from (user, 2026-12-26).
+            /// </summary>
+            internal static bool AdvancesForNothing(TacticalActor actor, Vector3 pos)
+            {
+                return AttackedThisTurn.Contains(actor)
+                    && actor.Equipments != null
+                    && (Stances.FlatDistance(actor.Pos, pos) < ShuffleDistance
+                        || actor.Equipments.GetWeapons().Any(w => w?.WeaponDef != null && w.IsUsable && IsLongRangeGun(w)))
+                    && (ComesNearer(actor, pos) || Stances.CoverAt(actor, pos) < Stances.CoverHere(actor) + CoverGainWorthAWalk);
+            }
+
+            private const float Nearer = 1f;
+
+            private static int _nearestFrame = -1;
+            private static TacticalActor _nearestOf;
+            private static readonly List<Vector3> KnownPositions = new List<Vector3>();
+
+            /// <summary>The spot is nearer to its last target, or nearer to the nearest enemy it knows of, than where it stands.</summary>
+            private static bool ComesNearer(TacticalActor actor, Vector3 pos)
+            {
+                if (LastTarget.TryGetValue(actor, out TacticalActorBase target) && target != null && target.IsAlive
+                    && Stances.FlatDistance(pos, target.Pos) < Stances.FlatDistance(actor.Pos, target.Pos) - Nearer)
+                {
+                    return true;
+                }
+
+                if (_nearestFrame != Time.frameCount || _nearestOf != actor)
+                {
+                    _nearestFrame = Time.frameCount;
+                    _nearestOf = actor;
+                    KnownPositions.Clear();
+                    KnownPositions.AddRange(Stances.KnownEnemies(actor).Where(e => !TFTVAILowThreatTargets.IsLowThreat(e)).Select(e => e.Pos));
+                }
+
+                return KnownPositions.Count > 0
+                    && KnownPositions.Min(p => Stances.FlatDistance(p, pos)) < KnownPositions.Min(p => Stances.FlatDistance(p, actor.Pos)) - Nearer;
+            }
+
+            internal static bool HasAttackedThisTurn(TacticalActor actor) => AttackedThisTurn.Contains(actor);
 
             internal static bool HasFallenBackThisTurn(TacticalActor actor) => FellBackThisTurn.Contains(actor);
 
@@ -1589,6 +1953,8 @@ namespace TFTV
             {
                 ShotThisTurn.Clear();
                 FellBackThisTurn.Clear();
+                AttackedThisTurn.Clear();
+                LastTarget.Clear();
                 FallBackLogged.Clear();
                 Stances.ClearTurn();
                 MistSeeking.ClearTurn();
@@ -1616,7 +1982,7 @@ namespace TFTV
             {
                 try
                 {
-                    PeekAndFallBackAI.RecordShot(__instance);
+                    PeekAndFallBackAI.RecordShot(__instance, (parameter as TacticalAbilityTarget)?.GetTargetActor());
                     TFTVAISquadPlanner.OnAttack(__instance.TacticalActor, parameter as TacticalAbilityTarget);
                     SuppressAI.LogBurst(__instance, parameter as TacticalAbilityTarget);
                 }
@@ -1768,6 +2134,12 @@ namespace TFTV
 
                     // A 0 weight from the squad planner (mind control hold): skip the scoring altogether.
                     if (TFTVAISquadPlanner.TargetMultiplier(tacticalActor, tacAITarget.Actor) <= 0f)
+                    {
+                        __result = 0f;
+                        return false;
+                    }
+
+                    if (__instance.Def != null && __instance.Def.IsOverwatch && Stances.HasBetterGunToWatchWith(tacticalActor, tacAITarget))
                     {
                         __result = 0f;
                         return false;

@@ -83,6 +83,8 @@ namespace TFTV.TFTVUI.Tactical
 
                             uITooltipText.TipText = $"{viewElementDef.DisplayName1.Localize()}: {viewElementDef.Description.Localize()}";
                             uITooltipText.Enabled = true;
+                            // Hiding the icon switches the component off, and a disabled one gets no hover.
+                            uITooltipText.enabled = true;
 
                             statusIconImage.color = VoidColor;
 
@@ -301,7 +303,7 @@ namespace TFTV.TFTVUI.Tactical
                         GameObject sep = new GameObject("Separator", typeof(RectTransform), typeof(Image), typeof(LayoutElement));
                         sep.GetComponent<LayoutElement>().preferredHeight = 2f;
                         Image sepImage = sep.GetComponent<Image>();
-                        sepImage.sprite = Helper.CreateSpriteFromImageFile("pp_obj_update_line.png");
+                        sepImage.sprite = Helper.GetCachedSpriteFromImageFile("pp_obj_update_line.png");
                         sepImage.preserveAspect = true;
                         sep.transform.SetParent(wrapper.transform, false);
 
@@ -381,37 +383,20 @@ namespace TFTV.TFTVUI.Tactical
             {
                 try
                 {
-                    Vector3 position = _uIElement.GetComponent<RectTransform>().position;
-
-                    List<(Sprite icon, string text, ODIDetailType)> adjustedDetails = new List<(Sprite icon, string text, ODIDetailType)>();
-
-                    for (int x = 0; x < _details.Count; x++)
-                    {
-                        string description = AdjustODIElementText(_details.ElementAt(x).text);
-
-                        if (description != null && !description.Contains("{0}"))
-                        {
-                            adjustedDetails.Add((_details.ElementAt(x).icon, description, _details.ElementAt(x).Item3));
-                        }
-                        /* else
-                         {
-                             adjustedDetails.Add((_details.ElementAt(x).icon, _details.ElementAt(x).text, _details.ElementAt(x).Item3));
-                         }*/
-                    }
-
-
                     EventTrigger trigger = _uIElement.GetComponent<EventTrigger>();
-                    trigger.triggers.Clear();
 
-                    // Show tooltip on hover
-                    EventTrigger.Entry entryEnter = new EventTrigger.Entry { eventID = EventTriggerType.PointerEnter };
-                    entryEnter.callback.AddListener((_) => ShowTooltip(position, adjustedDetails));
-                    trigger.triggers.Add(entryEnter);
+                    if (trigger.triggers.Count == 0)
+                    {
+                        // Show tooltip on hover; the numbers in it are worked out then
+                        EventTrigger.Entry entryEnter = new EventTrigger.Entry { eventID = EventTriggerType.PointerEnter };
+                        entryEnter.callback.AddListener((_) => ShowTooltip(_uIElement.GetComponent<RectTransform>().position, GetAdjustedDetails()));
+                        trigger.triggers.Add(entryEnter);
 
-                    // Hide tooltip on exit
-                    EventTrigger.Entry entryExit = new EventTrigger.Entry { eventID = EventTriggerType.PointerExit };
-                    entryExit.callback.AddListener((_) => HideTooltip());
-                    trigger.triggers.Add(entryExit);
+                        // Hide tooltip on exit
+                        EventTrigger.Entry entryExit = new EventTrigger.Entry { eventID = EventTriggerType.PointerExit };
+                        entryExit.callback.AddListener((_) => HideTooltip());
+                        trigger.triggers.Add(entryExit);
+                    }
 
                     // Gamepads cannot hover the tactical HUD, so the cycler drives this same trigger.
                     TacticalTooltipCycler.Register("Delirium", () => _uIElement);
@@ -421,8 +406,61 @@ namespace TFTV.TFTVUI.Tactical
                     TFTVLogger.Error(e);
                     throw;
                 }
+            }
 
+            private List<(Sprite icon, string text, ODIDetailType)> GetAdjustedDetails()
+            {
+                List<(Sprite icon, string text, ODIDetailType)> adjustedDetails = new List<(Sprite icon, string text, ODIDetailType)>();
 
+                foreach ((Sprite icon, string text, ODIDetailType) detail in _details)
+                {
+                    string description = AdjustODIElementText(detail.text);
+
+                    if (description != null && !description.Contains("{0}"))
+                    {
+                        adjustedDetails.Add((detail.icon, description, detail.Item3));
+                    }
+                }
+
+                return adjustedDetails;
+            }
+
+            /// <summary>
+            /// Closes a tooltip that was left open. One the player is still reading stays: this runs whenever any unit
+            /// ends an idle action.
+            /// </summary>
+            internal void HideTooltipIfAbandoned()
+            {
+                if (tooltipInstance != null && !IsPointedAt())
+                {
+                    HideTooltip();
+                }
+            }
+
+            private bool IsPointedAt()
+            {
+                if (_uIElement == null || !_uIElement.activeInHierarchy)
+                {
+                    return false;
+                }
+
+                if (TacticalTooltipCycler.IsShowing(_uIElement))
+                {
+                    return true;
+                }
+
+                Canvas canvas = _uIElement.GetComponentInParent<Canvas>();
+                Camera camera = canvas == null || canvas.rootCanvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.rootCanvas.worldCamera;
+
+                foreach (Graphic graphic in _uIElement.GetComponentsInChildren<Graphic>())
+                {
+                    if (graphic.raycastTarget && RectTransformUtility.RectangleContainsScreenPoint(graphic.rectTransform, Input.mousePosition, camera))
+                    {
+                        return true;
+                    }
+                }
+
+                return false;
             }
 
             private void ShowTooltip(Vector3 position, List<(Sprite icon, string text, ODIDetailType)> details)
@@ -531,15 +569,15 @@ namespace TFTV.TFTVUI.Tactical
 
                 if (TFTVTouchedByTheVoid.TBTVVariable >= 4 || TFTVVoidOmens.VoidOmensCheck[10])
                 {
-                    _voidIcon = Helper.CreateSpriteFromImageFile("Void-04P.png");
+                    _voidIcon = Helper.GetCachedSpriteFromImageFile("Void-04P.png");
                 }
                 else if (TFTVTouchedByTheVoid.TBTVVariable >= 2)
                 {
-                    _voidIcon = Helper.CreateSpriteFromImageFile("Void-04Phalf.png");
+                    _voidIcon = Helper.GetCachedSpriteFromImageFile("Void-04Phalf.png");
                 }
                 else
                 {
-                    _voidIcon = Helper.CreateSpriteFromImageFile("Void-04Pthird.png");
+                    _voidIcon = Helper.GetCachedSpriteFromImageFile("Void-04Pthird.png");
                 }
 
                 return _voidIcon;
@@ -907,7 +945,7 @@ namespace TFTV.TFTVUI.Tactical
 
                 if (tooltip != null)
                 {
-                    tooltip.HideTooltip();
+                    tooltip.HideTooltipIfAbandoned();
                 }
             }
             catch (Exception e)
@@ -927,7 +965,7 @@ namespace TFTV.TFTVUI.Tactical
 
                 UIModuleNavigation uIModuleNavigation = controller.View.TacticalModules.NavigationModule;
 
-                Resolution resolution = Screen.currentResolution;
+                Resolution resolution = Data.GameResolution;
                 float resolutionFactorWidth = (float)resolution.width / 1920f;
                 float resolutionFactorHeight = (float)resolution.height / 1080f;
 
@@ -946,10 +984,11 @@ namespace TFTV.TFTVUI.Tactical
 
                     dynamicTooltipWithHover.CreateUIElement(position, mainText, voidIcon, _ODISitrepList, uIModuleNavigation.transform);
                 }
-                else
+                else if (_oDIWidget != null)
                 {
-                    _oDIWidget?.GetComponent<ODIWidgetTooltip>().UpdateDetails();
-                    _oDIWidget?.GetComponent<ODIWidgetTooltip>().HideTooltip();
+                    ODIWidgetTooltip widget = _oDIWidget.GetComponent<ODIWidgetTooltip>();
+                    widget.UpdateDetails();
+                    widget.HideTooltipIfAbandoned();
                 }
             }
 

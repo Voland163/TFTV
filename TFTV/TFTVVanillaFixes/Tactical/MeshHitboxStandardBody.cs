@@ -171,6 +171,11 @@ namespace TFTV.TFTVVanillaFixes.Tactical
 
                     if (WantedBodyMesh(mesh))
                     {
+                        if (HeadSlots.Contains(mesh.Slot))
+                        {
+                            DropBust(mesh);
+                        }
+
                         meshes.Add(mesh);
                     }
                 }
@@ -178,6 +183,58 @@ namespace TFTV.TFTVVanillaFixes.Tactical
                 _bodyMeshes = meshes;
                 return meshes.Count > 0;
             }
+        }
+
+        private static readonly Regex BustBone = new Regex(@"^#(Chest|[LR]\.Shoulder|[LR]\.Arm)_Addon", RegexOptions.CultureInvariant);
+
+        /// <summary>
+        /// The head mesh goes on under the clothes, down to the collarbones, on the chest and shoulder bones of the helmet's
+        /// skeleton: on a crouched sniper with the head turned that part hung in the air beside the neck and could be hit
+        /// (Sylva, mark 4, 2026-12-23). The torso has its own neck and shoulders, so it is left out; what remains follows
+        /// the neck where it followed the chest a little.
+        /// </summary>
+        private static void DropBust(BodyMesh mesh)
+        {
+            bool[] bust = mesh.Bones.Select(name => BustBone.IsMatch(name)).ToArray();
+            int neck = Array.FindIndex(mesh.Bones, name => name.StartsWith("#Neck_Addon", StringComparison.Ordinal));
+
+            if (neck < 0 || !bust.Any(x => x))
+            {
+                return;
+            }
+
+            float OnBust(BoneWeight w) => (bust[w.boneIndex0] ? w.weight0 : 0f) + (bust[w.boneIndex1] ? w.weight1 : 0f)
+                + (bust[w.boneIndex2] ? w.weight2 : 0f) + (bust[w.boneIndex3] ? w.weight3 : 0f);
+
+            float[] share = mesh.Weights.Select(OnBust).ToArray();
+            List<int> kept = new List<int>(mesh.Triangles.Length);
+
+            for (int t = 0; t + 2 < mesh.Triangles.Length; t += 3)
+            {
+                int a = mesh.Triangles[t], b = mesh.Triangles[t + 1], c = mesh.Triangles[t + 2];
+
+                if (share[a] < 0.5f && share[b] < 0.5f && share[c] < 0.5f)
+                {
+                    kept.Add(a);
+                    kept.Add(b);
+                    kept.Add(c);
+                }
+            }
+
+            int before = mesh.Triangles.Length / 3;
+            mesh.Triangles = kept.ToArray();
+
+            for (int v = 0; v < mesh.Weights.Length; v++)
+            {
+                BoneWeight w = mesh.Weights[v];
+                w.boneIndex0 = bust[w.boneIndex0] ? neck : w.boneIndex0;
+                w.boneIndex1 = bust[w.boneIndex1] ? neck : w.boneIndex1;
+                w.boneIndex2 = bust[w.boneIndex2] ? neck : w.boneIndex2;
+                w.boneIndex3 = bust[w.boneIndex3] ? neck : w.boneIndex3;
+                mesh.Weights[v] = w;
+            }
+
+            TFTVLogger.Always($"[MeshHitbox body] {mesh.Name}: {before - kept.Count / 3} of {before} triangles on the chest and shoulders left out");
         }
 
         private static Dictionary<string, RigBone> ReadRig(BinaryReader reader)
@@ -549,7 +606,6 @@ namespace TFTV.TFTVVanillaFixes.Tactical
                 colliderObject.transform.SetParent(model.Host.transform, false);
                 MeshCollider collider = colliderObject.AddComponent<MeshCollider>();
                 collider.convex = false;
-                collider.cookingOptions = Cooking;
                 collider.enabled = false;
 
                 hitbox.Pieces.Add(new Piece

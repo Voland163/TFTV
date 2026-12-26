@@ -183,6 +183,9 @@ namespace TFTV
             /// <summary>Fallback effective range for a gun whose def gives none.</summary>
             private const float DefaultEffectiveRange = 20f;
 
+            /// <summary>A shot at an enemy further than this many effective ranges away is no reason not to watch.</summary>
+            private const float WorthwhileShotRanges = 1.5f;
+
             private static readonly Dictionary<KeyValuePair<TacticalActor, Vector3>, KeyValuePair<int, bool>> ExposedByFrame =
                 new Dictionary<KeyValuePair<TacticalActor, Vector3>, KeyValuePair<int, bool>>();
 
@@ -626,6 +629,20 @@ namespace TFTV
             }
 
             /// <summary>
+            /// Half its move wouldn't bring its guns within range of the nearest enemy, so there is no shot to keep AP for: heavies
+            /// closed in 5 m a turn and stood there with the other half unspent while their sniper died alone (agent battles
+            /// 2026-12-26, New Jericho against Anu).
+            /// </summary>
+            private static bool TooFarToFire(TacticalActor actor)
+            {
+                TacticalActorBase enemy = NearestFromAnchor(actor);
+                return enemy != null && Stances.FlatDistance(actor.Pos, enemy.Pos) - EffectiveRange(actor) > NearShare * (float)actor.CharacterStats.ActionPoints;
+            }
+
+            /// <summary>Stays where it is although it should be closing in: nothing to take instead of a step it can make.</summary>
+            internal static bool StaysInsteadOfClosingIn(TacticalActor actor, Vector3 pos) => Stances.IsOwnTile(actor, pos) && IsClosingIn(actor);
+
+            /// <summary>
             /// A good firing post scores most. With none in reach, a spot behind real cover toward the enemy still beats
             /// standing in the open: a heavy whose shot cost most of its AP stood exposed and blind for a whole mission
             /// (2026-11-19). The current spot scores the better of the two, never under <see cref="StayFloor"/>.
@@ -638,9 +655,14 @@ namespace TFTV
                 {
                     // Beyond half the move: only a haven defender, only to a firing post toward a known enemy, and never
                     // across an overwatch.
-                    if (closingIn || !IsHavenDefender(actor) || !Stances.KnownEnemies(actor).Any() || Stances.CrossesOverwatch(actor, pos))
+                    if (!IsHavenDefender(actor) || !Stances.KnownEnemies(actor).Any() || Stances.CrossesOverwatch(actor, pos))
                     {
                         return 0f;
+                    }
+
+                    if (closingIn)
+                    {
+                        return TooFarToFire(actor) ? CloseInSpot(actor, pos) : 0f;
                     }
 
                     float farPost = Post(actor, pos);
@@ -896,7 +918,7 @@ namespace TFTV
             }
 
             /// <summary>Deploy zones of the participants at war with the actor's side. Worked out once per side and turn.</summary>
-            private static List<Vector3> ThreatZones(TacticalActor actor)
+            internal static List<Vector3> ThreatZones(TacticalActor actor)
             {
                 TacticalFaction faction = actor.TacticalFaction;
                 int turn = faction.TurnNumber;
@@ -981,7 +1003,9 @@ namespace TFTV
             /// The watch from cover (Stances): a rescuee with no shot sets it once it has taken its position. A shot it can
             /// afford from here always comes first: a Synedrion Assault with 8.6 AP and an 8 AP shot at a Forsaken 26 m
             /// away picked the watch (5.07) over the peek shot (5.28) by the random pick, nobody walked into it, and the
-            /// haven's defenders never fired in five turns (tester 2026-12-11).
+            /// haven's defenders never fired in five turns (tester 2026-12-11). Only a shot worth taking counts, though: an
+            /// Anu priest with 8 AP left and one enemy in line 33 m away, twice its gun's range, neither fired (the shot
+            /// scored nothing) nor watched (playtest 2026-12-23).
             /// </summary>
             internal static bool ShouldWatch(TacticalActor actor)
             {
@@ -991,7 +1015,25 @@ namespace TFTV
                 }
 
                 Weapon weapon = actor.Equipments?.SelectedWeapon;
-                return weapon == null || !Stances.HasShotFromHere(actor, weapon);
+                return weapon == null || !HasWorthwhileShotFromHere(actor, weapon);
+            }
+
+            /// <summary>A shot it can afford from where it stands, at an enemy not hopelessly far for the gun.</summary>
+            private static bool HasWorthwhileShotFromHere(TacticalActor actor, Weapon weapon)
+            {
+                if (!Stances.HasShotFromHere(actor, weapon))
+                {
+                    return false;
+                }
+
+                float range = weapon.WeaponDef != null ? weapon.WeaponDef.EffectiveRange : 0f;
+
+                if (range <= 0f || float.IsInfinity(range))
+                {
+                    range = DefaultEffectiveRange;
+                }
+
+                return Stances.ShotTargetsFromHere(actor, weapon).Any(e => Stances.FlatDistance(actor.Pos, e.Pos) <= range * WorthwhileShotRanges);
             }
 
             internal static bool RecordMove(AIActionDef actionDef, TacticalActor actor, TacAITarget target)

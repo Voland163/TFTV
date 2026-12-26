@@ -102,6 +102,18 @@ namespace TFTV
                 return Mathf.Max(0f, threshold - pending);
             }
 
+            /// <summary>Points landed since the actor's last turn, on the scale of a normal-sized soldier's thresholds; -1 when it can't be suppressed.</summary>
+            internal static float PendingPoints(TacticalActor actor)
+            {
+                if (!IsSuppressionEnabled || actor == null || IsSuppressionExcluded(actor))
+                {
+                    return -1f;
+                }
+
+                return ActorStates.TryGetValue(actor, out ActorSuppressionState state)
+                    ? state.Tracker.PendingSuppression / SuppressionSettings.GetThresholdMultiplierFor(actor) : 0f;
+            }
+
             private static ActorSuppressionState GetActorState(TacticalActor actor)
             {
                 return ActorStates.GetValue(actor, _ => new ActorSuppressionState());
@@ -337,11 +349,11 @@ namespace TFTV
             /// an impact next to them. Actors it hit are left out (the hit itself suppresses them), and so are the
             /// shooter's friends, or every shot past a team mate would pin him down.
             /// </summary>
-            internal static void RegisterPassBySuppression(ProjectileLogic logic, CastHit lastHit)
+            private static List<TacticalActor> RegisterPassBySuppression(ProjectileLogic logic, CastHit lastHit)
             {
                 if (logic == null || logic.IsSimulation || logic.Trajectory == null)
                 {
-                    return;
+                    return null;
                 }
 
                 TacticalActor shooter = logic.TacticalActor;
@@ -349,7 +361,7 @@ namespace TFTV
 
                 if (shooter == null || weapon?.WeaponDef == null || !weapon.WeaponDef.Tags.Contains(GunTag) || shooter.TacticalLevel?.Map == null)
                 {
-                    return;
+                    return null;
                 }
 
                 logic.Trajectory.Sample(0f, out Vector3 from, out _);
@@ -407,7 +419,23 @@ namespace TFTV
                         RegisterSuppressionEvent(actor, weapon, 1f, $"near miss {Mathf.Sqrt(distanceSqr):0.0}m");
                     }
                 }
+
+                return hit.OfType<TacticalActor>().ToList();
             }
+
+            /// <summary>
+            /// Whom a projectile hit, and who of them took damage from it. A round that strikes what a soldier holds damages
+            /// the item, not the soldier, and it was no near miss either: 3 of 12 rounds at Ruth went into their rifle and
+            /// counted for nothing (user, 2026-12-25).
+            /// </summary>
+            private sealed class Impact
+            {
+                internal List<TacticalActor> Hit;
+                internal readonly HashSet<TacticalActor> Counted = new HashSet<TacticalActor>();
+                internal Impact Outer;
+            }
+
+            private static Impact _impact;
 
             /// <summary>Squared shortest distance between segments p1-q1 and p2-q2.</summary>
             private static float SegmentDistanceSqr(Vector3 p1, Vector3 q1, Vector3 p2, Vector3 q2)
@@ -645,6 +673,7 @@ namespace TFTV
             {
                 Weapon weapon = TacUtil.GetSourceOfType<Weapon>(damageResult.Source);
                 RegisterSuppressionEvent(actor, weapon, 1f);
+                _impact?.Counted.Add(actor);
             }
 
             internal static bool IsSuppressionExcluded(TacticalActor actor)
@@ -699,12 +728,40 @@ namespace TFTV
                 [HarmonyPatch(typeof(ProjectileLogic), "OnTrajectoryEnd")]
                 private static class ProjectileLogic_OnTrajectoryEnd_Patch
                 {
-                    private static void Prefix(ProjectileLogic __instance, CastHit lastHit)
+                    private static void Prefix(ProjectileLogic __instance, CastHit lastHit, ref Impact __state)
                     {
                         try
                         {
                             if (!IsSuppressionEnabled) return;
-                            RegisterPassBySuppression(__instance, lastHit);
+                            List<TacticalActor> hit = RegisterPassBySuppression(__instance, lastHit);
+
+                            if (hit != null && hit.Count > 0)
+                            {
+                                __state = new Impact { Hit = hit, Outer = _impact };
+                                _impact = __state;
+                            }
+                        }
+                        catch (Exception e)
+                        {
+                            TFTVLogger.Error(e);
+                        }
+                    }
+
+                    private static void Postfix(ProjectileLogic __instance, Impact __state)
+                    {
+                        if (__state == null)
+                        {
+                            return;
+                        }
+
+                        _impact = __state.Outer;
+
+                        try
+                        {
+                            foreach (TacticalActor actor in __state.Hit.Where(a => !__state.Counted.Contains(a)))
+                            {
+                                RegisterSuppressionEvent(actor, __instance.Weapon, 1f, "hit on what it holds");
+                            }
                         }
                         catch (Exception e)
                         {

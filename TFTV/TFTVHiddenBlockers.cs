@@ -330,36 +330,59 @@ namespace TFTV
         /// A node's walkable areas are its own areas with each obstacle on it applied, except the mover's own. During
         /// a search for a player's unit the obstacles of unknown units are skipped as well. Only nodes with an
         /// obstacle on them get here.
+        ///
+        /// Move ranges are worked out on a worker thread, and in the game nobody walks meanwhile. With units moving at the
+        /// same time a walker puts its obstacle on and off nodes while they are read: the search threw "Collection was
+        /// modified", and the unit deciding went without a move range, one to ten times a battle (2026-12-26). Here a
+        /// node that changed while it was read is read again.
         /// </summary>
         [HarmonyPatch(typeof(GraphNode), "CalculateObstacleAreas")]
         internal static class GraphNode_CalculateObstacleAreas_HiddenBlockers_Patch
         {
+            private const int MaxReads = 20;
+
             private static bool Prefix(GraphNode __instance, NodeObstacle obstacleToIgnore, ref NodeAreas __result)
             {
                 HashSet<NodeObstacle> ignored = _ignored;
 
-                if (ignored == null)
+                for (int read = 0; read < MaxReads; read++)
                 {
-                    return true;
-                }
-
-                uint mask = __instance.OriginalAreas.AreaMask;
-                List<GraphNode.ObstacleData> obstacles = __instance.Obstacles;
-
-                for (int i = 0; i < obstacles.Count; i++)
-                {
-                    GraphNode.ObstacleData data = obstacles[i];
-
-                    if (data.Obstacle == obstacleToIgnore || ignored.Contains(data.Obstacle))
+                    if (TryRead(__instance, obstacleToIgnore, ignored, out uint mask))
                     {
-                        continue;
+                        __result = new NodeAreas(mask);
+                        return false;
                     }
-
-                    mask = (mask & ~data.Mask.AreaMask) | (data.Value.AreaMask & data.Mask.AreaMask);
                 }
 
-                __result = new NodeAreas(mask);
-                return false;
+                return true;
+            }
+
+            private static bool TryRead(GraphNode node, NodeObstacle obstacleToIgnore, HashSet<NodeObstacle> ignored, out uint mask)
+            {
+                mask = node.OriginalAreas.AreaMask;
+                List<GraphNode.ObstacleData> obstacles = node.Obstacles;
+                int count = obstacles.Count;
+
+                try
+                {
+                    for (int i = 0; i < count; i++)
+                    {
+                        GraphNode.ObstacleData data = obstacles[i];
+
+                        if (data.Obstacle == obstacleToIgnore || (ignored != null && ignored.Contains(data.Obstacle)))
+                        {
+                            continue;
+                        }
+
+                        mask = (mask & ~data.Mask.AreaMask) | (data.Value.AreaMask & data.Mask.AreaMask);
+                    }
+                }
+                catch (ArgumentOutOfRangeException)
+                {
+                    return false;
+                }
+
+                return obstacles.Count == count;
             }
         }
 

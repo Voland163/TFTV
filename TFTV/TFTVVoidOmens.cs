@@ -922,7 +922,8 @@ namespace TFTV
                     {
                         if (VoidOmensCheck[3] && __instance.TacticalActor != null)
                         {
-                            if (__instance.TacticalActor.IsControlledByPlayer)
+                            // Human enemies too: it is "all abilities" (user, 2026-12-24).
+                            if (__instance.TacticalActor.IsControlledByPlayer || TFTVAISquadPlanner.IsHuman(__instance.TacticalActor))
                             {
                                 __result += Mathf.RoundToInt(__result * 0.5f);
                                 //TFTVLogger.Always("WP cost increased to " + __result);

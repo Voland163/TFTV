@@ -803,6 +803,28 @@ namespace TFTV.AgendaTracker
         [HarmonyPatch(typeof(UIModuleFactionAgendaTracker), "UpdateData", new Type[] { })]
         public static class UIModuleFactionAgendaTracker_UpdateDataNoArgs_Patch
         {
+            // The ticker waits a game second, so with time running it comes about once a frame, and the sweep below
+            // looks at every site on the map. Four times a real second is enough while the clock runs; on pause
+            // nothing would come after a skipped one, so there it always runs.
+            private const float SweepSeconds = 0.25f;
+            private static float _nextSweep;
+            private static UIModuleFactionAgendaTracker _sweptTracker;
+
+            private static bool SweepDue(UIModuleFactionAgendaTracker tracker, GeoscapeViewContext context)
+            {
+                float now = Time.unscaledTime;
+                bool running = context?.Level?.Timing != null && !context.Level.Timing.Paused;
+
+                if (running && ReferenceEquals(_sweptTracker, tracker) && now < _nextSweep)
+                {
+                    return false;
+                }
+
+                _sweptTracker = tracker;
+                _nextSweep = now + SweepSeconds;
+                return true;
+            }
+
             public static void Postfix(UIModuleFactionAgendaTracker __instance, GeoFaction ____faction, GeoscapeViewContext ____context)
             {
                 try
@@ -814,11 +836,19 @@ namespace TFTV.AgendaTracker
                         AgendaConstants.factionTracker = __instance;
                     }
 
-                    var elements = AgendaConstants.GetTrackedElements(__instance);
-                    if (elements != null)
+                    if (AgendaConstants.PendingPurge.Count > 0)
                     {
-                        var stillPresent = new HashSet<UIFactionDataTrackerElement>(elements);
-                        AgendaConstants.PendingPurge.RemoveWhere(e => !stillPresent.Contains(e));
+                        var elements = AgendaConstants.GetTrackedElements(__instance);
+                        if (elements != null)
+                        {
+                            var stillPresent = new HashSet<UIFactionDataTrackerElement>(elements);
+                            AgendaConstants.PendingPurge.RemoveWhere(e => !stillPresent.Contains(e));
+                        }
+                    }
+
+                    if (!SweepDue(__instance, ____context))
+                    {
+                        return;
                     }
 
                     EnsureLiveVanillaTrackers(__instance, ____faction);

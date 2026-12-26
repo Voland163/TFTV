@@ -196,6 +196,9 @@ namespace TFTV.TFTVUI.Tactical
             _current = -1;
         }
 
+        /// <summary>Whether this key or button opened the given widget's tooltip.</summary>
+        internal static bool IsShowing(GameObject target) => _shown != null && _shown == target;
+
         private static void HideCurrent()
         {
             if (_shown != null)

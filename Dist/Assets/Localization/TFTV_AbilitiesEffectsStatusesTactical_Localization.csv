@@ -686,3 +686,12 @@ TFTV_PANDORAN_RESEARCH_NOT_DONE,Text,,NOT DONE,,,,,,,,
 TFTV_PANDORAN_NO_VIVISECTION,Text,,This type cannot be vivisected: its autopsy tells everything.,,,,,,,,
 KEY_TFTV_AUTOMATA_ENERGY,Text,,Energy,,Énergie,Energie,,Energia,Энергия,Energía,
 TFTV_TACTICAL_LOADING_TIP_3_HARSH,Text,,"Carrying a handgun can be life-saving when your arm has been disabled in battle. With Harsh Attrition, a disabled arm can still hold a two-handed weapon, but each disabled arm doubles its spread, while a handgun keeps its aim until every arm is disabled.",,,,,,,,
+TFTV_HITSHAPES_BUTTON,Text,,HIT SHAPES,,,,,,,,
+TFTV_HITSHAPES_ACTION,Text,,Show hidden enemies and hit shapes while aiming,,,,,,,,
+TFTV_HITSHAPES_TOOLTIP,Text,,"<b>HIT SHAPES</b> (key: {0})
+1st press: enemies you have no line of fire to are shown in red.
+2nd press: also shows in blue where a shot fired from here can land on the target. What cover or anything else blocks is not lit; if nothing lights up, nothing is exposed. Shots still scatter around the point you aim at, so a lit spot can be hit, not will be.
+3rd press: hides both. In free aim use the key.",,,,,,,,
+TFTV_HITSHAPES_TOOLTIP_HOLD,Text,,"<b>HIT SHAPES</b> (key: {0})
+Enemies you have no line of fire to are shown in red, and where a shot fired from here can land on the target in blue. What cover or anything else blocks is not lit; if nothing lights up, nothing is exposed. Shots still scatter around the point you aim at, so a lit spot can be hit, not will be.",,,,,,,,
+TFTV_HITSHAPES_HOLD,Text,,hold {0},,,,,,,,

@@ -647,6 +647,63 @@ namespace TFTV
                 private static readonly ClassTagDef _infiltratorTag = DefCache.GetDef<ClassTagDef>("Infiltrator_ClassTagDef");
                 private static readonly ClassTagDef _technicianTag = DefCache.GetDef<ClassTagDef>("Technician_ClassTagDef");
 
+                /// <summary>
+                /// Most Pure technicians had nothing to heal with: a gun and turrets, and no robotic arms (user, 2026-12-25). Only
+                /// the Exoskeleton torso has a slot for the arms, so those in one get them, and the others a medkit: in a free slot
+                /// if there is one, else instead of a second turret, a spare magazine, their melee weapon or a nanotech kit.
+                /// </summary>
+                private static void GiveTechniciansHealingGear()
+                {
+                    ItemDef arms = DefCache.GetDef<ItemDef>("NJ_Technician_MechArms_WeaponDef");
+                    ItemDef medkit = DefCache.GetDef<ItemDef>("Medkit_EquipmentDef");
+                    const int readySlots = 3;
+
+                    // The nanotech kit only cures.
+                    bool Kit(ItemDef item) => item != null && item.name.Contains("FieldRepairKit");
+                    bool Heals(ItemDef item) => !Kit(item) && item is TacticalItemDef tactical && tactical.Abilities != null
+                        && tactical.Abilities.Any(a => a is HealAbilityDef heal && heal.GeneralHealAmount > 1f);
+                    bool Turret(ItemDef item) => item != null && item.name.Contains("TechTurretItem");
+
+                    foreach (TacCharacterDef technician in Repo.GetAllDefs<TacCharacterDef>().Where(t => t?.name != null && t.name.StartsWith("PU_Technician")
+                        && t.ClassTag == _technicianTag && t.Data?.BodypartItems != null && t.Data.EquipmentItems != null).ToList())
+                    {
+                        if (technician.Data.BodypartItems.Any(Heals) || technician.Data.EquipmentItems.Any(Heals))
+                        {
+                            continue;
+                        }
+
+                        if (technician.Data.BodypartItems.Contains(exoTorso))
+                        {
+                            technician.Data.BodypartItems = technician.Data.BodypartItems.Concat(new[] { arms }).ToArray();
+                            TFTVLogger.Always($"[Pure] {technician.name} gets robotic arms");
+                            continue;
+                        }
+
+                        List<ItemDef> gear = technician.Data.EquipmentItems.ToList();
+                        ItemDef instead = null;
+
+                        if (gear.Count >= readySlots)
+                        {
+                            instead = gear.Count(Turret) > 1 ? gear.Last(Turret)
+                                : gear.LastOrDefault(i => i != null && i.name.Contains("AmmoClip") && (technician.Data.InventoryItems?.Contains(i) ?? false))
+                                ?? gear.LastOrDefault(i => i is WeaponDef weapon && weapon.Tags.Any(t => t != null && t.name == "MeleeWeapon_TagDef"))
+                                ?? gear.LastOrDefault(Kit);
+
+                            if (instead == null)
+                            {
+                                TFTVLogger.Always($"[Pure] {technician.name} has no room for a medkit: {string.Join(", ", gear.Select(i => i?.name))}");
+                                continue;
+                            }
+
+                            gear.RemoveAt(gear.LastIndexOf(instead));
+                        }
+
+                        gear.Add(medkit);
+                        technician.Data.EquipmentItems = gear.ToArray();
+                        TFTVLogger.Always($"[Pure] {technician.name} gets a medkit{(instead != null ? $" instead of {instead.name}" : "")}");
+                    }
+                }
+
                 internal static void AdjustPureTemplates()
                 {
                     try
@@ -690,6 +747,8 @@ namespace TFTV
                         //giving one of the first technician an exo suit 
                         TacCharacterDef technician2 = DefCache.GetDef<TacCharacterDef>("PU_Technician2_CharacterTemplateDef");
                         technician2.Data.BodypartItems = exoSet;
+
+                        GiveTechniciansHealingGear();
 
 
                         //removing "dumb" infiltrators

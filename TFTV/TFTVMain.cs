@@ -96,7 +96,7 @@ namespace TFTV
                 /// PhoenixGame is accessible at any time.
                 PhoenixGame game = GetGame();
 
-                string version = $"TFTV 1.0, Internal Beta 20261221  v{MetaData.Version}";
+                string version = $"TFTV 1.0, Internal Beta 20261227  v{MetaData.Version}";
 
                 //AIRCRAFT REWORK
 
@@ -337,7 +337,7 @@ namespace TFTV
         /// <param name="state">New state of the level.</param>
         public override void OnLevelStateChanged(Level level, Level.State prevState, Level.State state)
         {
-
+            TFTVVanillaFixes.Tactical.AudioTacticalVanillaFixes.OnLevelStateChanged(level, state);
 
             //  TFTVLogger.Always($"level {level.name} loading from {prevState} to {state}");
 

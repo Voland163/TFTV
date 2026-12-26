@@ -392,12 +392,18 @@ namespace TFTV
 
         }
 
+        /// <summary>
+        /// For tests only, never set by the mod: the agent's test runner turns it on in the running game, to watch how the
+        /// units fight without a leader's tactic (user, 2026-12-26). A roll of 0 is no tactic.
+        /// </summary>
+        internal static bool NoTacticsForTest = false;
+
         public static void RollTactic(string nameOfFaction)
         {
             try
             {
                 UnityEngine.Random.InitState((int)Stopwatch.GetTimestamp());
-                int roll = UnityEngine.Random.Range(1, 10);
+                int roll = NoTacticsForTest ? 0 : UnityEngine.Random.Range(1, 10);
 
                 TFTVLogger.Always("The tactics roll is " + roll);
 
@@ -1441,7 +1447,7 @@ namespace TFTV
                     { "Infiltrator", new List<KeyValuePair<int, AbilityDef>>
                         {
                             At(2, "SurpriseAttack_AbilityDef"), At(3, "Vanish_AbilityDef"),
-                            At(5, "NeuralFeedback_AbilityDef"), At(6, "JammingFiled_AbilityDef")
+                            At(5, "NeuralFeedback_AbilityDef"), At(6, "JammingFiled_AbilityDef"), At(6, "DeployDronePack_ShootAbilityDef")
                         } },
                     { "Priest", new List<KeyValuePair<int, AbilityDef>>
                         {
@@ -1472,6 +1478,15 @@ namespace TFTV
             }
         }
 
+        private static List<AbilityDef> SkillsAtLevel(GameTagDef classTagDef, int level)
+        {
+            string className = ClassSkillGrants.Keys.FirstOrDefault(k => classTagDef.name.Contains(k));
+
+            return className == null
+                ? new List<AbilityDef>()
+                : ClassSkillGrants[className].Where(e => e.Value != null && level >= e.Key).Select(e => e.Value).ToList();
+        }
+
         private static void GrantClassSkills(TacticalActor tacticalActor, GameTagDef classTagDef, int level)
         {
             string className = ClassSkillGrants.Keys.FirstOrDefault(k => classTagDef.name.Contains(k));
@@ -1498,7 +1513,7 @@ namespace TFTV
                 }
 
                 tacticalActor.AddAbility(entry.Value, tacticalActor);
-                granted.Add(entry.Value.name.Replace("_AbilityDef", ""));
+                granted.Add(entry.Value.name.Replace("_AbilityDef", "").Replace("_ShootAbilityDef", ""));
             }
 
             if (granted.Count > 0)
@@ -1509,9 +1524,49 @@ namespace TFTV
 
         public static void AdjustStatsAndSkills(TacticalActor tacticalActor)
         {
-            int difficultyLevel = TFTVSpecialDifficulties.DifficultyOrderConverter(tacticalActor.TacticalLevel.Difficulty.Order);
-
             try
+            {
+                SetClassSkills(tacticalActor, false);
+                tacticalActor.UpdateStats();
+            }
+            catch (Exception e)
+            {
+                TFTVLogger.Error(e);
+            }
+        }
+
+        /// <summary>
+        /// A save keeps the skills a unit was generated with, not the ones changed since: after a load every enemy was back
+        /// to its template's skills, with none of the second-row ones (Remote Deployment, Pitcher, Gun Kata...) and with the
+        /// ones taken away, such as Decoy (2026-12-25). Its rank and stats do come back, so only the skills are set again.
+        /// </summary>
+        internal static void RestoreSkillsAfterLoad(TacticalActorBase actor)
+        {
+            try
+            {
+                if (humanEnemyTagDef != null && actor is TacticalActor tacticalActor && tacticalActor.IsAlive
+                    && tacticalActor.LevelProgression != null && tacticalActor.HasGameTag(humanEnemyTagDef))
+                {
+                    GameTagDef[] tags = GetFactionTierAndClassTags(tacticalActor.GameTags);
+
+                    if (tags[1] != null && tags[2] != null)
+                    {
+                        SetClassSkills(tacticalActor, true);
+                    }
+                }
+            }
+            catch (Exception e)
+            {
+                TFTVLogger.Error(e);
+            }
+        }
+
+        /// <summary>
+        /// Takes away the class skills enemies don't get and gives the ones of their level.
+        /// After a load, stats stay as saved and skills the unit keeps aren't taken away and given back.
+        /// </summary>
+        private static void SetClassSkills(TacticalActor tacticalActor, bool afterLoad)
+        {
             {
 
                 List<AbilityDef> assaultAbilities = new List<AbilityDef> { quickAim, killAndRun, onslaught, readyForAction, rapidClearance };
@@ -1558,6 +1613,11 @@ namespace TFTV
                 discardedAbilities.Remove(stability);
                 discardedAbilities.Remove(fieldMedic);
 
+                int level = GetAdjustedLevel(tacticalActor);
+                GameTagDef classTagDef = GetFactionTierAndClassTags(tacticalActor.GameTags)[2];
+
+                List<AbilityDef> kept = afterLoad ? SkillsAtLevel(classTagDef, level) : new List<AbilityDef>();
+
                 if (tacticalActor.HasGameTag(TFTVScavengers._scumTag))
                 {
                     FreezeAspectStatsStatus ignorePain = tacticalActor.Status.GetStatus<FreezeAspectStatsStatus>();
@@ -1568,7 +1628,7 @@ namespace TFTV
                         tacticalActor.Status.Statuses.Remove(ignorePain);
                     }
 
-                    foreach (AbilityDef ability in allAbilities)
+                    foreach (AbilityDef ability in allAbilities.Where(a => !kept.Contains(a)))
                     {
                         if (tacticalActor.GetAbilityWithDef<Ability>(ability) != null)
                         {
@@ -1578,7 +1638,7 @@ namespace TFTV
                 }
                 else
                 {
-                    foreach (AbilityDef ability in discardedAbilities)
+                    foreach (AbilityDef ability in discardedAbilities.Where(a => !kept.Contains(a)))
                     {
                         if (tacticalActor.GetAbilityWithDef<Ability>(ability) != null)
                         {
@@ -1587,11 +1647,10 @@ namespace TFTV
                     }
                 }
 
-                int level = GetAdjustedLevel(tacticalActor);
-                GameTagDef classTagDef = GetFactionTierAndClassTags(tacticalActor.GameTags)[2];
-
-                AdjustStats(tacticalActor, classTagDef);
-
+                if (!afterLoad)
+                {
+                    AdjustStats(tacticalActor, classTagDef);
+                }
 
                 // Class skills by level, at the level the player's tree gives them (main row, plus the class perks
                 // the personal row gives at levels 3 and 6). Skills the AI can't use well, or that are too harsh
@@ -1606,13 +1665,6 @@ namespace TFTV
                 {
                     passive.ApplyStatusIfNotApplied(tacticalActor);
                 }
-
-                tacticalActor.UpdateStats();
-
-            }
-            catch (Exception e)
-            {
-                TFTVLogger.Error(e);
             }
         }
 

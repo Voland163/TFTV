@@ -20,6 +20,7 @@ using PhoenixPoint.Tactical.Levels.ActorDeployment;
 using PhoenixPoint.Tactical.Levels.FactionObjectives;
 using PhoenixPoint.Tactical.Levels.Missions;
 using PhoenixPoint.Tactical.Levels.Objectives;
+using PhoenixPoint.Common.Entities;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -39,6 +40,11 @@ namespace TFTV
         /// reached without crossing an Overwatch cone. Once there it shoots from the spot (other shooting spots
         /// count for less) or watches from it, and its plain moves are off. It leaves the nest when an enemy sees it
         /// from a side with no cover, or after two of its turns with no known enemy in weapon range.
+        ///
+        /// Stand-off (user, 2026-12-24). A sniper with a dangerous enemy within <see cref="TooClose"/> of it and no killing
+        /// shot doesn't trade shots there: it backs off to a covered spot further from them, keeping the AP for Overwatch, and
+        /// watches the side with the most enemies. Two Synedrion snipers fired at 9-11 m from the Pure and were burned where
+        /// they stood. With no such spot in reach it fights as before, and it never does it two turns in a row.
         ///
         /// Ambush. A unit nobody on the other side has spotted, that can't attack anyone this turn, near a place the
         /// player has to reach for an objective (a console, a zone to evacuate from, a unit to rescue or kill...),
@@ -73,10 +79,13 @@ namespace TFTV
 
             internal static AIActionMoveToPositionDef NestActionDef;
             internal static AIActionMoveToPositionDef AmbushActionDef;
+            internal static AIActionMoveToPositionDef StandOffActionDef;
 
             private static AIHasEquipmentConsiderationDef _shouldNestDef;
             private static AIHasEquipmentConsiderationDef _shouldAmbushDef;
             private static AIHasEquipmentConsiderationDef _freeToMoveDef;
+            private static AIHasEquipmentConsiderationDef _shouldStandOffDef;
+            private static AIRoofAboveConsiderationDef _standOffSpotDef;
             private static AIRoofAboveConsiderationDef _nestSpotDef;
             private static AIRoofAboveConsiderationDef _ambushSpotDef;
             private static AIRoofAboveConsiderationDef _shootFromNestDef;
@@ -105,6 +114,23 @@ namespace TFTV
 
             private static readonly Dictionary<TacticalActor, Nest> Nests = new Dictionary<TacticalActor, Nest>();
             private static readonly HashSet<TacticalActor> NestMovedThisTurn = new HashSet<TacticalActor>();
+
+            private const float TooClose = 15f;
+
+            /// <summary>Above every shot and skill (Armour Break 400, Quick Aim 500), below Flee.</summary>
+            private const float StandOffWeight = 3000f;
+            private const float MinStandOffGain = 1.5f;
+            private const float FullStandOffGain = 6f;
+            private const float MinStandOffCover = 0.4f;
+            private const float DangerRadius = 30f;
+            private const float MinStandOffRelief = 0.1f;
+            private const float FullStandOffRelief = 0.5f;
+
+            private static readonly HashSet<TacticalActor> StoodOffThisTurn = new HashSet<TacticalActor>();
+            private static readonly HashSet<string> StandOffLogged = new HashSet<string>();
+
+            /// <summary>Unit -> its faction's turn number when it last backed off.</summary>
+            private static readonly Dictionary<TacticalActor, int> LastStandOff = new Dictionary<TacticalActor, int>();
             private static readonly Dictionary<TacticalActor, KeyValuePair<int, bool>> NestedByFrame = new Dictionary<TacticalActor, KeyValuePair<int, bool>>();
 
             /// <summary>Ambusher -> the objective point it covers.</summary>
@@ -147,13 +173,20 @@ namespace TFTV
                         "e1f7a3c9-62b8-4d05-a4e7-3b9d0c18f526", "TFTV_SniperNestZone_AITargetGeneratorDef",
                         NestZoneRange, NestWeight, _shouldNestDef, _nestSpotDef);
 
+                    _shouldStandOffDef = Helper.CreateDefFromClone(hasGun, "b3e05c7d-94f1-4a68-8d2e-17c6fa90b254", "TFTV_ShouldStandOff_AIConsiderationDef");
+                    _standOffSpotDef = Helper.CreateDefFromClone(roof, "47d1f8a6-0c3b-4e95-b7f2-9ae5638d1c70", "TFTV_StandOffSpot_AIConsiderationDef");
+
+                    StandOffActionDef = CreateMove("e90b6d24-5fa7-4c13-a8d9-32c71be4f065", "TFTV_SniperStandOff_AIActionDef",
+                        "1c8f43b9-d7e2-4056-9b1a-f6048ed5a7c3", "TFTV_SniperStandOffZone_AITargetGeneratorDef",
+                        1f, StandOffWeight, _shouldStandOffDef, _standOffSpotDef);
+
                     AmbushActionDef = CreateMove("5d9b3a70-e2c4-4f81-b7a6-0f3e9c52d8b1", "TFTV_Ambush_AIActionDef",
                         "8f04c6e2-1a7d-4b93-9c58-e2b6f0a3d714", "TFTV_AmbushZone_AITargetGeneratorDef",
                         AmbushZoneRange, AmbushWeight, _shouldAmbushDef, _ambushSpotDef);
 
                     HashSet<AIActionDef> exempt = new HashSet<AIActionDef>
                     {
-                        NestActionDef, AmbushActionDef, PeekAndFallBackAI.FallBackActionDef
+                        NestActionDef, AmbushActionDef, StandOffActionDef, PeekAndFallBackAI.FallBackActionDef
                     };
 
                     // A unit out of weapons goes for gear, and a Triton for its Mist: neither is a plain move.
@@ -197,6 +230,7 @@ namespace TFTV
                         if (DefCache.GetDef<AIActionsTemplateDef>(templateName) != null)
                         {
                             AddActionToTemplate(templateName, NestActionDef);
+                            AddActionToTemplate(templateName, StandOffActionDef);
 
                             // The watch from cover (TFTVAIStances), with stances off only for snipers in their nest.
                             if (!Stances.Enabled && Stances.WatchActionDef != null)
@@ -287,7 +321,13 @@ namespace TFTV
 
                 if (def == _freeToMoveDef)
                 {
-                    score = IsNested(actor) || IsAmbushing(actor) ? 0f : 1f;
+                    score = IsNested(actor) || IsAmbushing(actor) || HasStoodOff(actor) ? 0f : 1f;
+                    return true;
+                }
+
+                if (def == _shouldStandOffDef)
+                {
+                    score = ShouldStandOff(actor) ? 1f : 0f;
                     return true;
                 }
 
@@ -315,6 +355,12 @@ namespace TFTV
                     return false;
                 }
 
+                if (def == _standOffSpotDef)
+                {
+                    score = StandOffScore(actor, target, out _);
+                    return true;
+                }
+
                 if (def == _nestSpotDef)
                 {
                     score = NestScore(actor, target, out _);
@@ -333,7 +379,7 @@ namespace TFTV
                     // where it stands or an enemy within reach (CanAttack), so any shot left is a long one that gives
                     // it away. Only plain moves were gated, and after "staying hidden" its next decision moved 12 AP
                     // and fired at 38 m, revealing it (playtest 2026-12-09, Triton Footpad).
-                    if (IsAmbushing(actor))
+                    if (IsAmbushing(actor) || HasStoodOff(actor))
                     {
                         score = 0f;
                         return true;
@@ -348,6 +394,192 @@ namespace TFTV
 
             #endregion
 
+            #region sniper stand-off
+
+            /// <summary>It has backed off this turn: what is left of the turn is for Overwatch.</summary>
+            internal static bool HasStoodOff(TacticalActor actor) => StoodOffThisTurn.Contains(actor);
+
+            /// <summary>Enemies too near a sniper for comfort. The stunned and paralysed are no danger next turn.</summary>
+            internal static List<TacticalActorBase> EnemiesTooClose(TacticalActor actor)
+            {
+                return Stances.KnownEnemies(actor)
+                    .Where(e => e is TacticalActor && e.IsAlive && Stances.FlatDistance(actor.Pos, e.Pos) <= TooClose
+                        && AlertState.CanTarget(actor, e) && !TFTVAILowThreatTargets.IsLowThreat(e))
+                    .ToList();
+            }
+
+            /// <summary>It has enemies too close, and that spot is nearer to the nearest of them.</summary>
+            internal static bool ComesNearer(TacticalActor actor, Vector3 pos, List<TacticalActorBase> close)
+            {
+                return close.Count > 0 && close.Min(e => Stances.FlatDistance(pos, e.Pos)) < close.Min(e => Stances.FlatDistance(actor.Pos, e.Pos)) - 0.1f;
+            }
+
+            /// <summary>
+            /// A spot further off with no cover or nothing to watch from it. Below everything but walking about: there was no
+            /// better one for Elros, who advanced instead (playtest 2026-12-25).
+            /// </summary>
+            private const float OnlyFurtherOff = 0.002f;
+            private const float NoViewFactor = 0.5f;
+
+            private static OverwatchAbility WatchOf(TacticalActor actor, Weapon weapon)
+            {
+                OverwatchAbility overwatch = weapon != null ? actor.GetAbility<OverwatchAbility>(weapon) : null;
+                return overwatch != null && overwatch.IsEnabled(IgnoredAbilityDisabledStatesFilter.IgnoreEquipmentNotSelected) ? overwatch : null;
+            }
+
+            /// <summary>AP its rifle's Overwatch costs; NaN when it can't set one.</summary>
+            internal static float WatchCost(TacticalActor actor)
+            {
+                OverwatchAbility overwatch = WatchOf(actor, SniperWeapon(actor));
+                return overwatch != null ? overwatch.ActionPointCost : float.NaN;
+            }
+
+            /// <summary>A sniper that has backed off or is about to: no use counting on its shot.</summary>
+            internal static bool BacksOff(TacticalActor actor) => HasStoodOff(actor) || ShouldStandOff(actor);
+
+            private static bool ShouldStandOff(TacticalActor actor)
+            {
+                if (!actor.IsAlive || actor.IsControlledByPlayer || !PeekAndFallBackAI.IsRegularSoldier(actor) || HasStoodOff(actor)
+                    || PeekAndFallBackAI.HasAttackedThisTurn(actor) || IsNested(actor) || IsAmbushing(actor)
+                    || TFTVAISquadPlanner.BreaksArmourFirst(actor) || ClassSkillsAI.HasArmourBreakOn(actor))
+                {
+                    return false;
+                }
+
+                Weapon weapon = SniperWeapon(actor);
+
+                // Not two turns running, or it would never fire, unless it is about to burn: Astoria stayed 11 m from a
+                // flamethrower because it had backed off the turn before, and was burned to death (playtest 2026-12-25).
+                if (weapon == null || (LastStandOff.TryGetValue(actor, out int last) && (actor.TacticalFaction?.TurnNumber ?? 0) == last + 1
+                    && !EnemiesTooClose(actor).Any(e => TFTVAISquadPlanner.FlamesReach(e as TacticalActor, actor))))
+                {
+                    return false;
+                }
+
+                OverwatchAbility overwatch = WatchOf(actor, weapon);
+
+                if (overwatch == null || actor.CharacterStats.ActionPoints < overwatch.ActionPointCost + 1f)
+                {
+                    return false;
+                }
+
+                List<TacticalActorBase> close = EnemiesTooClose(actor);
+
+                if (close.Count == 0)
+                {
+                    return false;
+                }
+
+                TacticalActorBase kill = Stances.ShotTargetsFromHere(actor, weapon).FirstOrDefault(t => WorthStayingFor(actor, weapon, t, close));
+
+                if (StandOffLogged.Add($"{actor.GetHashCode()}|{kill != null}"))
+                {
+                    TFTVLogger.Always($"TFTV AI stand-off: {actor.DisplayName} has {string.Join(", ", close.Select(e => $"{e.DisplayName} {Stances.FlatDistance(actor.Pos, e.Pos):0}m"))} " +
+                        (kill != null ? $"too close, but can kill {kill.DisplayName}" : "too close; it looks for a covered spot further back to watch from"));
+                }
+
+                return kill == null;
+            }
+
+            /// <summary>
+            /// A kill, or the paralysis of the only one too close. The AI's damage score counts full paralysis as a kill, so
+            /// Elros stayed 7 m from a flamethrower for a 16 HP shot that would have finished paralysing somebody 25 m away
+            /// (playtest 2026-12-24). Not one that has had its share of attacks: the unit stayed 9 m from a flamethrower to
+            /// finish it, then wasn't allowed to and fired at somebody 25 m away (playtest 2026-12-25).
+            /// </summary>
+            private static bool WorthStayingFor(TacticalActor actor, Weapon weapon, TacticalActorBase target, List<TacticalActorBase> close)
+            {
+                return TFTVAILowThreatTargets.ExpectsKill(weapon, target) && !TFTVAILowThreatTargets.HadItsShare(actor, target)
+                    && ((close.Count == 1 && close[0] == target) || ClassSkillsAI.QuickAimShotDamage(weapon, target) >= (float)target.Health);
+            }
+
+            /// <summary>How near the known enemies are, all together: 1 for each next to it, falling to 0 at <see cref="DangerRadius"/>.</summary>
+            private static float DangerAt(TacticalActor actor, Vector3 pos)
+            {
+                return Stances.KnownEnemies(actor)
+                    .Where(e => e is TacticalActor && !TFTVAILowThreatTargets.IsLowThreat(e))
+                    .Sum(e => Mathf.Max(0f, 1f - Stances.FlatDistance(pos, e.Pos) / DangerRadius));
+            }
+
+            /// <summary>Backing off this much nearer to another known enemy counts as badly as it gets.</summary>
+            private const float FullStandOffApproach = 6f;
+            private const float WorstApproachFactor = 0.25f;
+
+            /// <summary>How much nearer the spot is to any one dangerous known enemy, if that is within <see cref="DangerRadius"/> of it.</summary>
+            private static float ApproachTo(TacticalActor actor, Vector3 pos)
+            {
+                return Stances.KnownEnemies(actor)
+                    .Where(e => e is TacticalActor && Stances.FlatDistance(pos, e.Pos) < DangerRadius && !TFTVAILowThreatTargets.IsLowThreat(e))
+                    .Select(e => Stances.FlatDistance(actor.Pos, e.Pos) - Stances.FlatDistance(pos, e.Pos))
+                    .DefaultIfEmpty(0f)
+                    .Max();
+            }
+
+            /// <summary>Further from every enemy that is too close, behind cover, with the AP and a firing lane left for Overwatch.</summary>
+            private static float StandOffScore(TacticalActor actor, TacAITarget target, out string why)
+            {
+                Vector3 pos = target.Pos;
+                Weapon weapon = SniperWeapon(actor);
+                OverwatchAbility overwatch = WatchOf(actor, weapon);
+                why = "no room";
+
+                if (overwatch == null || Stances.IsOwnTile(actor, pos) || actor.CharacterStats.ActionPoints - target.PathLength < overwatch.ActionPointCost)
+                {
+                    return 0f;
+                }
+
+                List<TacticalActorBase> close = EnemiesTooClose(actor);
+
+                if (close.Count == 0)
+                {
+                    return 0f;
+                }
+
+                float gain = close.Min(e => Stances.FlatDistance(pos, e.Pos)) - close.Min(e => Stances.FlatDistance(actor.Pos, e.Pos));
+
+                if (gain < MinStandOffGain)
+                {
+                    return 0f;
+                }
+
+                // Away from all of them, not only from those too close: Elros backed off from two soldiers to 16 m from the
+                // flamethrower and the machine gun coming from the other side (playtest 2026-12-24).
+                float dangerHere = DangerAt(actor, actor.Pos);
+                float relief = dangerHere > 0f ? 1f - DangerAt(actor, pos) / dangerHere : 0f;
+
+                if (relief < MinStandOffRelief)
+                {
+                    return 0f;
+                }
+
+                float cover = close.Average(e => Stances.CoverToward(actor, pos, e.Pos));
+
+                if (Stances.CrossesOverwatch(actor, pos))
+                {
+                    return 0f;
+                }
+
+                float lane = close.Max(e => Stances.FiringPost(actor, pos, e.Pos, out _));
+                float post = cover < MinStandOffCover ? 0f : lane;
+
+                if (post <= 0f)
+                {
+                    // Somewhere it can still watch from first: Tyrelia went behind a wall with the AP for Overwatch and nothing to
+                    // watch, turn one of every battle (agent battles 2026-12-26).
+                    why = $"only to get away, {gain:0.0}m further from the nearest, {relief * 100f:0} % less danger, cover {cover:0.00}{(lane > 0f ? ", with a view" : "")}";
+                    return OnlyFurtherOff * (lane > 0f ? 1f : NoViewFactor) * (0.4f + 0.6f * cover) * Mathf.Lerp(0.6f, 1f, gain / FullStandOffGain) * Mathf.Lerp(0.5f, 1f, relief / FullStandOffRelief);
+                }
+
+                // The sum still let Elros back off 5 m towards the rest of the Pure, further away but coming (playtest 2026-12-24).
+                float approach = ApproachTo(actor, pos);
+
+                why = $"{gain:0.0}m further from the nearest, {relief * 100f:0} % less danger, {Mathf.Max(0f, approach):0.0}m nearer to another, cover {cover:0.00}, post {post:0.00}";
+                return (0.4f + 0.6f * cover) * post * Mathf.Lerp(0.6f, 1f, gain / FullStandOffGain) * Mathf.Lerp(0.5f, 1f, relief / FullStandOffRelief)
+                    * Mathf.Lerp(1f, WorstApproachFactor, approach / FullStandOffApproach);
+            }
+
+            #endregion
+
             #region sniper nest
 
             /// <summary>A gun with the reach of a sniper rifle, able to fire.</summary>
@@ -358,7 +590,12 @@ namespace TFTV
 
             private static Weapon SniperWeapon(TacticalActor actor)
             {
-                return actor?.Equipments?.GetWeapons().FirstOrDefault(w => SuppressAI.CanFire(w) && w.WeaponDef.EffectiveRange >= SniperEffectiveRange);
+                return actor?.Equipments?.GetWeapons().FirstOrDefault(IsSniperRifle);
+            }
+
+            internal static bool IsSniperRifle(Weapon weapon)
+            {
+                return SuppressAI.CanFire(weapon) && weapon.WeaponDef.EffectiveRange >= SniperEffectiveRange;
             }
 
             private static bool ShouldNest(TacticalActor actor)
@@ -566,6 +803,9 @@ namespace TFTV
             #region ambush
 
             /// <summary>Holding an ambush: decided at its first look each turn, sprung for good when seen or in reach of an enemy.</summary>
+            /// <summary>Lies in wait already; doesn't make it consider doing so.</summary>
+            internal static bool LiesInWait(TacticalActor actor) => actor != null && Ambushes.ContainsKey(actor) && !Sprung.Contains(actor);
+
             internal static bool IsAmbushing(TacticalActor actor)
             {
                 if (actor == null || AmbushActionDef == null || Sprung.Contains(actor))
@@ -573,7 +813,7 @@ namespace TFTV
                     return false;
                 }
 
-                if (AmbushConsideredThisTurn.Add(actor) && !Ambushes.ContainsKey(actor))
+                if (!TFTVAISquadPlanner.Scouting.BeforeAmbush(actor) && AmbushConsideredThisTurn.Add(actor) && !Ambushes.ContainsKey(actor))
                 {
                     TryStartAmbush(actor);
                 }
@@ -686,7 +926,7 @@ namespace TFTV
             /// report (2026-11-10): Pandorans sat out haven defences near the willpower zones and the mission
             /// wouldn't end.
             /// </summary>
-            private static bool IsAttackingABase(TacticalFaction faction)
+            internal static bool IsAttackingABase(TacticalFaction faction)
             {
                 if (faction == null || faction.ParticipantKind != TacMissionParticipant.Intruder)
                 {
@@ -830,7 +1070,8 @@ namespace TFTV
                 // Only enemies its AI would go for: an unalerted unit can't attack soldiers, so they don't spring it.
                 List<TacticalActorBase> revealed = actor.TacticalFaction.Vision
                     .GetKnownActors(KnownState.Revealed, FactionRelation.Enemy, false)
-                    .Where(e => e != null && e.IsAlive && e is TacticalActor && AlertState.CanTarget(actor, e))
+                    .Where(e => e != null && e.IsAlive && e is TacticalActor soldier && AlertState.CanTarget(actor, e)
+                        && !TFTVArtOfCrab.TargetCulling.BadTargets.ParalysedCaptureTargets.IgnoresParalysed(actor.TacticalFaction, soldier))
                     .ToList();
 
                 bool can = false;
@@ -1043,12 +1284,21 @@ namespace TFTV
             /// <summary>Called from StepOutOfCoverFix's move prefix: both moves go to spots nobody sees on purpose.</summary>
             internal static bool RecordMove(AIActionDef actionDef, TacticalActor actor, TacAITarget target)
             {
-                if (actionDef == null || actor == null || target == null || (actionDef != NestActionDef && actionDef != AmbushActionDef))
+                if (actionDef == null || actor == null || target == null || (actionDef != NestActionDef && actionDef != AmbushActionDef && actionDef != StandOffActionDef))
                 {
                     return false;
                 }
 
                 float moved = Vector3.Distance(actor.Pos, target.Pos);
+
+                if (actionDef == StandOffActionDef)
+                {
+                    StandOffScore(actor, target, out string standOff);
+                    StoodOffThisTurn.Add(actor);
+                    LastStandOff[actor] = actor.TacticalFaction?.TurnNumber ?? 0;
+                    TFTVLogger.Always($"TFTV AI stand-off: {actor.DisplayName} backs off {moved:0.0}m to {target.Pos} to set Overwatch: {standOff}");
+                    return true;
+                }
 
                 if (actionDef == NestActionDef)
                 {
@@ -1076,6 +1326,8 @@ namespace TFTV
             internal static void ClearTurn()
             {
                 NestMovedThisTurn.Clear();
+                StoodOffThisTurn.Clear();
+                StandOffLogged.Clear();
                 NestedByFrame.Clear();
                 AmbushConsideredThisTurn.Clear();
                 AmbushMovedThisTurn.Clear();
@@ -1086,6 +1338,7 @@ namespace TFTV
             internal static void ClearMission()
             {
                 Nests.Clear();
+                LastStandOff.Clear();
                 Ambushes.Clear();
                 AmbushStartTurn.Clear();
                 Sprung.Clear();

@@ -131,7 +131,7 @@ namespace TFTV.TFTVVanillaFixes.Tactical
                         {
                             Vector3 centre = selfBlastCentre.Value;
                             list.RemoveWhere(t => tacActor.RelationTo(t) == FactionRelation.Enemy && t is TacticalActor enemy
-                                && !SelfCentredBlastAI.BlastReaches(tacActor, abilityWithDef, centre, enemy));
+                                && (TFTVAILowThreatTargets.NotWorthBlast(tacActor, enemy) || !SelfCentredBlastAI.BlastReaches(tacActor, abilityWithDef, centre, enemy)));
                         }
 
                         int num3 = 0;
@@ -370,10 +370,21 @@ namespace TFTV.TFTVVanillaFixes.Tactical
                     // their own mind-controlled Arthrons (playtest 2026-11-19).
                     Vector3 pos = tacAITarget == null || !tacAITarget.IsPosValid || tacAITarget.Pos == Vector3.zero ? tacActor.Pos : tacAITarget.Pos;
 
-                    if (SelfCentredBlastAI.HitsUnlessFriendly(tacActor, pos, ability) == null)
+                    List<TacticalActorBase> hits = SelfCentredBlastAI.HitsUnlessFriendly(tacActor, pos, ability);
+
+                    if (hits == null)
                     {
                         __result = 0f;
                         LogVeto(tacActor, ability);
+                        return;
+                    }
+
+                    List<TacticalActorBase> enemies = hits.Where(h => tacActor.RelationTo(h) == FactionRelation.Enemy).ToList();
+                    int wasted = enemies.Count(e => TFTVAILowThreatTargets.NotWorthBlast(tacActor, e));
+
+                    if (wasted > 0)
+                    {
+                        __result *= 1f - (float)wasted / enemies.Count;
                     }
                 }
                 catch (Exception e)
