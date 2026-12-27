@@ -1735,7 +1735,8 @@ namespace TFTV
                 return count;
             }
 
-            internal int EnemiesInPlan() => _enemies.Values.Count(r => r.LeftOut == null && r.Actor != null && r.Actor.IsAlive);
+            /// <summary>Drones and worms don't count: three of them beside a lone sniper would leave the sniper two attacks at most.</summary>
+            internal int EnemiesInPlan() => _enemies.Values.Count(r => r.LeftOut == null && !r.BlowsUp && r.Actor != null && r.Actor.IsAlive);
 
             internal int AttacksOn(TacticalActor enemy) => _attacks.TryGetValue(enemy, out int attacks) ? attacks : 0;
 
@@ -1793,6 +1794,12 @@ namespace TFTV
                 internal float Health, MaxHealth, Armour, Worth;
                 internal float Paralysis, ParalysisLimit;
                 internal bool Stunned, Overwatch, ReturnFire, Turret;
+
+                /// <summary>A spider drone or worm that can get to one of ours next turn.</summary>
+                internal bool BlowsUp;
+
+                /// <summary>A damaged one does as much as a whole one: only destroying it counts.</summary>
+                internal bool AllOrNothing => Turret || BlowsUp;
 
                 /// <summary>Suppression points since its last turn; below 0 when it can't be suppressed.</summary>
                 internal float Suppression;
@@ -2008,6 +2015,28 @@ namespace TFTV
             /// <summary>A vehicle about to paralyse somebody: the ASPIDA took three quarters of a soldier's turn every turn it lived.</summary>
             private const float StrikerWorth = 1.8f;
 
+            /// <summary>
+            /// One spider drone or worm against one soldier: it is spent in one blast, but that blast takes 48 HP and armour off
+            /// everybody near it. They used to be left out for having no weapon: a Madman kept to a 15 % shot at a sniper with a
+            /// drone 5 m away to bash, and the drones left alive hit three of its side (Blathergut's battle, 2026-12-26).
+            /// </summary>
+            private const float BlowsUpWorth = 0.4f;
+
+            /// <summary>About the reach of the blast, as the turn order has it.</summary>
+            private const float BlastReach = 2.5f;
+
+            /// <summary>It runs up to somebody and blows up, and one of ours is within its next turn's reach.</summary>
+            private static bool BlowsUpOnUs(SquadPlan plan, TacticalActor enemy)
+            {
+                if (!TFTVArtOfCrab.TurnOrder.Explodes(enemy))
+                {
+                    return false;
+                }
+
+                float reach = TFTVAILowThreatTargets.NextTurnReach(enemy) + BlastReach;
+                return plan.Context.Actors.Any(a => a != null && a.IsAlive && !TFTVArtOfCrab.TurnOrder.Explodes(a) && Vector3.Distance(a.Pos, enemy.Pos) <= reach);
+            }
+
             private EnemyReport Report(SquadPlan plan, TacticalActor enemy)
             {
                 if (!_enemies.TryGetValue(enemy, out EnemyReport report))
@@ -2022,12 +2051,14 @@ namespace TFTV
                 bool stunned = IsStunned(enemy);
                 bool overwatch = enemy.Status.HasStatus<OverwatchStatus>();
                 float suppression = TFTVSuppression.SuppressionRuntime.PendingPoints(enemy);
+                bool blowsUp = BlowsUpOnUs(plan, enemy);
 
-                if (report.Stamp == 0 || Mathf.Abs(report.Health - health) > 0.4f || Mathf.Abs(report.Armour - armour) > 0.4f
+                if (report.Stamp == 0 || report.BlowsUp != blowsUp || Mathf.Abs(report.Health - health) > 0.4f || Mathf.Abs(report.Armour - armour) > 0.4f
                     || Mathf.Abs(report.Paralysis - paralysed) > 0.4f || report.Stunned != stunned || report.Overwatch != overwatch
                     || Mathf.Abs(report.Suppression - suppression) > 0.4f)
                 {
                     report.Stamp++;
+                    report.BlowsUp = blowsUp;
                     report.Suppression = suppression;
                     report.Health = health;
                     report.MaxHealth = Mathf.Max(health, enemy.CharacterStats.Health.Max);
@@ -2044,7 +2075,7 @@ namespace TFTV
                     {
                         report.LeftOut = "paralysed";
                     }
-                    else if (enemy.Equipments == null || !enemy.Equipments.GetWeapons().Any(w => w != null && w.IsUsable))
+                    else if (!blowsUp && (enemy.Equipments == null || !enemy.Equipments.GetWeapons().Any(w => w != null && w.IsUsable)))
                     {
                         report.LeftOut = "has no weapon it can use";
                     }
@@ -2055,7 +2086,7 @@ namespace TFTV
                 }
 
                 // By its square root, or the one worth most would draw everybody.
-                report.Worth = Mathf.Sqrt(Mathf.Max(0.1f, AIUtil.GetEnemyWeight(plan.Faction.AIBlackboard, enemy)) * (StrikesUs(enemy) ? StrikerWorth : 1f)
+                report.Worth = Mathf.Sqrt(Mathf.Max(0.1f, AIUtil.GetEnemyWeight(plan.Faction.AIBlackboard, enemy)) * (StrikesUs(enemy) ? StrikerWorth : report.BlowsUp ? BlowsUpWorth : 1f)
                     * (plan.TargetWorth.TryGetValue(enemy, out float extra) ? extra : 1f));
 
                 return report;
@@ -2245,9 +2276,13 @@ namespace TFTV
                     });
                 }
 
+                bool oddTarget = TFTVAITurretSpots.IsTurret(enemy) || TFTVArtOfCrab.TurnOrder.Explodes(enemy);
+
                 foreach (Weapon weapon in unit.Equipments.GetWeapons())
                 {
-                    if (weapon?.WeaponDef == null || !weapon.IsUsable || !HasAttackActionFor(unit, weapon))
+                    // Some weapons are kept from turrets, drones and worms: paralysis does nothing to a machine.
+                    if (weapon?.WeaponDef == null || !weapon.IsUsable || !HasAttackActionFor(unit, weapon)
+                        || (oddTarget && !TFTVArtOfCrab.TargetCulling.BadTargets.IsValidTarget(unit, new TacticalAbilityTarget(enemy), weapon)))
                     {
                         continue;
                     }
@@ -3144,7 +3179,7 @@ namespace TFTV
                 ValueOf(report, report.Chosen, out bool kills);
                 report.Chosen.Remove(option);
 
-                return !kills && report.Expected - before < report.MaxHealth * (report.Turret ? TooLittleTurretHarm : TooLittleHarm);
+                return !kills && report.Expected - before < report.MaxHealth * (report.AllOrNothing ? TooLittleTurretHarm : TooLittleHarm);
             }
 
             /// <summary>From this share of its Action Points lost to paralysis nothing else needs doing about it.</summary>
@@ -3230,7 +3265,7 @@ namespace TFTV
                 bool pinned = suppressed >= TFTVSuppression.SuppressionSettings.ModerateSuppressionPenalty;
 
                 float lost = 1f - report.Health / report.MaxHealth;
-                float curve = report.Turret ? TurretHarmCurve : HarmCurve;
+                float curve = report.AllOrNothing ? TurretHarmCurve : HarmCurve;
                 float harm = Mathf.Pow(Mathf.Min(1f, lost + damage / report.MaxHealth), curve) - Mathf.Pow(lost, curve);
 
                 // The less it will be able to do, the less its health matters.
@@ -3979,7 +4014,7 @@ namespace TFTV
                 {
                     EnemyReport report = Report(plan, e);
                     return $"{e.DisplayName} worth {report.Worth:0.##}, hp {report.Health:0}, armour {report.Armour:0}{(report.Overwatch ? ", on Overwatch" : "")}" +
-                        $"{(report.Stunned ? ", stunned" : "")}{(report.Suppression >= 1f ? $", suppression {report.Suppression:0}" : "")}{(IsHeld(plan, e) ? ", kept for mind control" : "")}{(report.LeftOut != null ? ", left out: " + report.LeftOut : "")}";
+                        $"{(report.Stunned ? ", stunned" : "")}{(report.Suppression >= 1f ? $", suppression {report.Suppression:0}" : "")}{(report.BlowsUp ? ", may blow up on us" : "")}{(IsHeld(plan, e) ? ", kept for mind control" : "")}{(report.LeftOut != null ? ", left out: " + report.LeftOut : "")}";
                 })));
             }
 

@@ -1880,6 +1880,7 @@ namespace TFTV
                 FixNoXPCaptureAcheron();
                 FixSpikeShootingArmShootingWhenDisabled();
                 FixSilentInfiltrators();
+                SpiderDroneBreaksScenery();
                 FixResearchRequirements();
                 FixMindControlImmunityNotRestoredWhenHeadReenabled();
                 FixChironStompIgnoringFriendlies();
@@ -2163,6 +2164,21 @@ namespace TFTV
                 TFTVLogger.Error(e);
             }
 
+        }
+
+        /// <summary>
+        /// Grenades and rockets do double damage to scenery; the spider drone's blast didn't, and its 70 left a roof (100) whole.
+        /// </summary>
+        private static void SpiderDroneBreaksScenery()
+        {
+            try
+            {
+                DefCache.GetDef<ApplyDamageEffectAbilityDef>("SpiderDroneExplode_AbilityDef").DamagePayload.ObjectMultiplier = 2f;
+            }
+            catch (Exception e)
+            {
+                TFTVLogger.Error(e);
+            }
         }
 
         private static void FixSilentInfiltrators()
