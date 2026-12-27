@@ -220,12 +220,12 @@ namespace TFTV
         /// <summary>
         /// Somebody to get closer to. Left at 1 Action Point by the ASPIDA, Ruth stood 5 to 9 m from the Pure and the rest of the
         /// player's squad 40 to 55 m away: every advance closed in on Ruth, whom nobody may shoot, and ten Pure milled around
-        /// them for two turns once Synedrion was beaten (user, 2026-12-25).
+        /// them for two turns once Synedrion was beaten (user, 2026-12-25). Nor is a spider drone or worm: it comes by itself.
         /// </summary>
         internal static bool WorthNearing(TacticalActor unit, TacticalActorBase target)
         {
             return unit?.TacticalFaction == null || !(target is TacticalActor enemy)
-                || !(LeftAlone(unit.TacticalFaction, enemy) || WillDieAnyway(enemy)
+                || !(TFTVAIBlastDanger.Explodes(enemy) || LeftAlone(unit.TacticalFaction, enemy) || WillDieAnyway(enemy)
                     || TFTVArtOfCrab.TargetCulling.BadTargets.ParalysedCaptureTargets.IgnoresParalysed(unit.TacticalFaction, enemy)
                     || TFTVAISquadPlanner.LeaveToParalyser(unit, enemy));
         }

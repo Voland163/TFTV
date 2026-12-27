@@ -887,6 +887,14 @@ namespace TFTV
             return Mathf.Min(most, kills * most + (1f - kills) * Mathf.Min(target.Health, rounds * chance * perRound.HealthDamage));
         }
 
+        /// <summary>What one attack with this gun from that spot should take off the target; 0 without a shot, or for a gun not worked out here.</summary>
+        internal static float ExpectedFrom(Weapon weapon, TacticalActor target, Vector3 from)
+        {
+            return Covers(weapon) && target != null && TryFrom(weapon, target, from, AttackType.Regular, out Estimate estimate)
+                ? Worth(weapon.GetDamagePayload(), target, estimate.Aim?.TacticalItem, estimate.Chance)
+                : 0f;
+        }
+
         /// <summary>Odds of that many hits or more.</summary>
         internal static float AtLeast(int needed, int rounds, float chance)
         {

@@ -965,6 +965,7 @@ namespace TFTV
                     }
 
                     float damage = blow * Mathf.Min(blows, BlowsPerShot(actor, cost));
+                    float shooting = BetterShooting(actor, targetActor as TacticalActor, aiTarget.Pos, AP(actor) - walk, blow * blows);
 
                     if (damage >= (float)targetActor.GetHealth())
                     {
@@ -977,7 +978,7 @@ namespace TFTV
                         * (Stances.CrossesOverwatch(actor, aiTarget.Pos) ? OverwatchFactor : 1f);
 
                     return Mathf.Clamp01(Mathf.Min(damage, considerationDef.MaxDamage) / considerationDef.MaxDamage
-                        * AIUtil.GetEnemyWeight(actor.TacticalFaction.AIBlackboard, targetActor) * spot);
+                        * AIUtil.GetEnemyWeight(actor.TacticalFaction.AIBlackboard, targetActor) * spot * shooting);
                 }
                 catch (Exception e)
                 {
@@ -987,6 +988,129 @@ namespace TFTV
             }
 
             private const float OverwatchFactor = 0.4f;
+
+            /// <summary>A bash that does as much as shooting would keeps this much of its score, one that does less in proportion.</summary>
+            private const float WhenShootingIsBetter = 0.5f;
+
+            private static readonly HashSet<string> ShootingLogged = new HashSet<string>();
+            private static int _shootingLoggedTurn = -1;
+
+            /// <summary>
+            /// 1, unless a gun fired from the same spot with the same AP should do more. A shot's score also goes down for the
+            /// spot, how close others stand and the attacks the walk costs, and a bash's doesn't, so the two can't be told apart
+            /// by score alone: an infiltrator hit a spider drone twice for 16 HP with a pistol that would have destroyed it in
+            /// two shots (Blathergut's battle, 2026-12-27). What goes past the target's health counts for neither.
+            /// </summary>
+            private static float BetterShooting(TacticalActor actor, TacticalActor target, Vector3 pos, float ap, float bashing)
+            {
+                if (target == null)
+                {
+                    return 1f;
+                }
+
+                float health = Mathf.Max(1f, target.CharacterStats.Health);
+                bashing = Mathf.Min(bashing, health);
+                float best = Mathf.Min(health, BestShooting(actor, target, pos, ap, out Weapon with));
+
+                // Or from where it stands, with the AP of the walk as well.
+                if (!Stances.IsOwnTile(actor, pos) && best < health)
+                {
+                    float here = Mathf.Min(health, BestShooting(actor, target, actor.Pos, AP(actor), out Weapon withHere));
+
+                    if (here > best)
+                    {
+                        best = here;
+                        with = withHere;
+                    }
+                }
+
+                if (best <= bashing * 1.05f)
+                {
+                    return 1f;
+                }
+
+                int turn = actor.TacticalFaction?.TurnNumber ?? -1;
+
+                if (turn != _shootingLoggedTurn)
+                {
+                    _shootingLoggedTurn = turn;
+                    ShootingLogged.Clear();
+                }
+
+                if (ShootingLogged.Add(actor.name + "|" + target.name))
+                {
+                    TFTVLogger.Always($"[AI bash] {actor.DisplayName} had better shoot {target.DisplayName} than bash it: " +
+                        $"{with.WeaponDef.name} about {best:0} HP this turn, bashing {bashing:0}, of its {health:0}");
+                }
+
+                return WhenShootingIsBetter * bashing / best;
+            }
+
+            /// <summary>The most any of its guns should do to the target this turn, fired from that spot with that much AP.</summary>
+            private static float BestShooting(TacticalActor actor, TacticalActor target, Vector3 pos, float ap, out Weapon with)
+            {
+                float best = 0f;
+                with = null;
+
+                foreach (Weapon gun in actor.Equipments.GetWeapons())
+                {
+                    if (gun?.WeaponDef == null || !SuppressAI.CanFire(gun) || !TFTVAIHitChance.Covers(gun))
+                    {
+                        continue;
+                    }
+
+                    int shots = Mathf.FloorToInt(ap / Mathf.Max(0.1f, actor.Equipments.GetAPToUseEquipment(gun)) + 0.01f);
+                    float damage = shots > 0 ? TFTVAIHitChance.ExpectedFrom(gun, target, pos) * shots : 0f;
+
+                    if (damage > best)
+                    {
+                        best = damage;
+                        with = gun;
+                    }
+                }
+
+                return best;
+            }
+
+            private static bool IsBash(AIScoredTarget option) => option?.Action?.ActionDef is AIActionDef def && ActionDefs.Contains(def);
+
+            /// <summary>
+            /// Out of the last few options: the bashes at somebody the unit has a shot at too, when shooting should do more. The
+            /// game picks among options that score about the same, so a lower score alone still let one through (test battles
+            /// 2026-12-27). Without a shot on the list the bash stays.
+            /// </summary>
+            internal static int NotInsteadOfShooting(TacticalActor actor, List<AIScoredTarget> options)
+            {
+                if (!options.Any(IsBash))
+                {
+                    return 0;
+                }
+
+                HashSet<TacticalActorBase> shotAt = new HashSet<TacticalActorBase>(options
+                    .Where(o => !IsBash(o) && o.Score > 0f && o.Action?.ActionDef is AIActionMoveAndAttackDef && (o.Target as TacAITarget)?.Equipment is Weapon gun && TFTVAIHitChance.Covers(gun))
+                    .Select(o => ((TacAITarget)o.Target).Actor));
+
+                return options.RemoveAll(o => IsBash(o) && o.Target is TacAITarget to && to.Actor is TacticalActor target && shotAt.Contains(target)
+                    && Outshot(actor, target, to));
+            }
+
+            private static bool Outshot(TacticalActor actor, TacticalActor target, TacAITarget to)
+            {
+                BashAbility bash = GetBashAbility(actor);
+                Club club = bash != null ? BestClub(actor, bash) : null;
+
+                if (club == null)
+                {
+                    return false;
+                }
+
+                float factor = to.MoveAbility?.DistanceToAPFactor ?? actor.TacticalNav.DistanceToAPFactor;
+                float path = Stances.IsOwnTile(actor, to.Pos) ? 0f : to.PathLength;
+                float ap = AP(actor) - (factor > 0f ? path / factor : path);
+                int blows = Mathf.Min(club.Blows, Mathf.FloorToInt(ap / Mathf.Max(0.1f, bash.ActionPointCost) + 0.01f));
+
+                return BetterShooting(actor, target, to.Pos, ap, EstimateBlow(actor, bash, club, target) * blows) < 1f;
+            }
 
             /// <summary>
             /// For the plan: the blows it could land on this enemy this turn, walking there first, and what each takes off it.

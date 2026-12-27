@@ -533,6 +533,7 @@
     <Compile Include="TFTVSpiderDroneLaunchers.cs" />
     <Compile Include="TFTVAIJammingField.cs" />
     <Compile Include="TFTVAICrowdedSpots.cs" />
+    <Compile Include="TFTVAIBlastDanger.cs" />
     <Compile Include="TFTVMindfraggerHeadHealth.cs" />
     <Compile Include="TFTVAIClassSkills.cs" />
     <Compile Include="TFTVAIScyllaGuns.cs" />

@@ -141,6 +141,12 @@ namespace TFTV
             }
 
             small += NotInsteadOfShot(actor, options);
+            int bashes = TFTVAICombatAbilities.BashAI.NotInsteadOfShooting(actor, options);
+
+            if (bashes > 0)
+            {
+                TFTVLogger.Always($"[AI bash] {actor.DisplayName}: {bashes} bashes dropped, shooting should do more; {options.Count} options left");
+            }
 
             if (held + small > 0)
             {

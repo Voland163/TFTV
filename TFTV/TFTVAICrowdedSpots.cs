@@ -39,7 +39,7 @@ namespace TFTV
             if (!Armed.TryGetValue(actor, out List<TacticalActor> enemies))
             {
                 Armed[actor] = enemies = TFTVAICombatAbilities.Stances.KnownEnemies(actor).OfType<TacticalActor>()
-                    .Where(e => e.Equipments != null && e.Equipments.GetWeapons().Any(w => w != null && w.IsUsable) && !TFTVAILowThreatTargets.IsLowThreat(e))
+                    .Where(e => (TFTVAIBlastDanger.Explodes(e) || e.Equipments != null && e.Equipments.GetWeapons().Any(w => w != null && w.IsUsable)) && !TFTVAILowThreatTargets.IsLowThreat(e))
                     .ToList();
             }
 

@@ -1551,6 +1551,11 @@ namespace TFTV
                         // Path distance by A*, but only to the enemies that could still be nearest (Dash, worms).
                         if (TFTVAIClosestPath.TryScore(__instance, actor, target, ref __result))
                         {
+                            if (__result > 0f && target is TacAITarget spot)
+                            {
+                                __result *= TFTVAIBlastDanger.Factor(actor as TacticalActor, spot.Pos);
+                            }
+
                             return false;
                         }
 

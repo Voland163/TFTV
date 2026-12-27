@@ -1408,7 +1408,7 @@ namespace TFTV
                 TacticalFaction faction = old.Faction;
                 TFTVLogger.Always(old.Scouts.Count > 0
                     ? $"[AI plan] the search has found {string.Join(", ", KnownEnemies(faction).Select(e => e.DisplayName))}; the side makes its plan"
-                    : "[AI plan] nobody left in sight; the side goes looking again");
+                    : "[AI plan] nobody left to fight in sight; the side goes looking");
                 BuildPlan(faction, queue.Where(CanStillAct).ToList(), spread: true);
             }
             catch (Exception e)

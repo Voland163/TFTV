@@ -44,6 +44,8 @@ namespace TFTV
         /// An attacker of a haven or a base with nowhere left to look goes for the structures: it attacks one it can reach, else
         /// it walks to the nearest (user, 2026-12-26).
         ///
+        /// Spider drones and worms aren't who it is looking for. Whoever can attack them does, then the search goes on past them.
+        ///
         /// Units lying in ambush, holding a sniper's nest, routed, rescued, or not alerted yet keep to their own rules, and
         /// so do the defenders of a haven: they have posts to hold.
         /// </summary>
@@ -110,6 +112,9 @@ namespace TFTV
                 internal readonly Dictionary<TacticalActor, Vector3> LookedFrom = new Dictionary<TacticalActor, Vector3>();
                 internal int Turn = -1;
             }
+
+            /// <summary>Drones and worms in sight that nobody has an attack on.</summary>
+            private static readonly HashSet<TacticalActor> PassedBy = new HashSet<TacticalActor>();
 
             private static TacticalLevelController _level;
             private static readonly Dictionary<TacticalFaction, Search> Searches = new Dictionary<TacticalFaction, Search>();
@@ -211,8 +216,66 @@ namespace TFTV
                     Moves.Clear();
                     Sent.Clear();
                     Approached.Clear();
+                    PassedBy.Clear();
                     _again = null;
                 }
+            }
+
+            /// <summary>The enemies in sight without the drones and worms the side looks past, unless there is somebody else to fight.</summary>
+            internal static List<TacticalActor> LookPastDrones(TacticalFaction faction, List<TacticalActor> enemies)
+            {
+                if (PassedBy.Count == 0 || _rolesFaction != faction || _rolesTurn != faction.TurnNumber || enemies.Any(e => !TFTVAIBlastDanger.Explodes(e)))
+                {
+                    return enemies;
+                }
+
+                return enemies.Where(e => !PassedBy.Contains(e)).ToList();
+            }
+
+            /// <summary>
+            /// Only drones and worms in sight, and nobody still to act has an attack on them. Asked once the tasks are up to date.
+            /// </summary>
+            internal static bool OnlyDronesLeft(List<TacticalActor> queue, int next)
+            {
+                try
+                {
+                    SquadPlan plan = _plan;
+
+                    if (plan?.Context == null || plan.TasksPending || plan.Scouts.Count > 0 || !plan.CanDecideAgain || PlanningOff || next >= queue.Count
+                        || plan.Context.Enemies.Count == 0 || NobodyLeftToChase(plan.Faction))
+                    {
+                        return false;
+                    }
+
+                    List<TacticalActor> drones = KnownEnemies(plan.Faction);
+
+                    if (drones.Count == 0 || drones.Any(e => !TFTVAIBlastDanger.Explodes(e)))
+                    {
+                        return false;
+                    }
+
+                    NewTurn(plan.Faction);
+                    List<TacticalActor> rest = queue.GetRange(next, queue.Count - next);
+                    int able = rest.Count(CanLook);
+
+                    return able > 0 && (Sent.Count > 0 || able >= (SendsEverybody(plan.Faction) ? 1 : MinUnitsElsewhere))
+                        && !rest.Any(u => CanStillAct(u) && TaskOf(u) != null);
+                }
+                catch (Exception e)
+                {
+                    TFTVLogger.Error(e);
+                    return false;
+                }
+            }
+
+            /// <summary>The side goes looking for whoever sent the drones, with the units still to act.</summary>
+            internal static void GoPastDrones(List<TacticalActor> queue, int next)
+            {
+                List<TacticalActor> drones = KnownEnemies(_plan.Faction);
+                PassedBy.UnionWith(drones);
+                TFTVLogger.Always($"[AI scout] only {string.Join(", ", drones.Select(e => e.DisplayName))} in sight, and nobody has an attack left on them: the side looks past them");
+                Restart(queue.GetRange(next, queue.Count - next));
+                ChooseNext(queue, next);
             }
 
             /// <summary>The plan found nobody to fight: the first scout, or none if this side doesn't go looking.</summary>
@@ -403,7 +466,7 @@ namespace TFTV
                     Searches[faction] = search = new Search();
                 }
 
-                foreach (TacticalActor enemy in enemies)
+                foreach (TacticalActor enemy in enemies.Where(e => !TFTVAIBlastDanger.Explodes(e)))
                 {
                     search.LastSeen[enemy] = new KeyValuePair<Vector3, int>(enemy.Pos, faction.TurnNumber);
                 }
@@ -668,6 +731,8 @@ namespace TFTV
                                 score *= 0.3f;
                             }
 
+                            score *= TFTVAIBlastDanger.Factor(unit, spot.Pos);
+
                             if (score > best)
                             {
                                 best = score;
@@ -858,7 +923,7 @@ namespace TFTV
                             cover *= 0.4f;
                         }
 
-                        return 0.5f * cover + 0.5f * lane + 0.05f * Mathf.Clamp(pos.y - unit.Pos.y, 0f, 4f) - 0.01f * path;
+                        return (0.5f * cover + 0.5f * lane + 0.05f * Mathf.Clamp(pos.y - unit.Pos.y, 0f, 4f)) * TFTVAIBlastDanger.Factor(unit, pos) - 0.01f * path;
                     }
 
                     float here = Score(unit.Pos, 0f) + 0.1f;

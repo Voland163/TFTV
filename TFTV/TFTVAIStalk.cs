@@ -647,7 +647,8 @@ namespace TFTV
 
                 List<TacticalActorBase> enemies = actor.TacticalFaction.Vision
                     .GetKnownActors(KnownState.Revealed, FactionRelation.Enemy, false)
-                    .Where(e => e != null && e.IsAlive && e is TacticalActor soldier && !TFTVArtOfCrab.TargetCulling.BadTargets.ParalysedCaptureTargets.IgnoresParalysed(actor.TacticalFaction, soldier))
+                    .Where(e => e != null && e.IsAlive && e is TacticalActor soldier && !TFTVArtOfCrab.TargetCulling.BadTargets.ParalysedCaptureTargets.IgnoresParalysed(actor.TacticalFaction, soldier)
+                        && !TFTVAIBlastDanger.Explodes(soldier))
                     .ToList();
 
                 foreach (TacticalActorBase target in enemies.OrderBy(e => (e.Pos - actor.Pos).sqrMagnitude).Take(MaxRushTargets))

@@ -373,15 +373,15 @@ namespace TFTV
 
         /// <summary>
         /// The enemies the side can see. Paralysed ones it wants alive are none of its business, nor is one that can hardly
-        /// act while there are others.
+        /// act while there are others. With nobody else in sight, so are the drones and worms it is looking past.
         /// </summary>
         private static List<TacticalActor> KnownEnemies(TacticalFaction faction)
         {
-            return faction.Vision.GetKnownActors(KnownState.Revealed, FactionRelation.Enemy, false)
+            return Scouting.LookPastDrones(faction, faction.Vision.GetKnownActors(KnownState.Revealed, FactionRelation.Enemy, false)
                 .OfType<TacticalActor>()
                 .Where(a => a.IsAlive && a.Status != null && !TFTVArtOfCrab.TargetCulling.BadTargets.ParalysedCaptureTargets.IgnoresParalysed(faction, a)
                     && !TFTVAILowThreatTargets.LeftAlone(faction, a))
-                .ToList();
+                .ToList());
         }
 
         /// <summary>
