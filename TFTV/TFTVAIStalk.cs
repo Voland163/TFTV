@@ -65,12 +65,14 @@ namespace TFTV
             /// Striking distance from the target's centre: the strike reach plus the target's own size. Measured to the
             /// centre alone, a vehicle (the Armadillo's centre is inside its nav obstacle) never had a path, so melee
             /// stalkers thought they could strike no one and kept sneaking around it (playtest 2026-11-28, Bcr5).
+            /// The attacker's own size counts as well: an Aspida, three tiles wide, never had a path (playtest 2026-12-24).
             /// </summary>
-            private static float ReachOf(TacticalActorBase target)
+            private static float ReachOf(TacticalActor actor, TacticalActorBase target)
             {
                 try
                 {
-                    return StrikeReach + TacticalNavigationComponent.ExtendRangeWithNavAgentRadius(0f, target);
+                    return StrikeReach + TacticalNavigationComponent.ExtendRangeWithNavAgentRadius(0f, target)
+                        + TacticalNavigationComponent.ExtendRangeWithNavAgentRadius(0f, actor);
                 }
                 catch
                 {
@@ -78,10 +80,32 @@ namespace TFTV
                 }
             }
 
+            private const float WhileMapBusy = 1.2f;
+            private static int _mapBusyLogged = -1;
+
+            internal static bool NextTo(TacticalActor actor, TacticalActorBase target) => Vector3.Distance(actor.Pos, target.Pos) <= ReachOf(actor, target) + 0.3f;
+
+            /// <summary>
+            /// AIUtil.GetPathLength with a cap of our own. Vanilla sets a unit's cap when that unit starts to think, so when
+            /// a turn is planned it is still zero or last turn's: "no way" to an enemy 6 m away, and no melee task for
+            /// anybody at the start of a turn (user log 2026-12-26, haven battle of 2026-12-27).
+            /// </summary>
+            private static float Walk(TacticalActor actor, TacticalActorBase target, float reach)
+            {
+                float cap = Mathf.Max(actor.AIActor?.MaxPathLength ?? 0f, actor.MaxMoveRange + reach, Vector3.Distance(actor.Pos, target.Pos) * 1.5f + 2f);
+                TacticalPathRequest request = actor.TacticalLevel.GetAiPathRequest(actor, cap);
+                request.Src = actor.Pos;
+                request.Dst = target.Pos;
+                request.UseAStar = true;
+                request.DestinationRadius = reach;
+                request.Calculate();
+                return request.Status == Base.Levels.PathStatus.Complete ? request.Length : float.PositiveInfinity;
+            }
+
             /// <summary>AP the walk to striking distance of the target costs, by path; infinity if there's no way.</summary>
             internal static float PathCost(TacticalActor actor, TacticalActorBase target)
             {
-                float reach = ReachOf(target);
+                float reach = ReachOf(actor, target);
 
                 if (Vector3.Distance(actor.Pos, target.Pos) <= reach)
                 {
@@ -100,7 +124,19 @@ namespace TFTV
 
                 try
                 {
-                    cost = AIUtil.GetPathLength(actor, actor.Pos, target.Pos, true, reach);
+                    cost = Walk(actor, target, reach);
+                }
+                catch (System.InvalidOperationException)
+                {
+                    // The map is being updated after something broke. "No way" stood for the rest of the turn then: about the
+                    // way there for now, and looked up when somebody asks again.
+                    if (_mapBusyLogged != UnityEngine.Time.frameCount / 60)
+                    {
+                        _mapBusyLogged = UnityEngine.Time.frameCount / 60;
+                        TFTVLogger.Always($"[AI plan] the map is being updated: {actor.DisplayName}'s way to {target.DisplayName} is taken as a straight line for now");
+                    }
+
+                    return (Vector3.Distance(actor.Pos, target.Pos) - reach) * WhileMapBusy;
                 }
                 catch
                 {
@@ -128,7 +164,7 @@ namespace TFTV
                 }
 
                 // Cheap bound first: a straight line can't be longer than the path.
-                if (Vector3.Distance(actor.Pos, target.Pos) > actor.MaxMoveRange + ReachOf(target) + 0.5f)
+                if (Vector3.Distance(actor.Pos, target.Pos) > actor.MaxMoveRange + ReachOf(actor, target) + 0.5f)
                 {
                     return 0;
                 }
@@ -151,7 +187,7 @@ namespace TFTV
 
                 List<TacticalActorBase> enemies = actor.TacticalFaction.Vision
                     .GetKnownActors(KnownState.Revealed, FactionRelation.Enemy, false)
-                    .Where(e => e != null && e.IsAlive && e is TacticalActor)
+                    .Where(e => e != null && e.IsAlive && e is TacticalActor soldier && !TFTVArtOfCrab.TargetCulling.BadTargets.ParalysedCaptureTargets.IgnoresParalysed(actor.TacticalFaction, soldier))
                     .OrderBy(e => (e.Pos - actor.Pos).sqrMagnitude)
                     .Take(MaxPathChecks)
                     .ToList();
@@ -202,7 +238,7 @@ namespace TFTV
 
             private static AIRoofAboveConsiderationDef _lineDef;
 
-            private static readonly Dictionary<TacticalActor, KeyValuePair<int, TacticalActorBase>> TargetByFrame = new Dictionary<TacticalActor, KeyValuePair<int, TacticalActorBase>>();
+            private static readonly TFTVAIDecisionMemo<TacticalActorBase> BlindTargets = new TFTVAIDecisionMemo<TacticalActorBase>();
             private static readonly HashSet<TacticalActor> LoggedThisTurn = new HashSet<TacticalActor>();
 
             internal static void CreateDefs()
@@ -243,14 +279,19 @@ namespace TFTV
                     return false;
                 }
 
-                TacticalActorBase enemy = BlindTarget(actor);
+                // A technician on its way to a turret spot goes by that alone.
+                TacticalActorBase enemy = TFTVAITurretSpots.WalksToSpot(actor) ? null : BlindTarget(actor);
 
                 if (enemy != null)
                 {
                     score = Stances.HasLineOfFire(actor, target.Pos, enemy.Pos) && CanStillShoot(actor, target) ? 1f : NoLineScore;
                 }
+                else if (HasSomebodyInRange(actor) && !CanStillShoot(actor, target))
+                {
+                    score = NoLineScore;
+                }
 
-                if (IsTooClose(actor, target.Pos))
+                if (IsTooClose(actor, target))
                 {
                     score *= TooCloseScore;
                 }
@@ -281,30 +322,65 @@ namespace TFTV
             private const float TooCloseRange = 3.5f;
             private const float TooCloseScore = 0.25f;
 
+            /// <summary>Kept beyond the flames of a flamethrower when there is no AP left for a shot.</summary>
+            private const float FlameMargin = 1f;
+
+            private static readonly TFTVAIDecisionMemo<bool> InRange = new TFTVAIDecisionMemo<bool>();
+
+            /// <summary>
+            /// A gunner with the AP for a shot and an enemy it can hurt within its gun's range: not the time to spend all of it on
+            /// walking. Theia, 22 m from Infinity, ran 22 AP to a spot 6 m from its flamethrower and had nothing left to fire with
+            /// (playtest 2026-12-25).
+            /// </summary>
+            private static bool HasSomebodyInRange(TacticalActor actor)
+            {
+                Weapon weapon = actor.Equipments?.SelectedWeapon;
+
+                if (weapon == null || actor.IsControlledByPlayer || TFTVAISquadPlanner.IsLoadedFlamethrower(weapon) || TFTVAITurretSpots.WalksToSpot(actor))
+                {
+                    return false;
+                }
+
+                if (!InRange.TryGet(actor, weapon, out bool somebody))
+                {
+                    somebody = SuppressAI.CanFire(weapon)
+                        && actor.CharacterStats.ActionPoints >= actor.Equipments.GetAPToUseEquipment(weapon)
+                        && Stances.KnownEnemies(actor).Any(e => Vector3.Distance(actor.Pos, e.Pos) <= weapon.WeaponDef.EffectiveRange
+                            && TFTVAILowThreatTargets.WorthNearing(actor, e) && ShotDamage(weapon, e) >= MinShotDamage);
+                    InRange.Set(actor, weapon, somebody);
+                }
+
+                return somebody;
+            }
+
             /// <summary>Per shot, after armour: below this the gun barely scratches the target and isn't worth closing in for.</summary>
             private const float MinShotDamage = 10f;
 
-            private static readonly Dictionary<TacticalActor, KeyValuePair<int, List<Vector3>>> GunnerEnemiesByFrame =
-                new Dictionary<TacticalActor, KeyValuePair<int, List<Vector3>>>();
+            private static readonly Dictionary<TacticalActor, KeyValuePair<int, List<KeyValuePair<Vector3, float>>>> GunnerEnemiesByFrame =
+                new Dictionary<TacticalActor, KeyValuePair<int, List<KeyValuePair<Vector3, float>>>>();
 
-            /// <summary>A gunner (a gun it can fire) on a spot within <see cref="TooCloseRange"/> of a known enemy.</summary>
-            private static bool IsTooClose(TacticalActor actor, Vector3 pos)
+            /// <summary>A gunner (a gun it can fire) on a spot within <see cref="TooCloseRange"/> of a known enemy, or in its flames.</summary>
+            private static bool IsTooClose(TacticalActor actor, TacAITarget target)
             {
+                Vector3 pos = target.Pos;
                 int frame = Time.frameCount;
 
-                if (!GunnerEnemiesByFrame.TryGetValue(actor, out KeyValuePair<int, List<Vector3>> cached) || cached.Key != frame)
+                if (!GunnerEnemiesByFrame.TryGetValue(actor, out KeyValuePair<int, List<KeyValuePair<Vector3, float>>> cached) || cached.Key != frame)
                 {
-                    List<Vector3> enemies = !actor.IsControlledByPlayer && actor.Equipments != null && actor.Equipments.GetWeapons().Any(SuppressAI.CanFire)
-                        ? Stances.KnownEnemies(actor).Select(e => e.Pos).ToList()
-                        : new List<Vector3>();
+                    bool burnsThem = TFTVAISquadPlanner.FlameRangeOf(actor) > 0f;
+                    List<KeyValuePair<Vector3, float>> enemies = !actor.IsControlledByPlayer && actor.Equipments != null && actor.Equipments.GetWeapons().Any(SuppressAI.CanFire)
+                        ? Stances.KnownEnemies(actor).Select(e => new KeyValuePair<Vector3, float>(e.Pos, burnsThem ? 0f : TFTVAISquadPlanner.FlameRangeOf(e as TacticalActor))).ToList()
+                        : new List<KeyValuePair<Vector3, float>>();
 
-                    cached = new KeyValuePair<int, List<Vector3>>(frame, enemies);
+                    cached = new KeyValuePair<int, List<KeyValuePair<Vector3, float>>>(frame, enemies);
                     GunnerEnemiesByFrame[actor] = cached;
                 }
 
-                foreach (Vector3 enemy in cached.Value)
+                foreach (KeyValuePair<Vector3, float> enemy in cached.Value)
                 {
-                    if ((enemy - pos).sqrMagnitude < TooCloseRange * TooCloseRange)
+                    float distance = (enemy.Key - pos).magnitude;
+
+                    if (distance < TooCloseRange || (enemy.Value > 0f && distance < enemy.Value + FlameMargin && !CanStillShoot(actor, target)))
                     {
                         return true;
                     }
@@ -329,28 +405,32 @@ namespace TFTV
 
             /// <summary>
             /// The enemy a gunner with no shot from here should get a line on: the nearest one its gun can hurt. Null if
-            /// it has a shot, or nobody it can hurt is near. Cached per frame.
+            /// it has a shot, or nobody it can hurt is near. Kept for the decision.
             /// </summary>
             private static TacticalActorBase BlindTarget(TacticalActor actor)
             {
-                int frame = Time.frameCount;
+                Weapon weapon = actor.Equipments?.SelectedWeapon;
 
-                if (TargetByFrame.TryGetValue(actor, out KeyValuePair<int, TacticalActorBase> cached) && cached.Key == frame)
+                if (weapon == null || actor.IsControlledByPlayer)
                 {
-                    return cached.Value;
+                    return null;
+                }
+
+                if (BlindTargets.TryGet(actor, weapon, out TacticalActorBase known))
+                {
+                    return known;
                 }
 
                 TacticalActorBase enemy = null;
-                Weapon weapon = actor.Equipments?.SelectedWeapon;
 
-                if (!actor.IsControlledByPlayer && weapon != null && SuppressAI.CanFire(weapon)
+                if (SuppressAI.CanFire(weapon)
                     && actor.CharacterStats.ActionPoints >= actor.Equipments.GetAPToUseEquipment(weapon)
                     && !Stances.HasShotFromHere(actor, weapon))
                 {
                     float reach = weapon.WeaponDef.EffectiveRange * 1.5f + actor.MaxMoveRange;
 
                     List<TacticalActorBase> near = Stances.KnownEnemies(actor)
-                        .Where(e => Vector3.Distance(actor.Pos, e.Pos) <= reach)
+                        .Where(e => Vector3.Distance(actor.Pos, e.Pos) <= reach && TFTVAILowThreatTargets.WorthNearing(actor, e))
                         .OrderBy(e => (e.Pos - actor.Pos).sqrMagnitude)
                         .ToList();
 
@@ -371,7 +451,7 @@ namespace TFTV
                     }
                 }
 
-                TargetByFrame[actor] = new KeyValuePair<int, TacticalActorBase>(frame, enemy);
+                BlindTargets.Set(actor, weapon, enemy);
                 return enemy;
             }
 
@@ -421,7 +501,7 @@ namespace TFTV
 
                 HeldSpots = 0;
                 TooFarForShot = 0;
-                TargetByFrame.Clear();
+                BlindTargets.Clear();
                 LoggedThisTurn.Clear();
                 GunnerEnemiesByFrame.Clear();
             }
@@ -438,6 +518,15 @@ namespace TFTV
         {
             private const float SeenSpotScore = 0.15f;
 
+            /// <summary>
+            /// Where a strike next turn is possible, the spot has to allow it: hidden and within reach scores 1, in view and within
+            /// reach <see cref="SeenStrikeScore"/>, anywhere out of reach x<see cref="NoStrikeScore"/>. Hiding alone decided before:
+            /// a berserker 18.4 AP of walking from its prey walked 11.7 of the 18 AP it had to a hidden spot 10 AP away from it, one
+            /// AP too far for the strike, and two of them went five turns without striking anybody (tester 2026-12-27).
+            /// </summary>
+            private const float SeenStrikeScore = 0.6f;
+            private const float NoStrikeScore = 0.35f;
+
             private static AIRoofAboveConsiderationDef _hiddenDef;
 
             /// <summary>Kept while the unit hasn't moved or spent AP (re-checked every couple of seconds for newly seen enemies).</summary>
@@ -451,6 +540,8 @@ namespace TFTV
                 internal float ActionPoints;
                 internal long Stamp;
                 internal bool Value;
+                /// <summary>Melee only and nobody in reach this turn, whether it hides, rushes or has run out of patience.</summary>
+                internal bool ClosesIn;
                 internal TacticalActorBase RushTarget;
             }
 
@@ -478,7 +569,7 @@ namespace TFTV
 
             private static bool MeleeOnly(TacticalActor actor)
             {
-                return actor != null && actor.IsAlive && !actor.IsEvacuated && actor.Equipments != null
+                return actor != null && actor.IsAlive && !actor.IsEvacuated && actor.Equipments != null && !TFTVAIVehicleTargets.IsVehicle(actor)
                     && !actor.Equipments.GetWeapons().Any(SuppressAI.CanFire)
                     && actor.Equipments.GetWeapons().Any(MeleeReach.IsMelee)
                     && (actor.Status == null || !actor.Status.HasStatus<PanicStatus>());
@@ -567,7 +658,8 @@ namespace TFTV
 
                 List<TacticalActorBase> enemies = actor.TacticalFaction.Vision
                     .GetKnownActors(KnownState.Revealed, FactionRelation.Enemy, false)
-                    .Where(e => e != null && e.IsAlive && e is TacticalActor)
+                    .Where(e => e != null && e.IsAlive && e is TacticalActor soldier && !TFTVArtOfCrab.TargetCulling.BadTargets.ParalysedCaptureTargets.IgnoresParalysed(actor.TacticalFaction, soldier)
+                        && !TFTVAIBlastDanger.Explodes(soldier))
                     .ToList();
 
                 foreach (TacticalActorBase target in enemies.OrderBy(e => (e.Pos - actor.Pos).sqrMagnitude).Take(MaxRushTargets))
@@ -701,8 +793,19 @@ namespace TFTV
                     return false;
                 }
 
-                if (!IsStalker(actor, out TacticalActorBase rushTarget))
+                bool stalker = IsStalker(actor, out TacticalActorBase rushTarget, out bool closesIn);
+
+                if (!closesIn)
                 {
+                    return true;
+                }
+
+                bool strikes = TFTVAIClosestPath.StrikesNextTurnFrom(actor, target.Pos, out bool strikePossible);
+                float strikeFactor = strikes || !strikePossible ? 1f : NoStrikeScore;
+
+                if (!stalker)
+                {
+                    score = strikeFactor;
                     return true;
                 }
 
@@ -711,11 +814,12 @@ namespace TFTV
                     Vector3 flat = target.Pos - rushTarget.Pos;
                     flat.y = 0f;
                     float beyond = Mathf.Max(0f, flat.magnitude - MeleeReach.StrikeReach);
-                    score = Mathf.Lerp(1f, SeenSpotScore, Mathf.Clamp01(beyond / RushFalloff));
+                    score = Mathf.Lerp(1f, SeenSpotScore, Mathf.Clamp01(beyond / RushFalloff)) * strikeFactor;
                     return true;
                 }
 
-                score = Stances.KnownEnemies(actor).Any(e => Stances.CanSee(e, actor, target.Pos)) ? SeenSpotScore : 1f;
+                bool seen = Stances.KnownEnemies(actor).Any(e => Stances.CanSee(e, actor, target.Pos));
+                score = (seen ? (strikes ? SeenStrikeScore : SeenSpotScore) : 1f) * strikeFactor;
                 return true;
             }
 
@@ -723,7 +827,7 @@ namespace TFTV
             /// Melee only, and nobody in reach this turn. Cached while the unit stays put (see <see cref="Stalkers"/>).
             /// <paramref name="rushTarget"/> is set when it rushes that enemy instead of hiding.
             /// </summary>
-            private static bool IsStalker(TacticalActor actor, out TacticalActorBase rushTarget)
+            private static bool IsStalker(TacticalActor actor, out TacticalActorBase rushTarget, out bool closesIn)
             {
                 rushTarget = null;
 
@@ -736,18 +840,23 @@ namespace TFTV
                     && (cached.RushTarget == null || cached.RushTarget.IsAlive))
                 {
                     rushTarget = cached.RushTarget;
+                    closesIn = cached.ClosesIn;
                     return cached.Value;
                 }
 
                 bool stalker = false;
+                closesIn = false;
                 string why = null;
 
-                if (!actor.IsControlledByPlayer && actor.Equipments != null
+                // A vehicle doesn't sneak: too big to hide, armoured, and it is no use away from the enemy. An Aspida went
+                // sideways by hidden spots for two turns while it was shot at from afar (user, 2026-12-24).
+                if (!actor.IsControlledByPlayer && actor.Equipments != null && !TFTVAIVehicleTargets.IsVehicle(actor)
                     && !actor.Equipments.GetWeapons().Any(SuppressAI.CanFire)
                     && actor.Equipments.GetWeapons().Any(MeleeReach.IsMelee)
                     && (actor.Status == null || !actor.Status.HasStatus<PhoenixPoint.Tactical.Entities.Statuses.PanicStatus>()))
                 {
                     stalker = !MeleeReach.CanStrikeThisTurn(actor, out why);
+                    closesIn = stalker;
 
                     if (stalker)
                     {
@@ -781,7 +890,7 @@ namespace TFTV
                     TFTVLogger.Always($"TFTV AI stalk: {actor.DisplayName} can't strike anyone this turn ({why}); it closes in by hidden spots");
                 }
 
-                Stalkers[actor] = new StalkerMemo { Pos = actor.Pos, ActionPoints = ap, Stamp = now, Value = stalker, RushTarget = rushTarget };
+                Stalkers[actor] = new StalkerMemo { Pos = actor.Pos, ActionPoints = ap, Stamp = now, Value = stalker, ClosesIn = closesIn, RushTarget = rushTarget };
                 return stalker;
             }
 
@@ -932,7 +1041,7 @@ namespace TFTV
 
                 IEnumerable<TacticalActorBase> enemies = actor.TacticalFaction.Vision
                     .GetKnownActors(KnownState.Revealed, FactionRelation.Enemy, false)
-                    .Where(e => e != null && e.IsAlive && e is TacticalActor)
+                    .Where(e => e != null && e.IsAlive && e is TacticalActor soldier && !TFTVArtOfCrab.TargetCulling.BadTargets.ParalysedCaptureTargets.IgnoresParalysed(actor.TacticalFaction, soldier))
                     .OrderBy(e => (e.Pos - actor.Pos).sqrMagnitude)
                     .Take(MaxStrikeChecks);
 

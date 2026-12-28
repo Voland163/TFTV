@@ -24,6 +24,12 @@ namespace TFTV.TFTVUI.Tactical
         public static Color WhiteColor = new Color(0.820f, 0.859f, 0.914f);
         public static Color VoidColor = new Color(0.525f, 0.243f, 0.937f);
 
+        /// <summary>
+        /// The size of the game's picture. Screen.currentResolution is the desktop's size when the game runs in a
+        /// window, which put the widgets in the wrong place there.
+        /// </summary>
+        internal static Resolution GameResolution => new Resolution { width = Screen.width, height = Screen.height };
+
         public static void CachePuristaSemiboldFont(UIModuleObjectives uIModuleObjectives)
         {
             try

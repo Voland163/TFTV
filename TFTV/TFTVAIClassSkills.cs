@@ -3,6 +3,7 @@ using Base.AI.Defs;
 using Base.Core;
 using Base.Defs;
 using Base.Entities.Abilities;
+using Base.Entities.Effects.ApplicationConditions;
 using Base.Entities.Statuses;
 using HarmonyLib;
 using PhoenixPoint.Common.Core;
@@ -14,6 +15,7 @@ using PhoenixPoint.Tactical.AI.Considerations;
 using PhoenixPoint.Tactical.AI.TargetGenerators;
 using PhoenixPoint.Tactical.Entities;
 using PhoenixPoint.Tactical.Entities.Abilities;
+using PhoenixPoint.Tactical.Entities.Effects.ApplicationConditions;
 using PhoenixPoint.Tactical.Entities.Equipments;
 using PhoenixPoint.Tactical.Entities.Statuses;
 using PhoenixPoint.Tactical.Entities.Weapons;
@@ -65,6 +67,14 @@ namespace TFTV
             private static readonly HashSet<TacticalActor> SilencedThisTurn = new HashSet<TacticalActor>();
 
             private const float DemolitionReach = 20f;
+            private const float DemolitionDetour = 1.4f;
+            private const float DemolitionDetourMin = 4f;
+
+            /// <summary>The AI's score for the shot Quick Aim pays for: Theia cast it for one worth 0.006 (playtest 2026-12-24).</summary>
+            private const float MinQuickAimShotScore = 0.02f;
+
+            /// <summary>The share of a full turn's AP that has to be left for a walk through a wall.</summary>
+            private const float DemolitionMinAPShare = 0.5f;
 
             private static ApplyStatusAbilityDef _electricReinforcement;
             private static StatusDef _markedForDeathStatus;
@@ -101,6 +111,7 @@ namespace TFTV
                     CreateSelfBuffs();
                     CreateSpecialShots();
                     CreateTargeted();
+                    ReworkThrowTurret();
                     CreateMoves();
                     CreateJumps();
                     ReworkElectricReinforcement();
@@ -306,7 +317,7 @@ namespace TFTV
 
                 if (armourBreak != null)
                 {
-                    SelfAction("TFTV_ArmourBreak_AIActionDef", "21af3264-864c-443f-88b2-0925ed5bb06d", "86ff0705-070f-46c8-b3d3-7d715f2e3205", "65ad70c8-6646-4da3-81bc-09d63daf2ac5", armourBreak, 400f, a => ArmourBreakPays(a, armourBreak) ? 1f : 0f);
+                    SelfAction("TFTV_ArmourBreak_AIActionDef", "21af3264-864c-443f-88b2-0925ed5bb06d", "86ff0705-070f-46c8-b3d3-7d715f2e3205", "65ad70c8-6646-4da3-81bc-09d63daf2ac5", armourBreak, 400f, a => ArmourBreakPays(a, armourBreak) && ArmourBreakHelps(a, armourBreak) ? 1f : 0f);
                 }
 
                 if (boomBlast != null)
@@ -438,10 +449,103 @@ namespace TFTV
                 // Give an own turret with something to shoot a free extra attack, from where the technician stands.
                 if (remoteControl != null)
                 {
+                    _remoteControl = remoteControl;
+                    LetEnemiesRemoteControl(remoteControl);
                     _remoteControlAction = TargetedAction("TFTV_RemoteControl_AIActionDef", "59888d5c-4936-4761-8e4f-e14889de86ce", "007700d4-706a-4afb-be61-3a0a65ac68d3", "444bac5e-cc13-4156-8346-086b26013d65", "82c74040-436a-4669-8e1a-f46600b79afe", "40349cfe-d5b1-4050-b9c0-cf4b5d3bdf1e", "77baa588-7106-4385-8260-b15a3e39b739", remoteControl, 200f, true,
                         (a, t) => APLeftAt(a, t) >= AbilityCost(a, remoteControl) - 0.01f ? 1f : 0f,
                         (a, t) => TurretShot(t.Actor as TacticalActor, out _) != null && t.Actor.TacticalFaction == a.TacticalFaction ? 1f : 0f);
                 }
+            }
+
+            private static ApplyStatusAbilityDef _remoteControl;
+
+            /// <summary>
+            /// Remote Control only takes targets of the Phoenix faction, so an enemy technician never had one (2026-12-25).
+            /// The user's own faction is asked for instead, in the patch below; for the player it comes to the same. The array
+            /// keeps its size and order: the Override drill copies conditions out of it by position.
+            /// </summary>
+            private static void LetEnemiesRemoteControl(ApplyStatusAbilityDef remoteControl)
+            {
+                EffectConditionDef[] conditions = remoteControl.TargetApplicationConditions;
+                int phoenixOnly = Array.FindIndex(conditions, c => c is ActorIsOfFactionEffectConditionDef);
+
+                if (phoenixOnly < 0 || conditions.Length < 2)
+                {
+                    TFTVLogger.Always("[ClassSkills AI] WARNING: Remote Control has no Phoenix-only condition to replace");
+                    return;
+                }
+
+                conditions = conditions.ToArray();
+                conditions[phoenixOnly] = conditions[phoenixOnly == 0 ? 1 : 0];
+                remoteControl.TargetApplicationConditions = conditions;
+            }
+
+            [HarmonyPatch(typeof(ApplyStatusAbility), "TargetFilterPredicate")]
+            internal static class ApplyStatusAbility_TargetFilterPredicate_RemoteControl_patch
+            {
+                public static void Postfix(ApplyStatusAbility __instance, TacticalActorBase sourceActor, TacticalActorBase targetActor, ref bool __result)
+                {
+                    if (__result && _remoteControl != null && __instance.TacticalAbilityDef == _remoteControl)
+                    {
+                        __result = sourceActor != null && targetActor != null && sourceActor.TacticalFaction == targetActor.TacticalFaction;
+                    }
+                }
+            }
+
+            /// <summary>
+            /// The stock action throws from any spot in reach, but the ability works out its throws from where the unit stands
+            /// now, for hundreds of tiles each. So: only from the unit's own tile, and only with the will points to spare.
+            /// Looked at before putting it up by hand, and preferred to it (TFTVAISquadPlanner.TurretsFirst): the action points of
+            /// the walk are worth more than the will points of the throw (user, 2026-12-26). So it may go lower on those, too.
+            /// </summary>
+            private static void ReworkThrowTurret()
+            {
+                _throwTurret = null;
+                AIActionMoveAndExecuteAbilityDef action = DefCache.GetDef<AIActionMoveAndExecuteAbilityDef>("MoveAndThrowTurret_AIActionDef");
+                TacticalAbilityDef throwTurret = Ability<TacticalAbilityDef>("ThrowTurret_AbilityDef");
+
+                if (action == null || throwTurret == null || action.Evaluations.Length != 3
+                    || !(action.Evaluations[1].TargetGeneratorDef is AIActorMovementZoneTargetGeneratorDef source))
+                {
+                    TFTVLogger.Always("[ClassSkills AI] WARNING: the turret throwing action isn't as expected, left as it is");
+                    return;
+                }
+
+                AIActorMovementZoneTargetGeneratorDef zone = Helper.CreateDefFromClone(source, "b1f0c0f4-52c4-4a0e-9f5b-7d0b6a0e3c11", "TFTV_ThrowTurret_Zone_AITargetGeneratorDef");
+                zone.ZoneRange = 0f;
+                zone.IncludeSelfActorPosition = true;
+
+                AIConsiderationDef ownTile = Score("TFTV_ThrowTurret_OwnTile", "3c8e7a52-0d8b-4c57-8a4e-2f6f1d9b7e42", (a, t) =>
+                    Stances.IsOwnTile(a, t.Pos)
+                    && ThrowLeavesWill(a) ? 1f : 0f);
+
+                _throwTurret = throwTurret;
+                action.Weight = 230f;
+                action.Evaluations = new[]
+                {
+                    action.Evaluations[0],
+                    Evaluation(zone, action.Evaluations[1], action.Evaluations[1].Considerations.Select(c => c.Consideration).Append(ownTile).ToArray()),
+                    action.Evaluations[2]
+                };
+            }
+
+            private static TacticalAbilityDef _throwTurret;
+
+            private const float ThrowReserve = 0.2f;
+
+            private static bool ThrowLeavesWill(TacticalActor actor)
+            {
+                TacticalAbility ability = SkillOf(actor, _throwTurret);
+                float left = (float)actor.CharacterStats.WillPoints - (ability?.WillPointCost ?? _throwTurret.WillPointCost);
+                return left >= Mathf.Max(1f, actor.CharacterStats.WillPoints.Max * ThrowReserve) - 0.01f;
+            }
+
+            /// <summary>It has the turret throw, with the action and will points for it now.</summary>
+            internal static bool CanThrowTurret(TacticalActor actor, out float range)
+            {
+                range = _throwTurret?.TargetingDataDef?.Origin?.Range ?? 0f;
+                return range > 0f && SkillOf(actor, _throwTurret)?.IsEnabled(IgnoredAbilityDisabledStatesFilter.IgnoreNoValidTargetsAndEquipmentNotSelected) == true
+                    && ThrowLeavesWill(actor);
             }
 
             /// <summary>MoveAndDoSilence pattern: pick a spot (own tile, or within half a move), then one of the skill's targets from it.</summary>
@@ -544,6 +648,10 @@ namespace TFTV
                     JumpAndShoot("TFTV_JetpackControlAndShoot_AIActionDef", "354e9a0c-df39-4668-b3f5-65c03b4856ce", "6ba12272-6b27-4934-ae1a-982b76d32396", "0487c7f2-6d25-4d87-af28-2905c5317380", leapAndAttack, jetpackControl);
                 }
 
+                JumpAndBash("TFTV_JetJumpAndBash_AIActionDef", "3b0f6e58-6c0d-4b0e-9a37-0f5d1c7e8a21", "a94c2d17-52be-4f6a-8d03-7be1f0c6d942", "5e7d1a90-c3f4-4e28-b16b-92d8a4f03c65", jetJump);
+                JumpAndBash("TFTV_JetpackControlAndBash_AIActionDef", "c61e8f42-0a9b-47d5-8f1c-d3b7259e60a4", "18f5b7c3-9d2e-4a61-a7f0-6c4e83d1b259", "e02a96d4-7b18-4c3f-95de-1a6fb08c7d32", jetpackControl);
+                JumpAndBash("TFTV_LeapAndBash_AIActionDef", "7d93a05c-e41f-4286-b0ca-58f2e6d71b9f", "f6240be1-38ac-4d97-9e55-c07b1d8f3a46", "90b8c7ea-164d-4f52-83a9-ed25f70b6c18", Ability<JetJumpAbilityDef>("Exo_Leap_AbilityDef"));
+
                 // Bionic review: the Exo leap-and-shoot outweighed walking and shooting (100 against 75) though the leap
                 // costs 3 WP, and took holders into the open. Now it wins only when the leap finds a clearly better shot.
                 leapAndAttack.Weight = 60f;
@@ -552,6 +660,33 @@ namespace TFTV
                 {
                     Stances.AddCoveredWhenHolding(leapAndAttack);
                 }
+            }
+
+            /// <summary>
+            /// The bash on foot, with a jump for the walk: Jetpack Control leaves the AP for two blows, a jet jump for one and
+            /// the Exo leap for three (user, 2026-12-26). A little below walking up, which costs no will points.
+            /// </summary>
+            private static void JumpAndBash(string name, string guid, string zoneGuid, string gateGuid, JetJumpAbilityDef jump)
+            {
+                if (jump == null || BashAI.ActionDef == null)
+                {
+                    return;
+                }
+
+                AIActionMoveAndAttackDef action = Helper.CreateDefFromClone(BashAI.ActionDef, guid, name);
+                action.Weight = BashAI.ActionDef.Weight * 0.9f;
+
+                AIActorRangeZoneTargetGeneratorDef zone = Helper.CreateDefFromClone(
+                    (AIActorRangeZoneTargetGeneratorDef)action.Evaluations[0].TargetGeneratorDef, zoneGuid, name.Replace("_AIActionDef", "_Zone_AITargetGeneratorDef"));
+                zone.MoveAbilityDef = jump;
+                action.Evaluations[0].TargetGeneratorDef = zone;
+
+                action.EarlyExitConsiderations = action.EarlyExitConsiderations
+                    .AddToArray(Linear(Gate(name + "_Gate", gateGuid,
+                        a => SkillUsable(a, jump) && BashAI.EnemyInJumpReach(a, jump.TargetingDataDef.Origin.Range) ? 1f : 0f)));
+
+                BashAI.ActionDefs.Add(action);
+                AddActionToTemplate(SoldierAITemplate, action);
             }
 
             private static void JumpAndShoot(string name, string guid, string zoneGuid, string gateGuid, AIActionMoveAndAttackDef leapAndAttack, JetJumpAbilityDef jump)
@@ -581,7 +716,8 @@ namespace TFTV
 
             /// <summary>
             /// Electric Reinforcement was weighted 999 and fired whenever any ally stood within reach, every turn, by every
-            /// technician. Now it needs two or more allies in reach who lack it and can be seen by a known enemy.
+            /// technician. Now it needs two or more allies in reach who lack it and can be seen by a known enemy; one with
+            /// an enemy near enough to come into view of it on its turn counts for half (it is cast on turn 1 as well).
             /// </summary>
             private static void ReworkElectricReinforcement()
             {
@@ -629,8 +765,9 @@ namespace TFTV
 
             /// <summary>
             /// Demolition Man (Juggernaut torso: 2 WP, lasts to the end of the turn) went off at the start of every turn
-            /// once alerted. Now only when the unit has no shot from where it stands and a known enemy close by is behind
-            /// a wall from it: the turn it might actually walk through one.
+            /// once alerted. Now only when the unit has no shot from where it stands, a known enemy close by is behind
+            /// a wall from it that is a long way round, and it has the AP left to walk there: the turn it might actually walk
+            /// through one. And not when it can attack somebody after a move (TFTVAISquadPlanner.DemolitionLast).
             /// </summary>
             private static void ReworkDemolitionMan()
             {
@@ -642,7 +779,7 @@ namespace TFTV
                 }
 
                 demolition.EarlyExitConsiderations = demolition.EarlyExitConsiderations.AddToArray(Linear(Gate("TFTV_DemolitionManWorthIt_Gate", "903b95ff-54c4-4c14-b7a1-516e6de3dedd",
-                    a => DemolitionPays(a) ? 1f : 0f)));
+                    a => DemolitionPays(a, demolition.AbilityDefs?.FirstOrDefault()) ? 1f : 0f)));
             }
 
             internal static bool TryScoreGate(BaseDef def, TacticalActor actor, out float score)
@@ -712,6 +849,11 @@ namespace TFTV
                 if (ability == null)
                 {
                     return "doesn't have it";
+                }
+
+                if (NestAndAmbush.HasStoodOff(actor))
+                {
+                    return "it has backed off to set Overwatch";
                 }
 
                 if (!ability.IsEnabled(IgnoredAbilityDisabledStatesFilter.IgnoreNoValidTargetsAndEquipmentNotSelected))
@@ -790,7 +932,7 @@ namespace TFTV
                 return Mathf.Max(0f, def.ActionPointCost) * APMax(actor);
             }
 
-            private static bool HasActedThisTurn(TacticalActor actor)
+            internal static bool HasActedThisTurn(TacticalActor actor)
             {
                 float ap = AP(actor);
 
@@ -845,6 +987,14 @@ namespace TFTV
                 float ap = AP(actor) - AbilityCost(actor, quickAim);
                 float reduction = APMax(actor) / 4f;
 
+                // A unit still stepped out after a shot walks back behind its cover to cast, and the next shot is planned from
+                // there. Orion was judged on the shot from the open tile (playtest 2026-12-24).
+                Vector3 spot = TFTVTacticalTempo.StaySteppedOut.SpotAfterSteppingBack(actor);
+
+                // With a task, only for a shot at the enemy it was given: Vortexus cast it for one at a spider drone 5 m away,
+                // then went after Ruth as told (playtest 2026-12-26).
+                TacticalActor sentAt = TFTVAISquadPlanner.TaskOf(actor)?.Enemy;
+
                 foreach (Weapon weapon in Guns(actor).Where(w => actor.IsProficientWithEquipment(w)))
                 {
                     float cost = actor.Equipments.GetAPToUseEquipment(weapon);
@@ -857,11 +1007,43 @@ namespace TFTV
                         continue;
                     }
 
-                    List<TacticalActorBase> targets = Stances.ShotTargetsFromHere(actor, weapon).ToList();
+                    // Nobody whose wounds will finish them: the AI doesn't fire at those. Orion cast it for a shot at Tindra, down
+                    // to 1 HP and bleeding, and then fired at somebody else (test battle, 2026-12-26).
+                    List<TacticalActorBase> targets = Stances.ShotTargetsFrom(actor, weapon, spot).Where(t => !t.IsDeadNextTurn()).ToList();
 
                     if (targets.Count == 0)
                     {
                         continue;
+                    }
+
+                    if (sentAt != null)
+                    {
+                        targets.RemoveAll(t => t != sentAt);
+
+                        if (targets.Count == 0)
+                        {
+                            Explain(actor, quickAim, $"it is sent at {sentAt.DisplayName}, who can't be shot from here");
+                            continue;
+                        }
+                    }
+
+                    // Within the gun's effective range only: beyond it the AI's own shot scoring (predicted damage) rates
+                    // the shot near nothing and it never fires. A haven defender cast it at a Siren 24.6 m away with a
+                    // 13 m gun, then ended its turn (2026-12-21).
+                    float effective = weapon.WeaponDef.EffectiveRange;
+
+                    if (effective > 0f && !float.IsInfinity(effective))
+                    {
+                        List<TacticalActorBase> inRange = targets.Where(t => Stances.FlatDistance(spot, t.Pos) <= effective + 0.5f).ToList();
+
+                        if (inRange.Count == 0)
+                        {
+                            Explain(actor, quickAim, $"no target within the {weapon.WeaponDef.name.Replace("_WeaponDef", "")}'s {effective:0} m effective range " +
+                                $"(nearest {targets.Min(t => Stances.FlatDistance(spot, t.Pos)):0.0} m)");
+                            continue;
+                        }
+
+                        targets = inRange;
                     }
 
                     // It can be cast again before the next shot while uses are left this turn (2 per turn): with 9 AP
@@ -878,9 +1060,28 @@ namespace TFTV
 
                     // The extra shot must be worth firing: a Scourge spent it on a shotgun burst at an Armadillo
                     // 11 m away, 4 pellets of 30 against armour 20 for 40 HP of 1063 (playtest 2026-12-14).
-                    if (targets.Any(t => ShotWorthIt(weapon, t)))
+                    List<TacticalActorBase> worthIt = targets.Where(t => ShotWorthIt(weapon, t)).ToList();
+
+                    if (worthIt.Count > 0)
                     {
-                        return true;
+                        // And the AI's own scoring has to want it, or it casts and then does something else: it gives nothing
+                        // for a shot with a friend in the line of fire, which the checks above don't see.
+                        foreach (TacticalActorBase target in worthIt)
+                        {
+                            float score = ShotScore(actor, weapon, target, spot);
+
+                            if (score >= MinQuickAimShotScore)
+                            {
+                                Note(actor, quickAim, $"pays for a {weapon.WeaponDef.name.Replace("_WeaponDef", "")} shot at {target.DisplayName} " +
+                                    $"{Stances.FlatDistance(spot, target.Pos):0} m away, shot score {score:0.###}" +
+                                    (spot != actor.Pos ? ", from behind its cover" : ""));
+                                return true;
+                            }
+                        }
+
+                        Explain(actor, quickAim, $"the AI's shot scoring gives next to nothing for a {weapon.WeaponDef.name.Replace("_WeaponDef", "")} shot at " +
+                            $"{string.Join(", ", worthIt.Select(t => t.DisplayName))} (a friend in the line of fire, or no damage to do)");
+                        continue;
                     }
 
                     Explain(actor, quickAim, $"no target worth the extra {weapon.WeaponDef.name.Replace("_WeaponDef", "")} shot " +
@@ -888,6 +1089,39 @@ namespace TFTV
                 }
 
                 return false;
+            }
+
+            private static AIAttackPositionConsideration _shotScoring;
+
+            /// <summary>
+            /// What the AI's shot actions give a shot at this target from this spot (AttackPosition_AIConsiderationDef, with
+            /// TFTV's changes to it): predicted damage, enemy weight, and friends in the line of fire. 0 when they give nothing.
+            /// </summary>
+            private static float ShotScore(TacticalActor actor, Weapon weapon, TacticalActorBase target, Vector3 pos)
+            {
+                try
+                {
+                    if (_shotScoring == null)
+                    {
+                        AIAttackPositionConsiderationDef def = DefCache.GetDef<AIAttackPositionConsiderationDef>("AttackPosition_AIConsiderationDef");
+
+                        if (def == null)
+                        {
+                            return 1f;
+                        }
+
+                        AIAttackPositionConsideration scoring = new AIAttackPositionConsideration();
+                        scoring.Init(def, null);
+                        _shotScoring = scoring;
+                    }
+
+                    return _shotScoring.Evaluate(actor, new TacAITarget { Pos = pos, Actor = target, Equipment = weapon, PathLength = 0f }, null);
+                }
+                catch (Exception e)
+                {
+                    TFTVLogger.Error(e);
+                    return 1f;
+                }
             }
 
             /// <summary>
@@ -942,7 +1176,8 @@ namespace TFTV
                 return health <= 0f || QuickAimShotDamage(weapon, target) >= Mathf.Min(health, health * QuickAimMinHealthShare);
             }
 
-            private static float QuickAimShotDamage(Weapon weapon, TacticalActorBase target)
+            /// <summary>A whole attack with every round landing on the part it hurts most.</summary>
+            internal static float QuickAimShotDamage(Weapon weapon, TacticalActorBase target)
             {
                 try
                 {
@@ -973,7 +1208,56 @@ namespace TFTV
                 }
             }
 
-            /// <summary>An armoured enemy in the line of fire from here, and the AP to shoot it after the skill.</summary>
+            /// <summary>For the squad's plan: its next shot breaks armour, or it has the skill and the means to use it.</summary>
+            internal static bool CanUseArmourBreak(TacticalActor actor)
+            {
+                ApplyStatusAbilityDef armourBreak = DefCache.GetDef<ApplyStatusAbilityDef>("ArmourBreak_AbilityDef");
+                return armourBreak != null && (HasArmourBreakOn(actor) || SkillUsable(actor, armourBreak));
+            }
+
+            /// <summary>It has cast Armour Break and not fired yet.</summary>
+            internal static bool HasArmourBreakOn(TacticalActor actor)
+            {
+                ApplyStatusAbilityDef armourBreak = DefCache.GetDef<ApplyStatusAbilityDef>("ArmourBreak_AbilityDef");
+                return armourBreak?.StatusDef is TacStatusDef status && actor?.Status != null && actor.HasStatus(status);
+            }
+
+            private static bool ArmourBreakHelps(TacticalActor actor, ApplyStatusAbilityDef armourBreak)
+            {
+                if (TFTVAISquadPlanner.BreakHelps(actor))
+                {
+                    return true;
+                }
+
+                Explain(actor, armourBreak, "nobody would get more through, and its own shot does little");
+                return false;
+            }
+
+            /// <summary>
+            /// It has cast Quick Aim or Armour Break and not fired yet: they are for its gun. Sigma and Voidwalker cast Quick Aim
+            /// and threw a grenade, which costs the same with or without it (playtest 2026-12-24).
+            /// </summary>
+            internal static bool HasGunSkillOn(TacticalActor actor)
+            {
+                return HasArmourBreakOn(actor)
+                    || (DefCache.GetDef<ApplyStatusAbilityDef>("BC_QuickAim_AbilityDef")?.StatusDef is TacStatusDef status && actor?.Status != null && actor.HasStatus(status));
+            }
+
+            /// <summary>It would cast Armour Break now, for a shot from where it stands.</summary>
+            internal static bool WouldBreakArmour(TacticalActor actor)
+            {
+                ApplyStatusAbilityDef armourBreak = DefCache.GetDef<ApplyStatusAbilityDef>("ArmourBreak_AbilityDef");
+                return armourBreak != null && (HasArmourBreakOn(actor) || ArmourBreakPays(actor, armourBreak));
+            }
+
+            internal static bool WorthBreakingArmour(TacticalActor target) => Armour(target) >= ArmourBreakMinArmour;
+
+            /// <summary>
+            /// An armoured enemy it can shoot after the skill, by the same tests as Quick Aim's: from behind its cover once it
+            /// has stepped back, at what the shot costs now, within the gun's effective range, worth firing by the AI's own
+            /// scoring. A sniper with 4.3 AP left cast it a second time for a pistol shot, then fell back instead of firing: a
+            /// unit that has fired its long gun and can't fire it again falls back first (playtest 2026-12-24).
+            /// </summary>
             private static bool ArmourBreakPays(TacticalActor actor, ApplyStatusAbilityDef armourBreak)
             {
                 if (!SkillUsable(actor, armourBreak))
@@ -982,17 +1266,36 @@ namespace TFTV
                 }
 
                 float ap = AP(actor) - AbilityCost(actor, armourBreak);
+                Vector3 spot = TFTVTacticalTempo.StaySteppedOut.SpotAfterSteppingBack(actor);
+                Weapon fired = PeekAndFallBackAI.LastGunFired(actor);
 
                 foreach (Weapon weapon in Guns(actor))
                 {
-                    if (ap < actor.Equipments.GetAPToUseEquipment(weapon) - 0.01f)
+                    if (ap < Stances.ShotCostNow(actor, weapon) - 0.01f || !actor.IsProficientWithEquipment(weapon))
                     {
                         continue;
                     }
 
-                    if (Stances.ShotTargetsFromHere(actor, weapon).Any(t => Armour(t) >= ArmourBreakMinArmour))
+                    string gun = weapon.WeaponDef.name.Replace("_WeaponDef", "");
+
+                    if (fired != null && fired != weapon)
+                    {
+                        Explain(actor, armourBreak, $"it would fall back before firing the {gun}");
+                        continue;
+                    }
+
+                    float effective = weapon.WeaponDef.EffectiveRange > 0f ? weapon.WeaponDef.EffectiveRange : float.PositiveInfinity;
+                    List<TacticalActorBase> armoured = Stances.ShotTargetsFrom(actor, weapon, spot).Where(t => Armour(t) >= ArmourBreakMinArmour).ToList();
+
+                    if (armoured.Any(t => Stances.FlatDistance(spot, t.Pos) <= effective + 0.5f && ShotScore(actor, weapon, t, spot) > 0f))
                     {
                         return true;
+                    }
+
+                    if (armoured.Count > 0)
+                    {
+                        Explain(actor, armourBreak, $"no {gun} shot worth it at {string.Join(", ", armoured.Select(t => t.DisplayName))} " +
+                            $"(beyond its {effective:0} m effective range, or the AI's shot scoring gives nothing)");
                     }
                 }
 
@@ -1143,16 +1446,47 @@ namespace TFTV
                 return usable == 0 ? 0f : Mathf.Min(1f, usable / 3f) * Mathf.Clamp01(AIUtil.GetEnemyWeight(actor.TacticalFaction.AIBlackboard, enemy));
             }
 
-            /// <summary>No shot from here, and a known enemy within reach that it can't see past the walls.</summary>
-            private static bool DemolitionPays(TacticalActor actor)
+            /// <summary>
+            /// No shot from here, a known enemy within reach that it can't see past the walls, and half a turn's AP left to
+            /// walk with: it wears off at the end of the turn, and the Pure spent 2 WP on it six times with 0.3 to 3.1 AP of
+            /// 15 to 22 left, after moving and shooting (playtest 2026-12-24).
+            /// </summary>
+            private static bool DemolitionPays(TacticalActor actor, TacticalAbilityDef demolition)
             {
-                if (HasAnyShot(actor))
+                if (demolition != null && SkillOf(actor, demolition) == null)
                 {
                     return false;
                 }
 
-                return Stances.KnownEnemies(actor).Any(e => (e.Pos - actor.Pos).sqrMagnitude <= DemolitionReach * DemolitionReach
-                    && !Stances.CanSee(e, actor, actor.Pos));
+                if (HasAnyShot(actor) || !Stances.KnownEnemies(actor).Any(e => (e.Pos - actor.Pos).sqrMagnitude <= DemolitionReach * DemolitionReach
+                    && !Stances.CanSee(e, actor, actor.Pos)))
+                {
+                    return false;
+                }
+
+                float ap = AP(actor) - (demolition != null ? AbilityCost(actor, demolition) : 0f);
+                float needed = DemolitionMinAPShare * APMax(actor);
+
+                if (ap < needed - 0.01f)
+                {
+                    Explain(actor, demolition, $"{ap:0.#} AP left, needs {needed:0.#} to walk through a wall this turn");
+                    return false;
+                }
+
+                // Zyron went through railings it could have walked around (playtest 2026-12-24).
+                TacticalActorBase behindWall = Stances.KnownEnemies(actor)
+                    .Where(e => (e.Pos - actor.Pos).sqrMagnitude <= DemolitionReach * DemolitionReach && !Stances.CanSee(e, actor, actor.Pos))
+                    .OrderBy(e => (e.Pos - actor.Pos).sqrMagnitude).First();
+                float straight = Vector3.Distance(actor.Pos, behindWall.Pos);
+                float walk = TFTVAIClosestPath.WalkLength(actor, actor.Pos, behindWall.Pos, 1.5f);
+
+                if (walk < straight * DemolitionDetour + DemolitionDetourMin)
+                {
+                    Explain(actor, demolition, $"{behindWall.DisplayName} is {straight:0.#} m away and {walk:0.#} m on foot: no wall worth breaking");
+                    return false;
+                }
+
+                return true;
             }
 
             /// <summary>Worth marking: the squad's focus target, or an enemy many allies can see; never twice, never the mind control's.</summary>
@@ -1240,6 +1574,60 @@ namespace TFTV
                 return enemies.Count == 0 ? 1f : enemies.Average(e => Stances.CoverToward(actor, pos, e.Pos));
             }
 
+            /// <summary>It would cast Electric Reinforcement now.</summary>
+            /// <summary>
+            /// Electric Reinforcement now, before anybody moves: the side stands close together at the start of its turn, and
+            /// the armour covers what comes back at it during the turn (user, 2026-12-24). It has to reach three allies who
+            /// lack it, or half of them, and leave a technician with a turret the AP to walk and put it up.
+            /// </summary>
+            internal static bool ReinforceNow(TacticalActor actor)
+            {
+                TacticalAbility ability = actor != null && actor.IsAlive ? SkillOf(actor, _electricReinforcement) : null;
+
+                if (ability == null || !ReadyFor(actor, ability) || (TFTVAITurretSpots.KeepsTurret(actor) && AP(actor) < 0.75f * APMax(actor)))
+                {
+                    return false;
+                }
+
+                float range = _electricReinforcement.TargetingDataDef != null ? _electricReinforcement.TargetingDataDef.Origin.Range : 10f;
+                List<TacticalActor> lacking = actor.TacticalFaction.TacticalActors.Where(a => a != null && a.IsAlive && a.InPlay
+                    && !a.HasStatus(_electricReinforcement.StatusDef) && !TFTVAITurretSpots.IsTurret(a)).ToList();
+                int reached = lacking.Count(a => (a.Pos - actor.Pos).sqrMagnitude <= range * range);
+
+                return WorthReinforcing(actor, reached) && ElectricReinforcementValue(actor) > 0f;
+            }
+
+            /// <summary>Instil Frenzy now, on enough allies who still have their turn to come.</summary>
+            internal static bool FrenzyNow(TacticalActor actor)
+            {
+                TacticalAbility ability = actor?.GetAbility<InstilFrenzyAbility>();
+                return ability != null && ReadyFor(actor, ability) && FrenzyWorthCasting(actor, false);
+            }
+
+            /// <summary>It can pay for it. A shield still up is lowered first, and until then nothing else is enabled.</summary>
+            private static bool ReadyFor(TacticalActor actor, TacticalAbility ability)
+            {
+                return AP(actor) >= ability.ActionPointCost - 0.01f
+                    && actor.CharacterStats.WillPoints >= Mathf.Max(ability.WillPointCost, actor.CharacterStats.WillPoints.Max * WillPointReserve) - 0.01f
+                    && (actor.Status.HasStatus<ShieldDeployedStatus>()
+                        || ability.IsEnabled(IgnoredAbilityDisabledStatesFilter.IgnoreNoValidTargetsAndEquipmentNotSelected));
+            }
+
+            internal static bool WillReinforce(TacticalActor actor)
+            {
+                return actor != null && _electricReinforcement != null && actor.IsAlive && ElectricReinforcementValue(actor) > 0f;
+            }
+
+            /// <summary>
+            /// It doesn't stack, so only soldiers without it count, and turrets are a bonus: after Pulse had covered everybody,
+            /// Pulse and Vortex cast it again for a turret and one or two soldiers each (user, 2026-12-24).
+            /// </summary>
+            private static bool WorthReinforcing(TacticalActor actor, int soldiersWithout)
+            {
+                return soldiersWithout >= 3 || (soldiersWithout >= 2
+                    && soldiersWithout * 2 >= actor.TacticalFaction.TacticalActors.Count(a => a != null && a.IsAlive && a.InPlay && !TFTVAITurretSpots.IsTurret(a)));
+            }
+
             private static float ElectricReinforcementValue(TacticalActor actor)
             {
                 TacticalAbility ability = SkillOf(actor, _electricReinforcement);
@@ -1252,12 +1640,23 @@ namespace TFTV
                 float range = _electricReinforcement.TargetingDataDef != null ? _electricReinforcement.TargetingDataDef.Origin.Range : 10f;
                 List<TacticalActorBase> enemies = Stances.KnownEnemies(actor).Where(e => (e.Pos - actor.Pos).sqrMagnitude <= ThreatRange * ThreatRange * 4f).ToList();
 
-                int threatened = actor.TacticalFaction.TacticalActors.Count(a => a.IsAlive
-                    && (a.Pos - actor.Pos).sqrMagnitude <= range * range
-                    && !a.HasStatus(_electricReinforcement.StatusDef)
-                    && enemies.Any(e => (e.Pos - a.Pos).sqrMagnitude <= ThreatRange * ThreatRange && Stances.CanSee(e, a, a.Pos)));
+                int allies = 0;
+                float threatened = 0f;
 
-                return threatened >= 2 ? Mathf.Min(1f, threatened / 4f) : 0f;
+                foreach (TacticalActor ally in actor.TacticalFaction.TacticalActors.Where(a => a.IsAlive
+                    && (a.Pos - actor.Pos).sqrMagnitude <= range * range && !a.HasStatus(_electricReinforcement.StatusDef)))
+                {
+                    List<TacticalActorBase> near = enemies.Where(e => (e.Pos - ally.Pos).sqrMagnitude <= ThreatRange * ThreatRange).ToList();
+
+                    if (near.Count > 0)
+                    {
+                        bool turret = TFTVAITurretSpots.IsTurret(ally);
+                        allies += turret ? 0 : 1;
+                        threatened += (near.Any(e => Stances.CanSee(e, ally, ally.Pos)) ? 1f : 0.5f) * (turret ? 0.5f : 1f);
+                    }
+                }
+
+                return WorthReinforcing(actor, allies) ? Mathf.Min(1f, threatened / 4f) : 0f;
             }
 
             #endregion
@@ -1285,7 +1684,8 @@ namespace TFTV
                 AIBlackboard blackboard = turret.TacticalFaction.AIBlackboard;
 
                 return shoot.GetTargets()
-                    .Where(t => t.Actor != null && t.Actor.IsAlive && turret.RelationTo(t.Actor) == PhoenixPoint.Common.Core.FactionRelation.Enemy)
+                    .Where(t => t.Actor != null && t.Actor.IsAlive && turret.RelationTo(t.Actor) == PhoenixPoint.Common.Core.FactionRelation.Enemy
+                        && !TFTVAILowThreatTargets.LeftAlone(turret.TacticalFaction, t.Actor))
                     .OrderByDescending(t => AIUtil.GetEnemyWeight(blackboard, t.Actor))
                     .FirstOrDefault();
             }
@@ -1394,7 +1794,11 @@ namespace TFTV
 
             #region healing
 
-            /// <summary>What a heal would do for this patient: HP it can restore, plus body parts it mends or re-enables.</summary>
+            /// <summary>
+            /// What a heal would do for this patient: HP it can restore, plus the disabled body parts it gets working again.
+            /// Damage to parts that still work doesn't count: a grenade that took 32 of 240 HP had scratched every part, which
+            /// added up to 156, and the Aspida healed that rather than strike the soldier beside it (playtest 2026-12-24).
+            /// </summary>
             internal static float HealValue(HealAbility ability, TacticalActorBase patient)
             {
                 if (ability == null || patient == null || patient.Health == null)
@@ -1414,20 +1818,58 @@ namespace TFTV
                             continue;
                         }
 
-                        float lost = (float)slot.GetHealth().Max - (float)slot.GetHealth().Value;
-
                         if (!slot.Enabled)
                         {
                             value += DisabledPartHealValue;
-                        }
-                        else if (lost > 0.5f)
-                        {
-                            value += Mathf.Min(lost, ability.BodyPartHealAmount);
                         }
                     }
                 }
 
                 return value;
+            }
+
+            private const float ScratchShare = 0.2f;
+            private const float ScratchHealth = 0.6f;
+
+            /// <summary>
+            /// Too little to spend half a turn on: Theia patched up 21 of 280 HP, with nothing about to take more (playtest
+            /// 2026-12-25). A disabled body part, wounds still bleeding and paralysis are always worth it.
+            /// </summary>
+            internal static bool OnlyAScratch(HealAbility ability, TacticalActorBase patient)
+            {
+                if (!(patient is TacticalActor actor) || actor.Status == null || TFTVAISquadPlanner.IsPatient(actor))
+                {
+                    return false;
+                }
+
+                float max = Mathf.Max(1f, (float)actor.Health.Max);
+                float missing = max - (float)actor.Health.Value;
+                float value = HealValue(ability, actor);
+
+                return value < max * ScratchShare && value <= missing + 0.01f && (float)actor.Health.Value > max * ScratchHealth
+                    && !actor.Status.HasStatus<ParalysisDamageOverTimeStatus>()
+                    && actor.BodyState?.GetHealthSlots().Any(s => s != null && !s.Enabled && s.GetAllDirectItems(true).Any()) != true
+                    && !LosesMore(actor);
+            }
+
+            private static readonly Dictionary<TacticalActor, bool> LosesMoreByFrame = new Dictionary<TacticalActor, bool>();
+            private static int _losesMoreFrame;
+
+            /// <summary>Its statuses or the fire it stands in will take more; asked for every spot in reach, so once a frame.</summary>
+            private static bool LosesMore(TacticalActor actor)
+            {
+                if (_losesMoreFrame != Time.frameCount)
+                {
+                    _losesMoreFrame = Time.frameCount;
+                    LosesMoreByFrame.Clear();
+                }
+
+                if (!LosesMoreByFrame.TryGetValue(actor, out bool loses))
+                {
+                    LosesMoreByFrame[actor] = loses = TFTVUI.Tactical.StatusForecast.ComingLosses(actor, beforeItActs: false).Sum(l => l.Value) > 0f;
+                }
+
+                return loses;
             }
 
             /// <summary>Hurt, or with a disabled body part.</summary>
@@ -1443,13 +1885,76 @@ namespace TFTV
                     return true;
                 }
 
+                if (TFTVAISquadPlanner.IsPatient(actor))
+                {
+                    return true;
+                }
+
                 return actor is TacticalActor tacticalActor && tacticalActor.BodyState != null
                     && tacticalActor.BodyState.GetHealthSlots().Any(s => s != null && !s.Enabled && s.GetHealth() != null && s.GetHealth().Max > 0f && s.GetAllDirectItems(true).Any());
             }
 
             internal static IEnumerable<HealAbility> UsableHeals(TacticalActor actor)
             {
-                return actor.GetAbilities<HealAbility>().Where(h => h.IsEnabled(IgnoredAbilityDisabledStatesFilter.IgnoreNoValidTargetsAndEquipmentNotSelected));
+                return actor.GetAbilities<HealAbility>().Where(CanHeal);
+            }
+
+            private static readonly IgnoredAbilityDisabledStatesFilter IgnoreEquipmentInHand = new IgnoredAbilityDisabledStatesFilter(
+                IgnoredAbilityDisabledStatesFilter.IgnoreNoValidTargetsAndEquipmentNotSelected, new[] { AbilityDisabledState.RequirementsNotMet });
+
+            /// <summary>
+            /// The heal can be used now, once its equipment is selected. The robotic arms' heal and repair ask for a selected
+            /// equipment with the robotic arm tag, on top of belonging to the arms; a medkit asks for nothing. The AI holds its
+            /// gun, so for it the arms were always disabled and no AI technician ever healed with them (user, 2026-12-25).
+            /// </summary>
+            internal static bool CanHeal(HealAbility heal)
+            {
+                return heal != null && (heal.IsEnabled(IgnoredAbilityDisabledStatesFilter.IgnoreNoValidTargetsAndEquipmentNotSelected)
+                    || (NeedsItsEquipmentSelected(heal) && heal.ActorTraitsSatisfied && heal.IsEnabled(IgnoreEquipmentInHand)));
+            }
+
+            private static bool NeedsItsEquipmentSelected(HealAbility heal)
+            {
+                Equipment source = heal.EquipmentSource;
+
+                return source != null && heal.HasEquipmentTagsRequirement && !source.IsSelected && heal.EquipmentTags.All(t => source.GameTags.Contains(t));
+            }
+
+            /// <summary>The heal works on this kind of patient: the arms' repair is for metal, their heal and medkits for flesh.</summary>
+            internal static bool CanTreat(HealAbility heal, TacticalActorBase patient)
+            {
+                GameTagsList wanted = heal.HealAbilityDef.TargetingDataDef?.Origin?.TargetTags;
+                GameTagsList suppressed = heal.HealAbilityDef.SuppressHealingOnTargetTags;
+
+                return (wanted == null || !wanted.Any() || patient.HasGameTags(wanted, false))
+                    && (suppressed == null || !suppressed.Any() || !patient.HasGameTags(suppressed, false));
+            }
+
+            private static HealAbility TakeInHand(HealAbility heal)
+            {
+                if (NeedsItsEquipmentSelected(heal))
+                {
+                    heal.TacticalActor.Equipments.SetSelectedEquipment(heal.EquipmentSource);
+                }
+
+                return heal;
+            }
+
+            /// <summary>Back to the gun it had in hand once the heal is done.</summary>
+            private static IEnumerator<NextUpdate> HealThenTakeGun(IEnumerator<NextUpdate> heal, TacticalActor actor)
+            {
+                Equipment held = actor.Equipments?.SelectedEquipment;
+
+                while (heal.MoveNext())
+                {
+                    yield return heal.Current;
+                }
+
+                if (held != null && actor.IsAlive && actor.Equipments != null && actor.Equipments.SelectedEquipment != held
+                    && held.IsUsable && actor.Equipments.Equipments.Contains(held))
+                {
+                    actor.Equipments.SetSelectedEquipment(held);
+                }
             }
 
             internal static void RememberHeal(TacAITarget target, HealAbility ability)
@@ -1483,15 +1988,14 @@ namespace TFTV
                     }
 
                     // The heal the scoring matched with this patient, if it can still be used.
-                    if (ChosenHeal.TryGetValue(_healTarget, out HealAbility chosen) && all.Contains(chosen)
-                        && chosen.IsEnabled(IgnoredAbilityDisabledStatesFilter.IgnoreNoValidTargetsAndEquipmentNotSelected))
+                    if (ChosenHeal.TryGetValue(_healTarget, out HealAbility chosen) && all.Contains(chosen) && CanHeal(chosen))
                     {
                         TFTVLogger.Always($"[ClassSkills AI] {_healActor.DisplayName} heals {patient.DisplayName} with {chosen.AbilityDef.name} (worth {HealValue(chosen, patient):0})");
-                        return chosen;
+                        return TakeInHand(chosen);
                     }
 
                     HealAbility best = all
-                        .Where(h => h.TacticalActor == _healActor && h.IsEnabled(IgnoredAbilityDisabledStatesFilter.IgnoreNoValidTargetsAndEquipmentNotSelected))
+                        .Where(h => h.TacticalActor == _healActor && CanHeal(h))
                         .Where(h => h.GetTargetsAt(_healTarget.Pos).Any(t => t.Actor == patient))
                         .OrderByDescending(h => HealValue(h, patient))
                         .FirstOrDefault();
@@ -1499,7 +2003,7 @@ namespace TFTV
                     if (best != null)
                     {
                         TFTVLogger.Always($"[ClassSkills AI] {_healActor.DisplayName} heals {patient.DisplayName} with {best.AbilityDef.name} (worth {HealValue(best, patient):0})");
-                        return best;
+                        return TakeInHand(best);
                     }
                 }
                 catch (Exception e)
@@ -1527,6 +2031,11 @@ namespace TFTV
                             && target.Actor == actor && target.IsPosValid && (target.Pos - actor.Pos).sqrMagnitude > 0.25f)
                         {
                             __result = WalkThenSelfHeal(__result, actor, target);
+                        }
+
+                        if (__result != null && scoredTarget?.Actor is TacticalActor healer)
+                        {
+                            __result = HealThenTakeGun(__result, healer);
                         }
                     }
                     catch (Exception e)
@@ -1607,6 +2116,8 @@ namespace TFTV
             [HarmonyPatch(typeof(AIAbilityDisabledStateConsideration), nameof(AIAbilityDisabledStateConsideration.Evaluate))]
             internal static class TFTV_AIAbilityDisabledStateConsideration_Evaluate_Heal_patch
             {
+                // Ahead of the Renderforge mod's own version of the check, which would answer in its place.
+                [HarmonyPriority(Priority.First)]
                 public static bool Prefix(AIAbilityDisabledStateConsideration __instance, IAIActor actor, ref float __result)
                 {
                     if (__instance.BaseDef?.name != "HealAbilityEnabled_AIConsiderationDef" || !(actor is TacticalActor tacticalActor))

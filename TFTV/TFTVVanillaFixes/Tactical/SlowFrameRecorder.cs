@@ -116,7 +116,7 @@ namespace TFTV.TFTVVanillaFixes.Tactical
                     MethodInfo method = patch.PatchMethod;
 
                     if (method == null || method.DeclaringType == typeof(SlowFrameRecorder) || method.DeclaringType?.DeclaringType == typeof(SlowFrameRecorder)
-                        || HookNames.ContainsKey(method))
+                        || method.DeclaringType?.DeclaringType == typeof(FreeAimOpeningCost) || HookNames.ContainsKey(method))
                     {
                         continue;
                     }

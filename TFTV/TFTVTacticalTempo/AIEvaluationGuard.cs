@@ -20,9 +20,10 @@ namespace TFTV.TFTVTacticalTempo
     /// never picked) and the decision goes on with the other actions.
     /// </summary>
     [HarmonyPatch(typeof(AIFaction), "EvaluateTargets")]
-    [HarmonyPriority(Priority.Last)]
     internal static class AIEvaluationGuard
     {
+        // On the method: the game's Harmony takes no notice of a priority on the class.
+        [HarmonyPriority(Priority.Last)]
         private static void Postfix(AIAction __0, IList<AIScoredTarget> __3, ref IEnumerator<NextUpdate> __result)
         {
             if (__result != null)

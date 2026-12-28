@@ -33,6 +33,10 @@
   <PropertyGroup>
     <RunPostBuildEvent>OnBuildSuccess</RunPostBuildEvent>
   </PropertyGroup>
+  <!-- Helpers for test battles driven from outside the game (msbuild /p:AgentTest=true). Never in a build for players. -->
+  <PropertyGroup Condition="'$(AgentTest)' == 'true'">
+    <DefineConstants>$(DefineConstants);AGENT_TEST</DefineConstants>
+  </PropertyGroup>
   <ItemGroup>
     <Reference Include="0Harmony">
       <HintPath>..\ModSDK\0Harmony.dll</HintPath>
@@ -294,6 +298,7 @@
     <Compile Include="TFTVTacticalTempo\ConcurrentMovesPatches.cs" />
     <Compile Include="TFTVTacticalTempo\HurtReactions.cs" />
     <Compile Include="TFTVBashAnimProbe.cs" />
+    <Compile Include="TFTVAIJetJumpCache.cs" />
     <Compile Include="TFTVAIProfiler.cs" />
     <Compile Include="TFTVTacticalTempo\AIThinkBudget.cs" />
     <Compile Include="TFTVTacticalTempo\IdleFreeze.cs" />
@@ -350,13 +355,31 @@
     <Compile Include="TFTVVanillaFixes\Tactical\DeadPoseOnLoadTacticalVanillaFixes.cs" />
     <Compile Include="TFTVVanillaFixes\Tactical\BrokenClimbLinks.cs" />
     <Compile Include="TFTVVanillaFixes\Tactical\CorpseSupportCheckTacticalVanillaFixes.cs" />
+    <Compile Include="TFTVVanillaFixes\Tactical\CrushKillCredit.cs" />
     <Compile Include="TFTVVanillaFixes\Tactical\AimPreviewCost.cs" />
+    <Compile Include="TFTVVanillaFixes\Tactical\FreeAimHealthbarPool.cs" />
+    <Compile Include="TFTVVanillaFixes\Tactical\FreeAimHealthbarSpread.cs" />
+    <Compile Include="TFTVVanillaFixes\Tactical\FreeAimOpeningCost.cs" />
+    <Compile Include="TFTVVanillaFixes\Tactical\SceneryBreakCost.cs" />
+    <Compile Include="TFTVVanillaFixes\Tactical\LighterShards.cs" />
+    <Compile Include="TFTVVanillaFixes\Tactical\HangingBlastMarks.cs" />
+    <Compile Include="TFTVVanillaFixes\Tactical\DebrisRest.cs" />
+    <Compile Include="TFTVVanillaFixes\Tactical\SpiderDroneSpawn.cs" />
+    <Compile Include="TFTVVanillaFixes\Tactical\FatigueCapsActionPoints.cs" />
+    <Compile Include="TFTVVanillaFixes\Tactical\BionicShieldRetract.cs" />
+    <Compile Include="TFTVVanillaFixes\Tactical\IdleRefreshSpread.cs" />
+    <Compile Include="TFTVVanillaFixes\Tactical\LongLineOfFireSteps.cs" />
+    <Compile Include="TFTVVanillaFixes\Tactical\FreeAimTargetChangeCost.cs" />
     <Compile Include="TFTVVanillaFixes\Tactical\FreeAimPreviewThrottle.cs" />
     <Compile Include="TFTVVanillaFixes\Tactical\SlowFrameRecorder.cs" />
     <Compile Include="TFTVVanillaFixes\Tactical\MeshHitboxesTacticalVanillaFixes.cs" />
     <Compile Include="TFTVVanillaFixes\Tactical\MeshHitboxVanillaOverlay.cs" />
     <Compile Include="TFTVVanillaFixes\Tactical\MeshHitboxPrebuild.cs" />
     <Compile Include="TFTVVanillaFixes\Tactical\MeshHitboxMarks.cs" />
+    <Compile Include="TFTVVanillaFixes\Tactical\MeshHitboxPlayerView.cs" />
+    <Compile Include="TFTVVanillaFixes\Tactical\MeshHitboxDecorations.cs" />
+    <Compile Include="TFTVVanillaFixes\Tactical\MeshHitboxBodyMode.cs" />
+    <Compile Include="TFTVVanillaFixes\Tactical\MeshHitboxStandardBody.cs" />
     <Compile Include="TFTVVanillaFixes\Tactical\PropColliderOverlay.cs" />
     <Compile Include="TFTVVanillaFixes\Tactical\PropDrawnColliders.cs" />
     <Compile Include="TFTVVanillaFixes\Tactical\CutoutShots.cs" />
@@ -409,6 +432,10 @@
     <Compile Include="TFTVAIScavenge.cs" />
     <Compile Include="TFTVAISquad.cs" />
     <Compile Include="TFTVAISquadFocus.cs" />
+    <Compile Include="TFTVAISquadOpeners.cs" />
+    <Compile Include="TFTVAISquadTasks.cs" />
+    <Compile Include="TFTVAISteps.cs" />
+    <Compile Include="TFTVAIArmourStopsEffects.cs" />
     <Compile Include="TFTVAISquadProtect.cs" />
     <Compile Include="TFTVAIStances.cs" />
     <Compile Include="TFTVAISuppress.cs" />
@@ -503,12 +530,24 @@
     <Compile Include="TFTVPlayerDeploymentPlacement.cs" />
     <Compile Include="TFTVPlayerDeploymentBaseDefenseCulls.cs" />
     <Compile Include="TFTVEnemySpawnSpots.cs" />
+    <Compile Include="TFTVSpiderDroneLaunchers.cs" />
+    <Compile Include="TFTVAIJammingField.cs" />
+    <Compile Include="TFTVAICrowdedSpots.cs" />
+    <Compile Include="TFTVAIBlastDanger.cs" />
     <Compile Include="TFTVMindfraggerHeadHealth.cs" />
     <Compile Include="TFTVAIClassSkills.cs" />
     <Compile Include="TFTVAIScyllaGuns.cs" />
     <Compile Include="TFTVAIBottleTest.cs" />
     <Compile Include="TFTVAIEmptyGunRetreat.cs" />
     <Compile Include="TFTVAIClosestPath.cs" />
+    <Compile Include="TFTVAIHitChance.cs" />
+    <Compile Include="TFTVAgentTest.cs" Condition="'$(AgentTest)' == 'true'" />
+    <Compile Include="TFTVAgentTestShots.cs" Condition="'$(AgentTest)' == 'true'" />
+    <Compile Include="TFTVAIShotMemo.cs" />
+    <Compile Include="TFTVAIDashShots.cs" />
+    <Compile Include="TFTVAIScouting.cs" />
+    <Compile Include="TFTVAITurretSpots.cs" />
+    <Compile Include="TFTVAIFlames.cs" />
     <Compile Include="TFTVAIVehicleTargets.cs" />
     <Compile Include="TFTVAILowThreatTargets.cs" />
     <Compile Include="TFTVAINestAndAmbush.cs" />
@@ -516,6 +555,7 @@
     <Compile Include="TFTVAIAlert.cs" />
     <Compile Include="TFTVAIMindfraggerMove.cs" />
     <Compile Include="TFTVAIStalk.cs" />
+    <Compile Include="TFTVAIDecisionMemo.cs" />
     <Compile Include="TFTVAIDecisionLog.cs" />
     <Compile Include="TFTVPlayerDeploymentReserve.cs" />
     <Compile Include="TFTVTactical.cs" />

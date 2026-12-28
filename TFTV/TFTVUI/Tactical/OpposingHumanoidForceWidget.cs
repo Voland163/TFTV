@@ -30,7 +30,7 @@ namespace TFTV.TFTVUI.Tactical
 
         private static float GetResolutionScale()
         {
-            Resolution resolution = Screen.currentResolution;
+            Resolution resolution = Data.GameResolution;
             float scaleWidth = resolution.width / ReferenceWidth;
             float scaleHeight = resolution.height / ReferenceHeight;
             return Mathf.Max(1f, Mathf.Max(scaleWidth, scaleHeight));
@@ -123,8 +123,9 @@ namespace TFTV.TFTVUI.Tactical
                 try
                 {
 
+                    // Only the hover entries: the click that sends the camera to the leader is on the same trigger.
                     EventTrigger trigger = _uIElement.GetComponent<EventTrigger>();
-                    trigger.triggers.Clear();
+                    trigger.triggers.RemoveAll(entry => entry.eventID == EventTriggerType.PointerEnter || entry.eventID == EventTriggerType.PointerExit);
 
                     // Show tooltip on hover
                     EventTrigger.Entry entryEnter = new EventTrigger.Entry { eventID = EventTriggerType.PointerEnter };
@@ -138,7 +139,8 @@ namespace TFTV.TFTVUI.Tactical
                     trigger.triggers.Add(entryExit);
 
                     // Gamepads cannot hover the tactical HUD, so the cycler drives this same trigger.
-                    TacticalTooltipCycler.Register("HumanEnemies", () => _uIElement);
+                    // One entry per widget: with two enemy sides the second used to replace the first.
+                    TacticalTooltipCycler.Register($"HumanEnemies{_uIElement.GetInstanceID()}", () => _uIElement);
                 }
                 catch (Exception e)
                 {
@@ -182,7 +184,8 @@ namespace TFTV.TFTVUI.Tactical
                         statusText.font = PuristaSemiboldFontCache ?? Resources.GetBuiltinResource<Font>("Arial.ttf");
                         statusText.fontSize = 40; //70
 
-                        if (status == "DEAD" || status == "FLED")
+                        // The texts are translated (K.I.A. and M.I.A. in English).
+                        if (status != TFTVCommonMethods.ConvertKeyToString("TFTV_HUMAN_ENEMIES_STATUS_ALIVE"))
                         {
                             statusText.color = NegativeColor;
                         }
@@ -277,7 +280,7 @@ namespace TFTV.TFTVUI.Tactical
                         if (!tacticActive)
                         {
                             tacticDescriptionText.color = RegularNoLOSColor;
-                            tacticName.GetComponent<Text>().color = RegularNoLOSColor;
+                            _tacticName.GetComponent<Text>().color = RegularNoLOSColor;
                         }
 
                     }
@@ -301,7 +304,7 @@ namespace TFTV.TFTVUI.Tactical
                     if (tooltipInstance != null)
                     {
                         Destroy(tooltipInstance);
-                        //  tooltipInstance.SetActive(false);
+                        tooltipInstance = null;
                     }
                 }
                 catch (Exception e)
@@ -331,7 +334,7 @@ namespace TFTV.TFTVUI.Tactical
                 try
                 {
 
-                    Resolution resolution = Screen.currentResolution;
+                    Resolution resolution = Data.GameResolution;
                     float resolutionFactorWidth = (float)resolution.width / 1920f;
                     float resolutionFactorHeight = (float)resolution.height / 1080f;
 
@@ -363,7 +366,7 @@ namespace TFTV.TFTVUI.Tactical
                     headerRect.sizeDelta = new Vector2(rectTransform.sizeDelta.x, 40);
                     headerRect.anchoredPosition = Vector2.zero;
                     Image headerImage = headerObject.GetComponent<Image>();
-                    headerImage.sprite = Helper.CreateSpriteFromImageFile("pp_leader_heading.png"); //Helper.CreateSpriteFromImageFile("UI_MainButton_ChippedBackground.png"); // 
+                    headerImage.sprite = Helper.GetCachedSpriteFromImageFile("pp_leader_heading.png"); //Helper.CreateSpriteFromImageFile("UI_MainButton_ChippedBackground.png"); // 
 
                     Color color = headerImage.color;
                     color.a = 0.9f;
@@ -464,11 +467,6 @@ namespace TFTV.TFTVUI.Tactical
                      uITooltipText.TipText = $"<b>{tacticName.ToUpper()}</b>\n{tacticDescription}";*/
                     
                     leaderWidgetPrefab.SetActive(true);
-
-                    if (leader != null)
-                    {
-                        AddChaseTargetOnClick(_factionIcon.transform.parent.gameObject, leader);
-                    }
 
                     _widgetTooltip = leaderWidgetPrefab.AddComponent<OpposingLeaderWidgetTooltip>();
                     _widgetTooltip.CreateUIElement(leaderWidgetPrefab.transform, status, iconFactionObj, iconObj, nameTextObj,
@@ -608,7 +606,7 @@ namespace TFTV.TFTVUI.Tactical
                     }
 
                     EventTrigger eventTrigger = parent.GetComponent<EventTrigger>();
-                    eventTrigger.triggers.Clear();
+                    eventTrigger.triggers.RemoveAll(entry => entry.eventID == EventTriggerType.PointerClick);
                     EventTrigger.Entry click = new EventTrigger.Entry
                     {
                         eventID = EventTriggerType.PointerClick
@@ -616,11 +614,8 @@ namespace TFTV.TFTVUI.Tactical
 
                     click.callback.AddListener((eventData) =>
                     {
-                        TFTVLogger.Always($"checking for whether should chase target");
-
-                        if (target.TacticalLevel.GetFactionByCommandName("px").Vision.IsRevealed(target))
+                        if (target != null && target.TacticalLevel.GetFactionByCommandName("px").Vision.IsRevealed(target))
                         {
-                            TFTVLogger.Always($"should chase target");
                             target.TacticalActorView.DoCameraChase();
                         }
                     });
@@ -773,6 +768,11 @@ namespace TFTV.TFTVUI.Tactical
                         if (!_leaderWidgets.ContainsKey(factionCode))
                         {
                             if (!hintShown && !humanEnemy.TacticalActors.Any(ta => controller.GetFactionByCommandName("px").Vision.IsRevealed(ta)))
+                            {
+                                continue;
+                            }
+
+                            if (leader == null)
                             {
                                 continue;
                             }

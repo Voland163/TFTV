@@ -1729,8 +1729,18 @@ namespace TFTV.TFTVTacticalTempo
             }
 
             _shot = Shot.None;
+            System.Diagnostics.Stopwatch watch = System.Diagnostics.Stopwatch.StartNew();
             RestoreTimeScale();
+            double timeMs = watch.Elapsed.TotalMilliseconds;
+            int canvases = HiddenCanvases.Count;
             ShowHud();
+            double hudMs = watch.Elapsed.TotalMilliseconds - timeMs;
+
+            if (timeMs + hudMs > 5.0)
+            {
+                Log.Debug($"action cam end took {timeMs + hudMs:0.0} ms: time scale and animators {timeMs:0.0}, interface back ({canvases} canvases) {hudMs:0.0}");
+            }
+
             RestoreGamePose();
             _mover = null;
             _moveAbility = null;
@@ -1881,7 +1891,16 @@ namespace TFTV.TFTVTacticalTempo
 
             try
             {
-                foreach (TacticalActor actor in UnityEngine.Object.FindObjectsOfType<TacticalActor>())
+                // The map's own list: FindObjectsOfType goes through every object of the scene, and this ran at the end of each
+                // action camera shot, in a frame of 30-65 ms (logs up to 2026-12-24).
+                TacticalLevelController level = GameUtl.CurrentLevel()?.GetComponent<TacticalLevelController>();
+
+                if (level?.Map == null)
+                {
+                    return;
+                }
+
+                foreach (TacticalActor actor in level.Map.GetActors<TacticalActor>(null))
                 {
                     try
                     {

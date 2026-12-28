@@ -79,6 +79,15 @@ namespace TFTV.TFTVTacticalTempo
 
         internal static bool AnyOut => SteppedOut.Count > 0;
 
+        /// <summary>
+        /// Where the unit will stand once it does anything but attack from here: the spot it stepped out from while it is
+        /// still out, otherwise where it is.
+        /// </summary>
+        internal static Vector3 SpotAfterSteppingBack(TacticalActor actor)
+        {
+            return SteppedOut.TryGetValue(actor, out Out stepped) ? stepped.Back : actor.Pos;
+        }
+
         internal static IEnumerable<TacticalActor> OutActors => SteppedOut.Keys.ToList();
 
         /// <summary>

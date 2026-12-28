@@ -181,12 +181,16 @@ namespace TFTV
             /// </summary>
             /// <param name="tacticalPerceptionBase"></param>
 
+            // Resolved on first use: this runs for every mist, goo and fire check.
+            private static DamageMultiplierStatusDef _fireQuencherStatus;
+
             public static void CheckFireQuencherTouchingFire(TacticalPerceptionBase tacticalPerceptionBase)
             {
 
                 try
                 {
-                    DamageMultiplierStatusDef fireQuencherStatus = DefCache.GetDef<DamageMultiplierStatusDef>("FireQuencherStatus");
+                    if (_fireQuencherStatus == null) _fireQuencherStatus = DefCache.GetDef<DamageMultiplierStatusDef>("FireQuencherStatus");
+                    DamageMultiplierStatusDef fireQuencherStatus = _fireQuencherStatus;
 
                     TacticalActorBase tacticalActorBase = tacticalPerceptionBase.TacActorBase;
 

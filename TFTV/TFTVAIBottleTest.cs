@@ -310,7 +310,7 @@ namespace TFTV
             /// Its faction broke, or (Harsh Attrition) it is an Arthron with an empty gun and no other attack, which
             /// leaves to come back with it full (<see cref="EmptyGunRetreat"/>).
             /// </summary>
-            private static bool Runs(TacticalActor actor)
+            internal static bool Runs(TacticalActor actor)
             {
                 bool routing = actor.TacticalFaction != null
                     && States.TryGetValue(actor.TacticalFaction, out FactionState state)

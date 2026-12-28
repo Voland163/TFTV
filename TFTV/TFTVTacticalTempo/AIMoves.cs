@@ -11,6 +11,7 @@ using PhoenixPoint.Tactical.Levels;
 using PhoenixPoint.Tactical.View;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 namespace TFTV.TFTVTacticalTempo
@@ -100,6 +101,13 @@ namespace TFTV.TFTVTacticalTempo
 
         internal static bool AnyWalking => Walkers.Count > 0;
 
+        /// <summary>Where those still walking are going.</summary>
+        internal static IEnumerable<Vector3> Destinations => Walkers.Where(w => !w.Done).Select(w => w.Destination);
+
+        internal static Vector3? DestinationOf(TacticalActor actor) => Walkers.FirstOrDefault(w => !w.Done && w.Actor == actor)?.Destination;
+
+        internal static IEnumerable<TacticalActor> StillWalking => Walkers.Where(w => !w.Done && w.Actor != null).Select(w => w.Actor);
+
         internal static AIFaction AIFactionOf(TacticalFaction faction)
         {
             return AIFactionRef != null && faction != null ? AIFactionRef(faction) : null;
@@ -135,6 +143,7 @@ namespace TFTV.TFTVTacticalTempo
             ClearTurnMemory();
             TurnProgress.Clear();
             Benched.Clear();
+            TFTVAISquadPlanner.TurnStarted();
             TFTVVanillaFixes.Tactical.PhysicsCastCost.AITurnStarted(faction);
             TFTVVanillaFixes.Tactical.MeshHitboxesTacticalVanillaFixes.LogTurnCost("before " + faction.TacticalFactionDef.name + "'s AI turn (player turn, loading)");
             TFTVVanillaFixes.Tactical.AimPreviewCost.LogTurn("before " + faction.TacticalFactionDef.name + "'s AI turn (player turn)");
@@ -154,7 +163,18 @@ namespace TFTV.TFTVTacticalTempo
 
             BecomeEnemyToEnvironmentIfNeeded(faction, level);
 
-            List<TacticalActor> queue = new List<TacticalActor>(faction.GetSortedAIActors());
+            // The squad's plan is made below, over several frames, rather than while the order is worked out.
+            List<TacticalActor> queue;
+            TFTVAISquadPlanner.LoopMakesPlan = true;
+            try
+            {
+                queue = new List<TacticalActor>(faction.GetSortedAIActors());
+            }
+            finally
+            {
+                TFTVAISquadPlanner.LoopMakesPlan = false;
+            }
+
             HashSet<TacticalActor> reported = new HashSet<TacticalActor>();
             List<TacticalActor> resume = new List<TacticalActor>();
             int nextIndex = 0;
@@ -172,12 +192,48 @@ namespace TFTV.TFTVTacticalTempo
                 }
                 else
                 {
+                    // With nobody in sight the scouts go first and the others wait to hear from them.
+                    if (TFTVAISquadPlanner.NeedsPlanning)
+                    {
+                        yield return timing.Call(TFTVAISquadPlanner.PlanOverFrames(queue, nextIndex), null);
+                    }
+                    else if (Walkers.Count > 0 && TFTVAISquadPlanner.WaitsForScouts(queue, nextIndex))
+                    {
+                        waitStart = Time.realtimeSinceStartup;
+                        yield return NextUpdate.NextFrame;
+                        waitedOnWalkers += Time.realtimeSinceStartup - waitStart;
+                        continue;
+                    }
+
+                    TFTVAISquadPlanner.Scouting.ChooseNext(queue, nextIndex);
+
+                    if (TFTVAISquadPlanner.ReorderRemaining(queue, nextIndex))
+                    {
+                        yield return timing.Call(TFTVAISquadPlanner.FinishReorder(queue, nextIndex), null);
+                    }
+
+                    // Nobody but drones or civilians in sight, and nobody left with an attack on them: the search goes on, once whoever is
+                    // on its way to one has had its go.
+                    if (TFTVAISquadPlanner.Scouting.NobodySoughtInSight(queue, nextIndex))
+                    {
+                        if (Walkers.Count > 0)
+                        {
+                            waitStart = Time.realtimeSinceStartup;
+                            yield return NextUpdate.NextFrame;
+                            waitedOnWalkers += Time.realtimeSinceStartup - waitStart;
+                            continue;
+                        }
+
+                        TFTVAISquadPlanner.Scouting.GoPast(queue, nextIndex);
+                    }
+
                     while (nextIndex < queue.Count && actor == null)
                     {
                         TacticalActor candidate = queue[nextIndex++];
                         if (!SafeKillIfOffNav(faction, candidate))
                         {
                             actor = candidate;
+                            TFTVAISquadPlanner.TakesItsTurn(actor);
                         }
                     }
                 }
@@ -229,6 +285,16 @@ namespace TFTV.TFTVTacticalTempo
                 {
                     yield return timing.Call(AIFactionRef(faction).EvaluateActionsAsync(new IAIActor[] { actor }, faction, null), null);
                     result = level.IsGameOver ? null : AIFactionRef(faction).EvaluationResult;
+
+                    // A unit kept to its task in the squad's plan that finds it can't do it decides again among everything, and
+                    // one that then has nothing to do to the likeliest enemies looks at the others. Asking only once, Theia ran
+                    // 21 m at the player's squad having looked at three of eleven enemies (user, 2026-12-25).
+                    for (int again = 0; again < 2 && !level.IsGameOver && TFTVAISquadPlanner.ShouldDecideAgain(actor, result); again++)
+                    {
+                        yield return timing.Call(AIFactionRef(faction).EvaluateActionsAsync(new IAIActor[] { actor }, faction, null), null);
+                        result = level.IsGameOver ? null : AIFactionRef(faction).EvaluationResult;
+                    }
+
                     if (probe != null)
                     {
                         probe.Compare(result, redecideStartedAt);
@@ -242,9 +308,11 @@ namespace TFTV.TFTVTacticalTempo
                         break;
                     }
 
-                    // Anything but a plain move waits for the walkers, then is decided again from where they ended.
+                    // Anything but a plain move waits for the walkers, then is decided again from where they ended,
+                    // unless nothing that matters to it changed meanwhile.
                     Log.Debug("AI " + Name(actor) + " wants " + ActionName(result) + "; waiting for " + Walkers.Count + " walking");
-                    probe = AIRedecideProbe.Take(actor, result, Walkers.Count);
+                    probe = AIRedecideProbe.Take(actor, result, Walkers.Select(w => w.Actor).ToList());
+                    AIScoredTarget first = result;
                     waitStart = Time.realtimeSinceStartup;
                     while (Walkers.Count > 0 && !level.IsGameOver)
                     {
@@ -266,6 +334,14 @@ namespace TFTV.TFTVTacticalTempo
                         break;
                     }
 
+                    if (probe != null && probe.NothingChanged())
+                    {
+                        // No other unit was evaluated during the wait, so the faction's result is still this one.
+                        result = first;
+                        probe = null;
+                        break;
+                    }
+
                     redecideStartedAt = probe?.WaitEnded() ?? Time.realtimeSinceStartup;
                 }
 
@@ -279,8 +355,22 @@ namespace TFTV.TFTVTacticalTempo
                     continue;
                 }
 
+                if (TFTVAISquadPlanner.CannotSupport(actor, result))
+                {
+                    nextIndex = BackToQueue(queue, nextIndex, actor);
+                    continue;
+                }
+
                 Debug.Log("[EXECUTE AI ACTION] '" + actor.name + "': " + ActionName(result) + " (Tactical Tempo loop)");
                 RaiseActivatedOnce(actor, result);
+                TFTVAISquadPlanner.NoteAttack(actor, result);
+
+                // What it calls out is heard before the shots.
+                float callEnds = Time.realtimeSinceStartup + TFTVAISquadPlanner.CallOut(actor, result);
+                while (Time.realtimeSinceStartup < callEnds && !level.IsGameOver)
+                {
+                    yield return NextUpdate.NextFrame;
+                }
 
                 if (IsPlainMove(result) && TacticalTempoMain.Settings.AISimultaneousMoves && !OverwatchHold.Holding(level, out _))
                 {
@@ -359,6 +449,8 @@ namespace TFTV.TFTVTacticalTempo
                     }
                 }
 
+                TFTVAISquadPlanner.TakeBackAttack(actor, result);
+
                 if (aborted)
                 {
                     FinishActor(faction, actor);
@@ -367,7 +459,13 @@ namespace TFTV.TFTVTacticalTempo
 
                 yield return timing.Call(view.WaitUntilHintsAreConfirmed(), null);
 
-                if (StillActing(actor))
+                bool supported = TFTVAISquadPlanner.HasSupported(actor, result);
+
+                if (supported && nextIndex < queue.Count && StillActing(actor))
+                {
+                    nextIndex = BackToQueue(queue, nextIndex, actor);
+                }
+                else if (StillActing(actor))
                 {
                     resume.Insert(0, actor);
                 }
@@ -437,6 +535,21 @@ namespace TFTV.TFTVTacticalTempo
             return false;
         }
 
+        /// <summary>The unit waits for the rest of its turn; the squad's plan puts it in its place. Returns the next index.</summary>
+        private static int BackToQueue(List<TacticalActor> queue, int nextIndex, TacticalActor actor)
+        {
+            int at = queue.IndexOf(actor);
+
+            if (at >= 0 && at < nextIndex)
+            {
+                queue.RemoveAt(at);
+                nextIndex--;
+            }
+
+            queue.Add(actor);
+            return nextIndex;
+        }
+
         /// <summary>Shield deploy or retrieve: nothing on the map depends on it, so it doesn't wait for walkers.</summary>
         private static bool IsShieldAction(AIScoredTarget result)
         {
@@ -472,7 +585,8 @@ namespace TFTV.TFTVTacticalTempo
         private static bool IsPlainMove(AIScoredTarget result)
         {
             // Exactly the plain move class: move-and-attack, escape, heal and the rest do something on arrival.
-            return result?.Action != null && result.Action.GetType() == typeof(AIActionMoveToPosition);
+            return result?.Action != null && result.Action.GetType() == typeof(AIActionMoveToPosition)
+                && !(result.Target is TFTVAISquadPlanner.Scouting.ScoutTarget scout && scout.Means != TFTVAISquadPlanner.Scouting.Means.Walk);
         }
 
         /// <summary>Vanilla's settle check, with walking units treated as idle.</summary>

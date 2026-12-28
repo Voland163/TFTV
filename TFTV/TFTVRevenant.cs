@@ -2386,8 +2386,9 @@ namespace TFTV
                 /// <param name="secondsBetweenActions">How many seconds to wait between actions</param>
                 /// <param name="startDelay">Delay the start. In seconds.</param>
                 /// <param name="repetitions">Count of repetitions. Negative numbers means infinite</param>
+                /// <param name="keepGoing">Checked before each action; the coroutine ends once it is false</param>
                 /// <returns></returns>
-                private static IEnumerator<NextUpdate> PlayActions(List<Action> actions, float secondsBetweenActions, float startDelay = 0f, int repetitions = 0)
+                private static IEnumerator<NextUpdate> PlayActions(List<Action> actions, float secondsBetweenActions, float startDelay = 0f, int repetitions = 0, Func<bool> keepGoing = null)
                 {
 
 
@@ -2397,6 +2398,11 @@ namespace TFTV
                     {
                         foreach (var action in actions)
                         {
+                            if (keepGoing != null && !keepGoing())
+                            {
+                                yield break;
+                            }
+
                             action.Invoke();
                             yield return NextUpdate.Seconds(secondsBetweenActions);
                         }
@@ -2428,7 +2434,9 @@ namespace TFTV
                         actions: changeColorActions,
                         secondsBetweenActions: 2f,
                         startDelay: 1f,
-                        repetitions: -1
+                        repetitions: -1,
+                        // The actor goes when the mission unloads, up to two seconds before the next colour.
+                        keepGoing: () => actor != null && actor.AddonsManager != null && actor.AddonsManager.RigRoot != null
                     ));
                 }
 

@@ -952,6 +952,60 @@ namespace TFTV.TFTVUI.Tactical
 
         #region poison
 
+        /// <summary>
+        /// Hit Points each status takes the next time it hits, counted as <see cref="BuildLethal"/> counts them, and the fire
+        /// the character stands in (null key). For the AI's plan, so it doesn't matter what the player knows.
+        /// <paramref name="beforeItActs"/> leaves out statuses that only hit at the end of its turn.
+        /// </summary>
+        internal static List<KeyValuePair<TacStatus, float>> ComingLosses(TacticalActor actor, bool beforeItActs)
+        {
+            List<KeyValuePair<TacStatus, float>> losses = new List<KeyValuePair<TacStatus, float>>();
+            bool acidCounted = false;
+
+            foreach (TacStatus status in actor?.Status?.Statuses?.OfType<TacStatus>() ?? Enumerable.Empty<TacStatus>())
+            {
+                if (beforeItActs && status.TacStatusDef is TacEffectStatusDef timed && !timed.ApplyOnTurnStart)
+                {
+                    continue;
+                }
+
+                float loss = 0f;
+
+                if (status is AcidStatus)
+                {
+                    loss = acidCounted ? 0f : TFTVAcid.GetLimbAcid(actor).Sum(limb => limb.HealthDamage);
+                    acidCounted = true;
+                }
+                else if (status is BleedStatus bleed)
+                {
+                    loss = bleed.Value;
+                }
+                else if (status is BurningStatus burning)
+                {
+                    List<FirePart> parts = BurningDamageByPart(actor, burning);
+                    loss = parts.Count > 0 ? parts.Average(part => part.Damage) : 0f;
+                }
+                else if (status is DamageOverTimeStatus dot && IsPoison(dot))
+                {
+                    loss = dot.FullDamageValue;
+                }
+
+                if (loss >= 0.5f)
+                {
+                    losses.Add(new KeyValuePair<TacStatus, float>(status, loss));
+                }
+            }
+
+            float groundFire = actor != null ? TFTVFireRework.GetGroundFireValue(actor, out _) * TFTVFireRework.GetFireMultiplier(actor) : 0f;
+
+            if (groundFire >= 0.5f)
+            {
+                losses.Add(new KeyValuePair<TacStatus, float>(null, groundFire));
+            }
+
+            return losses;
+        }
+
         private static bool IsPoison(DamageOverTimeStatus status)
         {
             return status.DamageOverTimeStatusDef != null

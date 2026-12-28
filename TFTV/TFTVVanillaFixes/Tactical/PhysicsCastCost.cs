@@ -26,6 +26,15 @@ namespace TFTV.TFTVVanillaFixes.Tactical
     /// </summary>
     internal static class PhysicsCastCost
     {
+        /// <summary>
+        /// Off since 2026-12-24: queries are counted, not timed. Timing took 0.2 us a call on the game's Mono (measured), twice
+        /// per query: about 1 s of an enemy turn of 2.4 million queries. The counter takes 3 ns.
+        /// </summary>
+        private static readonly bool Timed = false;
+
+        private static long _counted;
+        private static long _countedAtTurnStart;
+
         private static readonly string[] Leaves =
         {
             "Raycast", "RaycastAll", "CastSphere", "CastSphereAll", "CastCapsule", "CastCapsuleAll", "CastBox", "CastBoxAll",
@@ -50,6 +59,11 @@ namespace TFTV.TFTVVanillaFixes.Tactical
         {
             get
             {
+                if (!Timed)
+                {
+                    return _counted;
+                }
+
                 long n = 0;
 
                 for (int i = 0; i < Leaves.Length; i++)
@@ -103,8 +117,32 @@ namespace TFTV.TFTVVanillaFixes.Tactical
         }
 
         [HarmonyPatch]
+        internal static class PhysicsCast_Queries_Count_Patch
+        {
+            private static bool Prepare()
+            {
+                return !Timed;
+            }
+
+            private static IEnumerable<MethodBase> TargetMethods()
+            {
+                return Leaves.Select(name => (MethodBase)AccessTools.Method(typeof(PhysicsCast), name)).Where(m => m != null);
+            }
+
+            private static void Postfix()
+            {
+                _counted++;
+            }
+        }
+
+        [HarmonyPatch]
         internal static class PhysicsCast_Queries_Cost_Patch
         {
+            private static bool Prepare()
+            {
+                return Timed;
+            }
+
             private static IEnumerable<MethodBase> TargetMethods()
             {
                 foreach (string name in Names)
@@ -142,6 +180,12 @@ namespace TFTV.TFTVVanillaFixes.Tactical
         {
             try
             {
+                if (!Timed)
+                {
+                    _countedAtTurnStart = _counted;
+                    return;
+                }
+
                 NewMissionIfNeeded(faction);
 
                 if (TurnCalls.Sum() > 0)
@@ -182,6 +226,12 @@ namespace TFTV.TFTVVanillaFixes.Tactical
         {
             try
             {
+                if (!Timed)
+                {
+                    TFTVLogger.Always($"[PhysicsCost] AI turn {faction?.TacticalFactionDef?.name} {faction?.TurnNumber} ({turnSeconds:0.0} s): {_counted - _countedAtTurnStart} physics queries (counted, not timed)");
+                    return;
+                }
+
                 NewMissionIfNeeded(faction);
                 _turns++;
 

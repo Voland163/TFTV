@@ -296,6 +296,7 @@ namespace TFTV.TFTVBaseRework
                 _hourlyTickHandler = _ => DailyTick(level);
                 level.HourTicked += _hourlyTickHandler;
                 _hourlyHookedLevel = level;
+                _nextEndedTrainingCheck = 0f;
 
                 TFTVLogger.Always($"{LogPrefix} Hooked GeoLevelController.HourTicked for hourly deployment-completion checks.");
             }
@@ -322,6 +323,44 @@ namespace TFTV.TFTVBaseRework
                 _hourlyHookedLevel = null;
                 _hourlyTickHandler = null;
             }
+        }
+
+        private const float EndedTrainingRetrySeconds = 5f;
+        private static float _nextEndedTrainingCheck;
+
+        /// <summary>
+        /// Opens the deployment screen as soon as a training's time is up. The hourly check alone left a gap of up to an hour:
+        /// a training that ended at 00:06 had no timer any more and read as ready, but nothing opened until 01:00 (user log
+        /// 2026-12-28). Called from the agenda's refresh: about every frame while time runs, and once when the Geoscape is
+        /// shown on pause, so a save made in that gap opens it too. The hourly check stays as a backup.
+        /// </summary>
+        internal static void OpenDeploymentIfTrainingEnded(GeoLevelController level, GeoFaction viewer)
+        {
+            try
+            {
+                // Only once the save's trainees and assignments are back (the hook is the last step of that), and only with
+                // Phoenix as the viewer: the deployment request is dropped otherwise.
+                if (!BaseReworkEnabled || _deploymentUIActive || level == null || !ReferenceEquals(level, _hourlyHookedLevel)
+                    || viewer == null || viewer != level.PhoenixFaction || Time.unscaledTime < _nextEndedTrainingCheck)
+                {
+                    return;
+                }
+
+                RecruitTrainingSession ended = GetEndedRecruitSessions(level).FirstOrDefault(s =>
+                    GetPersonnelByUnitId(s.Character.Id)?.Assignment == PersonnelAssignment.Training
+                    && (!s.WasDismissed || level.PhoenixFaction.Skillpoints >= PersonnelRestrictions.GetRedeployCost(s.Character)));
+
+                if (ended == null)
+                {
+                    return;
+                }
+
+                // Set first: closing the training refreshes the agenda, which leads back here.
+                _nextEndedTrainingCheck = Time.unscaledTime + EndedTrainingRetrySeconds;
+                TFTVLogger.Always($"{LogPrefix} Training of {ended.Character.DisplayName} has ended (paused: {level.Timing.Paused}): opening its deployment");
+                TryOpenNextCompletedDeployment(level);
+            }
+            catch (Exception e) { TFTVLogger.Error(e); }
         }
 
         private static int _deploymentUIActiveSetAtFrame = -1;

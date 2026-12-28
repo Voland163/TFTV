@@ -350,6 +350,21 @@ namespace TFTV
             }
 
             /// <summary>The turn clip the unit's base layer plays, or null.</summary>
+            /// <summary>A clip's name if it is a turn, else null. Kept: reading the name makes a new string, for every unit every frame.</summary>
+            private static readonly Dictionary<AnimationClip, string> TurnClipNames = new Dictionary<AnimationClip, string>();
+
+            private static string TurnName(AnimationClip clip)
+            {
+                if (!TurnClipNames.TryGetValue(clip, out string name))
+                {
+                    name = clip.name;
+                    name = name != null && name.IndexOf("Turn", StringComparison.Ordinal) >= 0 ? name : null;
+                    TurnClipNames[clip] = name;
+                }
+
+                return name;
+            }
+
             private static string TurnClip(TacticalActor actor)
             {
                 Animator animator = actor.Animator;
@@ -364,9 +379,14 @@ namespace TFTV
 
                 foreach (AnimatorClipInfo clip in Clips)
                 {
-                    string name = clip.clip != null ? clip.clip.name : null;
+                    if (clip.weight <= 0.5f || clip.clip == null)
+                    {
+                        continue;
+                    }
 
-                    if (clip.weight > 0.5f && name != null && name.IndexOf("Turn", StringComparison.Ordinal) >= 0)
+                    string name = TurnName(clip.clip);
+
+                    if (name != null)
                     {
                         return name;
                     }
@@ -410,6 +430,7 @@ namespace TFTV
                 {
                     _level = level;
                     Tracks.Clear();
+                    TurnClipNames.Clear();
                     _actors.Clear();
                     _rescanAt = 0f;
                     _turns = 0;

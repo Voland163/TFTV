@@ -1,6 +1,9 @@
 using Base.AI;
 using HarmonyLib;
+using PhoenixPoint.Common.Entities.GameTags;
+using PhoenixPoint.Common.Utils;
 using PhoenixPoint.Tactical.AI;
+using PhoenixPoint.Tactical.AI.Actions;
 using PhoenixPoint.Tactical.AI.Considerations;
 using PhoenixPoint.Tactical.Entities;
 using PhoenixPoint.Tactical.Entities.Abilities;
@@ -92,16 +95,185 @@ namespace TFTV.TFTVVanillaFixes.Tactical
         /// <summary>
         /// An AI shield raised towards a far-off group with an enemy right behind it.
         ///
-        /// AIDeployShieldConsideration faces the direction with the most known enemies, however far away, and
-        /// averages them, so three soldiers 12 tiles off beat one 2 tiles behind. Whether to deploy at all is left
-        /// to vanilla; this only re-aims it, with each enemy counting for 1/distance squared so the closest decide.
-        /// Directions vanilla rules out (adjacent cover) stay out, and with no enemy in any open direction
-        /// DeployAlways keeps vanilla's facing along the path to the closest enemy.
+        /// AIDeployShieldConsideration faces the direction with the most known enemies, however far away, and never one
+        /// with cover next to the unit. Nothing asks who can shoot it: the Pure, tucked in behind cover from the Synedrion
+        /// nearby, couldn't pick that side and faced the player's squad far off behind a building (playtest 2026-12-24).
+        ///
+        /// Whether to deploy at all is left to vanilla; this re-aims it. Each known enemy counts by how much of the unit
+        /// it can hit from where it stands or steps out to (so cover speaks for itself) over its distance squared. One
+        /// without a line counts for next to nothing, and decides only when nobody has one. One that can only strike by hand
+        /// doesn't count at all: the shield doesn't stop that, and Sigma turned it to the ASPIDA's arms (user, 2026-12-24).
+        ///
+        /// The share it can hit counts squared: anybody with a sliver of a line used to weigh at least 40 %, so Sigma, behind
+        /// a lamp post that hid most of them from the three soldiers in front, raised the shield right behind the post, and
+        /// the two with a clear view from either side got little of it (user, 2026-12-25). The places an enemy can step to
+        /// on its turn count for a little more, which brings in the open sides of the unit's cover.
         /// </summary>
+        private const float NoLineWeight = 0.03f;
+        private const float HardlyActsWeight = 0.1f;
+
+        /// <summary>An enemy this close to the edge of the protected arc is only partly covered, in degrees.</summary>
+        private const float EdgeOfShield = 25f;
+        private const float EdgeCover = 0.4f;
+        private const int AimStep = 5;
+
+        private static readonly float[] BodyHeights = { 0.4f, 0.8f, 1.2f, 1.6f };
+        private const float HalfBodyWidth = 0.2f;
+
+        /// <summary>What the places an enemy can get to count for, next to where it stands.</summary>
+        private const float MovedShare = 0.3f;
+        private static readonly float[] MoveSteps = { 4f, 8f };
+        private const int EnemiesThatMove = 6;
+
+        /// <summary>
+        /// With this much of the way right in front blocked the shield would only stand in a wall: Sigma, on a stair landing
+        /// with nobody much in view, raised it into the wall beside them (user, 2026-12-25).
+        /// </summary>
+        private const float InWall = 0.6f;
+        private const float InWallFactor = 0.05f;
+        private const float ShieldReach = 0.9f;
+        private static readonly float[] ShieldHeights = { 0.8f, 1.2f, 1.6f };
+
+        /// <summary>The share of a shield raised that way that would be in a wall, or right behind one.</summary>
+        private static float Walled(Vector3 pos, Vector3 direction)
+        {
+            int blocked = 0;
+
+            foreach (float height in ShieldHeights)
+            {
+                for (int degrees = -30; degrees <= 30; degrees += 30)
+                {
+                    if (Physics.Raycast(pos + Vector3.up * height, Quaternion.AngleAxis(degrees, Vector3.up) * direction, ShieldReach,
+                        UnityLayers.BlockingAll, QueryTriggerInteraction.Ignore))
+                    {
+                        blocked++;
+                    }
+                }
+            }
+
+            return blocked / (3f * ShieldHeights.Length);
+        }
+
+        private sealed class ShieldAim
+        {
+            internal string Text;
+        }
+
+        private static readonly ConditionalWeakTable<TacticalActor, ShieldAim> LastAim = new ConditionalWeakTable<TacticalActor, ShieldAim>();
+
+        /// <summary>The largest share of the unit's body that the enemy has a clear line to.</summary>
+        private static float Exposed(TacticalActor enemy, TacticalActor unit)
+        {
+            float most = 0f;
+
+            foreach (Vector3 eye in TFTVAICombatAbilities.Stances.FiringPoints(enemy, unit.Pos))
+            {
+                most = Mathf.Max(most, InView(eye, unit.Pos));
+            }
+
+            return most;
+        }
+
+        /// <summary>The share of a body standing there that shows from that point: its left and right half at four heights.</summary>
+        private static float InView(Vector3 eye, Vector3 pos)
+        {
+            Vector3 side = Vector3.Cross(Vector3.up, pos - eye).normalized * HalfBodyWidth;
+            int clear = 0;
+
+            foreach (float height in BodyHeights)
+            {
+                for (int s = -1; s <= 1; s += 2)
+                {
+                    if (!Physics.Linecast(eye, pos + side * s + Vector3.up * height, UnityLayers.BlockingAll, QueryTriggerInteraction.Ignore))
+                    {
+                        clear++;
+                    }
+                }
+            }
+
+            return clear / (2f * BodyHeights.Length);
+        }
+
+        /// <summary>Adds the places the enemy could shoot the unit from after a short walk, sharing out that weight.</summary>
+        private static void AddPlacesToMoveTo(TacticalActor unit, TacticalActor enemy, float weight, List<Vector3> ways, List<float> weights)
+        {
+            if (enemy.TacticalPerceptionBase == null || TFTVAILowThreatTargets.BarelyActs(enemy))
+            {
+                return;
+            }
+
+            float eyeHeight = enemy.TacticalPerception.GetVisionPointAt(enemy.Pos).y - enemy.Pos.y;
+            float reach = TFTVAILowThreatTargets.NextTurnReach(enemy);
+            int first = ways.Count, places = 0;
+
+            foreach (float step in MoveSteps.Where(m => m <= reach))
+            {
+                for (int degrees = 0; degrees < 360; degrees += 45)
+                {
+                    Vector3 place = enemy.Pos + Quaternion.AngleAxis(degrees, Vector3.up) * Vector3.forward * step;
+                    place.x = Mathf.Floor(place.x) + 0.5f;
+                    place.z = Mathf.Floor(place.z) + 0.5f;
+                    Vector3 way = place - unit.Pos;
+                    way.y = 0f;
+
+                    if (way.sqrMagnitude < 4f || !enemy.TacticalPerceptionBase.CanStandAt(place, null))
+                    {
+                        continue;
+                    }
+
+                    places++;
+                    float share = InView(place + Vector3.up * eyeHeight, unit.Pos);
+
+                    if (share > 0f)
+                    {
+                        ways.Add(way);
+                        weights.Add(share * share);
+                    }
+                }
+            }
+
+            for (int i = first; i < weights.Count; i++)
+            {
+                weights[i] *= weight / places;
+            }
+        }
+
+        private static bool Shoots(TacticalActor enemy)
+        {
+            _meleeTag = _meleeTag ?? TFTVMain.Main.DefCache.GetDef<GameTagDef>("MeleeWeapon_TagDef");
+
+            return enemy.Equipments != null && enemy.Equipments.GetWeapons().Any(w => w?.WeaponDef != null && w.IsUsable
+                && !w.WeaponDef.Tags.Contains(_meleeTag) && (TFTVAICombatAbilities.PeekAndFallBackAI.IsGun(w) || w.WeaponDef.EffectiveRange > 3f));
+        }
+
+        private static GameTagDef _meleeTag;
+
+        private static float ThreatTo(TacticalActor unit, TacticalActor enemy, out float exposed)
+        {
+            if (!Shoots(enemy))
+            {
+                exposed = 0f;
+                return 0f;
+            }
+
+            // Distance in 3D: a soldier one floor up, 1 m across, counted as close as a berserker 1 m away on the same
+            // floor, and the shield turned to face upstairs.
+            float distance = Mathf.Max(1f, (enemy.Pos - unit.Pos).magnitude);
+            exposed = Exposed(enemy, unit);
+            float weight = Mathf.Max(NoLineWeight, exposed * exposed);
+
+            if (TFTVAILowThreatTargets.BarelyActs(enemy) || TFTVAILowThreatTargets.WillDieAnyway(enemy))
+            {
+                weight *= HardlyActsWeight;
+            }
+
+            return weight / (distance * distance);
+        }
+
         [HarmonyPatch(typeof(AIDeployShieldConsideration), nameof(AIDeployShieldConsideration.Evaluate))]
         internal static class AIDeployShieldConsideration_Evaluate_Patch
         {
-            private static void Postfix(AIDeployShieldConsideration __instance, IAIActor actor, IAITarget target, float __result)
+            private static void Postfix(AIDeployShieldConsideration __instance, IAIActor actor, IAITarget target, ref float __result)
             {
                 try
                 {
@@ -112,52 +284,103 @@ namespace TFTV.TFTVVanillaFixes.Tactical
 
                     List<TacticalActor> enemies = tacActor.TacticalFaction.AIBlackboard
                         .GetEnemies(tacActor.AIActor.GetEnemyMask(__instance.Def.EnemyMask), true)
-                        .OfType<TacticalActor>().ToList();
+                        .OfType<TacticalActor>().Where(e => e.IsAlive).ToList();
 
-                    Vector3 pos = tacActor.Pos;
-                    float halfFov = __instance.Def.ShieldProtectionFOV / 2f;
-                    float bestWeight = 0f;
-                    Vector3 bestDirection = Vector3.zero;
-
-                    foreach (Vector3 gridDirection in TacticalMap.AllGridDirections)
+                    if (enemies.Count == 0)
                     {
-                        Vector3 coverDirection = tacActor.TacticalPerception.GetCoverDirection(pos, gridDirection);
+                        return;
+                    }
 
-                        if (tacActor.Map.GetCoverInfoInDirection(pos, coverDirection, tacActor.TacticalPerception.Height).CoverType != CoverType.None)
+                    List<Vector3> ways = new List<Vector3>();
+                    List<float> weights = new List<float>();
+                    List<string> notes = new List<string>();
+
+                    foreach (TacticalActor enemy in enemies)
+                    {
+                        Vector3 way = enemy.Pos - tacActor.Pos;
+                        float weight = ThreatTo(tacActor, enemy, out float exposed);
+                        notes.Add($"{enemy.DisplayName} {way.magnitude:0}m {(weight <= 0f ? "can't shoot" : exposed > 0f ? $"hits {exposed:P0}" : "no line")}");
+                        way.y = 0f;
+                        ways.Add(way);
+                        weights.Add(weight);
+                    }
+
+                    // Who it is about, for the log; what follows adds the places they can get to.
+                    List<float> enemyWeights = weights.ToList();
+
+                    foreach (int i in Enumerable.Range(0, enemyWeights.Count).Where(n => enemyWeights[n] > 0f)
+                        .OrderBy(n => ways[n].sqrMagnitude).Take(EnemiesThatMove).ToList())
+                    {
+                        float distance = Mathf.Max(1f, (enemies[i].Pos - tacActor.Pos).magnitude);
+                        AddPlacesToMoveTo(tacActor, enemies[i], MovedShare / (distance * distance), ways, weights);
+                    }
+
+                    float halfFov = __instance.Def.ShieldProtectionFOV / 2f;
+                    float best = 0f;
+                    Vector3 bestDirection = Vector3.zero;
+                    float bestWalled = 0f;
+
+                    for (int degrees = 0; degrees < 360; degrees += AimStep)
+                    {
+                        Vector3 direction = Quaternion.AngleAxis(degrees, Vector3.up) * Vector3.forward;
+                        float covered = 0f;
+
+                        for (int i = 0; i < ways.Count; i++)
+                        {
+                            float angle = Vector3.Angle(direction, ways[i]);
+
+                            if (angle < halfFov)
+                            {
+                                // The rest of the weight goes to facing it squarely.
+                                covered += weights[i] * (Mathf.Lerp(EdgeCover, 1f, (halfFov - angle) / EdgeOfShield) + 0.1f * (1f - angle / halfFov));
+                            }
+                        }
+
+                        if (covered <= best)
                         {
                             continue;
                         }
 
-                        float weight = 0f;
-                        Vector3 direction = Vector3.zero;
+                        float walled = Walled(tacActor.Pos, direction);
+                        covered *= walled >= InWall ? InWallFactor : 1f - walled;
 
-                        foreach (TacticalActor enemy in enemies)
+                        if (covered > best)
                         {
-                            Vector3 offset = enemy.Pos - pos;
-                            Vector3 toEnemy = new Vector3(offset.x, 0f, offset.z);
-
-                            if (Vector3.Angle(gridDirection, toEnemy) > halfFov)
-                            {
-                                continue;
-                            }
-
-                            // Distance in 3D: a soldier one floor up, 1 m across, counted as close as a berserker
-                            // 1 m away on the same floor, and the shield turned to face upstairs.
-                            float enemyWeight = 1f / Mathf.Max(offset.sqrMagnitude, 1f);
-                            weight += enemyWeight;
-                            direction += toEnemy.normalized * enemyWeight;
-                        }
-
-                        if (weight > bestWeight)
-                        {
-                            bestWeight = weight;
+                            best = covered;
+                            bestWalled = walled;
                             bestDirection = direction;
                         }
                     }
 
-                    if (bestWeight > 0f)
+                    // Nobody it would stop, or walls on every side that matters.
+                    if (best <= 0f || bestWalled >= InWall)
                     {
-                        aiTarget.Direction = bestDirection.normalized;
+                        __result = 0f;
+                        return;
+                    }
+
+                    aiTarget.Direction = bestDirection;
+                    LastAim.GetOrCreateValue(tacActor).Text = $"faces ({bestDirection.x:0.0}, {bestDirection.z:0.0}) from {tacActor.Pos}{(bestWalled > 0f ? $", {bestWalled:P0} of it at a wall" : "")}: "
+                        + string.Join(", ", Enumerable.Range(0, enemyWeights.Count).OrderByDescending(i => enemyWeights[i]).Take(6)
+                            .Select(i => notes[i] + (Vector3.Angle(bestDirection, ways[i]) < halfFov ? "" : " (not covered)")));
+                }
+                catch (Exception e)
+                {
+                    TFTVLogger.Error(e);
+                }
+            }
+        }
+
+        [HarmonyPatch(typeof(AIActionDeployShield), nameof(AIActionDeployShield.Execute))]
+        internal static class AIActionDeployShield_Execute_Patch
+        {
+            private static void Prefix(AIScoredTarget __0)
+            {
+                try
+                {
+                    if (__0?.Actor is TacticalActor actor && LastAim.TryGetValue(actor, out ShieldAim aim))
+                    {
+                        TFTVLogger.Always($"[AI shield] {actor.DisplayName} {aim.Text}");
                     }
                 }
                 catch (Exception e)
@@ -166,6 +389,24 @@ namespace TFTV.TFTVVanillaFixes.Tactical
                 }
             }
         }
+
+        /// <summary>The unit's raised shield is between it and somebody shooting from there.</summary>
+        internal static bool ShieldFaces(TacticalActorBase unit, Vector3 from)
+        {
+            ShieldDeployedStatus shield = unit?.Status?.GetStatus<ShieldDeployedStatus>();
+
+            if (shield == null)
+            {
+                return false;
+            }
+
+            Vector3 facing = shield.DeployDirection, way = from - unit.Pos;
+            facing.y = way.y = 0f;
+            return facing.sqrMagnitude > 0.01f && Vector3.Angle(facing, way) < ShieldHalfArc;
+        }
+
+        /// <summary>Half the arc the game's own shield AI counts on, less a margin.</summary>
+        private const float ShieldHalfArc = 38f;
 
         /// <summary>
         /// A soldier still holding the shield in one hand after retrieving it.

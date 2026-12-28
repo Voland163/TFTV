@@ -1020,6 +1020,154 @@ namespace TFTV
             }
         }
 
+        /// <summary>
+        /// The rebindable key that shows or hides the target's hit shapes while aiming (MeshHitboxPlayerView.cs, user
+        /// 2026-12-22). In the ability-selected sets, the ones the shooting states run. The key must be one no tactical or
+        /// common action uses: a chord is OverridingHidden, so a clash would shadow the other action. The first version
+        /// was dead because its name led to another action's place in the list; see AlignHotkeyHashes.
+        /// </summary>
+        private static void CreateHitShapesHotkey()
+        {
+            try
+            {
+                InputMapDef inputMapDef = DefCache.GetDef<InputMapDef>("PhoenixInput");
+                string actionName = TFTVVanillaFixes.Tactical.MeshHitboxesTacticalVanillaFixes.HitShapesActionName;
+
+                List<InputSetDef> shootSets = Repo.GetAllDefs<InputSetDef>()
+                    .Where(s => s?.ActionNames != null && (s.name == "SetAbilitySelectedControls" || s.name == "SetOverwatchAbilitySelectedControls"))
+                    .ToList();
+
+                if (shootSets.Count == 0)
+                {
+                    TFTVLogger.Always("[HitShapes] No ability-selected input set found; hit shapes key not created.");
+                    return;
+                }
+
+                HashSet<string> usedKeys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+                foreach (InputAction action in inputMapDef.Actions)
+                {
+                    bool counts = action != null && action.ActionSection != InputAction.ActionCategory.Geoscape;
+
+                    foreach (InputChord chord in action?.Chords ?? new InputChord[0])
+                    {
+                        foreach (InputKey key in chord?.Keys ?? new InputKey[0])
+                        {
+                            if (ReferenceEquals(key, null)
+                                || key.InputSource != InputSource.Key
+                                || key.GetInputType() == InputType.Joystick)
+                            {
+                                continue;
+                            }
+
+                            if (counts)
+                            {
+                                usedKeys.Add(key.Name);
+                            }
+                        }
+                    }
+                }
+
+                string keyName = new[] { "h", "j", "k", "u", "y", "b", "i", "o", "l", "p", "m", "g" }
+                    .FirstOrDefault(k => !usedKeys.Contains(k));
+
+                if (string.IsNullOrEmpty(keyName))
+                {
+                    TFTVLogger.Always("[HitShapes] No unused key found; hit shapes key not created.");
+                    return;
+                }
+
+                InputAction inputAction = new InputAction
+                {
+                    Name = actionName,
+                    ActionSection = InputAction.ActionCategory.Tactical,
+                    ActionDisplayText = new LocalizedTextBind("TFTV_HITSHAPES_ACTION"),
+                    Chords = new[] { MakeChord(keyName, GameUtl.GameComponent<InputController>().GetKeyHash(keyName)) },
+                    // InputCache assigns hashes by position, so the action's hash is its index.
+                    Hash = inputMapDef.Actions.Length
+                };
+
+                inputMapDef.Actions = inputMapDef.Actions.AddToArray(inputAction);
+
+                foreach (InputSetDef inputSetDef in shootSets)
+                {
+                    if (!inputSetDef.ActionNames.Contains(actionName))
+                    {
+                        inputSetDef.ActionNames = inputSetDef.ActionNames.AddToArray(actionName);
+                    }
+                }
+
+                TFTVLogger.Always($"[HitShapes] Toggle action hash {inputAction.Hash}, key '{keyName}', added to {string.Join(", ", shootSets.Select(s => s.name))}.");
+            }
+            catch (Exception e)
+            {
+                TFTVLogger.Error(e);
+            }
+        }
+
+        /// <summary>
+        /// Gives every action its name's hash and every key its real one, in list order. The game caches both when it
+        /// starts, before the mod adds its actions; after that an unknown name gets the next free hash when it is first
+        /// looked up, and the action is then found by using that hash as a place in the action list. Looked up in the order
+        /// the input sets happen to come up, a mod action's name can lead to another action. Asked for here in list order,
+        /// each new name gets the hash of its place.
+        /// </summary>
+        private static void AlignHotkeyHashes()
+        {
+            try
+            {
+                InputController input = GameUtl.GameComponent<InputController>();
+                InputAction[] actions = DefCache.GetDef<InputMapDef>("PhoenixInput").Actions;
+                List<string> off = new List<string>();
+                int keys = 0;
+
+                for (int i = 0; i < actions.Length; i++)
+                {
+                    if (actions[i] == null)
+                    {
+                        continue;
+                    }
+
+                    int hash = input.GetActionHash(actions[i].Name);
+
+                    if (hash == i)
+                    {
+                        actions[i].Hash = i;
+                    }
+                    else
+                    {
+                        off.Add($"{actions[i].Name} at {i} has {hash}");
+                    }
+
+                    foreach (InputChord chord in actions[i].Chords ?? new InputChord[0])
+                    {
+                        foreach (InputKey key in chord?.Keys ?? new InputKey[0])
+                        {
+                            if (ReferenceEquals(key, null) || string.IsNullOrEmpty(key.Name))
+                            {
+                                continue;
+                            }
+
+                            int real = input.GetKeyHash(key.Name);
+
+                            if (key.Hash != real)
+                            {
+                                key.Hash = real;
+                                keys++;
+                            }
+                        }
+                    }
+                }
+
+                TFTVLogger.Always($"[Hotkeys] {actions.Length} actions, {keys} key hashes corrected, " +
+                    $"{(off.Count == 0 ? "all action hashes in place" : "out of place: " + string.Join(", ", off.Take(20)))}");
+            }
+            catch (Exception e)
+            {
+                TFTVLogger.Error(e);
+            }
+        }
+
         /// <summary>Returns the first key in <paramref name="candidates"/> that tactical does not use.</summary>
         private static string FindFreeKey(Dictionary<string, int> candidates, HashSet<string> used)
         {
@@ -1062,12 +1210,15 @@ namespace TFTV
             {
                 CreateAircraftHotkeys();
                 CreateTacticalTooltipHotkey();
+                CreateHitShapesHotkey();
 
                 InputMapDef inputMapDef = DefCache.GetDef<InputMapDef>("PhoenixInput");
 
                 InputAction inputAction = CreateHotkey((KeyCode)46, "v", "DisplayPerceptionCircles", InputAction.ActionCategory.Tactical,
                     inputMapDef.Actions.Last().Hash + 1, DefCache.GetDef<InputSetDef>("SetCharacterSelectedControls"));
                 TFTVVanillaFixes.Tactical.UICharacterSelectedVanillaFixes.ShowPerceptionCircles = inputAction;
+
+                AlignHotkeyHashes();
 
 
 
@@ -1729,6 +1880,7 @@ namespace TFTV
                 FixNoXPCaptureAcheron();
                 FixSpikeShootingArmShootingWhenDisabled();
                 FixSilentInfiltrators();
+                SpiderDroneBreaksScenery();
                 FixResearchRequirements();
                 FixMindControlImmunityNotRestoredWhenHeadReenabled();
                 FixChironStompIgnoringFriendlies();
@@ -2012,6 +2164,21 @@ namespace TFTV
                 TFTVLogger.Error(e);
             }
 
+        }
+
+        /// <summary>
+        /// Grenades and rockets do double damage to scenery; the spider drone's blast didn't, and its 70 left a roof (100) whole.
+        /// </summary>
+        private static void SpiderDroneBreaksScenery()
+        {
+            try
+            {
+                DefCache.GetDef<ApplyDamageEffectAbilityDef>("SpiderDroneExplode_AbilityDef").DamagePayload.ObjectMultiplier = 2f;
+            }
+            catch (Exception e)
+            {
+                TFTVLogger.Error(e);
+            }
         }
 
         private static void FixSilentInfiltrators()
@@ -3551,6 +3718,7 @@ namespace TFTV
                 CreateSofia();
 
                 CreateZhara();
+                GiveSynedrionInfiltratorsDroneLauncher();
                 CreateStas();
                 CreateNikolai();
 
@@ -3950,6 +4118,48 @@ namespace TFTV
             }
 
         }
+        /// <summary>
+        /// The level 6 and 7 Synedrion infiltrators carry a magazine for the spider drone launcher but not the launcher, which
+        /// levels 1 to 5 have. It takes the place of one item, so that their Spider Drone Pack is of use.
+        /// </summary>
+        private static void GiveSynedrionInfiltratorsDroneLauncher()
+        {
+            try
+            {
+                WeaponDef launcher = DefCache.GetDef<WeaponDef>("SY_SpiderDroneLauncher_WeaponDef");
+
+                Replace("SY_Infiltrator6_CharacterTemplateDef", "SY_NeuralPistol_WeaponDef");
+                Replace("SY_Infiltrator7_CharacterTemplateDef", "SY_PoisonGrenade_WeaponDef");
+
+                void Replace(string template, string itemName)
+                {
+                    TacCharacterDef infiltrator = DefCache.GetDef<TacCharacterDef>(template);
+                    ItemDef[] items = infiltrator.Data.EquipmentItems.ToArray();
+                    int index = Array.FindIndex(items, i => i != null && i.name == itemName);
+
+                    if (items.Contains(launcher))
+                    {
+                        return;
+                    }
+
+                    if (index < 0)
+                    {
+                        TFTVLogger.Always($"WARNING: {template} has no {itemName} to replace with a spider drone launcher");
+                        return;
+                    }
+
+                    TFTVSpiderDroneLaunchers.TookThePlaceOf(template, items[index]);
+                    items[index] = launcher;
+                    infiltrator.Data.EquipmentItems = items;
+                    TFTVLogger.Always($"{template} gets a spider drone launcher instead of {itemName}");
+                }
+            }
+            catch (Exception e)
+            {
+                TFTVLogger.Error(e);
+            }
+        }
+
         private static void CreateStas()
         {
             try
@@ -5086,7 +5296,12 @@ namespace TFTV
             {
                 AIAbilityNumberOfTargetsConsiderationDef numberOfTargetsConsiderationDefSource = DefCache.GetDef<AIAbilityNumberOfTargetsConsiderationDef>("Siren_PsychicScreamNumberOfTargets_AIConsiderationDef");
 
+                // Screams count fighters only: Sirens screamed at haven civilians, a wasted turn (user, 2026-12-21).
+                TFTVLogger.Always($"[PsychicScream] AI counts screams' targets among {ActorType.Combatant} only (was {numberOfTargetsConsiderationDefSource.EnemyMask})");
+                numberOfTargetsConsiderationDefSource.EnemyMask = ActorType.Combatant;
+
                 AIAbilityNumberOfTargetsConsiderationDef newNumberOfTargetsConsideration = Helper.CreateDefFromClone(numberOfTargetsConsiderationDefSource, "{EBF0A605-B3DA-45C8-88CD-8CB9832B584E}", "PsychicScreamNumberOfTargets_AIConsiderationDef");
+                newNumberOfTargetsConsideration.EnemyMask = ActorType.Combatant;
                 AIActionMoveAndExecuteAbilityDef priestMoveAndScreamAIAction = DefCache.GetDef<AIActionMoveAndExecuteAbilityDef>("MoveAndDoPsychicScream_AIActionDef");
                 priestMoveAndScreamAIAction.Evaluations[0].Considerations[1].Consideration = newNumberOfTargetsConsideration;
                 newNumberOfTargetsConsideration.Ability = priestMoveAndScreamAIAction.AbilityToExecute;
@@ -5402,6 +5617,7 @@ namespace TFTV
 
                 AIAbilityNumberOfTargetsConsiderationDef newNumberOfTargetsConsideration = Helper.CreateDefFromClone(numberOfTargetsConsiderationDefSource, "{5C5D22BC-0E48-4697-9525-0AA7BBE0D06B}", abilityName);
                 newNumberOfTargetsConsideration.Ability = newScreamAbility;
+                newNumberOfTargetsConsideration.EnemyMask = ActorType.Combatant;
 
                 TacticalActorDef cyclops = DefCache.GetDef<TacticalActorDef>("MediumGuardian_ActorDef");
                 List<AbilityDef> cyclopsAbilities = new List<AbilityDef>(cyclops.Abilities.ToList());

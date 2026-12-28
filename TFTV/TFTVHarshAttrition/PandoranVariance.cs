@@ -422,7 +422,7 @@ namespace TFTV
             internal static Insight GetInsight(TacticalActorBase actorBase)
             {
                 // An enemy Umbra: its name, and the damage it has taken - never its Hit Points, stats or abilities.
-                if (IsEnabled && actorBase is TacticalActor umbra && IsUmbra(umbra) && !umbra.IsControlledByPlayer)
+                if (IsEnabled && actorBase is TacticalActor umbra && IsUmbra(umbra) && umbra.TacticalFaction != null && !umbra.IsControlledByPlayer)
                 {
                     return new Insight(true, false, false, false, false, umbra);
                 }
@@ -434,7 +434,8 @@ namespace TFTV
 
                 string species = GetSpecies(actor);
 
-                if (species == null || actor.IsControlledByPlayer)
+                // While a save loads, a creature's lost limbs are announced before it has been given its side.
+                if (species == null || actor.TacticalFaction == null || actor.IsControlledByPlayer)
                 {
                     return Insight.Everything;
                 }

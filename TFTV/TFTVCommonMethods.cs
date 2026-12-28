@@ -192,6 +192,7 @@ namespace TFTV
             try
             {
                 TFTVChangesToDLC4Events.ClearDataOnLoad();
+                TFTVSpiderDroneLaunchers.HandedOut = 0;
 
                 TFTVBehemothAndRaids.InternalData.BehemothDataToClearOnStateChangeAndLoad();
 

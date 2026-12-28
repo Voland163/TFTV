@@ -50,6 +50,12 @@ namespace TFTV.TFTVTacticalTempo
         /// <summary>Logs, per AI decision, where its thinking time went ([AI profile] lines). Diagnostic.</summary>
         public bool AIProfiler = true;
 
+        /// <summary>
+        /// The hit shapes key shows them and the enemies behind cover while it is held, instead of stepping through them. Not a Tactical Tempo
+        /// setting, but it is kept here for the reason above; its row is on the options tab's INTERFACE page.
+        /// </summary>
+        public bool HitShapesWhileHeld = false;
+
         private static TacticalTempoSettings _current;
 
         internal static TacticalTempoSettings Current => _current ?? (_current = Load());

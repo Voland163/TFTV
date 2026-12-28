@@ -326,7 +326,7 @@ namespace TFTV
             private static readonly Dictionary<TacticalActor, float> TurnStartAP = new Dictionary<TacticalActor, float>();
             private static readonly HashSet<TacticalActor> ShootFirstLogged = new HashSet<TacticalActor>();
             private static readonly HashSet<TacticalActor> InfiltratedThisTurn = new HashSet<TacticalActor>();
-            private static readonly Dictionary<TacticalActor, KeyValuePair<int, bool>> ShotFromHereFrame = new Dictionary<TacticalActor, KeyValuePair<int, bool>>();
+            private static readonly TFTVAIDecisionMemo<bool> ShotsFromHere = new TFTVAIDecisionMemo<bool>();
 
             /// <summary>Tactic records from a save, applied when their faction's state is first made.</summary>
             private static readonly Dictionary<string, string[]> PendingTactics = new Dictionary<string, string[]>();
@@ -1810,6 +1810,13 @@ namespace TFTV
 
                 if (def == _shouldWatchDef)
                 {
+                    // A sniper that has just backed off from enemies too close to it: that move was for the watch.
+                    if (NestAndAmbush.HasStoodOff(actor))
+                    {
+                        score = 1f;
+                        return true;
+                    }
+
                     // With stances off the watch is only for a sniper in its nest (NestAndAmbush), or a rescuee that
                     // has taken its position (Rescuees), with no shot to take.
                     if (!Enabled)
@@ -2036,7 +2043,7 @@ namespace TFTV
             /// Before contact, high walls around the spot. After, the cover between the spot and the
             /// nearest known enemies, so a corner open toward them scores nothing however many walls it has.
             /// </summary>
-            private static float CoverHere(TacticalActor actor)
+            internal static float CoverHere(TacticalActor actor)
             {
                 int frame = Time.frameCount;
 
@@ -2291,25 +2298,37 @@ namespace TFTV
                 // With a shot on offer from here, the walk must not cost that shot: a sniper short on AP shoots instead of shuffling.
                 if (HasShotFromHere(actor, weapon))
                 {
-                    needed = Mathf.Max(needed, actor.Equipments.GetAPToUseEquipment(weapon));
+                    needed = Mathf.Max(needed, ShotCostNow(actor, weapon));
                 }
 
                 return actor.CharacterStats.ActionPoints - target.PathLength >= needed;
             }
 
-            /// <summary>A revealed enemy in range and in the line of fire from where the actor stands, and the AP to shoot it. Cached per frame.</summary>
+            /// <summary>A revealed enemy in range and in the line of fire from where the actor stands, and the AP to shoot it. Kept for the decision.</summary>
             internal static bool HasShotFromHere(TacticalActor actor, Weapon weapon)
             {
-                if (ShotFromHereFrame.TryGetValue(actor, out KeyValuePair<int, bool> cached) && cached.Key == Time.frameCount)
+                if (ShotsFromHere.TryGet(actor, weapon, out bool known))
                 {
-                    return cached.Value;
+                    return known;
                 }
 
-                bool shot = actor.CharacterStats.ActionPoints >= actor.Equipments.GetAPToUseEquipment(weapon)
+                bool shot = actor.CharacterStats.ActionPoints >= ShotCostNow(actor, weapon) - 0.01f
                     && ShotTargetFromHere(actor, weapon) != null;
 
-                ShotFromHereFrame[actor] = new KeyValuePair<int, bool>(Time.frameCount, shot);
+                ShotsFromHere.Set(actor, weapon, shot);
                 return shot;
+            }
+
+            /// <summary>
+            /// What the next shot costs, a discount on it included (Quick Aim; Starting Volley makes many first shots free).
+            /// The weapon's own cost leaves the discount out: with 1.9 AP and a free shot, a Pure soldier counted as having
+            /// no shot and used Demolition Man (2026-12-24).
+            /// </summary>
+            internal static float ShotCostNow(TacticalActor actor, Weapon weapon)
+            {
+                float full = actor.Equipments.GetAPToUseEquipment(weapon);
+                ShootAbility shoot = weapon.DefaultShootAbility;
+                return shoot != null ? Mathf.Clamp(shoot.ActionPointCost, 0f, full) : full;
             }
 
             /// <summary>
@@ -2329,6 +2348,11 @@ namespace TFTV
 
             internal static IEnumerable<TacticalActorBase> ShotTargetsFromHere(TacticalActor actor, Weapon weapon)
             {
+                return ShotTargetsFrom(actor, weapon, actor.Pos);
+            }
+
+            internal static IEnumerable<TacticalActorBase> ShotTargetsFrom(TacticalActor actor, Weapon weapon, Vector3 pos)
+            {
                 ShootAbility shoot = actor.GetAbilities<ShootAbility>().FirstOrDefault(a => a.Weapon == weapon && a.IsDefault)
                     ?? actor.GetAbilities<ShootAbility>().FirstOrDefault(a => a.Weapon == weapon);
 
@@ -2337,7 +2361,7 @@ namespace TFTV
                     return Enumerable.Empty<TacticalActorBase>();
                 }
 
-                return shoot.GetTargetsAt(actor.Pos)
+                return shoot.GetTargetsAt(pos)
                     .Select(t => t.GetTargetActor())
                     .Where(e => e != null && e.IsAlive && e.RelationTo(actor) == FactionRelation.Enemy
                         && actor.TacticalFaction.Vision.IsRevealed(e)
@@ -2390,9 +2414,90 @@ namespace TFTV
                 if (score > 0f)
                 {
                     score *= 0.5f + 0.5f * ShareInDirection(actor, target.Pos, target.Actor.Pos, reach);
+                    score *= 0.6f + 0.4f * ShareOfItsSide(actor, target.Actor);
                 }
 
                 return true;
+            }
+
+            /// <summary>Beyond this effective range a gun is no better for Overwatch.</summary>
+            private const float FullWatchRange = 25f;
+
+            private sealed class WatchGun
+            {
+                internal Weapon Weapon;
+                internal float Worth;
+                internal float Cost;
+            }
+
+            private static readonly Dictionary<TacticalActor, KeyValuePair<int, List<WatchGun>>> WatchGunsByFrame = new Dictionary<TacticalActor, KeyValuePair<int, List<WatchGun>>>();
+
+            /// <summary>
+            /// Another gun it could still set Overwatch with after walking there, and a better one. The watch scores where
+            /// the enemies are and not what the gun does to them, so a sniper whose training makes Overwatch cost 1 AP with
+            /// any weapon had its rifle and its pistol at the same score, and drew the pistol (playtest 2026-12-24, Astoria).
+            /// </summary>
+            internal static bool HasBetterGunToWatchWith(TacticalActor actor, TacAITarget target)
+            {
+                if (!(target.Equipment is Weapon weapon))
+                {
+                    return false;
+                }
+
+                List<WatchGun> guns = WatchGuns(actor);
+                WatchGun current = guns.FirstOrDefault(g => g.Weapon == weapon);
+
+                if (current == null || guns.Count < 2)
+                {
+                    return false;
+                }
+
+                float left = actor.CharacterStats.ActionPoints - target.PathLength + 0.01f;
+                return guns.Any(g => g.Worth > current.Worth && g.Cost <= left);
+            }
+
+            private static List<WatchGun> WatchGuns(TacticalActor actor)
+            {
+                int frame = Time.frameCount;
+
+                if (WatchGunsByFrame.TryGetValue(actor, out KeyValuePair<int, List<WatchGun>> cached) && cached.Key == frame)
+                {
+                    return cached.Value;
+                }
+
+                List<WatchGun> guns = new List<WatchGun>();
+
+                foreach (Weapon weapon in actor.Equipments.GetWeapons().Where(SuppressAI.CanFire))
+                {
+                    OverwatchAbility overwatch = actor.GetAbility<OverwatchAbility>(weapon);
+
+                    if (overwatch == null || !overwatch.IsEnabled(IgnoredAbilityDisabledStatesFilter.IgnoreEquipmentNotSelected))
+                    {
+                        continue;
+                    }
+
+                    DamagePayload payload = weapon.GetDamagePayload();
+                    float rounds = Mathf.Max(1, payload.AutoFireShotCount) * Mathf.Max(1, payload.ProjectilesPerShot);
+                    float damage = payload.DamageKeywords != null ? payload.DamageKeywords.Sum(k => k.Value) : 0f;
+                    float range = weapon.WeaponDef.EffectiveRange;
+
+                    guns.Add(new WatchGun
+                    {
+                        Weapon = weapon,
+                        Worth = damage * rounds * (range > 0f ? Mathf.Clamp01(range / FullWatchRange) : 1f),
+                        Cost = overwatch.ActionPointCost
+                    });
+                }
+
+                WatchGunsByFrame[actor] = new KeyValuePair<int, List<WatchGun>>(frame, guns);
+                return guns;
+            }
+
+            /// <summary>Share of the known enemies that are on this one's side: with two sides against it, it watches the larger.</summary>
+            private static float ShareOfItsSide(TacticalActor actor, TacticalActorBase enemy)
+            {
+                List<TacticalActorBase> known = KnownEnemies(actor).ToList();
+                return known.Count > 0 ? (float)known.Count(e => e.TacticalFaction == enemy.TacticalFaction) / known.Count : 1f;
             }
 
             /// <summary>Share of the known enemies within reach that lie within WatchClusterAngle of the line from pos toward enemyPos.</summary>
@@ -2560,6 +2665,43 @@ namespace TFTV
                 float open = LaneScore(perception.GetVisionPointAt(pos), enemyPos, lane);
                 kind = open <= 0f ? "blind" : cover == CoverType.Low ? "over low cover" : "in the open";
                 return open * (cover == CoverType.Low ? LowCoverPost : OpenPost);
+            }
+
+            /// <summary>Where the actor's shots at a target come from: its own spot, and either side of high cover between them.</summary>
+            internal static IEnumerable<Vector3> FiringPoints(TacticalActor actor, Vector3 target)
+            {
+                TacticalPerception perception = actor.TacticalPerception;
+                Vector3 pos = actor.Pos;
+                yield return perception.GetVisionPointAt(pos);
+
+                Vector3 direction = target - pos;
+                direction.y = 0f;
+                Weapon weapon = actor.Equipments?.SelectedWeapon;
+
+                if (weapon == null || direction.sqrMagnitude < 1f)
+                {
+                    yield break;
+                }
+
+                Vector3 facing = GridDirections.OrderByDescending(d => Vector3.Dot(d, direction)).First();
+
+                if (actor.Map.GetCoverInfoInDirection(pos, facing, perception.Height).CoverType != CoverType.High)
+                {
+                    yield break;
+                }
+
+                Vector3 side = Vector3.Cross(Vector3.up, facing).normalized;
+
+                foreach (bool right in new[] { true, false })
+                {
+                    float step = StepOutPathProcessor.GetStepoutDistance(actor, weapon, right);
+                    Vector3 stepOut = right ? pos + side * step : pos - side * step;
+
+                    if (!float.IsInfinity(step) && IsValidStepOut(perception, pos, ref stepOut))
+                    {
+                        yield return perception.GetVisionPointAt(stepOut);
+                    }
+                }
             }
 
             /// <summary>Half-angle of the side rays, in degrees: about the narrowest Overwatch cone.</summary>
@@ -2776,7 +2918,7 @@ namespace TFTV
                 ShootFirstLogged.Clear();
                 InfiltratedThisTurn.Clear();
                 WoundedVampireLogged.Clear();
-                ShotFromHereFrame.Clear();
+                ShotsFromHere.Clear();
             }
 
             /// <summary>Called on every level change and load, before the save data comes back.</summary>

@@ -46,6 +46,30 @@ namespace TFTV
             /// <summary>Share of a burst expected to land on or pass within a tile of the target.</summary>
             internal const float NearShare = 0.85f;
 
+            // The rest hits the cover: 1 round of 4 counted with one part of six in view, 3 of 6 with two, 6 of 6 in the open
+            // (playtest 2026-12-25).
+            private const float NearShareHidden = 0.25f;
+            private const float NearShareOpen = 0.95f;
+
+            /// <summary>With less of the target in view than this it is no use as suppression, unless ordered.</summary>
+            private const float MinSeenShare = 0.4f;
+
+            /// <summary>Share of the target's body parts the AI can see from there; 0 without a shot.</summary>
+            internal static float SeenShare(TacticalActor actor, Weapon weapon, TacticalActor target, Vector3 from)
+            {
+                List<KeyValuePair<TacticalAbilityTarget, float>> shots = actor.TacticalFaction.AIBlackboard.GetShootTargetsWithScores(weapon,
+                    new TacticalAbilityTarget { Actor = target, ActorGridPosition = target.Pos }, from);
+                int seen = shots?.Count(s => s.Key != null) ?? 0;
+
+                return seen == 0 ? 0f : Mathf.Clamp01((float)seen / Mathf.Max(1, target.BodyState?.GetHealthSlots().Count() ?? 1));
+            }
+
+            /// <summary>Points one burst is expected to add at a target of which that share is in view.</summary>
+            internal static float ExpectedPointsPerBurst(Weapon weapon, float seenShare)
+            {
+                return Mathf.Max(1, weapon.WeaponDef.DamagePayload.AutoFireShotCount) * Mathf.Lerp(NearShareHidden, NearShareOpen, seenShare);
+            }
+
             /// <summary>Bursts counted towards one turn's suppression.</summary>
             private const int MaxBurstsCounted = 3;
 
@@ -256,7 +280,8 @@ namespace TFTV
                 TFTVLogger.Always($"[Suppression] AI burst: {shooter.DisplayName} {weapon.WeaponDef.name} " +
                     $"({weapon.WeaponDef.DamagePayload.AutoFireShotCount} x {weapon.WeaponDef.DamagePayload.ProjectilesPerShot}) at {target.DisplayName} " +
                     $"{Vector3.Distance(shooter.Pos, target.Pos):0}m, overwatch {target.Status.HasStatus<OverwatchStatus>()}; " +
-                    $"expects +{ExpectedPointsPerBurst(weapon):0.#}, needs {SuppressionRuntime.PointsToModerate(target):0.#}");
+                    $"expects +{ExpectedPointsPerBurst(weapon, SeenShare(shooter, weapon, target, shooter.Pos)):0.#}, needs {SuppressionRuntime.PointsToModerate(target):0.#}; " +
+                    TFTVAIHitChance.Describe(ability, target, abilityTarget));
             }
 
             /// <summary>Replaces AIAttackPositionConsideration's damage score for the Suppress action.</summary>
@@ -284,7 +309,7 @@ namespace TFTV
                         return 0f;
                     }
 
-                    if (!ordered && !target.Status.HasStatus<OverwatchStatus>())
+                    if (!ordered && (!target.Status.HasStatus<OverwatchStatus>() || TFTVAISquadPlanner.CrowdFactor(actor, target) <= 0f))
                     {
                         return 0f;
                     }
@@ -298,16 +323,25 @@ namespace TFTV
 
                     int bursts = AffordableBursts(actor, weapon, actor.CharacterStats.ActionPoints - aiTarget.PathLength);
 
-                    if (bursts == 0 || !HasShot(actor, weapon, target, aiTarget.Pos))
+                    if (bursts == 0)
                     {
                         return 0f;
                     }
 
-                    float progress = Mathf.Clamp01(ExpectedPointsPerBurst(weapon) * bursts / need);
+                    // Orion and MechaPrime each walked off to empty a rifle at a sniper of whom they saw an arm (playtest 2026-12-25).
+                    float seen = SeenShare(actor, weapon, target, aiTarget.Pos);
 
-                    return ordered
+                    if (seen <= 0f || (!ordered && seen < MinSeenShare))
+                    {
+                        return 0f;
+                    }
+
+                    float progress = Mathf.Clamp01(ExpectedPointsPerBurst(weapon, seen) * bursts / need);
+
+                    return (ordered
                         ? Mathf.Lerp(OrderedMinScore, OrderedMaxScore, progress)
-                        : UnorderedMaxScore * progress * progress;
+                        : UnorderedMaxScore * progress * progress) * TFTVAIHitChance.StepsBack(actor, weapon, target, aiTarget.Pos, out _, out _)
+                        * TFTVAICrowdedSpots.Factor(actor, weapon, target, aiTarget.Pos);
                 }
                 catch (Exception e)
                 {

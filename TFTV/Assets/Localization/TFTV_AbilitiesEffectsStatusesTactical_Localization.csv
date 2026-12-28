@@ -571,3 +571,12 @@ TFTV_SQUAD_FOCUS_REPLY_2,Text,,Engaging!,,,,,,,,
 TFTV_SQUAD_FOCUS_SELF_0,Text,,Concentrate fire on my target!,,,,,,,,
 TFTV_SQUAD_FOCUS_SELF_1,Text,,Hit the one I'm hitting!,,,,,,,,
 TFTV_SQUAD_FOCUS_SELF_2,Text,,All together on this one!,,,,,,,,
+TFTV_HITSHAPES_BUTTON,Text,,HIT SHAPES,,,,,,,,
+TFTV_HITSHAPES_ACTION,Text,,Show hidden enemies and hit shapes while aiming,,,,,,,,
+TFTV_HITSHAPES_TOOLTIP,Text,,"<b>HIT SHAPES</b> (key: {0})
+1st press: enemies you have no line of fire to are shown in red.
+2nd press: also shows in blue where a shot fired from here can land on the target. What cover or anything else blocks is not lit; if nothing lights up, nothing is exposed. Shots still scatter around the point you aim at, so a lit spot can be hit, not will be.
+3rd press: hides both. In free aim use the key.",,,,,,,,
+TFTV_HITSHAPES_TOOLTIP_HOLD,Text,,"<b>HIT SHAPES</b> (key: {0})
+Enemies you have no line of fire to are shown in red, and where a shot fired from here can land on the target in blue. What cover or anything else blocks is not lit; if nothing lights up, nothing is exposed. Shots still scatter around the point you aim at, so a lit spot can be hit, not will be.",,,,,,,,
+TFTV_HITSHAPES_HOLD,Text,,hold {0},,,,,,,,

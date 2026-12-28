@@ -360,6 +360,13 @@ namespace TFTV
                 return;
             }
 
+            // The floating damage number reads a voxel source's damage type (TacticalActorViewBase.ShowNotification) and
+            // threw on a tile that no longer had one, at a turn start (haven defence, 2026-12-21): no source then.
+            if (source is TacticalVoxel voxel && voxel.GetDamageTypeDef()?.Visuals == null)
+            {
+                source = null;
+            }
+
             actor.ApplyDamage(new DamageResult
             {
                 Source = source,

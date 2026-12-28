@@ -1,9 +1,11 @@
 using Base.AI;
+using Base.Cameras;
 using Base.Defs;
 using HarmonyLib;
 using PhoenixPoint.Common.Core;
 using PhoenixPoint.Common.Entities.GameTags;
 using PhoenixPoint.Tactical.AI;
+using PhoenixPoint.Tactical.AI.Actions;
 using PhoenixPoint.Tactical.AI.Considerations;
 using PhoenixPoint.Tactical.Entities;
 using PhoenixPoint.Tactical.Entities.Abilities;
@@ -15,6 +17,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
+using System.Reflection;
 using UnityEngine;
 using static TFTV.TFTVSuppression;
 
@@ -28,25 +31,25 @@ namespace TFTV
     /// set the turn order. Each pass reads a shared <see cref="SquadContext"/> and writes into one <see cref="SquadPlan"/>:
     /// - <see cref="SquadOrder"/>: one actor told to do one thing to one target, for the benefit of others. The order
     ///   is acted on through the actor's own AI actions (a pass that adds a new kind of order also adds the action, or
-    ///   the scoring hook, that carries it out), announced to the player when the actor starts acting, and dropped as
+    ///   the scoring hook, that carries it out), announced to the player when the actor attacks that target, and dropped as
     ///   soon as it no longer makes sense.
     /// - <see cref="TargetWeight"/>: multiplies every attack score of an actor (or the whole side) against a target,
     ///   through the attack-position considerations (0 is a veto in TFTVAICombatAbilities' prefixes, anything else
     ///   a postfix below). Weights only ever lower a score: the scores are clamped to 1, so a boost would vanish.
-    /// - Turn order: "A acts before B" pairs, applied to the faction's actor list before the turn starts.
+    /// - Tasks (TFTVAISquadTasks.cs): what each unit is to do this turn, and the order they act in.
     ///
-    /// Passes marked NeedsSmartActors only involve smart actors: human leaders (Tier 1, 15 tiles) and lieutenants
-    /// (Tier 2, 10 tiles), Sirens (15) and Scyllas (25), every AI actor within one of those ranges, and Tritons, and
-    /// are skipped above <see cref="MaxAIActors"/> actors, so big base defences and Pandoran waves keep their turn
-    /// time. One tile is taken as 1 m (a metre of path costs about one AP).
+    /// Every alerted unit plans (user, 2026-12-24); it used to be only those near a leader (human leaders and lieutenants,
+    /// Sirens, Scyllas), who now only decide who calls the orders out. Passes marked NeedsSmartActors are skipped above
+    /// <see cref="MaxAIActors"/> actors, so big base defences and Pandoran waves keep their turn time. One tile is taken
+    /// as 1 m (a metre of path costs about one AP).
     ///
     /// Passes, in order:
     /// 1. Mind control hold (every turn, whole side): nobody attacks the soldier a mind controller is about to take.
     /// 2. Suppression: pin down overwatch that covers a smart attacker's approach, and soldiers who could shoot it
     ///    where it ends up.
     /// 3. Protect: attacks go first to the soldiers who can hit a leader or a sniper (TFTVAISquadProtect.cs).
-    /// 4. Focus fire: share out the smart attackers' damage between targets for the most expected kills and harm,
-    ///    re-planned each time one of them starts acting (TFTVAISquadFocus.cs).
+    /// 4. Tasks: everything the other passes left free is shared out between the enemies and the wounded, and made again
+    ///    whenever something it rests on changes (TFTVAISquadTasks.cs).
     /// </summary>
     internal static partial class TFTVAISquadPlanner
     {
@@ -114,13 +117,12 @@ namespace TFTV
             internal Dictionary<TacticalActor, TacticalActor> Commander;
 
             /// <summary>
-            /// Under a leader's influence (or smart on its own), and alerted: an unalerted unit has no soldier in any
-            /// target list, so it gets no suppress order or focus target. Asked live, so a unit alerted earlier in the
-            /// turn joins at the next replan.
+            /// Takes part in the plan: any alerted unit. One that has noticed nobody has no soldier in any target list, so
+            /// it gets no suppress order or task. Asked live, so a unit alerted earlier in the turn joins at the next replan.
             /// </summary>
             internal bool IsSmart(TacticalActor actor)
             {
-                return actor != null && Commander.ContainsKey(actor) && TFTVAICombatAbilities.AlertState.FightsCombatants(actor);
+                return actor != null && TFTVAICombatAbilities.AlertState.FightsCombatants(actor);
             }
         }
 
@@ -129,11 +131,19 @@ namespace TFTV
             internal readonly TacticalFaction Faction;
             internal readonly List<SquadOrder> Orders = new List<SquadOrder>();
             internal readonly List<TargetWeight> Weights = new List<TargetWeight>();
-            internal readonly List<KeyValuePair<TacticalActor, TacticalActor>> ActBefore = new List<KeyValuePair<TacticalActor, TacticalActor>>();
 
-            /// <summary>Extra worth of a target for the focus pass (protect: it threatens a leader or sniper).</summary>
+            /// <summary>Extra worth of a target for the task pass (protect: it threatens a leader or sniper).</summary>
             internal readonly Dictionary<TacticalActorBase, float> TargetWorth = new Dictionary<TacticalActorBase, float>();
             internal SquadContext Context;
+
+            /// <summary>Nobody in sight: these go looking first. Empty once there is somebody to plan against.</summary>
+            internal readonly List<TacticalActor> Scouts = new List<TacticalActor>();
+
+            /// <summary>The turn loop has yet to share out the tasks.</summary>
+            internal bool TasksPending;
+
+            /// <summary>The turn loop asks a unit again if its task can't be done, so units may be kept to their tasks.</summary>
+            internal bool CanDecideAgain;
 
             internal SquadPlan(TacticalFaction faction)
             {
@@ -184,7 +194,7 @@ namespace TFTV
             new MindControlHoldPass(),
             new SuppressionPass(),
             new ProtectPass(),
-            FocusPass,
+            Tasks,
         };
 
         private static SquadPlan _plan;
@@ -322,62 +332,13 @@ namespace TFTV
 
             try
             {
-                if (faction == null || faction.IsControlledByPlayer || sortedActors == null || sortedActors.Count == 0
-                    || !Passes.Any(p => p.IsEnabled))
+                if (faction == null || faction.IsControlledByPlayer || sortedActors == null || sortedActors.Count == 0)
                 {
                     return;
                 }
 
-                Stopwatch stopwatch = Stopwatch.StartNew();
-                ResolveTags();
-
-                SquadContext context = new SquadContext
-                {
-                    Faction = faction,
-                    Actors = sortedActors,
-                    Enemies = faction.Vision.GetKnownActors(KnownState.Revealed, FactionRelation.Enemy, false)
-                        .OfType<TacticalActor>()
-                        .Where(a => a.IsAlive && !TFTVArtOfCrab.TargetCulling.BadTargets.ParalysedCaptureTargets.IgnoresParalysed(faction, a))
-                        .ToList(),
-                    Commander = FindSmartActors(sortedActors)
-                };
-
-                bool overCap = sortedActors.Count > MaxAIActors;
-                bool smartPasses = !overCap && context.Commander.Count > 0 && context.Enemies.Count > 0;
-
-                if (overCap)
-                {
-                    TFTVLogger.Always($"[AI squad] {faction.Faction?.FactionDef?.name}: {sortedActors.Count} actors, over {MaxAIActors}; only the whole-side passes run");
-                }
-
-                SquadPlan plan = new SquadPlan(faction) { Context = context };
-
-                // Live while the passes run, so a later pass sees an earlier one's orders and weights.
-                _plan = plan;
-
-                foreach (ISquadPass pass in Passes)
-                {
-                    if (!pass.IsEnabled || (pass.NeedsSmartActors && !smartPasses))
-                    {
-                        continue;
-                    }
-
-                    try
-                    {
-                        pass.Plan(context, plan);
-                    }
-                    catch (Exception e)
-                    {
-                        TFTVLogger.Always($"[AI squad] pass {pass.Name} failed");
-                        TFTVLogger.Error(e);
-                    }
-                }
-
-                ApplyTurnOrder(sortedActors, plan);
-
-                stopwatch.Stop();
-                TFTVLogger.Always($"[AI squad] {faction.Faction?.FactionDef?.name}: {sortedActors.Count} actors, {context.Commander.Count} smart, " +
-                    $"{context.Enemies.Count} enemies seen; {plan.Orders.Count} orders, {plan.Weights.Count} target weights; took {stopwatch.Elapsed.TotalMilliseconds:0.0} ms");
+                BuildPlan(faction, sortedActors, LoopMakesPlan);
+                OrderRemaining(sortedActors, 0);
             }
             catch (Exception e)
             {
@@ -385,36 +346,130 @@ namespace TFTV
             }
         }
 
-        /// <summary>Moves each "acts first" actor to just ahead of the actor it has to act before, if it isn't already.</summary>
-        private static void ApplyTurnOrder(List<TacticalActor> actors, SquadPlan plan)
-        {
-            foreach (KeyValuePair<TacticalActor, TacticalActor> pair in plan.ActBefore)
-            {
-                int first = actors.IndexOf(pair.Key);
-                int then = actors.IndexOf(pair.Value);
+        private static readonly AccessTools.FieldRef<AIBlackboard, List<TacticalActorBase>> BlackboardEnemies =
+            AccessTools.FieldRefAccess<AIBlackboard, List<TacticalActorBase>>("_enemies");
+        private static readonly MethodInfo CollectEnemies = AccessTools.Method(typeof(AIBlackboard), "GetEnemies", new Type[0]);
+        private static readonly FieldInfo BlackboardShots = AccessTools.Field(typeof(AIBlackboard), "_targetables");
 
-                if (first < 0 || then < 0 || first < then)
+        /// <summary>
+        /// The game only fills the side's list of known enemies when a unit starts deciding, so a plan made before that saw
+        /// last turn's: two snipers about to back off from soldiers 8 m away were given attacks (playtest 2026-12-24).
+        /// </summary>
+        private static void RefreshBlackboard(TacticalFaction faction)
+        {
+            AIBlackboard blackboard = faction?.AIBlackboard;
+
+            if (blackboard == null)
+            {
+                return;
+            }
+
+            List<TacticalActorBase> now = ((IEnumerable<TacticalActorBase>)CollectEnemies.Invoke(blackboard, null)).ToList();
+            List<TacticalActorBase> enemies = BlackboardEnemies(blackboard);
+            enemies.Clear();
+            enemies.AddRange(now);
+            (BlackboardShots.GetValue(blackboard) as System.Collections.IDictionary)?.Clear();
+        }
+
+        /// <summary>
+        /// The enemies the side can see. Paralysed ones it wants alive are none of its business, nor is one that can hardly
+        /// act while there are others. With nobody else in sight, so are the drones, worms and civilians it is looking past.
+        /// </summary>
+        private static List<TacticalActor> KnownEnemies(TacticalFaction faction)
+        {
+            return Scouting.LookPast(faction, faction.Vision.GetKnownActors(KnownState.Revealed, FactionRelation.Enemy, false)
+                .OfType<TacticalActor>()
+                .Where(a => a.IsAlive && a.Status != null && !TFTVArtOfCrab.TargetCulling.BadTargets.ParalysedCaptureTargets.IgnoresParalysed(faction, a)
+                    && !TFTVAILowThreatTargets.LeftAlone(faction, a))
+                .ToList());
+        }
+
+        /// <summary>
+        /// Runs the passes over <paramref name="actors"/> and makes the result the current plan. With
+        /// <paramref name="spread"/> the task pass is left for the turn loop, which does it over several frames.
+        /// </summary>
+        private static void BuildPlan(TacticalFaction faction, List<TacticalActor> actors, bool spread)
+        {
+            Stopwatch stopwatch = Stopwatch.StartNew();
+            TFTVAICombatAbilities.AlertState.AlertVehicles(faction, actors);
+            RefreshBlackboard(faction);
+            ResolveTags();
+
+            SquadContext context = new SquadContext
+            {
+                Faction = faction,
+                Actors = actors,
+                Enemies = KnownEnemies(faction),
+                Commander = FindSmartActors(actors)
+            };
+
+            Scouting.NoteEnemies(faction, context.Enemies);
+
+            bool overCap = actors.Count > MaxAIActors;
+            bool smartPasses = !overCap && context.Enemies.Count > 0;
+
+            if (overCap)
+            {
+                TFTVLogger.Always($"[AI squad] {faction.Faction?.FactionDef?.name}: {actors.Count} actors, over {MaxAIActors}; no suppression orders");
+            }
+
+            // Live while the passes run, so a later pass sees an earlier one's orders and weights.
+            SquadPlan plan = new SquadPlan(faction) { Context = context, TasksPending = spread && context.Enemies.Count > 0 && !PlanningOff };
+            _plan = plan;
+
+            foreach (ISquadPass pass in Passes)
+            {
+                if (!pass.IsEnabled || (pass.NeedsSmartActors && !smartPasses))
                 {
                     continue;
                 }
 
-                actors.RemoveAt(first);
-                actors.Insert(then, pair.Key);
-                TFTVLogger.Always($"[AI squad] {pair.Key.DisplayName} now acts before {pair.Value.DisplayName}");
+                try
+                {
+                    pass.Plan(context, plan);
+                }
+                catch (Exception e)
+                {
+                    TFTVLogger.Always($"[AI squad] pass {pass.Name} failed");
+                    TFTVLogger.Error(e);
+                }
             }
+
+            stopwatch.Stop();
+            TFTVLogger.Always($"[AI squad] {faction.Faction?.FactionDef?.name}: {actors.Count} actors, {context.Commander.Count} under a leader, " +
+                $"{context.Enemies.Count} enemies seen; {plan.Orders.Count} orders, {plan.Weights.Count} target weights; took {stopwatch.Elapsed.TotalMilliseconds:0.0} ms");
         }
+
+        /// <summary>A flamethrower with fuel left.</summary>
+        internal static bool IsLoadedFlamethrower(Weapon weapon) => WeaponRoles.IsFlamethrower(weapon);
+
 
         internal static void Clear()
         {
             ClearMindControlFirst();
             _plan = null;
             _actingActor = null;
-            FocusPass.Clear();
+            StepsTaken.Clear();
+            Struck.Clear();
+            MadeMoves.Clear();
+            Barred.Clear();
+            Tasks.Clear();
         }
 
         #endregion
 
         #region queries from the AI
+
+        /// <summary>
+        /// Told to end this soldier's Overwatch, which it is still on: the limit on attacks doesn't hold. The limit ruled the
+        /// sniper out for the very unit sent to pin it, which then fired at somebody else (playtest 2026-12-25). At most two
+        /// units get such an order, and it ends with the Overwatch.
+        /// </summary>
+        internal static bool IsClearingOverwatch(TacticalActor actor, TacticalActorBase target)
+        {
+            SquadOrder order = GetSuppressOrder(actor);
+            return order != null && order.OverwatchOnly && order.Target == target;
+        }
 
         /// <summary>The live suppress order <paramref name="actor"/> is carrying out, if any.</summary>
         internal static SquadOrder GetSuppressOrder(TacticalActor actor)
@@ -486,6 +541,10 @@ namespace TFTV
                 {
                     why = "the target is off overwatch";
                 }
+                else if (!order.OverwatchOnly && Tasks.WillBeParalysed(target, order.Executor))
+                {
+                    why = "somebody is about to paralyse the target";
+                }
                 else if (!order.OverwatchOnly && order.Beneficiaries.All(b => b == null || !b.IsAlive || b.IsDisabled))
                 {
                     why = "nobody left to cover";
@@ -520,12 +579,12 @@ namespace TFTV
         private const string PandoranCallKey = "TFTV_SQUAD_PANDORAN_CALL";
         private const string PandoranReplyKey = "TFTV_SQUAD_PANDORAN_REPLY";
 
-        private const float ReplyDelay = 1.5f;
+        private const float ReplyDelay = 0.8f;
 
         private static TacticalEventDef _callVoice;
         private static TacticalEventDef _replyVoice;
 
-        /// <summary>Before each of an actor's AI evaluations: announce any order it is about to carry out.</summary>
+        /// <summary>Before each of an actor's AI evaluations: bring the plan up to date.</summary>
         internal static void OnBeforeActorEvaluation(TacticalActor actor)
         {
             if (_plan == null || actor == null || actor.TacticalFaction != _plan.Faction)
@@ -537,38 +596,84 @@ namespace TFTV
             {
                 _actingActor = actor;
 
-                // Mind control holds first: the focus replan has to see who is off limits.
+                // Mind control holds first: the tasks have to see who is off limits.
                 MindControlHoldPass.Refresh(_plan);
-                FocusPass.Replan(_plan, actor);
             }
 
-            foreach (SquadOrder order in _plan.Orders)
+            _narrowed = null;
+            _shortlisted = null;
+            Tasks.Refresh(_plan);
+        }
+
+        /// <summary>
+        /// An AI unit is about to carry out what it has decided: calls out the attack if there is something to call out, and
+        /// returns how long to hold it, so that the words come before the shots. They used to go with the first shot, and the
+        /// answer 1.5 s later was heard when the burst was over (user, 2026-12-25).
+        /// </summary>
+        internal static float CallOut(TacticalActor actor, AIScoredTarget result)
+        {
+            try
             {
-                if (order.Kind != OrderKind.FocusFire && order.Executor == actor && !order.Announced && IsLive(order))
+                if (!(result?.Action?.ActionDef is AIActionMoveAndAttackDef) || !(result.Target is TacAITarget target)
+                    || !CallOutAttack(actor, target.Actor, out bool answered))
                 {
-                    order.Announced = true;
-                    Announce(order);
+                    return 0f;
                 }
+
+                // It is heard on the way as well.
+                return Mathf.Max(0f, (answered ? ReplyDelay : 0f) + CallTime - (target.Pos - actor.Pos).magnitude / WalkSpeed);
+            }
+            catch (Exception e)
+            {
+                TFTVLogger.Error(e);
+                return 0f;
+            }
+        }
+
+        private const float CallTime = 1f;
+        private const float WalkSpeed = 4f;
+
+        /// <summary>
+        /// An AI shot or strike is starting (ShootAbility.Activate): the call, if it wasn't made when the unit decided on it
+        /// (<see cref="CallOut"/>), as when the game's own turn loop runs.
+        /// </summary>
+        internal static void OnAttack(TacticalActor attacker, TacticalAbilityTarget abilityTarget)
+        {
+            if (abilityTarget != null)
+            {
+                CallOutAttack(attacker, abilityTarget.GetTargetActor() ?? abilityTarget.Actor, out _);
             }
         }
 
         /// <summary>
-        /// An AI shot or strike is starting (ShootAbility.Activate). A focus target is called out by the first of its
-        /// assigned attackers to actually attack it; that attacker's leader gives the call.
+        /// A focus target is called out by the first of its assigned attackers to actually attack it; that attacker's leader
+        /// gives the call. Suppression is called out when the unit told to do it goes for the soldier it is meant to pin: said
+        /// before the unit had decided anything, it promised covering fire, found no shot at the Overwatch and fired at
+        /// somebody else (user, 2026-12-25). And only when that soldier is on Overwatch: covering fire on one who just might
+        /// shoot looks like any other shot, and the unit it was for often did something else in the end.
         /// </summary>
-        internal static void OnAttack(TacticalActor attacker, TacticalAbilityTarget abilityTarget)
+        private static bool CallOutAttack(TacticalActor attacker, TacticalActorBase target, out bool answered)
         {
-            if (_plan == null || attacker == null || abilityTarget == null || attacker.TacticalFaction != _plan.Faction
+            answered = false;
+
+            if (_plan == null || attacker == null || target == null || attacker.TacticalFaction != _plan.Faction
                 || !attacker.TacticalFaction.IsPlayingTurn)
             {
-                return;
+                return false;
             }
 
-            TacticalActorBase target = abilityTarget.GetTargetActor() ?? abilityTarget.Actor;
-
-            if (target == null || !IsFocusAssignment(attacker, target))
+            foreach (SquadOrder order in _plan.Orders)
             {
-                return;
+                if (order.Kind == OrderKind.Suppress && order.Executor == attacker && order.Target == target && !order.Announced && IsLive(order))
+                {
+                    order.Announced = true;
+                    return order.OverwatchOnly && Announce(order, out answered);
+                }
+            }
+
+            if (!IsFocusAssignment(attacker, target))
+            {
+                return false;
             }
 
             foreach (SquadOrder order in _plan.Orders)
@@ -585,50 +690,63 @@ namespace TFTV
                         _plan.Context.Commander.TryGetValue(attacker, out order.Issuer);
                     }
 
-                    if (IsLive(order))
-                    {
-                        Announce(order);
-                    }
+                    return IsLive(order) && Announce(order, out answered);
                 }
             }
+
+            return false;
         }
 
         /// <summary>
         /// The issuer calls, the executor answers: floating text over each (words for humans, a described sound for
         /// Pandorans) and the creature's own voice. Only what the player can see is shown.
         /// </summary>
-        private static void Announce(SquadOrder order)
+        private static bool Announce(SquadOrder order, out bool answered)
         {
             TacticalActor executor = order.Executor;
             TacticalActor issuer = order.Issuer;
             TacticalFaction player = executor.TacticalLevel?.Factions?.FirstOrDefault(f => f.IsControlledByPlayer);
+            answered = false;
 
             bool Seen(TacticalActor actor)
             {
                 return actor != null && actor.IsAlive && player != null && player.Vision.IsRevealed(actor);
             }
 
-            int line = UnityEngine.Random.Range(0, HumanLines);
+            // Words with nobody left to do their part, or from a leader about a shot the player doesn't see, make no sense.
+            bool said = Seen(executor) && order.Beneficiaries.Any(b => b != null && b.IsAlive && !b.IsDisabled && !b.HasEndedTurn);
 
-            if (issuer != null && issuer != executor)
+            if (said)
             {
-                if (Seen(issuer))
+                int line = UnityEngine.Random.Range(0, HumanLines);
+                answered = issuer != null && issuer != executor && Seen(issuer);
+
+                // The game's camera only goes there with the shot.
+                executor.CameraDirector?.Hint(CameraHint.ChaseTarget, new CameraChaseParams
+                {
+                    ChaseVector = executor.Pos,
+                    ChaseTransform = null,
+                    ChaseCurve = AnimationCurve.EaseInOut(0f, 0f, 1f, 1f),
+                    LockCameraMovement = false,
+                    Instant = false,
+                    ChaseOnlyOutsideFrame = true,
+                    SnapToFloorHeight = true
+                });
+
+                if (answered)
                 {
                     Say(issuer, IsHuman(issuer) ? HumanKey(order.Kind, "ORDER", line) : PandoranCallKey, 0f, call: true);
+                    Say(executor, IsHuman(executor) ? HumanKey(order.Kind, "REPLY", line) : PandoranReplyKey, ReplyDelay, call: false);
                 }
-
-                if (Seen(executor))
+                else
                 {
-                    Say(executor, IsHuman(executor) ? HumanKey(order.Kind, "REPLY", line) : PandoranReplyKey, Seen(issuer) ? ReplyDelay : 0f, call: false);
+                    Say(executor, IsHuman(executor) ? HumanKey(order.Kind, issuer != null && issuer != executor ? "REPLY" : "SELF", line) : PandoranCallKey, 0f, call: true);
                 }
             }
-            else if (Seen(executor))
-            {
-                Say(executor, IsHuman(executor) ? HumanKey(order.Kind, "SELF", line) : PandoranCallKey, 0f, call: true);
-            }
 
-            TFTVLogger.Always($"[AI squad] announcing: {issuer?.DisplayName ?? "(no issuer)"} -> {executor.DisplayName}: {order.Reason}; " +
+            TFTVLogger.Always($"[AI squad] {(said ? "announcing" : "not announced")}: {issuer?.DisplayName ?? "(no issuer)"} -> {executor.DisplayName}: {order.Reason}; " +
                 $"issuer seen {Seen(issuer)}, executor seen {Seen(executor)}");
+            return said;
         }
 
         private static void Say(TacticalActor actor, string key, float delay, bool call)
@@ -724,6 +842,9 @@ namespace TFTV
                 internal TacticalActorBase Target;
                 internal Vector3 From;
                 internal Vector3 To;
+
+                /// <summary>It burns the target from a distance: only Overwatch on the way is worth clearing for it.</summary>
+                internal bool Flames;
             }
 
             public void Plan(SquadContext context, SquadPlan plan)
@@ -831,6 +952,14 @@ namespace TFTV
 
                     foreach (Approach approach in approaches)
                     {
+                        // Three of the Pure spent their turn pinning down the two snipers a flamethrower was about to burn,
+                        // and it only came fourth (playtest 2026-12-24).
+                        // Worms and drones go first and don't live to be shot at; only Overwatch is in their way.
+                        if (approach.Flames || TFTVArtOfCrab.TurnOrder.Explodes(approach.Actor))
+                        {
+                            continue;
+                        }
+
                         float distance = Vector3.Distance(enemy.Pos, approach.To);
 
                         if (distance > reach)
@@ -868,7 +997,9 @@ namespace TFTV
                 foreach (TacticalActor actor in context.Actors)
                 {
                     // Stance holders (TFTVAIStances) stay put: they won't be crossing anyone's overwatch.
+                    // Nor do a haven's civilians: a heavy emptied its machine gun at 8 % so that one "can get through" (2026-12-26).
                     if (!context.IsSmart(actor) || !actor.IsAlive || actor.IsDisabled || SuppressionRuntime.IsSuppressionExcluded(actor)
+                        || actor.HasGameTag(TFTVMain.Shared.SharedGameTags.CivilianTag)
                         || TFTVAICombatAbilities.Stances.HoldsPosition(actor))
                     {
                         continue;
@@ -876,6 +1007,7 @@ namespace TFTV
 
                     TacticalActorBase target = null;
                     float stopDistance = MeleeStopDistance;
+                    bool flames = false;
                     KeyValuePair<TacticalActor, TacticalActorBase> reservation = mindControl.FirstOrDefault(r => r.Key == actor);
 
                     if (reservation.Key != null)
@@ -888,7 +1020,15 @@ namespace TFTV
                     else if (LeaderRange(actor) <= 0f && actor.MaxMoveRange > 1f
                         && !actor.Equipments.GetWeapons().Any(TFTVAICombatAbilities.SuppressAI.CanFire))
                     {
-                        target = Nearest(actor, context.Enemies, actor.MaxMoveRange + MeleeStopDistance);
+                        float flameRange = WeaponRoles.FlameRange(actor);
+                        flames = flameRange > 0f;
+
+                        if (flames)
+                        {
+                            stopDistance = Mathf.Max(MeleeStopDistance, flameRange * 0.9f);
+                        }
+
+                        target = Nearest(actor, context.Enemies, actor.MaxMoveRange + stopDistance);
                     }
 
                     if (target == null)
@@ -908,7 +1048,8 @@ namespace TFTV
                         Actor = actor,
                         Target = target,
                         From = actor.Pos,
-                        To = target.Pos + offset.normalized * stopDistance
+                        To = target.Pos + offset.normalized * stopDistance,
+                        Flames = flames
                     });
                 }
 
@@ -1036,11 +1177,10 @@ namespace TFTV
                             $"expects {pick.Value:0.#} of {need:0.#} points"
                     };
 
-                    foreach (Approach approach in approaches)
-                    {
-                        order.Beneficiaries.Add(approach.Actor);
-                        plan.ActBefore.Add(new KeyValuePair<TacticalActor, TacticalActor>(gunner, approach.Actor));
-                    }
+                    order.Beneficiaries.AddRange(approaches.Select(a => a.Actor));
+
+                    // Only units under a leader (or Tritons) call their orders out.
+                    order.Announced = !context.Commander.ContainsKey(gunner);
 
                     plan.Orders.Add(order);
                     busy.Add(gunner);
@@ -1181,7 +1321,32 @@ namespace TFTV
             }
         }
 
-        /// <summary>Same for paralysing and goo weapons, which score through their own consideration.</summary>
+        /// <summary>
+        /// After everything that raises or lowers an attack's score: the game throws out the whole action if one spot scores
+        /// above 1. A flamethrower 6 m from a sniper got 0.72 times 1.5 for being right next to it, and couldn't use its
+        /// flames at all that turn (playtest 2026-12-25).
+        /// </summary>
+        [HarmonyPatch(typeof(AIAttackPositionConsideration), nameof(AIAttackPositionConsideration.Evaluate))]
+        internal static class AIAttackPositionConsideration_Evaluate_AtMostOne_patch
+        {
+            [HarmonyPriority(Priority.Last)]
+            public static void Postfix(ref float __result)
+            {
+                __result = float.IsNaN(__result) ? 0f : Mathf.Min(__result, 1f);
+            }
+        }
+
+        [HarmonyPatch(typeof(AINonHealthDamageAttackPositionConsideration), nameof(AINonHealthDamageAttackPositionConsideration.Evaluate))]
+        internal static class AINonHealthDamageAttackPositionConsideration_Evaluate_AtMostOne_patch
+        {
+            [HarmonyPriority(Priority.Last)]
+            public static void Postfix(ref float __result)
+            {
+                __result = float.IsNaN(__result) ? 0f : Mathf.Min(__result, 1f);
+            }
+        }
+
+        /// <summary>The plan's target weights for paralysing and goo weapons, which score through their own consideration.</summary>
         [HarmonyPatch(typeof(AINonHealthDamageAttackPositionConsideration), nameof(AINonHealthDamageAttackPositionConsideration.Evaluate))]
         internal static class TFTV_AINonHealthDamageAttackPositionConsideration_Evaluate_SquadWeights_patch
         {
@@ -1214,6 +1379,7 @@ namespace TFTV
             {
                 try
                 {
+                    SortMarks(aiActor?.TacticalActor);
                     OnBeforeActorEvaluation(aiActor?.TacticalActor);
                 }
                 catch (Exception e)

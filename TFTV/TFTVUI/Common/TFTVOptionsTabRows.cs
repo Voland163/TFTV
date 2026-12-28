@@ -194,6 +194,8 @@ namespace TFTV.TFTVUI.Common
             Config(interfacePage, "ShowAmbushExfil");
             Config(interfacePage, "ShowMeleeThreatMarkers");
             Config(interfacePage, "CustomPortraits");
+            Tempo(interfacePage, "HitShapesWhileHeld", "HIT SHAPES: HOLD THE KEY",
+                "While aiming, holding the key shows both enemies you have no line of fire to (red) and where a shot can land on the target (blue); they disappear when you let go. Off: the first press shows the enemies in red, the second also shows where a shot can land, the third hides both. The key can be changed in the controls.");
             if (rework)
             {
                 Config(interfacePage, "ShowBaseReworkHints");

@@ -83,6 +83,9 @@ namespace TFTV.TFTVVanillaFixes.Tactical
 
         internal static bool Any => Colliders.Count > 0;
 
+        /// <summary>Casts that went through a hole so far this mission.</summary>
+        internal static int HolesPassed => _passed;
+
         internal static int MaskCount => Masks.Count;
 
         internal static void Clear()
@@ -215,6 +218,9 @@ namespace TFTV.TFTVVanillaFixes.Tactical
             return index;
         }
 
+        private static readonly System.Text.RegularExpressions.Regex OpacityMapName = new System.Text.RegularExpressions.Regex(
+            "opacity|alpha|mask|cutout|transparen", System.Text.RegularExpressions.RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.CultureInvariant);
+
         private static int BuildMask(Material material)
         {
             string property = PickTexture(material);
@@ -246,6 +252,16 @@ namespace TFTV.TFTVVanillaFixes.Tactical
             read.Used = true;
             byte[] alpha = read.Alpha;
             bool useRed = read.UseRed;
+
+            // No alpha, and nothing says the texture is an opacity map: a plain colour texture, drawn solid. Its red channel
+            // was taken for the holes: the nests' rocky coral (ALN_VEG_Coral_Rock_A, _PX_ENV/VertexBlend_Cutout) had "holes in
+            // 91 % of it", and units behind a solid coral could be seen, aimed at and hit through it (user, 2026-12-23).
+            if (useRed && !OpacityMapName.IsMatch(property ?? "") && !OpacityMapName.IsMatch(texture.name ?? ""))
+            {
+                TFTVLogger.Always($"[Cutout] {material.name} ({shader}): {property ?? "mainTexture"} {texture.name} has no alpha and isn't an opacity map; its cut-out parts stay solid");
+                return -1;
+            }
+
             float cutoffValue = 0.5f;
 
             foreach (string name in CutoffNames)

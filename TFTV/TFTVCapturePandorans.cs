@@ -420,6 +420,41 @@ namespace TFTV
 
         }
 
+        /// <summary>
+        /// Slots taken by the Pandorans marked for capture. Marking one takes its slots off AircraftCaptureCapacity, and
+        /// a save made in the mission keeps that lower number.
+        /// </summary>
+        internal static int GetMarkedCaptureSlots(TacticalLevelController controller)
+        {
+            int slots = 0;
+
+            foreach (TacticalFaction faction in controller.Factions)
+            {
+                foreach (TacticalActor actor in faction.TacticalActors)
+                {
+                    if (actor.Status != null && actor.Status.HasStatus<ReadyForCapturesStatus>())
+                    {
+                        slots += CalculateCaptureSlotCost(actor.GameTags.ToList());
+                    }
+                }
+            }
+
+            return slots;
+        }
+
+        /// <summary>Capture slots of the mission, taken and free together; -1 when nothing can be captured.</summary>
+        internal static int GetTotalCaptureCapacity(TacticalLevelController controller)
+        {
+            if (ContainmentFacilityPresent)
+            {
+                return ContainmentSpaceAvailable;
+            }
+
+            return AircraftCaptureCapacity < 0
+                ? -1
+                : Math.Min(ContainmentSpaceAvailable, AircraftCaptureCapacity + GetMarkedCaptureSlots(controller));
+        }
+
         [HarmonyPatch(typeof(UIModuleTacticalContextualMenu), "OnAbilitySelected")] //VERIFIED
         public static class UIModuleTacticalContextualMenu_OnAbilitySelected_CapturePandorans_patch
         {

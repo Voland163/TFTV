@@ -1602,40 +1602,6 @@ namespace TFTV
          }*/
 
 
-        /* public static void AdjustMusicLevelAncientMaps(TacticalLevelController controller)
-         {
-             try
-             {
-
-                 MissionTypeTagDef ancientsMission = DefCache.GetDef<MissionTypeTagDef>("MissionTypeAncientSite_MissionTagDef");
-
-                 AudioManager audioManager = GameUtl.GameComponent<PhoenixGame>().GetComponent<AudioManager>();
-
-                 TFTVLogger.Always($"current music setting is: {audioManager.GetAudioLevel(MixerKey.Music)}");
-
-                 if (TFTVAncients.CheckIfAncientsPresent(controller))
-                 {
-                     TFTVLogger.Always($"Ancients Map. Adjusting music");
-
-                     audioManager.SetAudioLevel(MixerKey.Music, Mathf.Min(0.25f, _playerSetMusicVolume));
-                 }
-
-
-             }
-             catch (Exception e)
-             {
-                 TFTVLogger.Error(e);
-                 throw;
-             }
-
-
-
-         }*/
-
-
-
-
-
         /*  [HarmonyPatch(typeof(InterceptionBriefDataBind), "DisplayData")]
           public static class InterceptionBriefDataBind_DisplayData_patch
           {

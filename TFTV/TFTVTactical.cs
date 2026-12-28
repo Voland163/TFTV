@@ -95,6 +95,7 @@ namespace TFTV
         public List<string> AIStanceContactFactions;
         public List<string> AIStanceTactics;
         public List<string> AIBottleTest;
+        public int SpiderDroneLaunchers;
     }
 
     /// <summary>
@@ -334,6 +335,7 @@ namespace TFTV
                 TFTVRevenant.revenantCooldownOver = data.revenantCooldownOver;
                 TFTVRevenant.Resistance.VO19ResistanceDeployed = data.VO19ResistanceDeployed;
                 TFTVRevenant.ExtraRevenantIds = data.ExtraRevenantIds ?? new List<int>();
+                TFTVSpiderDroneLaunchers.HandedOut = data.SpiderDroneLaunchers;
                 TFTVRevenant.TFTVRevenantResearch.ProjectOsirisStats = data.ProjectOsirisStatsTacticalSaveData;
                 TFTVRevenant.TFTVRevenantResearch.ProjectOsiris = data.ProjectOrisisCompletedSaveData;
                 TFTVRevenant.TFTVRevenantResearch.PreviousRevenantPoints = data.AccumulatedRevenantPoints;
@@ -491,6 +493,7 @@ namespace TFTV
                 revenantCooldownOver = TFTVRevenant.revenantCooldownOver,
                 VO19ResistanceDeployed = TFTVRevenant.Resistance.VO19ResistanceDeployed,
                 ExtraRevenantIds = TFTVRevenant.ExtraRevenantIds,
+                SpiderDroneLaunchers = TFTVSpiderDroneLaunchers.HandedOut,
                 RevenantResistanceDamageTypeGuid = TFTVRevenant.Resistance.RevenantResistanceDamageTypeGuid,
                 ProjectOsirisStatsTacticalSaveData = TFTVRevenant.TFTVRevenantResearch.ProjectOsirisStats,
                 ProjectOrisisCompletedSaveData = TFTVRevenant.TFTVRevenantResearch.ProjectOsiris,

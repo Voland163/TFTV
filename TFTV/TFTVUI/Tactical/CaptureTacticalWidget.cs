@@ -68,7 +68,7 @@ namespace TFTV.TFTVUI.Tactical
             {
                 try
                 {
-                    Resolution resolution = Screen.currentResolution;
+                    Resolution resolution = Data.GameResolution;
                     float resolutionFactorWidth = (float)resolution.width / 1920f;
                     float resolutionFactorHeight = (float)resolution.height / 1080f;
 
@@ -239,7 +239,7 @@ namespace TFTV.TFTVUI.Tactical
                 {
                     //  TFTVLogger.Always($"creating alien panel {rowNumber}");
 
-                    Resolution resolution = Screen.currentResolution;
+                    Resolution resolution = Data.GameResolution;
                     float resolutionFactorWidth = (float)resolution.width / 1920f;
                     if(resolutionFactorWidth>1.4f)
                     {
@@ -290,6 +290,9 @@ namespace TFTV.TFTVUI.Tactical
                 }
             }
 
+            private readonly List<TacticalActor> _shownAliens = new List<TacticalActor>();
+            private int _shownFilled = -1;
+
             // Method to update the UI dynamically
             public void UpdateUI()
             {
@@ -300,7 +303,17 @@ namespace TFTV.TFTVUI.Tactical
                         return;
                     }
 
-                    Resolution resolution = Screen.currentResolution;
+                    // Called each time a soldier is selected; every square and icon is made anew below.
+                    if (_shownFilled == filledSpaces && _shownAliens.SequenceEqual(capturedAliens))
+                    {
+                        return;
+                    }
+
+                    _shownFilled = filledSpaces;
+                    _shownAliens.Clear();
+                    _shownAliens.AddRange(capturedAliens);
+
+                    Resolution resolution = Data.GameResolution;
                     float resolutionFactorWidth = (float)resolution.width / 1920f;
                     float resolutionFactorHeight = (float)resolution.height / 1080f;
                     float alienRowScale = Mathf.Min(resolutionFactorWidth, 1.4f);
@@ -471,7 +484,7 @@ namespace TFTV.TFTVUI.Tactical
                 //  TFTVLogger.Always($"CreatCaptureTacticalWidget: {TFTVNewGameOptions.LimitedCaptureSetting} {ContainmentFacilityPresent} {AircraftCaptureCapacity}");
 
                 bool captureAvailable = TFTVNewGameOptions.LimitedCaptureSetting
-                   && (ContainmentFacilityPresent || AircraftCaptureCapacity > 0);
+                   && (ContainmentFacilityPresent || GetTotalCaptureCapacity(controller) > 0);
                 bool hasAliens = controller.Factions.Any(f => f.Faction.FactionDef.MatchesShortName("aln"));
                 bool showCaptureDetails = captureAvailable && hasAliens;
                 if (!showCaptureDetails && !TFTVAircraftReworkMain.AircraftReworkOn)
@@ -486,7 +499,7 @@ namespace TFTV.TFTVUI.Tactical
 
                     UIModuleNavigation uIModuleNavigation = controller.View.TacticalModules.NavigationModule;
 
-                    Resolution resolution = Screen.currentResolution;
+                    Resolution resolution = Data.GameResolution;
                     float resolutionFactorWidth = (float)resolution.width / 1920f;
                     float resolutionFactorHeight = (float)resolution.height / 1080f;
 
@@ -529,24 +542,13 @@ namespace TFTV.TFTVUI.Tactical
                     }
                     else
                     {
-                        uiScript.aircraftSprite = Helper.CreateSpriteFromImageFile("Manticore_transparent_uinomipmaps.png");
+                        uiScript.aircraftSprite = Helper.GetCachedSpriteFromImageFile("Manticore_transparent_uinomipmaps.png");
                         uiScript.aircraftTypeIcon = DefCache.GetDef<ViewElementDef>("PP_Manticore_View").LargeIcon;
                     }
 
                     uiScript.aircraftName = AircraftName;  // Set dynamically if needed
 
-                    if (showCaptureDetails && AircraftCaptureCapacity != -1)
-                    {
-                        uiScript.totalCapacity = Math.Min(ContainmentSpaceAvailable, AircraftCaptureCapacity);
-                    }
-                    else if (showCaptureDetails)
-                    {
-                        uiScript.totalCapacity = ContainmentSpaceAvailable;
-                    }
-                    else
-                    {
-                        uiScript.totalCapacity = 0;
-                    }
+                    uiScript.totalCapacity = showCaptureDetails ? GetTotalCaptureCapacity(controller) : 0;
 
                     uiScript.filledSpaces = 0;    // Example, adjust accordingly
 

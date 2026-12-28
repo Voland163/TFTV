@@ -57,7 +57,8 @@ namespace TFTV.TFTVUI.Tactical
         private static List<FactionObjectiveDef> _secondaryObjectiveDefsInPlay = new List<FactionObjectiveDef>();
         private static List<FactionObjectiveDef> _secondaryObjectiveDefsALL = new List<FactionObjectiveDef>();
 
-        private static Dictionary<FactionObjective, List<TacticalActor>> _objectivesTargetsDictionary = new Dictionary<FactionObjective, List<TacticalActor>>();
+        /// <summary>The target the camera last went to for each objective, so the next click goes to the next one.</summary>
+        private static readonly Dictionary<FactionObjective, TacticalActor> _lastChasedTargets = new Dictionary<FactionObjective, TacticalActor>();
         private static NewObjectiveUI _newObjectiveWidget = null;
 
         public static void AddAdditionalSecondaryObjective(FactionObjectiveDef objectiveDef)
@@ -132,6 +133,10 @@ namespace TFTV.TFTVUI.Tactical
 
                     CanvasGroup = uiObject.AddComponent<CanvasGroup>();
                     CanvasGroup.alpha = 0;
+                    // The rest of the interface is faded out through the group above this one.
+                    CanvasGroup.ignoreParentGroups = true;
+                    CanvasGroup.blocksRaycasts = false;
+                    CanvasGroup.interactable = false;
 
                     // _newObjectiveWidget = uiObject;
 
@@ -139,7 +144,7 @@ namespace TFTV.TFTVUI.Tactical
                     background.transform.SetParent(uiObject.transform);
                     Image bgImage = background.AddComponent<Image>();
                     background.GetComponent<RectTransform>().sizeDelta = new Vector2(rectTransform.sizeDelta.x, rectTransform.sizeDelta.y - 40);
-                    bgImage.sprite = Helper.CreateSpriteFromImageFile("pp_obj_update_background.png");
+                    bgImage.sprite = Helper.GetCachedSpriteFromImageFile("pp_obj_update_background.png");
                     bgImage.color = new Color(0, 0, 0, 0.75f); // Adjusted alpha for background only
                     RectTransform bgRect = background.GetComponent<RectTransform>();
                     bgRect.anchorMin = new Vector2(0, 0);
@@ -159,7 +164,7 @@ namespace TFTV.TFTVUI.Tactical
                     lineRect.anchoredPosition = new Vector2(0, 65);
 
                     Image lineImage = topLine.AddComponent<Image>();
-                    lineImage.sprite = Helper.CreateSpriteFromImageFile("pp_obj_update_line.png");
+                    lineImage.sprite = Helper.GetCachedSpriteFromImageFile("pp_obj_update_line.png");
 
                     if (victoryObjective)
                     {
@@ -336,13 +341,15 @@ namespace TFTV.TFTVUI.Tactical
                 }
             }
 
-            private void DestroyUIObject()
+            internal void DestroyUIObject()
             {
                 if (uiObject != null)
                 {
                     Destroy(uiObject);
                     uiObject = null;
                 }
+
+                Destroy(gameObject);
             }
 
             private void StartFadeIn()
@@ -425,49 +432,62 @@ namespace TFTV.TFTVUI.Tactical
 
         }
 
-        private static void AddChaseTargetOnClick(GameObject parent, FactionObjective factionObjective)
+        /// <summary>
+        /// Moves the camera to an objective's target when its row is clicked. The rows are reused for other objectives,
+        /// so this is switched on and off with each one, and the targets are looked up at the click: a list kept from
+        /// earlier missed new targets and led to dead ones.
+        /// </summary>
+        public class ObjectiveChaseOnClick : MonoBehaviour, IPointerClickHandler
         {
-            try
+            internal FactionObjective Objective;
+
+            public void OnPointerClick(PointerEventData eventData)
             {
-
-                if (!parent.GetComponent<EventTrigger>())
+                try
                 {
-                    parent.AddComponent<EventTrigger>();
-                }
-
-                EventTrigger eventTrigger = parent.GetComponent<EventTrigger>();
-                eventTrigger.triggers.Clear();
-                EventTrigger.Entry click = new EventTrigger.Entry
-                {
-                    eventID = EventTriggerType.PointerClick
-                };
-
-                click.callback.AddListener((eventData) =>
-                {
-                    TacticalActor target = _objectivesTargetsDictionary[factionObjective].FirstOrDefault();
-
-                    target.TacticalActorView.DoCameraChase();
-                    if (_objectivesTargetsDictionary[factionObjective].Count > 0)
+                    if (Objective == null)
                     {
-                        _objectivesTargetsDictionary[factionObjective].Remove(target);
-                        _objectivesTargetsDictionary[factionObjective].Add(target);
+                        return;
                     }
 
-                });
+                    List<TacticalActor> targets = GetTargetsForObjective(Objective);
 
-                eventTrigger.triggers.Add(click);
+                    if (targets.Count == 0)
+                    {
+                        return;
+                    }
 
+                    _lastChasedTargets.TryGetValue(Objective, out TacticalActor last);
+                    TacticalActor target = targets[(targets.IndexOf(last) + 1) % targets.Count];
+                    _lastChasedTargets[Objective] = target;
+                    target.TacticalActorView?.DoCameraChase();
+                }
+                catch (Exception e)
+                {
+                    TFTVLogger.Error(e);
+                }
             }
-
-            catch (Exception e)
-            {
-                TFTVLogger.Error(e);
-                throw;
-            }
-
-
-
         }
+
+        private static void SetChaseTargetOnClick(GameObject row, FactionObjective objective)
+        {
+            ObjectiveChaseOnClick chase = row.GetComponent<ObjectiveChaseOnClick>();
+
+            if (chase == null)
+            {
+                if (objective == null)
+                {
+                    return;
+                }
+
+                chase = row.AddComponent<ObjectiveChaseOnClick>();
+            }
+
+            chase.Objective = objective;
+            chase.enabled = objective != null;
+        }
+
+        private const float UIHiddenSeconds = 2f;
 
         private static UIHider _uIHider = null;
         private static bool _objectiveVictoryAnnouncementRunning = false;
@@ -489,16 +509,26 @@ namespace TFTV.TFTVUI.Tactical
 
                 if (!_objectiveVictoryAnnouncementRunning)
                 {
-                    GameObject gameObject = new GameObject();
+                    // Two at once would be drawn on top of each other.
+                    if (_newObjectiveWidget != null)
+                    {
+                        _newObjectiveWidget.DestroyUIObject();
+                    }
+
+                    GameObject gameObject = new GameObject("NewObjectiveAnnouncement");
                     NewObjectiveUI newObjectiveUI = gameObject.AddComponent<NewObjectiveUI>();
-                    newObjectiveUI.IconSprite = Helper.CreateSpriteFromImageFile("objective.png");
+                    newObjectiveUI.IconSprite = Helper.GetCachedSpriteFromImageFile("objective.png");
                     newObjectiveUI.ShowNewObjective(title, descriptions, icon, isRevenant, victoryObjective);
                     _newObjectiveWidget = newObjectiveUI;
                     //  TacticalUIOverlayController.ToggleUI();
 
-                    _uIHider = new GameObject("UIHider").AddComponent<UIHider>();
-                    _uIHider.HideUI();
-                    ExecuteAfterDelay(2f, RestoreUI);
+                    if (_uIHider == null)
+                    {
+                        _uIHider = new GameObject("UIHider").AddComponent<UIHider>();
+                    }
+
+                    _uIHider.HideUI(UIHiddenSeconds);
+                    ExecuteAfterDelay(UIHiddenSeconds, RestoreUI);
                 }
                 if (victoryObjective)
                 {
@@ -526,34 +556,21 @@ namespace TFTV.TFTVUI.Tactical
             try
             {
 
+                // The row may have shown another objective before.
+                SetChaseTargetOnClick(objectiveElement.Description.gameObject, null);
+
                 if (!IsSecondaryObjective(objective))
                 {
                     return;
                 }
 
-
-                List<TacticalActor> targets = GetTargetsForObjective(objective);
-
-                if (targets.Count == 0)
+                if (GetTargetsForObjective(objective).Count == 0)
                 {
                     return;
                 }
 
                 AdjustSecondaryObjectiveTextRevenant(objective, objectiveElement);
-
-                if (_objectivesTargetsDictionary.ContainsKey(objective))
-                {
-                    if (objective is ActorHasStatusFactionObjective)
-                    {
-                        _objectivesTargetsDictionary[objective] = targets;
-                    }
-                }
-                else
-                {
-                    _objectivesTargetsDictionary.Add(objective, targets);
-                }
-
-                AddChaseTargetOnClick(objectiveElement.Description.gameObject, objective);
+                SetChaseTargetOnClick(objectiveElement.Description.gameObject, objective);
 
             }
             catch (Exception e)
@@ -618,57 +635,43 @@ namespace TFTV.TFTVUI.Tactical
 
 
 
+        /// <summary>
+        /// Hides the interface behind an objective announcement and fades it back in, through the canvas group the game
+        /// itself hides the interface with. It used to recolour every image and text one by one and fade each back with
+        /// its own coroutine: a 73-230 ms frame at the start, slow ones at the end, and the willpower bar and the squad
+        /// panel's colours were switched off for the rest of the mission.
+        /// </summary>
         public class UIHider : MonoBehaviour
         {
-            private CanvasGroup mainCanvasGroup = _secondaryObjectives.GetComponentInParent<CanvasGroup>();            // Main CanvasGroup containing the UI
+            private const float FadeSeconds = 0.5f;
 
-            // Dictionary to store original alpha values
-            private Dictionary<Graphic, float> originalAlphas = new Dictionary<Graphic, float>();
+            private CanvasGroup _group;
+            private float _gameAlpha = 1f;    // what the game had the group at
+            private float _hiddenLeft;
+            private float _faded;
 
-            public void HideUI()
+            public void HideUI(float seconds)
             {
                 try
                 {
-                    if (mainCanvasGroup == null)
+                    if (_group == null)
                     {
-                        TFTVLogger.Always("Cannot hide UI. Main CanvasGroup is missing.");
-                        return;
-                    }
+                        _group = _secondaryObjectives != null ? _secondaryObjectives.GetComponentInParent<CanvasGroup>() : null;
 
-                    // Ensure the main CanvasGroup alpha is set to 1 to keep the UI interactable
-                    mainCanvasGroup.alpha = 1f;
-
-
-                    UIModuleSquadManagement uIModuleSquadManagement = GameUtl.CurrentLevel().GetComponent<TacticalLevelController>().View.TacticalModules.SquadManagementModule;
-
-                    uIModuleSquadManagement.WillpointsBar.enabled = false;
-
-                    foreach (UIColorController uIColorController in uIModuleSquadManagement.GetComponentsInChildren<UIColorController>(true))
-                    {
-                        uIColorController.Enabled = false;
-                    }
-
-                    // Loop through all Image, Text, and RawImage components in the main CanvasGroup
-                    foreach (Graphic graphic in mainCanvasGroup.GetComponentsInChildren<Graphic>(true))
-                    {
-                        //  TFTVLogger.Always($"{graphic.name}");
-
-                        if (_newObjectiveWidget.CanvasGroup.GetComponentsInChildren<Graphic>(true).Contains(graphic))
+                        if (_group == null)
                         {
-                            continue;
+                            TFTVLogger.Always("Cannot hide UI. Main CanvasGroup is missing.");
+                            Destroy(gameObject);
+                            return;
                         }
 
-                        // Store the original alpha if not already stored
-                        if (!originalAlphas.ContainsKey(graphic))
-                        {
-                            originalAlphas[graphic] = graphic.color.a;
-                        }
-
-                        // Set alpha to 0 to make invisible
-                        Color color = graphic.color;
-                        color.a = 0f;
-                        graphic.color = color;
+                        _gameAlpha = _group.alpha;
                     }
+
+                    // Another announcement while one is up only makes it last longer.
+                    _hiddenLeft = Mathf.Max(_hiddenLeft, seconds);
+                    _faded = 0f;
+                    _group.alpha = 0f;
                 }
                 catch (Exception e)
                 {
@@ -677,69 +680,78 @@ namespace TFTV.TFTVUI.Tactical
                 }
             }
 
-            private IEnumerator FadeInGraphic(Graphic graphic, float targetAlpha, float duration)
+            /// <summary>Ends it at once, with the interface as the game had it.</summary>
+            internal void Finish()
             {
-                if (graphic == null) yield break;
-
-                Color color = graphic.color;
-                float startAlpha = color.a;
-                float elapsedTime = 0f;
-
-                while (elapsedTime < duration)
+                if (_group != null)
                 {
-                    // The HUD can be torn down mid-fade (the battle summary does it), and a destroyed
-                    // Graphic throws on every write.
-                    if (graphic == null) yield break;
-
-                    elapsedTime += Time.deltaTime;
-                    float newAlpha = Mathf.Lerp(startAlpha, targetAlpha, elapsedTime / duration);
-                    color.a = newAlpha;
-                    graphic.color = color;
-                    yield return null; // Wait for the next frame
+                    _group.alpha = _gameAlpha;
+                    _group = null;
                 }
 
-                if (graphic == null) yield break;
-
-                // Ensure the final alpha is set
-                color.a = targetAlpha;
-                graphic.color = color;
+                Destroy(gameObject);
             }
 
-            public void RestoreUIVisibility(float fadeDuration = 0.5f)
+            private void LateUpdate()
+            {
+                if (_group == null)
+                {
+                    Destroy(gameObject);
+                    return;
+                }
+
+                // Real time: opening the pause menu meanwhile must not leave it invisible.
+                float step = Mathf.Min(Time.unscaledDeltaTime, 0.1f);
+
+                if (_hiddenLeft > 0f)
+                {
+                    _hiddenLeft -= step;
+                    return;
+                }
+
+                _faded += step;
+
+                if (_faded >= FadeSeconds)
+                {
+                    Finish();
+                    return;
+                }
+
+                _group.alpha = _gameAlpha * (_faded / FadeSeconds);
+            }
+
+            private void OnDestroy()
+            {
+                // Whatever ends this early must not leave the interface invisible.
+                if (_group != null)
+                {
+                    _group.alpha = _gameAlpha;
+                }
+            }
+        }
+
+        /// <summary>
+        /// The game's hide-interface key and its cutscenes flip the same value between 0 and 1, so one that comes during
+        /// an announcement must find the interface shown, or it would be left hidden afterwards.
+        /// </summary>
+        [HarmonyPatch(typeof(PhoenixPoint.Tactical.UI.TacticalUIOverlayController), "ToggleUI")]
+        public static class TacticalUIOverlayController_ToggleUI_Announcement_Patch
+        {
+            public static void Prefix()
             {
                 try
                 {
-                    if (originalAlphas == null || originalAlphas.Count == 0)
+                    if (_uIHider != null)
                     {
-                        return;
+                        _uIHider.Finish();
+                        _uIHider = null;
                     }
-
-                    foreach (var kvp in originalAlphas)
-                    {
-
-                        Graphic graphic = kvp.Key;
-                        float originalAlpha = kvp.Value;
-
-                        if (graphic != null && _uIHider != null)
-                        {
-                            // Start a coroutine to fade in this graphic
-
-                            _uIHider.StartCoroutine(FadeInGraphic(graphic, originalAlpha, fadeDuration));
-
-                        }
-                    }
-
-                    // Clear the dictionary after restoring
-                    originalAlphas.Clear();
-
                 }
                 catch (Exception e)
                 {
                     TFTVLogger.Error(e);
-                    throw;
                 }
             }
-
         }
 
         public class CoroutineHelper : MonoBehaviour { }
@@ -759,24 +771,33 @@ namespace TFTV.TFTVUI.Tactical
 
 
 
+        /// <summary>After an announcement: camera back to the selected soldier and the objectives listed again. The interface comes back by itself.</summary>
         public static void RestoreUI()
         {
             try
             {
-                TacticalLevelController tacticalLevelController = GameUtl.CurrentLevel().GetComponent<TacticalLevelController>();
-                tacticalLevelController.View.SelectedActor?.TacticalActorView?.DoCameraChase();
-                UIModuleObjectives uIModuleObjectives = tacticalLevelController.View.TacticalModules.ObjectivesModule;
-                //  TFTVLogger.Always($"_uIHider null? {_uIHider == null}");
-
-                _uIHider?.RestoreUIVisibility();
                 _objectiveVictoryAnnouncementRunning = false;
-                InitObjectivesTFTV(uIModuleObjectives);
+
+                TacticalLevelController tacticalLevelController = GameUtl.CurrentLevel()?.GetComponent<TacticalLevelController>();
+
+                if (tacticalLevelController == null || tacticalLevelController.View == null)
+                {
+                    return;
+                }
+
+                tacticalLevelController.View.SelectedActor?.TacticalActorView?.DoCameraChase();
+
+                // The list shows the objectives of the side whose turn it is.
+                if (tacticalLevelController.CurrentFaction != null && tacticalLevelController.CurrentFaction.IsControlledByPlayer)
+                {
+                    InitObjectivesTFTV(tacticalLevelController.View.TacticalModules.ObjectivesModule);
+                }
             }
             catch (Exception e)
             {
                 TFTVLogger.Error(e);
                 throw;
-            }// Code to execute after 3 seconds
+            }
         }
 
         private static bool CheckCapacityForCaptureObjective(GeoPhoenixFaction phoenixFaction, int spaceRequired)
@@ -1321,7 +1342,8 @@ namespace TFTV.TFTVUI.Tactical
                 _secondaryObjectives = null;
                 AvailableSecondaryObjectivesTactical?.Clear();
                 _secondaryObjectiveDefsInPlay?.Clear();
-                _objectivesTargetsDictionary?.Clear();
+                _lastChasedTargets.Clear();
+                _objectiveVictoryAnnouncementRunning = false;
             }
             catch (Exception e)
             {
@@ -1403,6 +1425,9 @@ namespace TFTV.TFTVUI.Tactical
 
         private static Dictionary<TacticalActor, List<FactionObjective>> _pendingObjectivesTargets = new Dictionary<TacticalActor, List<FactionObjective>>();
 
+        /// <summary>The mission whose first Revenant has had its camera chase and announcement.</summary>
+        private static TacticalLevelController _revenantAnnouncedOn;
+
         private static void RunPendingObjectives()
         {
             try
@@ -1432,10 +1457,36 @@ namespace TFTV.TFTVUI.Tactical
 
             for (int x = 0; x < pending.Count; x++)
             {
-                // Wait for x * 5f seconds
-                yield return new WaitForSeconds(x * 5f);
-
                 TacticalActor target = pending[x].Key;
+                if (target == null || target.TacticalActorView == null)
+                {
+                    continue;
+                }
+
+                List<FactionObjective> factionObjectives = pending[x].Value;
+
+                // Only the first Revenant of a mission gets the camera chase and the announcement: with VO30 there are
+                // up to three, and chasing each one was too much (user, 2026-12-21). Their objectives still show.
+                bool revenantTarget = factionObjectives.Any(o => o != null && (IsKillOrCaptureRevenantObjective(o)
+                    || o.Description.LocalizationKey == _captureAnyRevenant.MissionObjectiveData.Description.LocalizationKey));
+
+                if (revenantTarget)
+                {
+                    if (_revenantAnnouncedOn != null && _revenantAnnouncedOn == target.TacticalLevel)
+                    {
+                        TFTVLogger.Always($"[Objectives] {target.DisplayName}: no camera chase, a Revenant was already announced this mission");
+                        continue;
+                    }
+
+                    _revenantAnnouncedOn = target.TacticalLevel;
+                }
+
+                // One announcement at a time, whoever started the one that is up.
+                while (_newObjectiveWidget != null)
+                {
+                    yield return null;
+                }
+
                 if (target == null || target.TacticalActorView == null)
                 {
                     continue;
@@ -1450,8 +1501,6 @@ namespace TFTV.TFTVUI.Tactical
                   _targetUIActorElement.GetComponent<HealthbarUIActorElement>().ArmorBar.gameObject.SetActive(false);
                   _targetUIActorElement.SetHighlighted(true);*/
 
-
-                List<FactionObjective> factionObjectives = pending[x].Value;
 
                 List<string> description = new List<string>();
 
@@ -1581,7 +1630,10 @@ namespace TFTV.TFTVUI.Tactical
 
                     //   TFTVLogger.Always($"AircraftCaptureCapacity, ContainmentSpaceAvailable {AircraftCaptureCapacity} {ContainmentSpaceAvailable}");
 
-                    int availableSpace = Math.Min(AircraftCaptureCapacity, ContainmentSpaceAvailable);
+                    // With what is already marked for capture counted back in: marking a target used to hide its own
+                    // objective. In a base with working containment only containment counts (the aircraft's is -1 there,
+                    // which hid every capture objective).
+                    int availableSpace = TFTVCapturePandorans.GetTotalCaptureCapacity(controller);
 
                     foreach (TacticalActor tacticalActor in relevantActors)
                     {
@@ -2189,7 +2241,7 @@ namespace TFTV.TFTVUI.Tactical
                 TacticalLevelController controller = GameUtl.CurrentLevel().GetComponent<TacticalLevelController>();
                 UIModuleNavigation uIModuleNavigation = controller.View.TacticalModules.NavigationModule;
 
-                Resolution resolution = Screen.currentResolution;
+                Resolution resolution = Data.GameResolution;
                 float resolutionFactorWidth = (float)resolution.width / 1920f;
                 float resolutionFactorHeight = (float)resolution.height / 1080f;
 

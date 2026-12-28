@@ -208,10 +208,12 @@ namespace TFTV.TFTVUI.Tactical
 
         public class RankIconCreator : MonoBehaviour
         {
-            public Sprite topLeftTriangleSprite = Helper.CreateSpriteFromImageFile("rank_1.png");     // Triangle for the top-left corner
-            public Sprite topRightTriangleSprite = Helper.CreateSpriteFromImageFile("rank_2.png");       // Triangle for the top-right corner
-            public Sprite bottomLeftTriangleSprite = Helper.CreateSpriteFromImageFile("rank_4.png");     // Triangle for the bottom-left corner
-            public Sprite bottomRightTriangleSprite = Helper.CreateSpriteFromImageFile("rank_3.png");    // Triangle for the bottom-right corner
+            // Loaded once, and only when a rank is drawn: one of these is made for every enemy icon, and reading the four files
+            // each time took about 35 ms whenever an aim view opened (2026-12-24).
+            private static Sprite topLeftTriangleSprite => Helper.GetCachedSpriteFromImageFile("rank_1.png");     // Triangle for the top-left corner
+            private static Sprite topRightTriangleSprite => Helper.GetCachedSpriteFromImageFile("rank_2.png");       // Triangle for the top-right corner
+            private static Sprite bottomLeftTriangleSprite => Helper.GetCachedSpriteFromImageFile("rank_4.png");     // Triangle for the bottom-left corner
+            private static Sprite bottomRightTriangleSprite => Helper.GetCachedSpriteFromImageFile("rank_3.png");    // Triangle for the bottom-right corner
 
             public void AddRankTriangles(GameObject iconObject, int rank, bool bigCorners = false, bool noLOSColor = false, bool shootState = false, bool friendly = false)
             {
