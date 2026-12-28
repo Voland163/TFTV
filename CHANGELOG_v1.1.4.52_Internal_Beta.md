@@ -41,6 +41,10 @@ In the log, `[AI scout]` tells where a unit goes looking and how far that is fro
 
 - A defender stopped half way by an enemy it had just seen could end its turn without firing, with AP left and the enemy in its sights. It can now always fire from where it stands.
 
+## Quick Aim
+
+- An enemy that couldn't pay for a shot and then cast Quick Aim could, for up to a second, still take itself to have no shot. It now looks again as soon as the cost of the shot changes. Checked in the game; no case of it was found in the test logs.
+
 ## Training
 
 - With the base rework, the deployment screen for a soldier who had finished training could open up to an hour of game time late. It now opens as soon as the training ends, and also on loading a save made in between.

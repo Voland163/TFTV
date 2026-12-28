@@ -7,7 +7,9 @@ namespace TFTV
 {
     /// <summary>
     /// Remembers an answer about a unit and one of its weapons for as long as the unit is deciding and nothing it depends
-    /// on has changed: where the unit stands, its action points, and which enemies its side knows of and where.
+    /// on has changed: where the unit stands, its action points, what the weapon's next shot costs, and which enemies its
+    /// side knows of and where. The cost counts because Quick Aim lowers it and a free first shot raises it afterwards, both
+    /// with the unit's AP unchanged (Codex review of PR #128, 2026-12-28).
     ///
     /// These answers used to be kept for one frame. The AI thinks for 10-25 ms a frame, so an answer that took longer was
     /// worked out again for every spot: 156 spots of one advance took 10.3 s, 66 ms each, for a unit holding a spider drone
@@ -27,6 +29,7 @@ namespace TFTV
             public float Asked, Made;
             public Vector3 Pos;
             public float ActionPoints;
+            public float ShotCost;
             public int Enemies;
             public TValue Value;
         }
@@ -47,7 +50,8 @@ namespace TFTV
                 float now = Time.realtimeSinceStartup;
 
                 if (now - entry.Asked > MaxPause || now - entry.Made > MaxAge || entry.Pos != actor.Pos
-                    || entry.ActionPoints != (float)actor.CharacterStats.ActionPoints || entry.Enemies != EnemiesKey(actor))
+                    || entry.ActionPoints != (float)actor.CharacterStats.ActionPoints
+                    || entry.ShotCost != TFTVAICombatAbilities.Stances.ShotCostNow(actor, weapon) || entry.Enemies != EnemiesKey(actor))
                 {
                     return false;
                 }
@@ -71,6 +75,7 @@ namespace TFTV
                 Made = now,
                 Pos = actor.Pos,
                 ActionPoints = actor.CharacterStats.ActionPoints,
+                ShotCost = TFTVAICombatAbilities.Stances.ShotCostNow(actor, weapon),
                 Enemies = EnemiesKey(actor),
                 Value = value,
             };
