@@ -347,6 +347,12 @@ namespace TFTV
 
             _tiles++;
 
+            if (found && IsMeleeOnly(tacticalActor))
+            {
+                HereWalk(def, tacticalActor);
+                BudgetFor(tacticalActor).SpotWalks[from] = new KeyValuePair<float, bool>(bestLength, spotEstimated);
+            }
+
             if (!found)
             {
                 result = TryFarScore(def, tacticalActor, from, out float far, true) ? far : def.NoEnemiesValue;
@@ -385,6 +391,33 @@ namespace TFTV
             return true;
         }
 
+        /// <summary>
+        /// Whether a melee soldier ending its turn on the spot could walk up to somebody and strike next turn. Goes by the walk
+        /// its closeness check has just measured from there (<see cref="WalkBudget.SpotWalks"/>), so it costs no pathfinding.
+        /// False with <paramref name="possible"/> false when no spot can do it: even its whole AP now leaves it too far.
+        /// </summary>
+        internal static bool StrikesNextTurnFrom(TacticalActor actor, Vector3 pos, out bool possible)
+        {
+            possible = false;
+            WalkBudget budget = BudgetFor(actor);
+
+            if (!budget.SpotWalks.TryGetValue(pos, out KeyValuePair<float, bool> walk))
+            {
+                return false;
+            }
+
+            float reach = StrikeReachNextTurn(actor, walk.Value);
+
+            if (reach <= 0f)
+            {
+                return false;
+            }
+
+            // The walk from where it stands less all it can walk now: beyond that no spot brings a strike within reach.
+            possible = budget.HereLengths.Count > 0 && budget.HereLengths.Values.Min() - actor.CharacterStats.ActionPoints <= reach;
+            return walk.Key <= reach;
+        }
+
         /// <summary>At the edge of what it can walk and still strike next turn, and past it; right next to somebody scores 1.</summary>
         private const float StrikeEdgeScore = 0.7f;
         private const float NoStrikeScore = 0.35f;
@@ -402,6 +435,13 @@ namespace TFTV
         /// </summary>
         private static float StrikeNextTurn(TacticalActor actor, float walk, bool estimated)
         {
+            float reach = StrikeReachNextTurn(actor, estimated);
+            return reach > 0f && walk <= reach ? Mathf.Lerp(1f, StrikeEdgeScore, Mathf.Clamp01(walk / reach)) : NoStrikeScore;
+        }
+
+        /// <summary>The AP of walking its next turn leaves room for before its cheapest strike.</summary>
+        private static float StrikeReachNextTurn(TacticalActor actor, bool estimated)
+        {
             float full = actor.CharacterStats.ActionPoints.Max;
             float strike = float.PositiveInfinity;
 
@@ -418,7 +458,7 @@ namespace TFTV
                     $"somebody, to strike next turn ({full:0.#} AP, {strike:0.#} for the strike)");
             }
 
-            return reach > 0f && walk <= reach ? Mathf.Lerp(1f, StrikeEdgeScore, Mathf.Clamp01(walk / reach)) : NoStrikeScore;
+            return reach;
         }
 
         /// <summary>A second plain advance in a turn must shorten the walk to the nearest enemy by at least this much.</summary>
@@ -637,6 +677,9 @@ namespace TFTV
             internal readonly Dictionary<AIClosestEnemyConsiderationDef, float> HereLengths = new Dictionary<AIClosestEnemyConsiderationDef, float>();
             internal readonly Dictionary<AIClosestEnemyConsiderationDef, bool> HereEstimated = new Dictionary<AIClosestEnemyConsiderationDef, bool>();
             internal readonly Dictionary<TacticalActorBase, int> NoPaths = new Dictionary<TacticalActorBase, int>();
+
+            /// <summary>Melee only: the walk to the nearest enemy from each spot scored, and whether it was estimated.</summary>
+            internal readonly Dictionary<Vector3, KeyValuePair<float, bool>> SpotWalks = new Dictionary<Vector3, KeyValuePair<float, bool>>();
         }
 
         private static readonly Dictionary<TacticalActor, WalkBudget> Budgets = new Dictionary<TacticalActor, WalkBudget>();

@@ -846,6 +846,8 @@ namespace TFTV.AgendaTracker
                         }
                     }
 
+                    PersonnelManagementUI.OpenDeploymentIfTrainingEnded(____context?.Level, ____context?.ViewerFaction);
+
                     if (!SweepDue(__instance, ____context))
                     {
                         return;

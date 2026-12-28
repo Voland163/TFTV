@@ -460,6 +460,14 @@ namespace TFTV
             /// </summary>
             private static bool WithinTether(TacticalActor actor, Vector3 pos)
             {
+                // Staying put is always allowed. A walk stopped half way by a newly seen enemy left an NJ Assault nearer it with
+                // little cover: its own tile was outside the tether, every shot from it scored 0, and it ended its turn with
+                // 12 of 15 AP and an enemy in its sights 8 m away (tester 2026-12-27).
+                if (Stances.IsOwnTile(actor, pos))
+                {
+                    return true;
+                }
+
                 Vector3 anchor = Anchor(actor);
                 bool closingIn = IsClosingIn(actor);
 

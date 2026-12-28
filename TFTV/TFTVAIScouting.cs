@@ -39,12 +39,15 @@ namespace TFTV
         ///
         /// A scout goes where it sees the most ground nobody of its side has seen this turn. The map is a grid of places
         /// to stand, 4 m apart; ground where the enemy started, where it was last seen, or that hasn't been looked at for
-        /// longest counts for more. Where nothing new is in reach it goes nearer to such ground.
+        /// longest counts for more. Where nothing new is in reach it goes nearer to such ground. The newest sighting counts
+        /// most, and the ground around it counts in full even if the side looked at it then: that is how it saw them
+        /// (tester's save, 2026-12-28: an Arthron walked away from the soldier its side had shot at the turn before).
         ///
         /// An attacker of a haven or a base with nowhere left to look goes for the structures: it attacks one it can reach, else
         /// it walks to the nearest (user, 2026-12-26).
         ///
-        /// Spider drones and worms aren't who it is looking for. Whoever can attack them does, then the search goes on past them.
+        /// Spider drones, worms and unarmed people aren't who it is looking for. Whoever can attack them does, then the search
+        /// goes on past them.
         ///
         /// Units lying in ambush, holding a sniper's nest, routed, rescued, or not alerted yet keep to their own rules, and
         /// so do the defenders of a haven: they have posts to hold.
@@ -67,6 +70,10 @@ namespace TFTV
             private const int MaxRaidTargets = 3;
             private const float StructureReach = 3f;
             private const float MinApproach = 2f;
+            /// <summary>What a sighting is worth to the ground right where it was, against 1 for any place nobody has seen: this, over 1 + its age in turns.</summary>
+            private const float SightingWorth = 6f;
+            /// <summary>For every turn a sighting is older than the newest one.</summary>
+            private const float StaleSighting = 0.5f;
 
             /// <summary>Above any other move or attack; what else is allowed (reloads, heals) is picked by hand.</summary>
             private const float ScoutScore = 50f;
@@ -102,6 +109,9 @@ namespace TFTV
             {
                 internal Vector3 Pos;
                 internal float Likely;
+                /// <summary>What the best sighting near here adds, and the turn of it.</summary>
+                internal float Sighted;
+                internal int SightedOn;
                 internal int SeenOn;
             }
 
@@ -113,7 +123,7 @@ namespace TFTV
                 internal int Turn = -1;
             }
 
-            /// <summary>Drones and worms in sight that nobody has an attack on.</summary>
+            /// <summary>Drones, worms and unarmed people in sight that nobody has an attack on.</summary>
             private static readonly HashSet<TacticalActor> PassedBy = new HashSet<TacticalActor>();
 
             private static TacticalLevelController _level;
@@ -221,10 +231,14 @@ namespace TFTV
                 }
             }
 
-            /// <summary>The enemies in sight without the drones and worms the side looks past, unless there is somebody else to fight.</summary>
-            internal static List<TacticalActor> LookPastDrones(TacticalFaction faction, List<TacticalActor> enemies)
+            /// <summary>Not who a side is looking for: drones, worms, and people with nothing to fight with, such as a haven's civilians.</summary>
+            private static bool NotSought(TacticalActor enemy) => TFTVAIBlastDanger.Explodes(enemy)
+                || IsHuman(enemy) && (enemy.Equipments == null || !enemy.Equipments.GetWeapons().Any(w => w != null && w.IsUsable));
+
+            /// <summary>The enemies in sight without those the side looks past, unless there is somebody else to fight.</summary>
+            internal static List<TacticalActor> LookPast(TacticalFaction faction, List<TacticalActor> enemies)
             {
-                if (PassedBy.Count == 0 || _rolesFaction != faction || _rolesTurn != faction.TurnNumber || enemies.Any(e => !TFTVAIBlastDanger.Explodes(e)))
+                if (PassedBy.Count == 0 || _rolesFaction != faction || _rolesTurn != faction.TurnNumber || enemies.Any(e => !NotSought(e)))
                 {
                     return enemies;
                 }
@@ -233,9 +247,10 @@ namespace TFTV
             }
 
             /// <summary>
-            /// Only drones and worms in sight, and nobody still to act has an attack on them. Asked once the tasks are up to date.
+            /// Nobody in sight that the side is looking for, and nobody still to act has an attack on those who are. Asked once the
+            /// tasks are up to date.
             /// </summary>
-            internal static bool OnlyDronesLeft(List<TacticalActor> queue, int next)
+            internal static bool NobodySoughtInSight(List<TacticalActor> queue, int next)
             {
                 try
                 {
@@ -247,9 +262,9 @@ namespace TFTV
                         return false;
                     }
 
-                    List<TacticalActor> drones = KnownEnemies(plan.Faction);
+                    List<TacticalActor> others = KnownEnemies(plan.Faction);
 
-                    if (drones.Count == 0 || drones.Any(e => !TFTVAIBlastDanger.Explodes(e)))
+                    if (others.Count == 0 || others.Any(e => !NotSought(e)))
                     {
                         return false;
                     }
@@ -268,12 +283,12 @@ namespace TFTV
                 }
             }
 
-            /// <summary>The side goes looking for whoever sent the drones, with the units still to act.</summary>
-            internal static void GoPastDrones(List<TacticalActor> queue, int next)
+            /// <summary>The side goes on looking, with the units still to act.</summary>
+            internal static void GoPast(List<TacticalActor> queue, int next)
             {
-                List<TacticalActor> drones = KnownEnemies(_plan.Faction);
-                PassedBy.UnionWith(drones);
-                TFTVLogger.Always($"[AI scout] only {string.Join(", ", drones.Select(e => e.DisplayName))} in sight, and nobody has an attack left on them: the side looks past them");
+                List<TacticalActor> others = KnownEnemies(_plan.Faction);
+                PassedBy.UnionWith(others);
+                TFTVLogger.Always($"[AI scout] only {string.Join(", ", others.Select(e => e.DisplayName))} in sight, and nobody has an attack left on them: the side looks past them");
                 Restart(queue.GetRange(next, queue.Count - next));
                 ChooseNext(queue, next);
             }
@@ -466,7 +481,7 @@ namespace TFTV
                     Searches[faction] = search = new Search();
                 }
 
-                foreach (TacticalActor enemy in enemies.Where(e => !TFTVAIBlastDanger.Explodes(e)))
+                foreach (TacticalActor enemy in enemies.Where(e => !NotSought(e)))
                 {
                     search.LastSeen[enemy] = new KeyValuePair<Vector3, int>(enemy.Pos, faction.TurnNumber);
                 }
@@ -532,10 +547,12 @@ namespace TFTV
                 List<Vector3> zones = TFTVAICombatAbilities.Rescuees.ThreatZones(unit);
                 int turn = unit.TacticalFaction.TurnNumber;
                 List<KeyValuePair<Vector3, int>> last = search.LastSeen.Where(l => l.Key != null && l.Key.IsAlive).Select(l => l.Value).ToList();
+                int newest = last.Count > 0 ? last.Max(l => l.Value) : 0;
 
                 foreach (Cell cell in search.Cells)
                 {
                     cell.Likely = 1f;
+                    cell.Sighted = 0f;
 
                     // Where they came from says less every turn; where they were seen, too, but it says more.
                     if (zones.Any(z => Flat(z, cell.Pos) < 10f))
@@ -546,10 +563,20 @@ namespace TFTV
                     foreach (KeyValuePair<Vector3, int> seen in last)
                     {
                         int ago = Mathf.Max(0, turn - seen.Value);
+                        float reach = 8f + 8f * ago, away = Flat(seen.Key, cell.Pos);
 
-                        if (Flat(seen.Key, cell.Pos) < 8f + 8f * ago)
+                        if (away >= reach)
                         {
-                            cell.Likely += 4f / (1f + ago);
+                            continue;
+                        }
+
+                        // The best one only: several old ones together used to draw the scouts away from the newest.
+                        float worth = SightingWorth / (1f + ago) * Mathf.Pow(StaleSighting, newest - seen.Value) * (1f - 0.5f * away / reach);
+
+                        if (worth > cell.Sighted)
+                        {
+                            cell.Sighted = worth;
+                            cell.SightedOn = seen.Value;
                         }
                     }
                 }
@@ -557,10 +584,29 @@ namespace TFTV
 
             private static float Flat(Vector3 a, Vector3 b) => TFTVAICombatAbilities.Stances.FlatDistance(a, b);
 
-            /// <summary>What seeing this place is worth: nothing if somebody has looked this turn, less if it was looked at lately.</summary>
+            /// <summary>
+            /// What seeing this place is worth: nothing if somebody has looked this turn, less if it was looked at lately. A sighting
+            /// counts for less only if the place was looked at after it.
+            /// </summary>
             private static float Worth(Cell cell, int turn)
             {
-                return cell.SeenOn >= turn ? 0f : cell.Likely * (cell.SeenOn < 0 ? 1f : Mathf.Clamp01(0.3f * (turn - cell.SeenOn)));
+                if (cell.SeenOn >= turn)
+                {
+                    return 0f;
+                }
+
+                float lately = cell.SeenOn < 0 ? 1f : Mathf.Clamp01(0.3f * (turn - cell.SeenOn));
+                return cell.Likely * lately + cell.Sighted * (cell.SightedOn >= cell.SeenOn ? 1f : lately);
+            }
+
+            /// <summary>For the log: the newest sighting, and whether the walk goes toward it.</summary>
+            private static string Newest(Vector3 from, Vector3 to, Search search, int turn)
+            {
+                KeyValuePair<TacticalActorBase, KeyValuePair<Vector3, int>> last = search.LastSeen.Where(l => l.Key != null && l.Key.IsAlive)
+                    .OrderByDescending(l => l.Value.Value).ThenBy(l => Flat(l.Value.Key, from)).FirstOrDefault();
+
+                return last.Key == null ? "nobody seen yet"
+                    : $"newest sighting {last.Key.DisplayName} {turn - last.Value.Value} turns ago at {last.Value.Key}, {Flat(from, last.Value.Key):0} m from here, {Flat(to, last.Value.Key):0} m from there";
             }
 
             private static bool Sees(Vector3 eye, Cell cell) =>
@@ -605,7 +651,7 @@ namespace TFTV
             private static Vector3 Threat(TacticalActor unit, Search search)
             {
                 int turn = unit.TacticalFaction.TurnNumber;
-                Cell likeliest = search.Cells.OrderByDescending(c => (Worth(c, turn) + 0.1f * c.Likely) / (15f + Flat(c.Pos, unit.Pos))).FirstOrDefault();
+                Cell likeliest = search.Cells.OrderByDescending(c => (Worth(c, turn) + 0.1f * (c.Likely + c.Sighted)) / (15f + Flat(c.Pos, unit.Pos))).FirstOrDefault();
                 KeyValuePair<Vector3, int> seen = search.LastSeen.Where(l => l.Key != null && l.Key.IsAlive).Select(l => l.Value)
                     .OrderByDescending(l => l.Value).ThenBy(l => Flat(l.Key, unit.Pos)).FirstOrDefault();
 
@@ -751,7 +797,7 @@ namespace TFTV
                         {
                             choice = new ScoutTarget { Means = to.By is MoveAbility ? Means.Walk : Means.Jump, Pos = to.Pos, PathLength = to.Path, MoveAbility = to.By, Toward = threat };
                             TFTVLogger.Always($"[AI scout] {unit.DisplayName} {(choice.Means == Means.Walk ? "walks" : "jumps")} {Flat(unit.Pos, to.Pos):0.0} m to {to.Pos} ({to.Pos.y - unit.Pos.y:+0.0;-0.0;0} m up): " +
-                                $"new ground worth {bestSeen:0.0}, score {best:0.0}; {spots.Count} spots, {search.Cells.Count(c => c.SeenOn < turn)} of {search.Cells.Count} places not seen this turn");
+                                $"new ground worth {bestSeen:0.0}, score {best:0.0}; {spots.Count} spots, {search.Cells.Count(c => c.SeenOn < turn)} of {search.Cells.Count} places not seen this turn; {Newest(unit.Pos, to.Pos, search, turn)}");
                         }
                         else
                         {

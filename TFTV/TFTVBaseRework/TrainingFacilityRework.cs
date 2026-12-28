@@ -261,6 +261,28 @@ namespace TFTV.TFTVBaseRework
                 .ToList();
         }
 
+        /// <summary>
+        /// Trainees whose time is up and who still wait to be deployed. Same test as <see cref="IsRecruitTrainingComplete"/>,
+        /// without its log line, as it is asked every frame.
+        /// </summary>
+        internal static IEnumerable<RecruitTrainingSession> GetEndedRecruitSessions(GeoLevelController level)
+        {
+            if (!BaseReworkCheck.BaseReworkEnabled || RecruitSessions.Count == 0 || level?.Timing == null)
+            {
+                yield break;
+            }
+
+            double currentHour = level.Timing.Now.TimeSpan.TotalHours;
+
+            foreach (RecruitTrainingSession session in RecruitSessions)
+            {
+                if (session?.Character != null && (session.Completed || currentHour - session.StartHour >= session.DurationHours))
+                {
+                    yield return session;
+                }
+            }
+        }
+
         private static void RemoveRecruitSession(RecruitTrainingSession session)
         {
             if (session == null)

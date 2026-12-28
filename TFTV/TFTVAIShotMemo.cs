@@ -302,6 +302,8 @@ namespace TFTV
         [HarmonyPatch(typeof(AIUtil), nameof(AIUtil.GetShootTargetsWithScores))]
         private static class Lines
         {
+            // Ahead of the Renderforge mod's own version of the search, or nothing kept is ever used.
+            [HarmonyPriority(Priority.First)]
             private static bool Prefix(Weapon __0, TacticalAbilityTarget __1, Vector3 __2, ref List<KeyValuePair<TacticalAbilityTarget, float>> __result, out long __state)
             {
                 __state = 0;

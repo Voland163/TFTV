@@ -2116,6 +2116,8 @@ namespace TFTV
             [HarmonyPatch(typeof(AIAbilityDisabledStateConsideration), nameof(AIAbilityDisabledStateConsideration.Evaluate))]
             internal static class TFTV_AIAbilityDisabledStateConsideration_Evaluate_Heal_patch
             {
+                // Ahead of the Renderforge mod's own version of the check, which would answer in its place.
+                [HarmonyPriority(Priority.First)]
                 public static bool Prefix(AIAbilityDisabledStateConsideration __instance, IAIActor actor, ref float __result)
                 {
                     if (__instance.BaseDef?.name != "HealAbilityEnabled_AIConsiderationDef" || !(actor is TacticalActor tacticalActor))

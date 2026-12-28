@@ -175,8 +175,9 @@ namespace TFTV
                 {
                     RestoreAssignments(Controller);
                     TryGrantInitialPersonnel(Controller);
-                    AgendaRefresh.RequestRefreshAfterBaseReworkRestore();
+                    // The hook first: the refresh opens the deployment of a trainee whose time was up when the game was saved.
                     PersonnelManagementUI.HookHourlyDeploymentCheck(Controller);
+                    AgendaRefresh.RequestRefreshAfterBaseReworkRestore();
                 }
 
                 TFTVBetaSaveGamesFixes.ConvertAncientRefinerySitesToHarvestSites(Controller);

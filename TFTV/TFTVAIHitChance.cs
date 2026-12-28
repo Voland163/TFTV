@@ -4,6 +4,7 @@ using PhoenixPoint.Tactical.AI;
 using PhoenixPoint.Tactical.AI.Considerations;
 using PhoenixPoint.Tactical.Entities;
 using PhoenixPoint.Tactical.Entities.Abilities;
+using PhoenixPoint.Tactical.Entities.DamageKeywords;
 using PhoenixPoint.Tactical.Entities.Equipments;
 using PhoenixPoint.Tactical.Entities.Weapons;
 using System;
@@ -782,24 +783,32 @@ namespace TFTV
                 ? item.ParentItemSlot.GetArmor() : receiver.GetArmor();
         }
 
+        /// <summary>
+        /// The game's sum with that armour. A prefix that goes first rather than a change inside the game's method: the Renderforge
+        /// mod puts a faster copy of the method in its place, and the change was never reached (2026-12-28).
+        /// </summary>
         [HarmonyPatch(typeof(DamagePayload), nameof(DamagePayload.CalculateDamageResultForAiTarget))]
         internal static class DamagePayload_CalculateDamageResultForAiTarget_ArmourMet_Patch
         {
-            public static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
+            [HarmonyPriority(Priority.First)]
+            public static bool Prefix(DamagePayload __instance, TacticalActorBase __0, IDamageReceiver __1, ref DamageResult __2)
             {
-                List<CodeInstruction> code = instructions.ToList();
-                List<CodeInstruction> asked = code.Where(c => c.operand is MethodInfo method && method.Name == "GetArmor" && method.DeclaringType == typeof(IDamageReceiver)).ToList();
-
-                if (asked.Count != 1)
+                if (!(__1 is TacticalItem item) || item.ParentItemSlot == null || item.ParentItemSlot.DamageHandler != DamageHandler.Slot)
                 {
-                    TFTVLogger.Always($"[HitChance] the armour of the part aimed at was asked for {asked.Count} times in the game's damage estimate: left alone");
-                    return code;
+                    return true;
                 }
 
-                asked[0].opcode = OpCodes.Call;
-                asked[0].operand = AccessTools.Method(typeof(TFTVAIHitChance), nameof(ArmourMet));
+                float armour = (float)ArmourMet(item) - __instance.GenerateArmourPiercingAmount();
 
-                return code;
+                foreach (DamageKeywordPair pair in __instance.DamageKeywords)
+                {
+                    if (pair.DamageKeywordDef.UseForAiVulnerabilityCheck)
+                    {
+                        pair.DamageKeywordDef.ApplyAiEvaluationEffect(__0, pair.Value * __1.GetDamageMultiplierFor(pair.DamageKeywordDef.DamageTypeDef, __instance), armour, ref __2);
+                    }
+                }
+
+                return false;
             }
         }
 

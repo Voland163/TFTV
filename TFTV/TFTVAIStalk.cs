@@ -518,6 +518,15 @@ namespace TFTV
         {
             private const float SeenSpotScore = 0.15f;
 
+            /// <summary>
+            /// Where a strike next turn is possible, the spot has to allow it: hidden and within reach scores 1, in view and within
+            /// reach <see cref="SeenStrikeScore"/>, anywhere out of reach x<see cref="NoStrikeScore"/>. Hiding alone decided before:
+            /// a berserker 18.4 AP of walking from its prey walked 11.7 of the 18 AP it had to a hidden spot 10 AP away from it, one
+            /// AP too far for the strike, and two of them went five turns without striking anybody (tester 2026-12-27).
+            /// </summary>
+            private const float SeenStrikeScore = 0.6f;
+            private const float NoStrikeScore = 0.35f;
+
             private static AIRoofAboveConsiderationDef _hiddenDef;
 
             /// <summary>Kept while the unit hasn't moved or spent AP (re-checked every couple of seconds for newly seen enemies).</summary>
@@ -531,6 +540,8 @@ namespace TFTV
                 internal float ActionPoints;
                 internal long Stamp;
                 internal bool Value;
+                /// <summary>Melee only and nobody in reach this turn, whether it hides, rushes or has run out of patience.</summary>
+                internal bool ClosesIn;
                 internal TacticalActorBase RushTarget;
             }
 
@@ -782,8 +793,19 @@ namespace TFTV
                     return false;
                 }
 
-                if (!IsStalker(actor, out TacticalActorBase rushTarget))
+                bool stalker = IsStalker(actor, out TacticalActorBase rushTarget, out bool closesIn);
+
+                if (!closesIn)
                 {
+                    return true;
+                }
+
+                bool strikes = TFTVAIClosestPath.StrikesNextTurnFrom(actor, target.Pos, out bool strikePossible);
+                float strikeFactor = strikes || !strikePossible ? 1f : NoStrikeScore;
+
+                if (!stalker)
+                {
+                    score = strikeFactor;
                     return true;
                 }
 
@@ -792,11 +814,12 @@ namespace TFTV
                     Vector3 flat = target.Pos - rushTarget.Pos;
                     flat.y = 0f;
                     float beyond = Mathf.Max(0f, flat.magnitude - MeleeReach.StrikeReach);
-                    score = Mathf.Lerp(1f, SeenSpotScore, Mathf.Clamp01(beyond / RushFalloff));
+                    score = Mathf.Lerp(1f, SeenSpotScore, Mathf.Clamp01(beyond / RushFalloff)) * strikeFactor;
                     return true;
                 }
 
-                score = Stances.KnownEnemies(actor).Any(e => Stances.CanSee(e, actor, target.Pos)) ? SeenSpotScore : 1f;
+                bool seen = Stances.KnownEnemies(actor).Any(e => Stances.CanSee(e, actor, target.Pos));
+                score = (seen ? (strikes ? SeenStrikeScore : SeenSpotScore) : 1f) * strikeFactor;
                 return true;
             }
 
@@ -804,7 +827,7 @@ namespace TFTV
             /// Melee only, and nobody in reach this turn. Cached while the unit stays put (see <see cref="Stalkers"/>).
             /// <paramref name="rushTarget"/> is set when it rushes that enemy instead of hiding.
             /// </summary>
-            private static bool IsStalker(TacticalActor actor, out TacticalActorBase rushTarget)
+            private static bool IsStalker(TacticalActor actor, out TacticalActorBase rushTarget, out bool closesIn)
             {
                 rushTarget = null;
 
@@ -817,10 +840,12 @@ namespace TFTV
                     && (cached.RushTarget == null || cached.RushTarget.IsAlive))
                 {
                     rushTarget = cached.RushTarget;
+                    closesIn = cached.ClosesIn;
                     return cached.Value;
                 }
 
                 bool stalker = false;
+                closesIn = false;
                 string why = null;
 
                 // A vehicle doesn't sneak: too big to hide, armoured, and it is no use away from the enemy. An Aspida went
@@ -831,6 +856,7 @@ namespace TFTV
                     && (actor.Status == null || !actor.Status.HasStatus<PhoenixPoint.Tactical.Entities.Statuses.PanicStatus>()))
                 {
                     stalker = !MeleeReach.CanStrikeThisTurn(actor, out why);
+                    closesIn = stalker;
 
                     if (stalker)
                     {
@@ -864,7 +890,7 @@ namespace TFTV
                     TFTVLogger.Always($"TFTV AI stalk: {actor.DisplayName} can't strike anyone this turn ({why}); it closes in by hidden spots");
                 }
 
-                Stalkers[actor] = new StalkerMemo { Pos = actor.Pos, ActionPoints = ap, Stamp = now, Value = stalker, RushTarget = rushTarget };
+                Stalkers[actor] = new StalkerMemo { Pos = actor.Pos, ActionPoints = ap, Stamp = now, Value = stalker, ClosesIn = closesIn, RushTarget = rushTarget };
                 return stalker;
             }
 

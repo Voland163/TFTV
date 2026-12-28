@@ -212,9 +212,9 @@ namespace TFTV.TFTVTacticalTempo
                         yield return timing.Call(TFTVAISquadPlanner.FinishReorder(queue, nextIndex), null);
                     }
 
-                    // Nobody but drones in sight, and nobody left with an attack on them: the search goes on, once whoever is
+                    // Nobody but drones or civilians in sight, and nobody left with an attack on them: the search goes on, once whoever is
                     // on its way to one has had its go.
-                    if (TFTVAISquadPlanner.Scouting.OnlyDronesLeft(queue, nextIndex))
+                    if (TFTVAISquadPlanner.Scouting.NobodySoughtInSight(queue, nextIndex))
                     {
                         if (Walkers.Count > 0)
                         {
@@ -224,7 +224,7 @@ namespace TFTV.TFTVTacticalTempo
                             continue;
                         }
 
-                        TFTVAISquadPlanner.Scouting.GoPastDrones(queue, nextIndex);
+                        TFTVAISquadPlanner.Scouting.GoPast(queue, nextIndex);
                     }
 
                     while (nextIndex < queue.Count && actor == null)

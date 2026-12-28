@@ -646,10 +646,14 @@ namespace TFTV
         /// A unit up to support looks at nothing else. The game goes through the actions by weight and stops once something
         /// beats the weight of the next: with a turret worth 170 in hand Electric Reinforcement, at 150, was never looked at, and
         /// Pulse and Vortex both "couldn't use it after all" (playtest 2026-12-25).
+        /// First, because the Renderforge mod puts its own faster version in place of the game's: run after it, this was never asked
+        /// and the scouts went their usual way (2026-12-28).
         /// </summary>
         [HarmonyPatch(typeof(AIFaction), "EvaluateTargets")]
         internal static class AIFaction_EvaluateTargets_SupportOnly_patch
         {
+            // On the method: the game's Harmony takes no notice of a priority on the class.
+            [HarmonyPriority(Priority.First)]
             private static bool Prefix(AIAction __0, IAIActor __1, IList<AIScoredTarget> __3, ref IEnumerator<NextUpdate> __result)
             {
                 AIActionDef def = __0?.ActionDef;
