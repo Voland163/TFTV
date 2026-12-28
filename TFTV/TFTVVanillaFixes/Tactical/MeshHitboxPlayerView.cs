@@ -27,8 +27,7 @@ namespace TFTV.TFTVVanillaFixes.Tactical
     /// from the muzzle can land on is drawn see-through on top of everything, in one tone, brighter on the body part under
     /// the free-aim reticle. What cover, scenery or another unit blocks is not drawn (user, 2026-12-23), so with nothing
     /// exposed nothing shows. It is traced against the shapes the shot is resolved against: the mesh hit boxes (and the
-    /// standard body) when Freeze Idles While Aiming is on, the game's own colliders when it is off, and whatever game
-    /// collider is still in use beside the mesh boxes (held weapons, for instance).
+    /// standard body), and whatever game collider is still in use beside them (held weapons, for instance).
     ///
     /// A copy of the game's Free Aim button at the right end of the ability panel's header, with a tooltip naming the key;
     /// not in free aim, which locks and hides the mouse. A rebindable key (TFTVToggleHitShapes, made in

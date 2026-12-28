@@ -522,7 +522,7 @@ namespace TFTV.TFTVVanillaFixes.Tactical
 
             string line = $"[HitboxMark] #{_marks} {DateTime.Now:yyyy-MM-dd HH:mm:ss} {shot}: " +
                 $"{(aiming ? "free aim, the game picks " + DescribeReceiver(_aimPicked) : "not in free aim, mouse ray")}; " +
-                $"mesh hit boxes {(_onThisMission ? "on" : "off (idle freeze off)")}; " +
+                $"mesh hit boxes {(UserOff ? "off" : "on")}; " +
                 $"ray meets: {string.Join(" | ", met)}{triangle}; " +
                 $"drawn meshes whose bounds the ray crosses: {string.Join(" | ", drawn.OrderBy(x => x).Take(8))}; " +
                 $"scenery drawn on the ray: {DrawnScenery(ray)}";
