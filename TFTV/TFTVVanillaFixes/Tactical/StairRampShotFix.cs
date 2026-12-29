@@ -25,6 +25,10 @@ namespace TFTV.TFTVVanillaFixes.Tactical
     ///  - PerceptionComponent.IgnoreSelfFilter: what real bullets in flight cast with (ProjectileLogic.ProjectileFlight
     ///    uses it instead of the visibility filter when the bullet is not a simulation). With only the first filter
     ///    patched, aiming took the target and the real bullet still hit the ramp (shot log 2026-12-01).
+    ///
+    /// The Renderforge mod (1.7.0) answers TacticalMap.IgnoreMeAndNonVisibleActors, which hands the first filter out, with
+    /// one of its own that never asks IgnoreNonVisibleActors: aiming saw the ramps and the filled holes again. Whatever
+    /// filter another mod puts there is wrapped too (audit 2026-12-28; reported to its author the same day).
     /// </summary>
     internal static class StairRampShotFix
     {
@@ -153,14 +157,66 @@ namespace TFTV.TFTVVanillaFixes.Tactical
         {
             private static void Postfix(CastResult r, ref bool __result)
             {
-                if (__result && Ramps.Count > 0 && r.Transform != null && Ramps.Contains(r.Transform.GetInstanceID()))
+                if (__result && PassesThrough(r))
                 {
                     __result = false;
                 }
+            }
+        }
 
-                if (__result && CutoutShots.Any && CutoutShots.IsHole(r))
+        private static bool PassesThrough(CastResult r)
+        {
+            return Ramps.Count > 0 && r.Transform != null && Ramps.Contains(r.Transform.GetInstanceID())
+                || CutoutShots.Any && CutoutShots.IsHole(r);
+        }
+
+        /// <summary>Filters other mods hand out instead of the game's, wrapped to also leave out ramps and holes.</summary>
+        private static readonly ConditionalWeakTable<Func<CastResult, bool>, Func<CastResult, bool>> WrappedForeignFilters =
+            new ConditionalWeakTable<Func<CastResult, bool>, Func<CastResult, bool>>();
+
+        private static bool _foreignLogged;
+
+        /// <summary>The compiler's class behind the game's own filter.</summary>
+        private static Type _gameFilter;
+
+        private static Func<CastResult, bool> WrapForeignFilter(Func<CastResult, bool> filter)
+        {
+            if (!_foreignLogged)
+            {
+                _foreignLogged = true;
+                TFTVLogger.Always($"[StairRamps] another mod's line of fire filter ({filter.Method.DeclaringType?.FullName}) gets the stairs and fence fixes too");
+            }
+
+            return r => filter(r) && !PassesThrough(r);
+        }
+
+        /// <summary>Runs after a prefix that skipped the game's method too. The game's own filter already has both fixes.</summary>
+        [HarmonyPatch(typeof(TacticalMap), nameof(TacticalMap.IgnoreMeAndNonVisibleActors), new Type[] { typeof(TacticalActorBase), typeof(ActorComponent[]) })]
+        internal static class TacticalMap_IgnoreMeAndNonVisibleActors_ForeignFilter_Patch
+        {
+            [HarmonyPriority(Priority.Last)]
+            private static void Postfix(ref Func<CastResult, bool> __result)
+            {
+                try
                 {
-                    __result = false;
+                    if (__result == null || Ramps.Count == 0 && !CutoutShots.Any)
+                    {
+                        return;
+                    }
+
+                    Type owner = __result.Target?.GetType();
+
+                    if (owner != null && (owner == _gameFilter || owner.DeclaringType == typeof(TacticalMap)))
+                    {
+                        _gameFilter = owner;
+                        return;
+                    }
+
+                    __result = WrappedForeignFilters.GetValue(__result, WrapForeignFilter);
+                }
+                catch (Exception e)
+                {
+                    TFTVLogger.Error(e);
                 }
             }
         }

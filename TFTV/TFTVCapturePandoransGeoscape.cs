@@ -178,7 +178,13 @@ namespace TFTV
         {
             try
             {
-                GeoLevelController controller = GameUtl.CurrentLevel().GetComponent<GeoLevelController>();
+                // Null while the Geoscape closes: loading a save from it with an aircraft selected refreshes the bar once more.
+                GeoLevelController controller = GameUtl.CurrentLevel()?.GetComponent<GeoLevelController>();
+                if (controller == null || controller.View == null || controller.View.GeoscapeModules == null || controller.PhoenixFaction == null)
+                {
+                    return;
+                }
+
                 UIModuleInfoBar uIModuleInfoBar = controller.View.GeoscapeModules.ResourcesModule;
 
                 UIAnimatedResourceController foodController = uIModuleInfoBar.FoodController;

@@ -65,8 +65,16 @@ namespace TFTV
                 TFTVLogFile.WriteLine(null, "Message: " + ex.Message + "<br/>" + Environment.NewLine + "StackTrace: " + ex.StackTrace);
                 TFTVLogFile.WriteLine(null, TFTVLogFile.Separator);
 
-                GameUtl.GetMessageBox().ShowSimplePrompt($"<b>An error has occurred in the Terror from the Void mod!</b>\nPlease report it in our #bug-reporting channel at the Terror from the Void Discord server by posting the log you can find at {TFTVMain.LogPath}." +
-                    $"\n\n<b>CAUTION:</b>\nContinuing this run may result in unstable behavior or even cause the game to crash", MessageBoxIcon.Warning, MessageBoxButtons.OK, null);
+                // The box cannot be shown while a level closes, and an error thrown from here would stop the load for good.
+                try
+                {
+                    GameUtl.GetMessageBox().ShowSimplePrompt($"<b>An error has occurred in the Terror from the Void mod!</b>\nPlease report it in our #bug-reporting channel at the Terror from the Void Discord server by posting the log you can find at {TFTVMain.LogPath}." +
+                        $"\n\n<b>CAUTION:</b>\nContinuing this run may result in unstable behavior or even cause the game to crash", MessageBoxIcon.Warning, MessageBoxButtons.OK, null);
+                }
+                catch (Exception e)
+                {
+                    TFTVLogFile.WriteLine(null, $"[{_modName} @ {DateTime.Now}] The error box could not be shown: {e.Message}");
+                }
             }
         }
 

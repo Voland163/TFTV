@@ -96,7 +96,7 @@ namespace TFTV
                 /// PhoenixGame is accessible at any time.
                 PhoenixGame game = GetGame();
 
-                string version = $"TFTV 1.0, Internal Beta 20261228  v{MetaData.Version}";
+                string version = $"TFTV 1.0, Internal Beta 20261229  v{MetaData.Version}";
 
                 //AIRCRAFT REWORK
 
@@ -165,6 +165,7 @@ namespace TFTV
                // HarmonyPatchValidator.ValidatePatchTargets();
              //   Harmony.DEBUG = true;
                 PatchAllIsolated(harmony);
+                RenderforgeHost.Start();
                 TFTVTacticalTempo.TacticalTempoMain.OnModEnabled();
 
                 // After PatchAll, and after every def change above: this reads and rewrites the
@@ -368,6 +369,7 @@ namespace TFTV
         public override void OnLevelStart(Level level)
         {
             TFTVTacticalTempo.TacticalTempoMain.OnLevelStart(level);
+            RenderforgeHost.OnLevelStart();
 
             // Cut-out texture reads are kept from one tactical load to the next (a reload reuses them); any other level empties them.
             if (level != null && level.GetComponent<PhoenixPoint.Tactical.Levels.TacticalLevelController>() == null)
@@ -393,6 +395,7 @@ namespace TFTV
         public override void OnLevelEnd(Level level)
         {
             TFTVTacticalTempo.TacticalTempoMain.OnLevelEnd(level);
+            RenderforgeHost.OnLevelEnd();
             if (level.name.Contains("HomeScreen"))
             {
                 Logger.LogInfo($"{MethodBase.GetCurrentMethod().Name} called for level '{level}'; harmony re-patching everything in case config changed");
@@ -402,6 +405,7 @@ namespace TFTV
                     Harmony harmony = (Harmony)HarmonyInstance;
                     harmony.UnpatchAll(harmony.Id);
                     PatchAllIsolated(harmony);
+                    RenderforgeHost.PatchAgain();
                     TFTVVanillaFixes.Tactical.UICharacterSelectedVanillaFixes.PatchInternalClassUIStateCharacterSelecter(harmony);
                 }
                 catch (Exception e)
@@ -422,6 +426,11 @@ namespace TFTV
 
             foreach (Type type in AccessTools.GetTypesFromAssembly(typeof(TFTVMain).Assembly))
             {
+                if (RenderforgeHost.Owns(type))
+                {
+                    continue;
+                }
+
                 try
                 {
                     harmony.CreateClassProcessor(type).Patch();

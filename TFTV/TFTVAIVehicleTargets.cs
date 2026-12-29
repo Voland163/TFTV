@@ -152,6 +152,38 @@ namespace TFTV
             return best;
         }
 
+        /// <summary>
+        /// Health damage of one round on the average working part: for blows and blasts, which land on any of them. Judged by
+        /// its thickest plate a Scarab wasn't worth two claw strikes of an Arthron (Blathergut, 2026-12-29).
+        /// </summary>
+        internal static float AveragePartDamagePerRound(DamagePayload payload, TacticalActor target)
+        {
+            float total = 0f;
+            int parts = 0;
+
+            foreach (ItemSlot slot in target.BodyState?.GetHealthSlots() ?? Enumerable.Empty<ItemSlot>())
+            {
+                if (slot == null || !slot.Enabled || slot.GetHealth() <= 0f)
+                {
+                    continue;
+                }
+
+                DamageResult onPart = default(DamageResult);
+                payload.CalculateDamageResultForAiTarget(target, slot, ref onPart);
+                total += Mathf.Max(0f, onPart.HealthDamage);
+                parts++;
+            }
+
+            if (parts > 0)
+            {
+                return total / parts;
+            }
+
+            DamageResult whole = default(DamageResult);
+            payload.CalculateDamageResultForAiTarget(target, target, ref whole);
+            return Mathf.Max(0f, whole.HealthDamage);
+        }
+
         /// <summary>The multiplier for a shot at <paramref name="vehicle"/>: 1 for anything that isn't a vehicle.</summary>
         internal static float Factor(TacticalActorBase vehicle, out float soldierHealth, out float vehicleHealth)
         {

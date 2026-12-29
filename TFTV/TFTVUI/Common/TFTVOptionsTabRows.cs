@@ -6,6 +6,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Reflection;
+using TFTV.Renderforge;
 using TFTV.TFTVTacticalTempo;
 
 namespace TFTV.TFTVUI.Common
@@ -123,7 +124,7 @@ namespace TFTV.TFTVUI.Common
             try
             {
                 string text = new LocalizedTextBind(key).Localize();
-                if (!string.IsNullOrEmpty(text) && text != key)
+                if (!string.IsNullOrEmpty(text) && text != key && !text.StartsWith("<!-MISSING KEY"))
                 {
                     return text;
                 }
@@ -157,6 +158,7 @@ namespace TFTV.TFTVUI.Common
 
         private static TFTVConfig _defaultConfig;
         private static readonly TacticalTempoSettings DefaultTempo = new TacticalTempoSettings();
+        private static readonly RenderforgeSettings DefaultPicture = new RenderforgeSettings();
 
         /// <summary>A fresh TFTVConfig holds the field initialisers, which are the defaults.</summary>
         private static TFTVConfig DefaultConfig => _defaultConfig ?? (_defaultConfig = new TFTVConfig());
@@ -239,6 +241,8 @@ namespace TFTV.TFTVUI.Common
                 "Hides the interface while an action cam shot plays.");
             Tempo(tempo, "DebugLog", "TACTICAL TEMPO: DEBUG LOG",
                 "Writes extra lines to the log for every simultaneous move, frozen idle and action cam decision.");
+
+            AddPicturePage(pages);
 
             TFTVOptionsPage cheats = Page(pages, "TFTV_OPTIONS_PAGE_CHEATS", "CHEATS");
             Config(cheats, "DeadDropAllLoot");
@@ -358,6 +362,87 @@ namespace TFTV.TFTVUI.Common
             {
                 TFTVLogger.Error(e);
             }
+        }
+
+        /// <summary>The Renderforge parts TFTV carries. With the Renderforge mod itself enabled they are off, and so is their page.</summary>
+        private static void AddPicturePage(List<TFTVOptionsPage> pages)
+        {
+            if (!RenderforgeHost.Running)
+            {
+                return;
+            }
+
+            TFTVOptionsPage picture = Page(pages, "TFTV_OPTIONS_PAGE_PICTURE", "PERFORMANCE");
+            Picture(picture, "PerformanceFixes", "PERFORMANCE FIXES",
+                "Faster versions of many of the game's own calculations: loading, enemy turns, the Geoscape, the interface and drawing. They change nothing in how the game plays. From the Renderforge mod by Morgott.",
+                () => RenderforgeSettings.Current.PerformanceFixes, v => RenderforgeSettings.Current.PerformanceFixes = v, DefaultPicture.PerformanceFixes);
+            PictureChoice(picture, "FrameRateLimit", "FRAME RATE LIMIT",
+                "Most frames drawn per second. The game's own limit is 60. 0 = no limit, which makes the graphics card work as hard as it can. With VSync on, the monitor decides and this does nothing.", " FPS",
+                () => RenderforgeSettings.Current.FrameRateLimit, v => RenderforgeSettings.Current.FrameRateLimit = (int)Math.Round(v), DefaultPicture.FrameRateLimit, 0, 30, 60, 75, 90, 120, 144, 165, 240);
+            Picture(picture, "ShowFrameRate", "SHOW THE FRAME RATE",
+                "Shows the frames per second and the time per frame at the top of the screen.",
+                () => RenderforgeSettings.Current.ShowFrameRate, v => RenderforgeSettings.Current.ShowFrameRate = v, DefaultPicture.ShowFrameRate);
+            Picture(picture, "PixelPerfectUi", "SHARPER INTERFACE",
+                "Lines the interface up with the screen's pixels and uses its pictures at full size: sharper text, and no thin lines at the edges of icons. Moving panels may move in steps of one pixel.",
+                () => RenderforgeSettings.Current.PixelPerfectUi, v => RenderforgeSettings.Current.PixelPerfectUi = v, DefaultPicture.PixelPerfectUi);
+            Picture(picture, "Vignette", "DARK SCREEN EDGES",
+                "The game darkens the edges of the screen in missions. Off: no darkening.",
+                () => RenderforgeSettings.Current.Vignette == VignetteMode.Vanilla, v => RenderforgeSettings.Current.Vignette = v ? VignetteMode.Vanilla : VignetteMode.Off, true);
+            Picture(picture, "ShadowResolution", "SHARPER SHADOWS",
+                "Draws shadows in more detail than the game's highest graphics setting. Costs graphics card time.",
+                () => RenderforgeSettings.Current.ShadowResolution == ShadowResolutionMode.VeryHigh, v => RenderforgeSettings.Current.ShadowResolution = v ? ShadowResolutionMode.VeryHigh : ShadowResolutionMode.Vanilla, false);
+            Picture(picture, "ShadowCascades", "SIMPLER SHADOWS",
+                "Draws the sun's shadows in two steps of detail instead of four: more frames per second at high resolutions, coarser shadows at a distance.",
+                () => RenderforgeSettings.Current.ShadowCascades == ShadowCascadesMode.Two, v => RenderforgeSettings.Current.ShadowCascades = v ? ShadowCascadesMode.Two : ShadowCascadesMode.Vanilla, false);
+            Picture(picture, "BloomFastMode", "SIMPLER GLOW",
+                "A cheaper glow around bright things: more frames per second at high resolutions, a slightly wider glow.",
+                () => RenderforgeSettings.Current.BloomFastMode, v => RenderforgeSettings.Current.BloomFastMode = v, DefaultPicture.BloomFastMode);
+            Picture(picture, "Anisotropic", "SHARPER GROUND TEXTURES",
+                "Keeps the ground and other surfaces seen at a shallow angle sharp (16x anisotropic filtering).",
+                () => RenderforgeSettings.Current.Anisotropic == AnisotropicMode.Force16, v => RenderforgeSettings.Current.Anisotropic = v ? AnisotropicMode.Force16 : AnisotropicMode.Vanilla, false);
+            PictureChoice(picture, "LodBias", "DETAIL AT A DISTANCE",
+                "How far away things keep their detailed models. 0 = what the graphics setting gives; higher numbers keep the detail for longer and cost graphics card time.", "",
+                () => RenderforgeSettings.Current.LodBias, v => RenderforgeSettings.Current.LodBias = v, DefaultPicture.LodBias, 0, 1, 1.5f, 2, 3, 4);
+        }
+
+        private static void Picture(TFTVOptionsPage page, string name, string label, string description, Func<bool> get, Action<bool> set, bool standard)
+        {
+            page.Options.Add(new TFTVBoolOption
+            {
+                LabelKey = "KEY_RF_" + name,
+                LabelFallback = label,
+                DescriptionKey = "KEY_RF_" + name + "_DESCRIPTION",
+                DescriptionFallback = description,
+                Get = get,
+                Default = standard,
+                Set = value =>
+                {
+                    set(value);
+                    RenderforgeHost.SettingsChanged();
+                    TFTVLogger.Always($"[TFTV options tab] performance page: {name} set to {value}");
+                }
+            });
+        }
+
+        private static void PictureChoice(TFTVOptionsPage page, string name, string label, string description, string unit, Func<float> get, Action<float> set, float standard, params float[] values)
+        {
+            page.Options.Add(new TFTVChoiceOption
+            {
+                LabelKey = "KEY_RF_" + name,
+                LabelFallback = label,
+                DescriptionKey = "KEY_RF_" + name + "_DESCRIPTION",
+                DescriptionFallback = description,
+                Unit = unit,
+                Values = values,
+                Get = get,
+                Default = standard,
+                Set = value =>
+                {
+                    set(value);
+                    RenderforgeHost.SettingsChanged();
+                    TFTVLogger.Always($"[TFTV options tab] performance page: {name} set to {value}");
+                }
+            });
         }
 
         private static void Tempo(TFTVOptionsPage page, string fieldName, string label, string description)

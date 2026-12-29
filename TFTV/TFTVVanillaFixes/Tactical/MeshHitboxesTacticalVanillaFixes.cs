@@ -19,11 +19,12 @@ namespace TFTV.TFTVVanillaFixes.Tactical
     /// sees, and across the 31 unit types checked by hand (2026-12-15/16) about three in four body parts were off: too
     /// small (shots through the drawn body miss), too big (shots at empty space hit) or both.
     ///
-    /// So while the idle freeze is on (Tactical Tempo, FreezeIdleWhileAiming: the player cares about what is drawn, and
-    /// frozen targets keep baking cheap) every body part and held item of every unit gets mesh colliders of the exact
-    /// shape of its drawn meshes, and its vanilla hit colliders are shrunk to nothing while those are on. With the
-    /// freeze off, nothing changes: pure vanilla (user, 2026-12-16). The setting is read once per mission, when its
-    /// first unit enters play. Capes, coats and the like (<see cref="IsCosmetic"/>) get no mesh collider.
+    /// So every body part and held item of every unit gets mesh colliders of the exact shape of its drawn meshes, and its
+    /// vanilla hit colliders are shrunk to nothing while those are on. Until 2026-12-28 only with the idle freeze on
+    /// (Tactical Tempo, FreezeIdleWhileAiming), for fear of the cost of moving targets. Measured then on three maps: the
+    /// same frame times either way (the game slows free aim to 1 % speed), but for one frame of 8-50 ms on first turning
+    /// to a group, which the freeze's pre-build hid and AimBudgetMs now spreads out. Capes, coats and the like
+    /// (<see cref="IsCosmetic"/>) get no mesh collider.
     ///
     /// Each skinned mesh is baked from its current pose, each rigid mesh uses its own mesh. Every collider sits under
     /// one of that part's own vanilla hit colliders (named EXT_TargetCollider, layer Characters), so a hit on it counts
@@ -118,21 +119,20 @@ namespace TFTV.TFTVVanillaFixes.Tactical
             public TacticalActor Actor;
             public readonly List<Piece> Pieces = new List<Piece>();
             public float LastBake = -100f;
+
+            /// <summary>What the last rebuild in free aim took (see AimBudgetMs).</summary>
+            public double LastAimMs;
             public float Radius = 2f;
             public bool ReportedOff;
         }
 
         private static readonly Dictionary<TacticalActor, Hitbox> Hitboxes = new Dictionary<TacticalActor, Hitbox>();
 
-        /// <summary>The mission the boxes were set up for, and whether they are on in it (idle freeze on at its start).</summary>
+        /// <summary>The mission the boxes were set up for.</summary>
         private static PhoenixPoint.Tactical.Levels.TacticalLevelController _level;
-        private static bool _onThisMission;
 
-        /// <summary>
-        /// Whether mesh hit boxes are on in the actor's mission. A new mission (another level controller) starts afresh:
-        /// the setting is read and the costs restart.
-        /// </summary>
-        private static bool OnFor(TacticalActorBase actor)
+        /// <summary>A new mission (another level controller) starts afresh, its costs too.</summary>
+        private static void StartMissionOf(TacticalActorBase actor)
         {
             PhoenixPoint.Tactical.Levels.TacticalLevelController level = actor?.TacticalLevel;
 
@@ -140,22 +140,20 @@ namespace TFTV.TFTVVanillaFixes.Tactical
             {
                 _level = level;
                 UserOff = false;
-                _onThisMission = TFTV.TFTVTacticalTempo.TacticalTempoMain.Settings?.FreezeIdleWhileAiming == true;
                 Hitboxes.Clear();
                 DecorationVertices.Clear();
                 Shrunk.Clear();
+                HiddenMeshes.Clear();
                 GameShapes.Clear();
                 Costs.Clear();
                 MissionCosts.Clear();
                 _setupMs = 0;
                 _setupUnits = 0;
                 _setupMeshes = 0;
-                TFTVLogger.Always(_onThisMission
-                    ? "[MeshHitbox] idle freeze on: every body part gets a mesh hit box in this mission"
-                    : "[MeshHitbox] idle freeze off: vanilla hit boxes in this mission");
+                AimBoxesPending = false;
+                bool freeze = TFTV.TFTVTacticalTempo.TacticalTempoMain.Settings?.FreezeIdleWhileAiming == true;
+                TFTVLogger.Always($"[MeshHitbox] every body part gets a mesh hit box in this mission (idle freeze {(freeze ? "on" : "off")})");
             }
-
-            return _onThisMission;
         }
 
         /// <summary>
@@ -292,20 +290,16 @@ namespace TFTV.TFTVVanillaFixes.Tactical
                     Vector3 across = Vector3.one * radius * 2f;
                     across[capsule.direction] = Mathf.Max(radius * 2f, height);
                     GameShapes[c] = new Bounds(capsule.center, across);
-                    capsule.radius = 0.001f;
-                    capsule.height = 0.002f;
                     Shrunk[c] = () => { capsule.radius = radius; capsule.height = height; };
                     break;
                 case BoxCollider box:
                     Vector3 size = box.size;
                     GameShapes[c] = new Bounds(box.center, size);
-                    box.size = Vector3.one * 0.001f;
                     Shrunk[c] = () => box.size = size;
                     break;
                 case SphereCollider sphere:
                     float sphereRadius = sphere.radius;
                     GameShapes[c] = new Bounds(sphere.center, Vector3.one * sphereRadius * 2f);
-                    sphere.radius = 0.001f;
                     Shrunk[c] = () => sphere.radius = sphereRadius;
                     break;
                 case MeshCollider mesh:
@@ -316,8 +310,42 @@ namespace TFTV.TFTVVanillaFixes.Tactical
                         GameShapes[c] = shared.bounds;
                     }
 
+                    if (IsOnDummy(mesh))
+                    {
+                        int layer = mesh.gameObject.layer;
+                        HiddenMeshes.Add(mesh);
+                        Shrunk[c] = () => mesh.gameObject.layer = layer;
+                    }
+                    else
+                    {
+                        Shrunk[c] = () => mesh.sharedMesh = shared;
+                    }
+
+                    break;
+            }
+
+            Empty(c);
+        }
+
+        private static void Empty(Collider c)
+        {
+            switch (c)
+            {
+                case CapsuleCollider capsule:
+                    capsule.radius = 0.001f;
+                    capsule.height = 0.002f;
+                    break;
+                case BoxCollider box:
+                    box.size = Vector3.one * 0.001f;
+                    break;
+                case SphereCollider sphere:
+                    sphere.radius = 0.001f;
+                    break;
+                case MeshCollider mesh when HiddenMeshes.Contains(mesh):
+                    mesh.gameObject.layer = HiddenLayer;
+                    break;
+                case MeshCollider mesh:
                     mesh.sharedMesh = null;
-                    Shrunk[c] = () => mesh.sharedMesh = shared;
                     break;
             }
         }
@@ -330,6 +358,7 @@ namespace TFTV.TFTVVanillaFixes.Tactical
                 {
                     restore();
                     Shrunk.Remove(c);
+                    HiddenMeshes.Remove(c as MeshCollider);
                 }
             }
         }
@@ -463,7 +492,7 @@ namespace TFTV.TFTVVanillaFixes.Tactical
 
                     if (IsOn(c))
                     {
-                        float size = c.bounds.size.sqrMagnitude;
+                        float size = c is MeshCollider m && HiddenMeshes.Contains(m) ? 0f : c.bounds.size.sqrMagnitude;
                         bool even = IsEvenlyScaled(c.transform);
 
                         if (even && !bestEven || even == bestEven && size > bestSize)
@@ -494,7 +523,14 @@ namespace TFTV.TFTVVanillaFixes.Tactical
 
         private static void Create(TacticalActor actor)
         {
-            if (actor == null || !OnFor(actor) || Hitboxes.ContainsKey(actor) || actor.BodyState == null)
+            if (actor == null)
+            {
+                return;
+            }
+
+            StartMissionOf(actor);
+
+            if (Hitboxes.ContainsKey(actor) || actor.BodyState == null)
             {
                 return;
             }
@@ -1108,7 +1144,7 @@ namespace TFTV.TFTVVanillaFixes.Tactical
                     if (host != null && host != piece.Host)
                     {
                         piece.Host = host;
-                        piece.Collider.gameObject.layer = host.gameObject.layer;
+                        piece.Collider.gameObject.layer = PhoenixPoint.Common.Utils.UnityLayers.Characters.Index;
                         piece.Collider.transform.SetParent(host.transform, false);
                     }
                 }
@@ -1367,6 +1403,27 @@ namespace TFTV.TFTVVanillaFixes.Tactical
 
         private static void BakeNear(Vector3 origin, Vector3 direction, float length, float minInterval, TacticalActorBase skip, string source)
         {
+            // The reticle's own look, and the damage preview it asks for in the same frame.
+            bool aiming = source == "free aim" || source == "prediction" && _aimFrame == Time.frameCount;
+
+            if (source == "free aim")
+            {
+                AimBoxesPending = false;
+
+                if (_aimFrame != Time.frameCount)
+                {
+                    // The throttle lets at most half a second pass within one aim: longer, and this is a new one.
+                    if (Time.realtimeSinceStartup - _aimSeen > 0.75f)
+                    {
+                        _aimStarted = Time.realtimeSinceStartup;
+                    }
+
+                    _aimSeen = Time.realtimeSinceStartup;
+                    _aimFrame = Time.frameCount;
+                    _aimFrameMs = 0;
+                }
+            }
+
             if (UserOff || Hitboxes.Count == 0 || float.IsNaN(origin.x) || direction.sqrMagnitude < 1e-6f)
             {
                 return;
@@ -1380,7 +1437,7 @@ namespace TFTV.TFTVVanillaFixes.Tactical
 
             try
             {
-                busy = BakeNearCore(origin, direction, length, minInterval, skip);
+                busy = BakeNearCore(origin, direction, length, minInterval, skip, aiming);
             }
             finally
             {
@@ -1426,7 +1483,7 @@ namespace TFTV.TFTVVanillaFixes.Tactical
         /// <summary>The whole mission's cost, at its end (user, 2026-12-16: to weigh the mesh hit boxes).</summary>
         private static void LogMissionCost()
         {
-            if (!_onThisMission)
+            if (_setupUnits == 0)
             {
                 return;
             }
@@ -1475,9 +1532,61 @@ namespace TFTV.TFTVVanillaFixes.Tactical
             }
         }
 
-        private static bool BakeNearCore(Vector3 origin, Vector3 direction, float length, float minInterval, TacticalActorBase skip)
-        {
+        /// <summary>
+        /// Free aim: turning to a group rebuilt every unit near the reticle's line in one frame, 8-50 ms (measured
+        /// 2026-12-28 with the idle freeze off; with it on MeshHitboxPrebuild has them ready). Now the units nearest the
+        /// line go first, and once a frame has spent this much the others wait for the next one, keeping the box they had.
+        /// FreeAimPreviewThrottle lets the reticle's look run every frame until none waits. A shot rebuilds them all.
+        /// </summary>
+        private const double AimBudgetMs = 4.0;
 
+        /// <summary>
+        /// A costly body that keeps moving is redone less often while aiming: a Hatching Sentinel took 9 ms four times a
+        /// second. This many seconds per ms it took, at most AimMaxInterval.
+        /// </summary>
+        private const double AimSecondsPerMs = 0.08;
+        private const float AimMaxInterval = 1.5f;
+
+        /// <summary>Units near the reticle still wait for their boxes to be redone.</summary>
+        internal static bool AimBoxesPending;
+        private static int _aimFrame = -1;
+        private static double _aimFrameMs;
+        private static float _aimSeen = -100f;
+        private static float _aimStarted = -100f;
+        private static readonly List<KeyValuePair<float, Hitbox>> AimWaiting = new List<KeyValuePair<float, Hitbox>>();
+
+        private static void BakeWithinBudget()
+        {
+            AimWaiting.Sort((a, b) => a.Key.CompareTo(b.Key));
+
+            foreach (KeyValuePair<float, Hitbox> waiting in AimWaiting)
+            {
+                Hitbox hitbox = waiting.Value;
+
+                if (_aimFrameMs >= AimBudgetMs)
+                {
+                    AimBoxesPending = true;
+                    Place(hitbox);
+                    continue;
+                }
+
+                Stopwatch watch = Stopwatch.StartNew();
+                Bake(hitbox);
+                hitbox.LastAimMs = watch.Elapsed.TotalMilliseconds;
+                _aimFrameMs += hitbox.LastAimMs;
+
+                if (hitbox.Pieces.Count == 0)
+                {
+                    Gone.Add(hitbox.Actor);
+                }
+            }
+
+            AimWaiting.Clear();
+        }
+
+        private static bool BakeNearCore(Vector3 origin, Vector3 direction, float length, float minInterval, TacticalActorBase skip, bool aiming)
+        {
+            AimWaiting.Clear();
             direction.Normalize();
             float now = Time.realtimeSinceStartup;
             bool moved = false;
@@ -1487,7 +1596,7 @@ namespace TFTV.TFTVVanillaFixes.Tactical
 
             try
             {
-                moved = BeginNear(origin, direction, length, minInterval, skip, now, runs);
+                moved = BeginNear(origin, direction, length, minInterval, skip, now, runs, aiming);
             }
             finally
             {
@@ -1496,6 +1605,7 @@ namespace TFTV.TFTVVanillaFixes.Tactical
             }
 
             runs.ForEach(EndBake);
+            BakeWithinBudget();
 
             foreach (TacticalActor actor in Gone)
             {
@@ -1514,7 +1624,7 @@ namespace TFTV.TFTVVanillaFixes.Tactical
         }
 
         /// <summary>The units near the line: their boxes put back in place or redone (finished by EndBake); whether there were any.</summary>
-        private static bool BeginNear(Vector3 origin, Vector3 direction, float length, float minInterval, TacticalActorBase skip, float now, List<BakeRun> runs)
+        private static bool BeginNear(Vector3 origin, Vector3 direction, float length, float minInterval, TacticalActorBase skip, float now, List<BakeRun> runs, bool aiming)
         {
             bool moved = false;
 
@@ -1546,10 +1656,18 @@ namespace TFTV.TFTVVanillaFixes.Tactical
 
                 moved = true;
 
-                if (now - hitbox.LastBake < minInterval)
+                float interval = aiming && hitbox.LastBake >= _aimStarted ? Mathf.Clamp((float)(hitbox.LastAimMs * AimSecondsPerMs), minInterval, AimMaxInterval) : minInterval;
+
+                if (now - hitbox.LastBake < interval)
                 {
                     // Not reshaped this often, but always put back on the drawn body (see Place).
                     Place(hitbox);
+                    continue;
+                }
+
+                if (aiming)
+                {
+                    AimWaiting.Add(new KeyValuePair<float, Hitbox>(distance, hitbox));
                     continue;
                 }
 

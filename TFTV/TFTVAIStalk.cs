@@ -1034,11 +1034,6 @@ namespace TFTV
                     return false;
                 }
 
-                float max = actor.CharacterStats.ActionPoints.Max;
-                float ap = actor.CharacterStats.ActionPoints;
-                float dashCost = DashCostShare * max;
-                float dashRange = DashRangeShare * max;
-
                 IEnumerable<TacticalActorBase> enemies = actor.TacticalFaction.Vision
                     .GetKnownActors(KnownState.Revealed, FactionRelation.Enemy, false)
                     .Where(e => e != null && e.IsAlive && e is TacticalActor soldier && !TFTVArtOfCrab.TargetCulling.BadTargets.ParalysedCaptureTargets.IgnoresParalysed(actor.TacticalFaction, soldier))
@@ -1047,30 +1042,29 @@ namespace TFTV
 
                 foreach (TacticalActorBase enemy in enemies)
                 {
-                    foreach (Weapon weapon in melee)
+                    if (melee.Any(weapon => ReachesWithDash(actor, enemy, actor.Equipments.GetAPToUseEquipment(weapon))))
                     {
-                        float walkAfter = ap - dashCost - actor.Equipments.GetAPToUseEquipment(weapon);
-
-                        if (walkAfter < 0f)
-                        {
-                            continue;
-                        }
-
-                        if (Vector3.Distance(actor.Pos, enemy.Pos) > dashRange + walkAfter + 3f)
-                        {
-                            continue;
-                        }
-
-                        float path = MeleeReach.PathCost(actor, enemy);
-
-                        if (!float.IsInfinity(path) && path <= dashRange + walkAfter)
-                        {
-                            return true;
-                        }
+                        return true;
                     }
                 }
 
                 return false;
+            }
+
+            /// <summary>Whether a Dash and a walk bring it to the enemy with the AP for the strike left.</summary>
+            internal static bool ReachesWithDash(TacticalActor actor, TacticalActorBase enemy, float strikeCost)
+            {
+                float max = actor.CharacterStats.ActionPoints.Max;
+                float dashRange = DashRangeShare * max;
+                float walkAfter = actor.CharacterStats.ActionPoints - DashCostShare * max - strikeCost;
+
+                if (walkAfter < 0f || Vector3.Distance(actor.Pos, enemy.Pos) > dashRange + walkAfter + 3f)
+                {
+                    return false;
+                }
+
+                float path = MeleeReach.PathCost(actor, enemy);
+                return !float.IsInfinity(path) && path <= dashRange + walkAfter;
             }
 
             /// <summary>A gun it can fire now with the AP for it, and a known enemy within its effective range in its line of fire; null if none.</summary>

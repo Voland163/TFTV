@@ -51,7 +51,7 @@ namespace TFTV.TFTVVanillaFixes.Tactical
         {
             bool frozen = TFTV.TFTVTacticalTempo.IdleFreeze.Active;
 
-            if (!frozen || UserOff || !_onThisMission || Hitboxes.Count == 0)
+            if (!frozen || UserOff || Hitboxes.Count == 0)
             {
                 if (_frozenSince >= 0f)
                 {

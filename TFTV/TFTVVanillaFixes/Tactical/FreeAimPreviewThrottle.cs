@@ -12,7 +12,8 @@ namespace TFTV.TFTVVanillaFixes.Tactical
     /// reticle moves, so (user, 2026-12-19):
     ///   - while the reticle is still, it is worked out again only every half second (a unit may still move or die);
     ///   - while it moves, at most 30 times a second.
-    /// The first update of each aim always runs. Logged per aim: "[AimThrottle] ...".
+    /// The first update of each aim always runs, and so does every one while units near the reticle wait for their hit
+    /// boxes (MeshHitboxesTacticalVanillaFixes.AimBoxesPending). Logged per aim: "[AimThrottle] ...".
     /// </summary>
     internal static class FreeAimPreviewThrottle
     {
@@ -66,7 +67,7 @@ namespace TFTV.TFTVVanillaFixes.Tactical
                             && Mathf.Abs(fov - _fov) < SameFov;
                         float wait = still ? StillRefreshSeconds : MovingMinSeconds;
 
-                        if (now - _lastRun < wait)
+                        if (now - _lastRun < wait && !MeshHitboxesTacticalVanillaFixes.AimBoxesPending)
                         {
                             _skipped++;
                             return false;

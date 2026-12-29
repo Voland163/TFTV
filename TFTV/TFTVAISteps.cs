@@ -14,7 +14,7 @@ namespace TFTV
 {
     internal static partial class TFTVAISquadPlanner
     {
-        /// <summary>The plain advances a gunner has finished this turn, and where the last one was to end.</summary>
+        /// <summary>The plain advances a unit has finished this turn, and where the last one was to end.</summary>
         private sealed class Steps
         {
             internal int Done;
@@ -133,8 +133,7 @@ namespace TFTV
             int done = StepsDone(actor);
             int small = options.RemoveAll(o => GoesBack(actor, o)) + options.RemoveAll(o => LeavesItsPrey(actor, o));
 
-            if (done > 0 && !TFTVAITurretSpots.WalksToSpot(actor)
-                && actor.Equipments?.GetWeapons().Any(TFTVAICombatAbilities.SuppressAI.CanFire) == true)
+            if (done > 0 && !TFTVAITurretSpots.WalksToSpot(actor))
             {
                 small += options.RemoveAll(o => IsPlainAdvance(o) && o.Target is TacAITarget to && to.IsPosValid
                     && (done >= MostSteps || Vector3.Distance(to.Pos, actor.Pos) < ShortStep));
@@ -231,7 +230,8 @@ namespace TFTV
         /// next decision on its side: in the stock turn that is the same unit's. With units moving side by side it was
         /// somebody else's: Dreadweaver couldn't move up because Nyxaris just had, and fired a hand cannon at 37 m instead
         /// (agent battles 2026-12-26). Each unit keeps its own mark. An advance that got somewhere needs none, as
-        /// NoIdleSteps sees to those.
+        /// NoIdleSteps sees to those: for units without a gun too, as an Arthron stepped 7 AP into cover and ended its turn
+        /// with 16 of its 23 AP left, being barred from the only move it had (tester log 2026-12-28).
         /// </summary>
         private static void SortMarks(TacticalActor next)
         {
@@ -261,7 +261,7 @@ namespace TFTV
                     bool gotSomewhere = (mover.Pos - MadeMoves[mover].From).sqrMagnitude > 1f;
                     MadeMoves.Remove(mover);
 
-                    if (gotSomewhere && IsAdvance(def) && mover.Equipments?.GetWeapons().Any(TFTVAICombatAbilities.SuppressAI.CanFire) == true)
+                    if (gotSomewhere && IsAdvance(def))
                     {
                         continue;
                     }
