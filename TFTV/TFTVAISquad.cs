@@ -3,6 +3,7 @@ using Base.Cameras;
 using Base.Defs;
 using HarmonyLib;
 using PhoenixPoint.Common.Core;
+using PhoenixPoint.Common.Entities;
 using PhoenixPoint.Common.Entities.GameTags;
 using PhoenixPoint.Tactical.AI;
 using PhoenixPoint.Tactical.AI.Actions;
@@ -993,6 +994,7 @@ namespace TFTV
             private static List<Approach> FindApproaches(SquadContext context, List<KeyValuePair<TacticalActor, TacticalActorBase>> mindControl)
             {
                 List<Approach> approaches = new List<Approach>();
+                List<string> notInReach = new List<string>();
 
                 foreach (TacticalActor actor in context.Actors)
                 {
@@ -1028,7 +1030,7 @@ namespace TFTV
                             stopDistance = Mathf.Max(MeleeStopDistance, flameRange * 0.9f);
                         }
 
-                        target = Nearest(actor, context.Enemies, actor.MaxMoveRange + stopDistance);
+                        target = NearestInReach(actor, context.Enemies, stopDistance, flames, notInReach);
                     }
 
                     if (target == null)
@@ -1053,26 +1055,97 @@ namespace TFTV
                     });
                 }
 
+                if (notInReach.Count > 0)
+                {
+                    TFTVLogger.Always($"[AI squad] suppression: no cover for {string.Join(", ", notInReach)}: too far to attack this turn");
+                }
+
                 return approaches;
             }
 
-            private static TacticalActor Nearest(TacticalActor actor, List<TacticalActor> enemies, float maxDistance)
+            /// <summary>Nearest enemies whose way there is looked up for one attacker.</summary>
+            private const int MaxWaysChecked = 4;
+
+            /// <summary>
+            /// The nearest enemy it can get to and attack this turn. By the straight line alone, a Triton spent its turn firing
+            /// at 37 m so that an Arthron could "get through" to a drone it had no way of reaching (tester log 2026-12-28).
+            /// </summary>
+            private static TacticalActor NearestInReach(TacticalActor actor, List<TacticalActor> enemies, float stopDistance, bool flames, List<string> notInReach)
             {
-                TacticalActor best = null;
-                float bestDistance = maxDistance;
+                List<TacticalActor> near = enemies
+                    .Where(e => e != null && e.IsAlive && Vector3.Distance(actor.Pos, e.Pos) <= actor.MaxMoveRange + stopDistance)
+                    .OrderBy(e => (e.Pos - actor.Pos).sqrMagnitude)
+                    .Take(MaxWaysChecked)
+                    .ToList();
 
-                foreach (TacticalActor enemy in enemies)
+                TacticalActor target = near.FirstOrDefault(e => CanGetToAndAttack(actor, e, stopDistance, flames));
+
+                if (target == null && near.Count > 0)
                 {
-                    float distance = Vector3.Distance(actor.Pos, enemy.Pos);
+                    notInReach.Add($"{actor.DisplayName} -> {near[0].DisplayName}");
+                }
 
-                    if (enemy.IsAlive && distance <= bestDistance)
+                return target;
+            }
+
+            private static bool CanGetToAndAttack(TacticalActor actor, TacticalActor enemy, float stopDistance, bool flames)
+            {
+                float ap = actor.CharacterStats.ActionPoints;
+                float cost;
+
+                if (flames)
+                {
+                    cost = actor.Equipments.GetWeapons().Where(WeaponRoles.IsFlamethrower).Min(w => actor.Equipments.GetAPToUseEquipment(w));
+                }
+                else
+                {
+                    List<Weapon> melee = actor.Equipments.GetWeapons().Where(TFTVAICombatAbilities.MeleeReach.IsMelee).ToList();
+                    BashAbility bash = TFTVAICombatAbilities.BashAI.GetBashAbility(actor);
+
+                    if (melee.Count > 0)
                     {
-                        best = enemy;
-                        bestDistance = distance;
+                        cost = melee.Min(w => actor.Equipments.GetAPToUseEquipment(w));
+                    }
+                    // Worms and drones go off when they get there.
+                    else if (TFTVAIBlastDanger.Explodes(actor))
+                    {
+                        cost = 0f;
+                    }
+                    else if (bash != null)
+                    {
+                        cost = bash.ActionPointCost;
+                    }
+                    else
+                    {
+                        return false;
                     }
                 }
 
-                return best;
+                if (ap < cost)
+                {
+                    return false;
+                }
+
+                // PathCost goes up to striking distance; flames reach further.
+                float shorter = flames ? stopDistance - MeleeStopDistance : 0f;
+
+                if (TFTVAICombatAbilities.MeleeReach.PathCost(actor, enemy) - shorter <= ap - cost)
+                {
+                    return true;
+                }
+
+                if (!flames && actor.GetAbilities<RepositionAbility>().Any(d => d.TacticalAbilityDef?.name == "Dash_AbilityDef"
+                        && d.IsEnabled(IgnoredAbilityDisabledStatesFilter.IgnoreNoValidTargetsFilter))
+                    && TFTVAICombatAbilities.DashUse.ReachesWithDash(actor, enemy, cost))
+                {
+                    return true;
+                }
+
+                // Over whatever is in the way.
+                float distance = Vector3.Distance(actor.Pos, enemy.Pos);
+
+                return actor.GetAbilities<JetJumpAbility>().Any(j => j.IsEnabled(IgnoredAbilityDisabledStatesFilter.IgnoreNoValidTargetsFilter)
+                    && ap >= j.ActionPointCost + cost && distance <= j.OriginTargetData.Range + stopDistance);
             }
 
             /// <summary>Whether the straight line of the approach passes through the cone where the soldier can see it.</summary>

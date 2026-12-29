@@ -176,6 +176,9 @@ namespace TFTV
         /// JSON ones from day one; earlier beta saves still carry at least one of the others.
         /// Checked against 39 real saves on 2026-09-27: every beta save matched, and none of the
         /// four main-branch ones did.
+        /// Beta saves from before the base rework can lack all of those (two from August 2026 did), so
+        /// the ids of defs only the rework creates count too: without the rework those defs do not
+        /// exist, and a save holding one of the items freezes on the loading screen.
         /// </summary>
         private static readonly byte[][] _reworkTraces = new[]
         {
@@ -188,6 +191,20 @@ namespace TFTV
             "TFTV_INCIDENT_",
             "TFTV_AFFINITY_",
             "TFTV.TFTVAircraftRework.",
+            "{60ED2CAB-4DC4-4AA9-8F91-E9F0CF82F104}", // laser battery pack
+            "{D3C1E2F1-4F1A-4C2B-8C6E-1F3B2A7D8E90}", // Scarab Gemini ammo
+            "{C8D13A2F-8A3E-4A55-9A1E-1B1B83C5B7F1}", // Scarab Taurus ammo
+            "{9B8A7C6D-5E4F-4321-9ABC-DEF012345678}", // Scarab Scorpio ammo
+            "{B86B7B4F-0E9A-4D8B-A2AD-9C7E0A6FD1C2}", // Aspida arms ammo
+            "{7B3E6F4A-12B5-4C7C-9E3C-7F94FBE0B28A}", // Aspida Themis ammo
+            "{D55CD4B6-7851-4CC1-A0B9-2A5C65C69DF7}", // Armadillo Hailstorm ammo
+            "{A1B2C3D4-E5F6-4789-0123-4567890ABCDE}", // Armadillo flamethrower ammo
+            "{E4F5A6B7-C8D9-4E0F-9123-4567890ABCDE}", // Junker minigun ammo
+            "{1B2C3D4E-5F60-7890-1234-567890ABCDEF}", // Junker Vishnu ammo
+            "{4D5E6F70-8192-3456-7890-ABCDEF123456}", // Junker Fullstop ammo
+            "{7F809192-3456-7890-ABCD-EF1234567890}", // Junker Screamer ammo
+            "{F0A6A10A-7E76-43DC-A2B4-C3A9B2E4C7A8}", // Junker Purgatory ammo
+            "{5FB8F11C-4E71-4249-83C5-E3F476B36D59}", // heavy gun tag of the Heavy Sharpshot drill
         }.Select(Encoding.ASCII.GetBytes).ToArray();
 
         /// <summary>
