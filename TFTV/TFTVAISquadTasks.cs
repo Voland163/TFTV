@@ -3016,10 +3016,19 @@ namespace TFTV
 
                 TacticalActor enemy = option.Enemy;
                 DamagePayload payload = option.Weapon.GetDamagePayload();
-                DamageResult perRound = default(DamageResult);
                 ItemSlot torso = TorsoOf(enemy);
-                payload.CalculateDamageResultForAiTarget(enemy, (IDamageReceiver)torso ?? enemy, ref perRound);
-                option.ThroughPerRound = Mathf.Max(0f, perRound.HealthDamage);
+
+                if (torso != null)
+                {
+                    DamageResult perRound = default(DamageResult);
+                    payload.CalculateDamageResultForAiTarget(enemy, torso, ref perRound);
+                    option.ThroughPerRound = Mathf.Max(0f, perRound.HealthDamage);
+                }
+                else
+                {
+                    // A vehicle: the game would take its thickest plate for the whole of it.
+                    option.ThroughPerRound = TFTVAIVehicleTargets.AveragePartDamagePerRound(payload, enemy);
+                }
 
                 // Where it would aim and what else its rounds land on, not the torso alone.
                 if (option.Gun && TFTVAIHitChance.TryHarm(option.Weapon, enemy, option.Seen, option.Distance, out float chance, out float perHit))

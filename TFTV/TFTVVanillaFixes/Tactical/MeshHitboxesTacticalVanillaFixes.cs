@@ -143,6 +143,7 @@ namespace TFTV.TFTVVanillaFixes.Tactical
                 Hitboxes.Clear();
                 DecorationVertices.Clear();
                 Shrunk.Clear();
+                HiddenMeshes.Clear();
                 GameShapes.Clear();
                 Costs.Clear();
                 MissionCosts.Clear();
@@ -289,20 +290,16 @@ namespace TFTV.TFTVVanillaFixes.Tactical
                     Vector3 across = Vector3.one * radius * 2f;
                     across[capsule.direction] = Mathf.Max(radius * 2f, height);
                     GameShapes[c] = new Bounds(capsule.center, across);
-                    capsule.radius = 0.001f;
-                    capsule.height = 0.002f;
                     Shrunk[c] = () => { capsule.radius = radius; capsule.height = height; };
                     break;
                 case BoxCollider box:
                     Vector3 size = box.size;
                     GameShapes[c] = new Bounds(box.center, size);
-                    box.size = Vector3.one * 0.001f;
                     Shrunk[c] = () => box.size = size;
                     break;
                 case SphereCollider sphere:
                     float sphereRadius = sphere.radius;
                     GameShapes[c] = new Bounds(sphere.center, Vector3.one * sphereRadius * 2f);
-                    sphere.radius = 0.001f;
                     Shrunk[c] = () => sphere.radius = sphereRadius;
                     break;
                 case MeshCollider mesh:
@@ -313,8 +310,42 @@ namespace TFTV.TFTVVanillaFixes.Tactical
                         GameShapes[c] = shared.bounds;
                     }
 
+                    if (IsOnDummy(mesh))
+                    {
+                        int layer = mesh.gameObject.layer;
+                        HiddenMeshes.Add(mesh);
+                        Shrunk[c] = () => mesh.gameObject.layer = layer;
+                    }
+                    else
+                    {
+                        Shrunk[c] = () => mesh.sharedMesh = shared;
+                    }
+
+                    break;
+            }
+
+            Empty(c);
+        }
+
+        private static void Empty(Collider c)
+        {
+            switch (c)
+            {
+                case CapsuleCollider capsule:
+                    capsule.radius = 0.001f;
+                    capsule.height = 0.002f;
+                    break;
+                case BoxCollider box:
+                    box.size = Vector3.one * 0.001f;
+                    break;
+                case SphereCollider sphere:
+                    sphere.radius = 0.001f;
+                    break;
+                case MeshCollider mesh when HiddenMeshes.Contains(mesh):
+                    mesh.gameObject.layer = HiddenLayer;
+                    break;
+                case MeshCollider mesh:
                     mesh.sharedMesh = null;
-                    Shrunk[c] = () => mesh.sharedMesh = shared;
                     break;
             }
         }
@@ -327,6 +358,7 @@ namespace TFTV.TFTVVanillaFixes.Tactical
                 {
                     restore();
                     Shrunk.Remove(c);
+                    HiddenMeshes.Remove(c as MeshCollider);
                 }
             }
         }
@@ -460,7 +492,7 @@ namespace TFTV.TFTVVanillaFixes.Tactical
 
                     if (IsOn(c))
                     {
-                        float size = c.bounds.size.sqrMagnitude;
+                        float size = c is MeshCollider m && HiddenMeshes.Contains(m) ? 0f : c.bounds.size.sqrMagnitude;
                         bool even = IsEvenlyScaled(c.transform);
 
                         if (even && !bestEven || even == bestEven && size > bestSize)
@@ -1112,7 +1144,7 @@ namespace TFTV.TFTVVanillaFixes.Tactical
                     if (host != null && host != piece.Host)
                     {
                         piece.Host = host;
-                        piece.Collider.gameObject.layer = host.gameObject.layer;
+                        piece.Collider.gameObject.layer = PhoenixPoint.Common.Utils.UnityLayers.Characters.Index;
                         piece.Collider.transform.SetParent(host.transform, false);
                     }
                 }

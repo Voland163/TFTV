@@ -388,6 +388,7 @@
     <Compile Include="TFTVVanillaFixes\Tactical\FreeAimTargetChangeCost.cs" />
     <Compile Include="TFTVVanillaFixes\Tactical\FreeAimPreviewThrottle.cs" />
     <Compile Include="TFTVVanillaFixes\Tactical\SlowFrameRecorder.cs" />
+    <Compile Include="TFTVVanillaFixes\Tactical\MeshHitboxMeleeShapes.cs" />
     <Compile Include="TFTVVanillaFixes\Tactical\MeshHitboxesTacticalVanillaFixes.cs" />
     <Compile Include="TFTVVanillaFixes\Tactical\MeshHitboxVanillaOverlay.cs" />
     <Compile Include="TFTVVanillaFixes\Tactical\MeshHitboxPrebuild.cs" />
