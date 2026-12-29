@@ -33,6 +33,8 @@
   </PropertyGroup>
   <PropertyGroup>
     <RunPostBuildEvent>OnBuildSuccess</RunPostBuildEvent>
+    <!-- Renderforge/Upstream compares buffers with pointers in three places. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
   <!-- Helpers for test battles driven from outside the game (msbuild /p:AgentTest=true). Never in a build for players. -->
   <PropertyGroup Condition="'$(AgentTest)' == 'true'">
@@ -57,6 +59,18 @@
       <Private>False</Private>
     </Reference>
     <Reference Include="System" />
+    <Reference Include="Cinemachine">
+      <HintPath>..\..\..\..\..\Program Files (x86)\Steam\steamapps\common\Phoenix Point\PhoenixPointWin64_Data\Managed\Cinemachine.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="Unity.Postprocessing.Runtime">
+      <HintPath>..\..\..\..\..\Program Files (x86)\Steam\steamapps\common\Phoenix Point\PhoenixPointWin64_Data\Managed\Unity.Postprocessing.Runtime.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="UnityEngine.AssetBundleModule">
+      <HintPath>..\..\..\..\..\Program Files (x86)\Steam\steamapps\common\Phoenix Point\PhoenixPointWin64_Data\Managed\UnityEngine.AssetBundleModule.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
     <Reference Include="Unity.Addressables">
       <HintPath>..\ModSDK\Unity.Addressables.dll</HintPath>
       <Private>False</Private>
@@ -340,6 +354,7 @@
     <Compile Include="TFTVUI\Tactical\Various.cs" />
     <Compile Include="TFTVVanillaSaveGuard.cs" />
     <Compile Include="TFTVVanillaFixes\AnvilCheatsPadVanillaFixes.cs" />
+    <Compile Include="TFTVVanillaFixes\Geoscape\ClosingGeoscapeVanillaFixes.cs" />
     <Compile Include="TFTVVanillaFixes\Geoscape\GeoscapeVanillaFixes.cs" />
     <Compile Include="TFTVVanillaFixes\Geoscape\ResearchGeoscapeVanillaFixes.cs" />
     <Compile Include="TFTVVanillaFixes\Geoscape\StateQueueGeoscapeVanillaFixes.cs" />
@@ -436,6 +451,27 @@
     <Compile Include="TFTVAISquadOpeners.cs" />
     <Compile Include="TFTVAISquadTasks.cs" />
     <Compile Include="TFTVAISteps.cs" />
+    <Compile Include="Renderforge\FrameRateDisplay.cs" />
+    <Compile Include="Renderforge\RenderforgeHost.cs" />
+    <Compile Include="Renderforge\RenderforgeSettings.cs" />
+    <Compile Include="Renderforge\RenderforgeStandIns.cs" />
+    <Compile Include="Renderforge\Upstream\MipBias.cs" />
+    <Compile Include="Renderforge\Upstream\Patches.cs" />
+    <Compile Include="Renderforge\Upstream\PerfAiBoost.cs" />
+    <Compile Include="Renderforge\Upstream\PerfFastBoot.cs" />
+    <Compile Include="Renderforge\Upstream\PerfFixes.cs" />
+    <Compile Include="Renderforge\Upstream\PerfGcEngine.cs" />
+    <Compile Include="Renderforge\Upstream\PerfGcGeoscape.cs" />
+    <Compile Include="Renderforge\Upstream\PerfGcTactical.cs" />
+    <Compile Include="Renderforge\Upstream\PerfGpuBoost.cs" />
+    <Compile Include="Renderforge\Upstream\PerfLoadBoost.cs" />
+    <Compile Include="Renderforge\Upstream\PerfRender.cs" />
+    <Compile Include="Renderforge\Upstream\PerfTactical.cs" />
+    <Compile Include="Renderforge\Upstream\PerfUiGeo.cs" />
+    <Compile Include="Renderforge\Upstream\PixelPerfectUi.cs" />
+    <Compile Include="Renderforge\Upstream\QualityKnobs.cs" />
+    <Compile Include="Renderforge\Upstream\QualityModes.cs" />
+    <Compile Include="Renderforge\Upstream\SaveMetaCache.cs" />
     <Compile Include="TFTVAIArmourStopsEffects.cs" />
     <Compile Include="TFTVAISquadProtect.cs" />
     <Compile Include="TFTVAIStances.cs" />
@@ -658,6 +694,12 @@
     <!-- <None Include="Assets\Localization\Vehicles.csv" /> -->
     <None Include="Assets\Presets\AbilityDefToNameDict.json" />
     <None Include="Assets\Presets\NotLocalizedTextMap.json" />
+    <!-- Renderforge's licence travels with every copy of its code. -->
+    <None Include="Renderforge\LICENSE">
+      <Link>Renderforge-LICENSE.txt</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="Renderforge\README.md" />
     <None Include="meta.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>

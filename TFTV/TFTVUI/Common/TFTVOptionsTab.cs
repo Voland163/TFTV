@@ -1051,7 +1051,8 @@ namespace TFTV.TFTVUI.Common
                 {
                     if (_pageButtonTexts[i] != null)
                     {
-                        _pageButtonTexts[i].text = _pages[i].Title;
+                        // No break at the space: best fit shrinks a long title instead of wrapping it out of the button.
+                        _pageButtonTexts[i].text = _pages[i].Title.Replace(' ', '\u00A0');
                     }
                 }
 
